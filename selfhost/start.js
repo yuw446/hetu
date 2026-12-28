@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { problemWith, newSecrets, envFor, nginxFrom } from './settings.js';
+import { makeDoor } from './door.js';
+import { problemWith, newSecrets, envFor, nginxFrom, homeOf, CODE_FILE } from './settings.js';
 import { copyWithTexts } from './texts.js';
 
 const HERE = import.meta.dirname,
@@ -29,13 +30,27 @@ try {
 }
 const envs = envFor(process.env, JSON.parse(fs.readFileSync(kept, 'utf8')), DATA);
 
+const home = homeOf(process.env);
+
 fs.mkdirSync(RUN, { recursive: true });
 const read = (f) => fs.readFileSync(path.join(HERE, 'nginx', f), 'utf8');
-const site = nginxFrom(read('nginx-hetu.conf'), read('nginx-hetu-proxy.snippet.conf'), envs.auth.APP_HETU_HOSTS);
+const site = nginxFrom(
+  read('nginx-hetu.conf'),
+  read('nginx-hetu-proxy.snippet.conf'),
+  process.env.HETU_DOMAIN.trim().toLowerCase(),
+  home,
+);
 fs.writeFileSync(`${RUN}/proxy.conf`, site.proxy);
 fs.writeFileSync(`${RUN}/nginx.conf`, site.main);
 
-copyWithTexts(HERE, APP, ['pieces', 'auth', 'graph'], process.env.HETU_OWNER_NAME.trim(), envs.auth.APP_HETU_HOSTS);
+copyWithTexts(
+  HERE,
+  APP,
+  ['pieces', 'auth', 'graph'],
+  process.env.HETU_OWNER_NAME.trim(),
+  envs.auth.APP_HETU_HOSTS,
+  !!home,
+);
 
 const running = new Map(); // a program's name, and the program
 let stopping = false;
@@ -92,6 +107,16 @@ const answers = async (port) => {
   }
   return false;
 };
+// At home (home.sh) this answers the sign-in instead of Google.
+if (home)
+  makeDoor({
+    base: home,
+    owner: envs.auth.OWNER_EMAILS,
+    id: envs.auth.GOOGLE_CLIENT_ID,
+    secret: envs.auth.GOOGLE_CLIENT_SECRET,
+    file: CODE_FILE,
+  }).listen(8793, '127.0.0.1');
+
 const HEAP = { pieces: 96, auth: 256, graph: 192 }; // MB. Together with what each needs besides, less than compose.yaml's mem_limit
 // In this order, since the graph reads the other two when it starts.
 for (const [name, port] of [

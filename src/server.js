@@ -373,6 +373,7 @@ export function createApp(
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const cfg = process.env;
   const PROD = cfg.NODE_ENV === 'production';
+  const SAFE = /^(https:\/\/|http:\/\/localhost:\d+$)/; // one on somebody's own computer needs no certificate (selfhost/home.sh)
   const PORT = Number(cfg.PORT || 8792);
   const HOST = cfg.HOST || '127.0.0.1';
   const DATA_DIR = cfg.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
@@ -403,7 +404,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const problem =
     token.length < 32
       ? 'GRAPH_TOKEN must be set, 32 characters or more (openssl rand -hex 32)'
-      : PROD && issuer && !issuer.startsWith('https://')
+      : PROD && issuer && !SAFE.test(issuer)
         ? "AUTH_ISSUER must be the sign-in's https address (https://auth.home.test)"
         : issuer && !hosts.length
           ? "PUBLIC_HOSTS (or BASE_URL) must name the graph's addresses, like graph.home.test,hetu.home.test"
@@ -411,7 +412,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
             ? 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are needed so Claude can sign in (or set AUTH_ISSUER and LEGACY_OAUTH=0)'
             : PROD && !allowed.length
               ? 'ALLOWED_EMAILS is empty, so nobody could sign in'
-              : PROD && !String(cfg.BASE_URL || '').startsWith('https://')
+              : PROD && !SAFE.test(cfg.BASE_URL || '')
                 ? 'BASE_URL must be the https address (https://graph.home.test)'
                 : '';
   if (problem) {

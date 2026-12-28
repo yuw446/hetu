@@ -1,8 +1,7 @@
 # Hetu's pieces
 
 Pieces are the things Fran makes: notes now, and later images, files, links and small web apps. Every version is
-kept whole, and a piece moved to the bin stays there 30 days before it's gone for good. The design is the Claude Doc
-"Pieces and containers on Hetu"; this is its stage 2, notes only.
+kept whole, and a piece moved to the bin stays there 30 days before it's gone for good. For now they are notes only.
 
 Fran adds and edits notes on Hetu's desk: the Notes pane (in the + panel) lists and finds them and starts new ones,
 and "Put on board" pins one as a card, so a board can hold the notes for one subject next to its apps. Claude reads

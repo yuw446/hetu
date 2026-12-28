@@ -4,7 +4,9 @@ import { shelfFrom } from '../shelf/packs.js';
 /** The first thing to fix, in words, or ''. policy, google and base: what setup (../server.js) read from cfg. */
 export function problemIn(cfg, { PROD, base, google, policy }) {
   const hetu = policy.apps.get('hetu');
-  if (PROD && !base.startsWith('https://')) return 'BASE_URL must be the https address (https://hetu.home.test)';
+  // One on somebody's own computer needs no certificate (selfhost/home.sh).
+  if (PROD && !/^(https:\/\/|http:\/\/localhost:\d+$)/.test(base))
+    return 'BASE_URL must be the https address (https://hetu.home.test)';
   if (PROD && (!google.clientId || !google.secret)) return 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are needed';
   if (policy.signin !== '*' && !policy.signin.size && !(cfg.DEV_LOGIN_EMAIL && !PROD))
     return 'SIGNIN_EMAILS is empty, so nobody could sign in';

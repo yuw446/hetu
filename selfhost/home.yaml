@@ -1,0 +1,16 @@
+# On top of compose.yaml, for a Hetu on one's own computer: no domain, no Google, no Caddy. home.sh uses it (README.md, "At home").
+name: hetu-home
+services:
+  hetu:
+    image: hetu-home:latest
+    env_file: !override
+      - .env.home
+    environment:
+      APPS_SOCKET: ""
+    # This computer only. Never without the 127.0.0.1: whoever reaches it could try to sign in, and nothing here is encrypted.
+    ports:
+      - "127.0.0.1:${HETU_HOME_PORT:?Start this with home.sh}:8080"
+  apps:
+    profiles: [not-here]
+  caddy:
+    profiles: [not-here]

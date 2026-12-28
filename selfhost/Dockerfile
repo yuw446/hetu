@@ -19,7 +19,7 @@ COPY pieces/src/ pieces/src/
 COPY pieces/kit/ pieces/node_modules/hetu-kit/
 COPY deploy/nginx-hetu.conf deploy/nginx-hetu-proxy.snippet.conf nginx/
 COPY THIRD-PARTY.md ./
-COPY selfhost/package.json selfhost/start.js selfhost/apps.js selfhost/settings.js selfhost/texts.js selfhost/backup.js ./
+COPY selfhost/package.json selfhost/start.js selfhost/apps.js selfhost/settings.js selfhost/texts.js selfhost/backup.js selfhost/door.js selfhost/link.js ./
 RUN mkdir -p /data /run/apps && chown node:node /data /run/apps && chmod 700 /run/apps
 USER node
 ENV NODE_ENV=production

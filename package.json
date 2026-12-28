@@ -1,7 +1,7 @@
 {
-  "name": "intranet-graph",
+  "name": "hetu",
   "version": "0.1.0",
-  "description": "Hetu (河图): one knowledge graph over Fran's intranet apps (Invento, thought garden, ...). Each app stays the source of truth; this service pulls their records and links them.",
+  "description": "Hetu (河图): boards of cards joined by cords, for notes, pictures, sound, AI and small programs.",
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",

@@ -19,8 +19,9 @@ export class Unsure extends Error {}
 
 export function makeAuthVerifier({ issuer, jwksUrl, hosts, allowed, fetchImpl = fetch, now = Date.now }) {
   const ISSUER = String(issuer || '').replace(/\/$/, '');
+  const AT = /^http:\/\/localhost:\d+$/.test(ISSUER) ? 'http://' : 'https://'; // one on somebody's own computer (selfhost/home.sh)
   const HOSTS = [...hosts].map((h) => String(h).trim().toLowerCase()).filter(Boolean);
-  const RESOURCES = new Set(HOSTS.map((h) => `https://${h}/mcp`));
+  const RESOURCES = new Set(HOSTS.map((h) => `${AT}${h}/mcp`));
   const ANSWERS = new Set([...RESOURCES].map((r) => `${r}/answers`)); // the part that only reads and answers (answers.js)
   const ALLOWED = new Set([...allowed].map((e) => String(e).trim().toLowerCase()).filter(Boolean));
   let keys = new Map(); // kid -> KeyObject
@@ -97,7 +98,7 @@ export function makeAuthVerifier({ issuer, jwksUrl, hosts, allowed, fetchImpl = 
   /** This address's own MCP URL: the host Claude asked on, if it is one of ours, else the first. */
   const resourceFor = (host) => {
     const h = String(host || '').toLowerCase();
-    return `https://${HOSTS.includes(h) ? h : HOSTS[0]}/mcp`;
+    return `${AT}${HOSTS.includes(h) ? h : HOSTS[0]}/mcp`;
   };
   const resourceMeta = (host, few = false) => ({
     resource: resourceFor(host) + (few ? '/answers' : ''),

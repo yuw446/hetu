@@ -4,7 +4,7 @@ import path from 'node:path';
 import { theirs } from './settings.js';
 
 /** Copies these folders of from into to, which is emptied first. */
-export function copyWithTexts(from, to, folders, name, host) {
+export function copyWithTexts(from, to, folders, name, host, home = false) {
   fs.rmSync(to, { recursive: true, force: true });
   for (const d of folders) {
     // The client's downloads (auth/client-files) are 90 MB, and the copy is in memory, so they're only pointed to.
@@ -15,7 +15,7 @@ export function copyWithTexts(from, to, folders, name, host) {
       if (/(^|\/)(node_modules|libs)\//.test(f)) continue;
       const at = path.join(to, d, f),
         was = fs.readFileSync(at, 'utf8'),
-        now = theirs(was, name, host);
+        now = theirs(was, name, host, home);
       if (now !== was) fs.writeFileSync(at, now);
     }
     if (fs.existsSync(big)) fs.symlinkSync(big, path.join(to, d, 'client-files'));

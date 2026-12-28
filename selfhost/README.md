@@ -2,6 +2,43 @@
 
 The whole of Hetu in one container, with its data in one volume. A small second one holds the sign-ins of apps you connect, and Caddy in front gets the https certificate.
 
+There are two ways to have one:
+
+- **At home**, on your own computer, with one command and nothing to set up first. Only that computer reaches it.
+- **[On a server](#on-a-server)**, for all your devices, for Claude in the browser and for other people. It takes a domain name and a Google sign-in of your own.
+
+## At home
+
+You need git and [Docker](https://docs.docker.com/get-started/get-docker/), version 28 or newer (older ones can let others on your network in), started, with 2 GB of memory for it. On Windows, run this inside WSL.
+
+```bash
+git clone https://github.com/yuw446/hetu hetu && sh hetu/selfhost/home.sh
+```
+
+It asks what Hetu should call you, makes Hetu, which takes a few minutes the first time, and prints a link. The link opens Hetu signed in as you. It works once, for 15 minutes.
+After that, `http://localhost:8800` is enough in the same browser. `sh home.sh` starts Hetu again and gives a new link, and it changes nothing that's there.
+
+- **Risky steps**, such as connecting an AI, ask for a new code from `sh home.sh` until you add a passkey in Settings.
+- **Claude Code** on the same computer: `claude mcp add --transport http hetu http://localhost:8800/mcp`. Claude in the browser can't reach your computer, so that takes a server.
+- **Stop, back up, update:** `sh home.sh stop`, `sh home.sh backup` and `sh home.sh update`. "Update" and "Backups" below say what those do.
+- **Another port or name:** change `.env.home`, then run `sh home.sh` again.
+- **Other people** can't sign in here, so the invitations on `/account` are of no use, and neither is `HETU_PEOPLE`.
+- **Every program of yours on this computer** can ask Docker for a code, as it can read your other files. Other computers can't open Hetu.
+- **Another project on `localhost`**, on any port, gets Hetu's sign-in from a browser that is signed in, and could use Hetu as you. So before you open a project you don't trust there, sign out of
+  Hetu, or use another browser for one of the two.
+
+### From home to a server
+
+Boards belong to the address in `HETU_OWNER`, which is `me@hetu.home` here. If you may move to a server later, start with your Google address, and your boards go along:
+
+```bash
+HETU_OWNER=ada@example.com sh hetu/selfhost/home.sh
+```
+
+Then `sh home.sh backup`, install on the server with the same `HETU_OWNER`, and restore the backup there before you open it ("Backups"). Passkeys belong to an address, so add new ones there.
+
+## On a server
+
 What it needs:
 
 - A server with git and [Docker](https://docs.docker.com/engine/install/) and its compose plugin, 2 GB of memory (all of it together used about 230 MB here, with
@@ -10,7 +47,7 @@ What it needs:
 - A Google account.
 - For AI cards, an API key of your own (Settings, API keys) or a model on your own computer. Everything else works without one.
 
-## Install
+### Install
 
 1. Point a name, like `hetu.example.com`, to the server (an `A` record). Do this first: the certificate needs it. `dig +short hetu.example.com` shows the server's address once it's there.
 2. Get a Google sign-in (below).
@@ -30,7 +67,7 @@ docker compose up -d --build --wait       # a minute or two the first time
 
 After a change in `.env`, run `docker compose up -d` again.
 
-### If it doesn't open
+#### If it doesn't open
 
 | What you see | What to look at |
 |---|---|
@@ -48,7 +85,7 @@ The texts in the code say "Fran" where they mean the owner. At each start they'r
 
 The keys the services use between themselves are made at the first start and kept in the volume.
 
-### Google sign-in
+#### Google sign-in
 
 In [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project and an OAuth client of the type "Web application", with
 the redirect URI `https://hetu.example.com/auth/google/callback`. Google first asks for an app name and an email address for people to write to. Hetu asks only for the email address of who signs in, so there's
@@ -56,7 +93,7 @@ the redirect URI `https://hetu.example.com/auth/google/callback`. Google first a
 Google shows the secret only once, when it's made.
 Copy the client's ID and secret into `.env`.
 
-### Beside other sites
+#### Beside other sites
 
 Where an nginx already answers https on the server, leave Caddy out: start it with `docker compose -f compose.yaml -f behind-nginx.yaml up -d --build`,
 which opens it to the server itself only, on port 8799. Then copy `nginx-in-front.conf` to nginx's sites with the address and the port filled in, and get

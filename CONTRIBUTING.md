@@ -1,6 +1,6 @@
 # Working on Hetu
 
-Plain Node and plain modules, with no build step, and no dependencies when it runs. `README.md` is the graph and its MCP; `auth/README.md` leads to a page for
+Plain Node and plain modules, with no build step, and no dependencies when it runs. `docs/graph.md` is the graph and its MCP; `auth/README.md` leads to a page for
 each folder of the desk and the server. Read the page of the folder you change, and keep it right in the same change.
 
 - `npm test` runs every test but those in a browser. `npm run test:desk` opens the desk in a browser and uses it, and `npm run lint` finds names that aren't defined
