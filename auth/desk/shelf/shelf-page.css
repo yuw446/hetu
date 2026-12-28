@@ -1,0 +1,474 @@
+/* The shelf's page (src/shelf/shelf-page.js), after guide/card.css, whose sizes, colours and dark it has. Not part of desk.css: this page isn't the desk. */
+:root {
+  --theme: light-dark(#7659c9, #ab99f2);
+  --calm: light-dark(#3f7d3a, #8fc987);
+  --out: light-dark(#9a4a00, #ffb870);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg) radial-gradient(var(--rule) 1px, transparent 1.2px) 0 0 / 24px 24px;
+  color: var(--fg);
+  font: var(--t-0) / 1.5 var(--font-body);
+}
+:is(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+b {
+  font-weight: 600;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--theme);
+  outline-offset: 2px;
+}
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.c-red {
+  --c: light-dark(#c23f38, #ef8177);
+}
+.c-orange {
+  --c: light-dark(#bc5513, #ef9450);
+}
+.c-gold {
+  --c: light-dark(#95700e, #d6aa42);
+}
+.c-green {
+  --c: light-dark(#4a8236, #8abb6c);
+}
+.c-teal {
+  --c: light-dark(#1d7f79, #50b9b0);
+}
+.c-blue {
+  --c: light-dark(#3a70bd, #7fabeb);
+}
+.c-violet {
+  --c: light-dark(#7659c9, #ab99f2);
+}
+.c-pink {
+  --c: light-dark(#b34782, #e58bba);
+}
+.c-brown {
+  --c: light-dark(#7a6248, #ba9e80);
+}
+.c-made {
+  --c: #3d8a72;
+}
+.c-grey {
+  --c: light-dark(#6b6a62, #a5a398);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- top and foot ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.25rem;
+  padding: 0 max(var(--s-3), env(safe-area-inset-right)) 0 max(var(--s-3), env(safe-area-inset-left));
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.top .home {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.top a:not(.button) {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.top .where,
+.top [lang] {
+  color: var(--dim);
+}
+.top .button {
+  margin-left: auto;
+}
+.logo {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.logo .full {
+  fill: currentColor;
+}
+.logo .open {
+  fill: none;
+  stroke: currentColor;
+}
+main,
+footer {
+  width: min(70rem, 100% - 3rem);
+  margin: 0 auto;
+}
+main {
+  flex: 1;
+  padding: 2.25rem 0;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-3) 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+footer img {
+  width: 11rem;
+  height: auto;
+}
+footer a {
+  padding: var(--s-2) 0;
+}
+footer span + a {
+  margin-left: auto;
+}
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: var(--s-1) 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: 500 0.9375rem/1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.button:hover {
+  background: color-mix(in oklab, var(--fg) 6%, var(--surface));
+}
+.button.go {
+  border-color: transparent;
+  background: var(--theme);
+  color: var(--surface);
+  font-weight: 600;
+}
+.button.go:hover {
+  background: color-mix(in oklab, var(--fg) 14%, var(--theme));
+}
+.button:disabled {
+  color: var(--dim);
+  cursor: default;
+}
+.button.small {
+  flex: none;
+  min-height: 2rem;
+  font-size: var(--t--1);
+}
+.button .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.plain {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+:is(.beside, .side) .button:not(.small) {
+  min-height: 2.75rem;
+  padding: var(--s-1) 1.25rem;
+  font-size: var(--t-0);
+}
+
+/* ---------- a pack ---------- */
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: var(--t-0);
+}
+.lead {
+  margin-top: var(--s-1);
+  color: var(--dim);
+}
+.first {
+  display: grid;
+  grid-template-columns: 1.72fr 1fr;
+  gap: var(--s-4);
+  align-items: center;
+  margin-top: 1.75rem;
+}
+.beside {
+  display: grid;
+  gap: var(--s-3);
+}
+.about {
+  font-size: 1.125rem;
+}
+.pack {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--c) 60%, var(--rule));
+  border-radius: var(--radius);
+}
+.pack-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.5rem;
+  padding: var(--s-1) 0.875rem;
+  background: color-mix(in oklab, var(--c) 10%, var(--surface));
+  border-bottom: 1px solid var(--rule);
+}
+.pack-bar .icon {
+  color: var(--c);
+}
+.shot {
+  display: block;
+  background: var(--bg);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* On the shelf a picture is cut to one shape, from the top. Its own page has all of it. */
+a.shot img {
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: top;
+}
+.only-dark {
+  display: none !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-scheme="light"])) .only-dark {
+    display: block !important;
+  }
+  :root:where(:not([data-scheme="light"])) .only-light {
+    display: none !important;
+  }
+}
+:root[data-scheme="dark"] .only-dark {
+  display: block !important;
+}
+:root[data-scheme="dark"] .only-light {
+  display: none !important;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: var(--s-2) 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem 0 var(--s-2);
+  border: 1px solid var(--rule);
+  border-radius: 0.375rem;
+  font-size: var(--t--1);
+  font-weight: 500;
+}
+.chip .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.chip.out,
+.out .sign {
+  border-color: var(--out);
+  background: color-mix(in oklab, var(--out) 10%, var(--surface));
+  color: var(--out);
+}
+.chip.calm,
+.calm .sign {
+  border-color: currentColor;
+  color: var(--calm);
+}
+.here {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--calm) 35%, var(--rule));
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--calm) 9%, var(--surface));
+}
+.here .icon {
+  margin-top: 0.125rem;
+  color: var(--calm);
+}
+:is(.here, .rows) p {
+  flex: 1;
+  min-width: 0;
+}
+:is(.here, .rows) p span {
+  display: block;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.625rem;
+  margin-top: var(--s-4);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) 0.875rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t--1);
+}
+
+/* ---------- its own page ---------- */
+.inside {
+  padding-top: var(--s-3);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--target);
+  color: var(--dim);
+  text-decoration: none;
+}
+.back .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.cols {
+  display: grid;
+  grid-template: "whole side" auto "cards side" 1fr / minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 0 2.25rem;
+  margin-top: var(--s-2);
+}
+.whole {
+  grid-area: whole;
+}
+.side {
+  grid-area: side;
+}
+.cards {
+  grid-area: cards;
+}
+.cols h2:not(.pack-bar) {
+  margin: 1.75rem 0 var(--s-2);
+}
+.side > .button {
+  width: 100%;
+  margin: var(--s-3) 0;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--rule);
+}
+.code > .icon {
+  color: var(--c);
+}
+.note,
+.own-cards {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.own-cards {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ---------- by touch, and on a phone ---------- */
+@media (pointer: coarse) {
+  .button,
+  .button.small,
+  .back {
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 47rem) {
+  main,
+  footer {
+    width: calc(100% - 2rem);
+  }
+  main {
+    padding: 1.25rem 0;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  .first {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .cols {
+    grid-template: "whole" "side" "cards" / minmax(0, 1fr); /* Install comes before the list of cards */
+  }
+  .side {
+    margin-top: 1.25rem;
+  }
+  .beside .two .button {
+    flex: 1;
+  }
+}

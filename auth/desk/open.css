@@ -1,0 +1,216 @@
+/* The open board, for someone who hasn't signed in: the River Chart in the middle, and a way to sign in. Loaded after
+   desk.css, whose tokens it uses. */
+.hero {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--bar) + (100dvh - var(--bar)) / 2);
+  transform: translate(-50%, -50%);
+  width: 25rem;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hero[hidden] {
+  display: none;
+}
+.world > .hero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+/* With cards on the board, the phone's list starts sooner: the bar still has Sign in. */
+.deck > .hero.used > :not(.chart, .hero-say) {
+  display: none;
+}
+.deck > .hero {
+  grid-row: 1;
+  grid-column: 1;
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: none;
+  margin-bottom: var(--s-4);
+}
+
+.chart {
+  width: 23rem;
+  max-width: 84vw;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  stroke: none;
+  --yang: var(--bg);
+  --yin: var(--fg);
+}
+.number {
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
+}
+.number rect {
+  fill: transparent;
+}
+.number circle {
+  stroke: var(--fg);
+  stroke-width: 1.1;
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease;
+}
+/* On the dark board the light dots are the white ones. */
+.number.odd circle {
+  fill: light-dark(var(--yang), var(--yin));
+}
+.number.even circle {
+  fill: light-dark(var(--yin), var(--yang));
+}
+.chart.choosing .number:not(.chosen) {
+  opacity: 0.3;
+}
+.number.chosen circle {
+  stroke: var(--accent);
+}
+.number.chosen rect {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.number.chosen.odd circle {
+  fill: light-dark(color-mix(in oklab, var(--accent) 25%, var(--bg)), var(--accent));
+}
+.number.chosen.even circle {
+  fill: light-dark(var(--accent), color-mix(in oklab, var(--accent) 25%, var(--bg)));
+}
+.number:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+/* The rings come up from the middle once, as on the loading screen. */
+.number {
+  animation: hero-ring 700ms ease-out backwards;
+}
+.number.r1 {
+  animation-delay: 140ms;
+}
+.number.r2 {
+  animation-delay: 280ms;
+}
+.shown .number {
+  animation: none;
+}
+@keyframes hero-ring {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero p {
+  margin: 0;
+  color: var(--dim);
+}
+.hero .hero-say {
+  min-height: 1.5rem;
+  margin-top: var(--s-2);
+  font-size: var(--t--1);
+}
+.hero-say b {
+  color: var(--fg);
+}
+.hero h1 {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.hero h1 span {
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--dim);
+}
+.hero .hero-about {
+  max-width: 22rem;
+  text-wrap: balance;
+}
+@media (max-width: 720px) {
+  .hero-say .wide {
+    display: none;
+  }
+}
+@media (min-width: 720.02px) {
+  .hero:not(.deck > .hero) .hero-say .narrow,
+  .deck > .hero .hero-say .wide {
+    display: none;
+  }
+}
+.hero-sign {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: var(--s-3) 0 var(--s-2);
+  padding: 0 1.25rem;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero .hero-invite {
+  font-size: var(--t--1);
+}
+.hero .hero-mac {
+  margin-top: var(--s-2);
+  font-size: var(--t--1);
+}
+.hero .hero-terms {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+  font-size: var(--t--1);
+}
+.hero :is(.hero-mac, .hero-terms) a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.ghost {
+  position: absolute;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  pointer-events: none;
+}
+.sign-in {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--target);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  text-decoration: none;
+}
+.offline-note + .sign-in {
+  margin-left: auto;
+}
+body.offline .offline-note + .sign-in {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .number {
+    animation: none;
+    transition: none;
+  }
+  .number circle {
+    transition: none;
+  }
+}

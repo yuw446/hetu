@@ -1,0 +1,8 @@
+{
+  "cards": {
+    "file": "new: Short sounds, Pd patches and text open in a card of their own kind. “Open with” in the menu changes that.",
+    "sample": "new: A short sound dropped on the board opens here.",
+    "pd": "new: A patch dropped on the board opens here.",
+    "note": "new: A text file dropped on the board opens as a note."
+  }
+}

@@ -1,0 +1,159 @@
+<!-- {"name":"Filter","about":"Changes live video on its way: trails, glow, blur and more","inlets":[{"name":"video","type":"video","label":"Video","single":true},{"name":"amount","type":"number","label":"Slider","about":"Takes over from the slider","single":true}],"outlets":[{"name":"video","type":"video","label":"Video"}],"icon":"funnel","colour":"teal","width":360,"height":288} -->
+<main class="card-root">
+  <div class="card-look full">
+    <canvas role="img" hidden></canvas>
+    <div class="card-off card-fade"><p>Plug a webcam, a screen, a file or another filter into the first inlet on top.</p></div>
+  </div>
+  <div class="card-bar">
+    <select aria-label="Filter"></select>
+    <label data-row><span class="card-spare" data-title></span><input type="range" min="0" max="1" step="0.01" data-inlet="amount"></label>
+  </div>
+</main>
+
+<script>
+  // Shows the video that comes in with an effect on it, and gives that on.
+  // In:    video   pictures, one after another
+  //        amount  a number from 0 to 1, in place of the slider
+  // Out:   video   the same pictures, changed
+  // Saved: kind (which effect) and amount (the slider)
+
+  // The effects, by the name they're saved under. amount: what the slider is called, and start: where it is at first. One without them has no slider.
+  // glsl answers a colour for the point v, drawn on the graphics card:
+  //   c      the picture's colour there        k      the amount, 0 to 1
+  //   at(p)  the picture's colour elsewhere    px     one pixel's size
+  //   last(p) what came out one picture ago    size   the picture's size in pixels
+  //   luma(c) how light a colour is
+  const EFFECTS = {
+    trails: {
+      label: 'Trails', amount: 'Length', start: 0.7,
+      glsl: 'return max(c, last(v) * mix(0.6, 0.985, k) - 0.004);',
+    },
+    glow: {
+      label: 'Glow', amount: 'Strength', start: 0.5,
+      glsl: `
+        vec3 g = vec3(0.0);
+        for (int i = 1; i < 25; i++) { float r = sqrt(float(i) / 24.0), a = float(i) * 2.39996; vec3 s = at(v + vec2(cos(a), sin(a)) * r * 28.0 * px); g += s * s; }
+        return c + g / 24.0 * k * 2.5;`,
+    },
+    edges: {
+      label: 'Edges', amount: 'Strength', start: 0.5,
+      glsl: `
+        vec3 gx = at(v + px * vec2(1.0, 0.0)) - at(v - px * vec2(1.0, 0.0)), gy = at(v + px * vec2(0.0, 1.0)) - at(v - px * vec2(0.0, 1.0));
+        return sqrt(gx * gx + gy * gy) * mix(1.0, 12.0, k);`,
+    },
+    pixels: {
+      label: 'Pixels', amount: 'Size', start: 0.3,
+      glsl: 'vec2 cell = floor(mix(4.0, 96.0, k)) * px; return at((floor(v / cell) + 0.5) * cell);',
+    },
+    kaleidoscope: {
+      label: 'Kaleidoscope', amount: 'Pieces', start: 0.4,
+      glsl: `
+        vec2 p = (v - 0.5) * vec2(size.x / size.y, 1.0);
+        float n = floor(mix(2.0, 12.0, k)), w = 3.14159265 / n, a = abs(mod(atan(p.y, p.x), 2.0 * w) - w);
+        vec2 q = length(p) * vec2(cos(a), sin(a)) * vec2(size.y / size.x, 1.0) + 0.5;
+        return at(1.0 - abs(mod(q, 2.0) - 1.0));`,
+    },
+    hue: {
+      label: 'Hue', amount: 'Turn', start: 0.33,
+      glsl: `
+        float a = k * 6.2831853; vec3 u = vec3(0.57735);
+        return c * cos(a) + cross(u, c) * sin(a) + u * dot(u, c) * (1.0 - cos(a));`,
+    },
+    mono: {
+      label: 'Black and white', amount: 'Strength', start: 1,
+      glsl: 'return mix(c, vec3(luma(c)), k);',
+    },
+    threshold: {
+      label: 'Threshold', amount: 'Level', start: 0.5,
+      glsl: 'return vec3(smoothstep(k - 0.02, k + 0.02, luma(c)));',
+    },
+    posterize: {
+      label: 'Posterize', amount: 'Strength', start: 0.6,
+      glsl: 'float n = floor(mix(12.0, 2.0, k)); return min(floor(c * n) / (n - 1.0), 1.0);',
+    },
+    invert: {
+      label: 'Invert', amount: 'Strength', start: 1,
+      glsl: 'return mix(c, 1.0 - c, k);',
+    },
+    blur: {
+      label: 'Blur', amount: 'Strength', start: 0.4,
+      glsl: `
+        vec3 g = c;
+        for (int i = 1; i < 41; i++) { float r = sqrt(float(i) / 40.0), a = float(i) * 2.39996; g += at(v + vec2(cos(a), sin(a)) * r * 32.0 * k * px); }
+        return g / 41.0;`,
+    },
+    mirror: {
+      label: 'Mirror',
+      glsl: 'return at(vec2(1.0 - v.x, v.y));',
+    },
+  };
+  const FIRST = 'trails';
+
+  // What it knows now
+  let kind = FIRST;
+  let amount = EFFECTS[FIRST].start; // the slider's
+  let driven = null;                 // the amount that comes in, or null
+
+  const view = document.querySelector('canvas');
+  const empty = document.querySelector('.card-off');
+  const picker = document.querySelector('select');
+  const row = document.querySelector('[data-row]');
+  const title = document.querySelector('[data-title]');
+  const slider = document.querySelector('[data-inlet]');
+  const effects = hetu.effects(view);
+  view.style.background = 'black'; // beside a picture of another shape
+
+  const held = (n) => Math.max(0, Math.min(1, n));
+
+  function showSettings() {
+    const { label, amount: called = '' } = EFFECTS[kind];
+    picker.value = kind;
+    row.hidden = !called;
+    title.textContent = called;
+    slider.setAttribute('aria-label', called);
+    slider.value = String(driven ?? amount);
+    view.setAttribute('aria-label', `Live video: ${label}`);
+  }
+
+  function keep() {
+    hetu.save({ kind, amount });
+    showSettings();
+  }
+
+  function take(saved) {
+    kind = Object.hasOwn(EFFECTS, saved?.kind) ? saved.kind : FIRST;
+    amount = kind === saved?.kind && Number.isFinite(saved.amount) ? held(saved.amount) : EFFECTS[kind].start ?? 0;
+    showSettings();
+  }
+
+  for (const [key, { label }] of Object.entries(EFFECTS)) {
+    const option = document.createElement('option');
+    option.value = key;
+    option.textContent = label;
+    picker.append(option);
+  }
+
+  hetu.ready.then((saved) => {
+    take(saved);
+    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+    hetu.on('amount', (n) => {
+      driven = Number.isFinite(n) ? held(n) : null;
+      slider.value = String(driven ?? amount);
+    }, { none: true });
+    hetu.on('video', (picture) => {
+      view.hidden = false;
+      empty.hidden = true;
+      effects.draw(picture, EFFECTS[kind].glsl, driven ?? amount);
+      hetu.send('video', view);
+    });
+    picker.addEventListener('change', () => {
+      kind = picker.value;
+      amount = EFFECTS[kind].start ?? 0;
+      keep();
+    });
+    slider.addEventListener('input', () => {
+      amount = Number(slider.value);
+      keep();
+    });
+  });
+</script>

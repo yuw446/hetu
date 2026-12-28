@@ -1,0 +1,51 @@
+/* The line at the foot of a card about what friends write (wrote.js), and the window with what changed. */
+.wrote-line.card-root {
+  position: relative;
+  inset: auto;
+  flex: none;
+  border-top: var(--hair) solid var(--rule);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.wrote-line > .card-bar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-block: var(--s-1) 0.75rem; /* the sockets on the card's edge reach this far in */
+}
+.wrote-line > .card-bar::after {
+  display: none;
+}
+.wrote-line p {
+  flex: 1 1 6rem;
+  margin: 0 0 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.wrote-line b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.wrote-line .acts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  white-space: nowrap;
+}
+.pane.tucked > .wrote-line {
+  display: none;
+}
+.wrote-look .connect-body {
+  padding: var(--s-2) var(--s-2) var(--s-3) var(--s-3);
+}
+.wrote-look ul {
+  margin: var(--s-2) var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wrote-look li {
+  padding: var(--s-2) 0;
+}
+.wrote-look li + li {
+  border-top: var(--hair) solid var(--rule);
+}

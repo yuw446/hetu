@@ -1,0 +1,38 @@
+/* The modes in the Hetu menu, two beside two, and their page in Settings. */
+.mode-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2px;
+}
+.mode-pick::after {
+  content: "";
+  grid-column: 1 / -1;
+  margin: var(--s-1) var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.mode-pick [aria-checked="true"] {
+  background: var(--go);
+  color: var(--go-fg);
+}
+.mode-pick [aria-checked="true"] > svg {
+  color: inherit;
+}
+.mode-pick .mode-more {
+  grid-column: 1 / -1;
+}
+.mode-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 var(--s-4);
+}
+.mode-rows > .set-row {
+  padding: 2px 0;
+  border-top: var(--hair) solid var(--rule);
+}
+/* The mark in the bar wears the mode's icon in place of its dots. */
+.mark.in-mode .mark-more {
+  color: var(--go);
+}
+.mark.in-mode .mark-more svg {
+  stroke-width: 2.25;
+}

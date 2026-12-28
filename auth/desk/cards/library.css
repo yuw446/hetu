@@ -1,0 +1,231 @@
+/* ---------- open an app ---------- */
+.add {
+  position: fixed;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  width: var(--dock);
+  height: var(--dock);
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--go);
+  color: var(--go-fg);
+  box-shadow: var(--lift);
+  z-index: 45;
+}
+.add svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.panel {
+  position: fixed;
+  right: calc(var(--at-right) + var(--s-3));
+  bottom: calc(3.25rem + 2 * var(--s-3));
+  width: min(24rem, calc(var(--board-wide) - 2 * var(--s-3)));
+  padding: var(--s-2);
+  font-size: var(--t-row);
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  z-index: 46;
+  max-height: calc(100dvh - 3.5rem - 3.25rem - 3 * var(--s-3)); /* clear of the people at the top right */
+  overflow-y: auto;
+  animation: arrive var(--comes);
+  transform-origin: 100% 100%;
+}
+.panel .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.panel h2:not(:first-child) {
+  margin-top: var(--s-2);
+}
+.panel h2 {
+  margin: 0;
+  padding: 0 var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.panel li button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: 0 var(--s-2);
+  min-height: var(--row-one);
+  text-align: left;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+.panel li button:hover {
+  background: var(--tint);
+}
+.panel li button svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.name {
+  font-weight: 600;
+}
+/* What a card does: at the foot while the mouse or the keyboard is on it (adding.js). */
+.panel .host {
+  display: none;
+}
+.panel-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--s-2));
+  display: grid;
+  align-items: center;
+  margin: var(--s-2) calc(-1 * var(--s-2)) calc(-1 * var(--s-2));
+  padding: var(--s-1) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  background: var(--surface);
+}
+.panel-foot > .hint {
+  grid-area: 1 / 1; /* one over the other, so the foot keeps its height */
+  margin: 0;
+}
+.panel-foot.says > .hint:not(.panel-says),
+.panel-foot:not(.says) > .panel-says {
+  visibility: hidden;
+}
+.panel > .hint {
+  padding: 0 var(--s-2);
+}
+/* With a finger nothing is pointed at, so it stands under the name. */
+@media (pointer: coarse) {
+  .panel li button {
+    display: grid;
+    grid-template-columns: var(--row-icon) minmax(0, 1fr);
+    align-content: start;
+    gap: 0 var(--s-2);
+    height: 100%;
+    padding-block: var(--s-1);
+  }
+  .panel .host {
+    display: block;
+    grid-column: 2;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .panel-foot {
+    position: static;
+  }
+  .panel-foot:not(:has(> :not(.panel-says))) {
+    display: none;
+  }
+  .panel-says {
+    display: none;
+  }
+}
+/* What's in the library (library.js): each with a menu beside it, and any length of name. */
+.panel li.kept {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.panel li.kept > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.panel li.kept .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel li.kept > .icon {
+  flex: none;
+  justify-content: center;
+  width: var(--target);
+  padding: 0;
+  border: 0;
+}
+.keep-form {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.keep-form > label > span {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.keep-form > label > input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+/* The settings a new card begins with (library-keeps.js), in the rows of compute.css. */
+.keep-ticks :is(h3, p) {
+  margin: 0;
+}
+.keep-ticks .compute-all {
+  margin-top: var(--s-1);
+}
+.keep-ticks .compute-cards {
+  max-height: min(16rem, 34dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.keep-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.keep-row .said {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t--1);
+}
+.keep-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.keep {
+  overflow: visible;
+} /* what's kept is said under the popup, so it never covers the name */
+.keep-row .card-tip {
+  inset: calc(100% + var(--s-3) + var(--s-1)) 0 auto;
+  max-width: 100%;
+}
+.keep-row .card-info {
+  margin-left: auto;
+}
+.hint-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  --lines: 1.5;
+  text-decoration: underline;
+}
+.hint {
+  margin: var(--s-3) 0 0;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+@media (pointer: coarse) and (min-width: 700px) {
+  .panel {
+    width: 34rem;
+  }
+}

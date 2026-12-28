@@ -1,0 +1,447 @@
+/* "Put on a website" (site.js): pictures of the page on the left, a line for each card on the right, and at the foot the address beside the button.
+   It has the size of a board file's window (boards/boardfile.css), and every part keeps its place whatever goes out. */
+.site-look.over {
+  animation: none;
+}
+.site-look .share-body > header {
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.site-look h2 {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.site-look h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: 0;
+}
+.site-look small {
+  font-size: var(--t--1);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.site-look p {
+  margin: 0;
+}
+.site-kind {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.site-kind button {
+  min-height: var(--target);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+}
+.site-kind [aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: 0 0 0 var(--hair) var(--rule);
+}
+.site-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+}
+.site-side,
+.site-goes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--s-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site-side {
+  background: var(--well);
+  border-right: var(--hair) solid var(--rule);
+}
+.site-side > p {
+  margin-top: auto;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.site-look [hidden] + .site-goes {
+  grid-column: 1 / -1;
+}
+.site-looks,
+.site-top {
+  display: grid;
+  gap: var(--s-3);
+}
+.site-top {
+  gap: var(--s-2);
+}
+.site-look figure {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+  margin: 0;
+}
+.site-look figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t--1);
+}
+.site-look figcaption span {
+  color: var(--dim);
+}
+.site-looks img,
+.site-blank {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.site-looks img {
+  display: block;
+  aspect-ratio: auto;
+  max-height: 15rem;
+  object-fit: contain;
+}
+.site-out > .site-row {
+  margin-top: calc(-1 * var(--s-2)); /* right under the rows before it */
+}
+.site-look .site-stays {
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.site-blank {
+  padding: var(--s-3);
+  text-align: center;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.site-ground {
+  display: grid;
+  place-items: center;
+  height: 17rem;
+  padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.site-ground > div {
+  position: relative;
+}
+.site-ground i {
+  position: absolute;
+  overflow: hidden;
+  padding: 1px 3px;
+  border: var(--hair) solid var(--dim);
+  border-radius: 3px;
+  background: var(--tint);
+  font-size: 0.625rem;
+  font-style: normal;
+  line-height: 1.2;
+}
+.site-at {
+  display: grid;
+  gap: var(--s-1);
+}
+.site-at > label {
+  font-size: var(--t--1);
+  font-weight: 600;
+  color: var(--dim);
+}
+.site-out {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.site-out > * {
+  flex: none;
+}
+.site-care {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}
+.site-care svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+.site-care p {
+  font-size: var(--t--1);
+}
+
+/* A row: a card's name and what goes out in a few words. It unfolds to all of it. */
+.site-row {
+  border-top: var(--hair) solid var(--rule);
+}
+.site-row.ticks {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.site-row > details > summary,
+.site-flat {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-two);
+  padding: 0;
+  list-style: none;
+}
+.site-row > details > summary {
+  cursor: pointer;
+}
+.site-flat {
+  display: grid;
+  align-content: center;
+  gap: 0;
+}
+.site-look summary::-webkit-details-marker {
+  display: none;
+}
+.site-row summary > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.site-row :is(b, small) {
+  overflow-wrap: anywhere;
+}
+.site-look b {
+  font-weight: 600;
+}
+.site-row strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.site-row > details > summary::after,
+.site-look :is(.site-fold, .site-lines) > summary::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 var(--s-2);
+  border: solid var(--dim);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+  transition: rotate 0.15s;
+}
+.site-look :is(.site-fold, .site-lines) > summary::before {
+  margin: 0 var(--s-2) 0 2px;
+}
+.site-row > details[open] > summary::after,
+.site-look :is(.site-fold, .site-lines)[open] > summary::before {
+  rotate: 135deg;
+}
+.site-look :is(.site-fold, .site-lines) > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--dim);
+  cursor: pointer;
+  list-style: none;
+}
+.site-in {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+  padding: 0 0 var(--s-2) var(--s-3);
+}
+.site-in > * {
+  min-width: 0;
+}
+.site-in .site-in {
+  padding-bottom: 0;
+}
+.site-kv {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--s-2);
+  overflow-wrap: anywhere;
+}
+.site-kv > :first-child {
+  color: var(--dim);
+}
+.site-look pre {
+  max-height: 14rem;
+  overflow: auto;
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--well);
+  font:
+    0.8125rem/1.55 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.site-in ul {
+  margin: 0;
+  padding-left: var(--s-3);
+}
+.site-in li {
+  overflow-wrap: anywhere;
+}
+.site-in :is(b, del, ins) {
+  unicode-bidi: isolate;
+}
+.site-in :is(del, ins) {
+  padding: 0 0.25em;
+  border-radius: calc(var(--radius) - 2px);
+  text-decoration: none;
+}
+.site-look {
+  --bad-tint: color-mix(in oklab, var(--bad) 13%, transparent);
+}
+.site-in del {
+  background: var(--bad-tint);
+}
+.site-in ins {
+  background: light-dark(#4a823622, #8abb6c2a);
+}
+.site-lines .editor-diff {
+  max-height: 20rem;
+  overflow: auto;
+}
+
+/* A board's cards, with their ticks */
+.site-cards > p {
+  margin: var(--s-1) 0 var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.site-pick {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-width: var(--target);
+  min-height: var(--row-two);
+  cursor: pointer;
+}
+.site-pick.spread {
+  gap: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.site-pick.spread small {
+  display: block;
+}
+.site-keep {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  cursor: pointer;
+}
+.site-keep small {
+  display: block;
+}
+
+/* The foot: where it goes and what's there now, right beside the press that changes it */
+.site-look .share-body > footer {
+  min-height: 4.75rem;
+}
+.site-to {
+  flex: 1 1 18rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+}
+.site-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.site-name input {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+.site-name span {
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.site-look .site-also {
+  gap: var(--s-2);
+}
+.site-look .site-also[hidden] {
+  display: none;
+}
+.site-also > label {
+  flex: none;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.site-look footer .said {
+  min-height: 1.4em;
+  font-size: var(--t--1);
+}
+.site-look .save {
+  min-height: var(--target);
+  border-radius: var(--radius);
+}
+.site-look footer button:disabled {
+  opacity: 0.45;
+}
+.site-look .plain {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.site-look .plain:hover {
+  background: var(--tint);
+}
+.site-look .site-again {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .site-main {
+    display: block;
+    overflow-y: auto;
+  }
+  .site-side,
+  .site-goes {
+    overflow: visible;
+  }
+  .site-side {
+    border-right: 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .site-look .site-kind {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .site-kind button {
+    flex: auto;
+    font-size: var(--t--1);
+  }
+  .site-ground {
+    height: 11rem;
+  }
+  .site-look .share-body > footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .site-to {
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,384 @@
+/* ---------- The Invite tree card (invites.js) ---------- */
+.card-root .invites-look {
+  position: relative;
+}
+.invites-scroll {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  padding: var(--s-2) var(--s-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.invites-scroll[hidden],
+.invites-about[hidden] {
+  display: none;
+}
+.invites-room {
+  flex: none;
+  margin: auto;
+}
+.invites-tree {
+  position: relative;
+  transform-origin: 0 0;
+}
+.invites-tree > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.invites-tree path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--fg) 28%, var(--surface));
+  stroke-width: 1.5;
+}
+.invites-tree path.on {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.card-root .invites-tree > button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 28px;
+  max-width: 118px;
+  margin: -14px 0 0 -11px;
+  padding: 0 5px 0 3px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t--1);
+}
+.invites-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.may > .invites-dot {
+  background: var(--accent);
+}
+.root > .invites-dot {
+  border-color: var(--fg);
+  background: var(--fg);
+}
+.invites-tree > button::after {
+  inset: 0;
+} /* the rows are close together, so a finger's room mustn't reach into the next one */
+.invites-tree > button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-root .invites-tree > button:is(:hover, [aria-selected="true"]) {
+  background: var(--tint);
+}
+.invites-tree > button.on {
+  font-weight: 600;
+}
+.invites-about {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  line-height: 1.35;
+}
+.invites-about > * {
+  min-width: 0;
+  min-height: 1.35em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invites-about > b {
+  font-size: var(--t-0);
+}
+.invites-about > span {
+  color: var(--dim);
+}
+
+/* ---------- Tasks cards (tasks.js): the lists, the tasks of one, and the open task ---------- */
+.tasks-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.card-root .tasks-views {
+  flex-direction: row;
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.tasks-views > button {
+  width: auto;
+}
+.tasks-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card-root .tasks-add {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--s-3));
+  margin: var(--s-2) var(--s-3) 0;
+}
+.tasks-read {
+  flex: none;
+  margin: var(--s-1) var(--s-3) 0;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.tasks-look {
+  flex: 1;
+  justify-content: flex-start;
+  padding-block: var(--s-2);
+}
+.tasks-look > h2 {
+  margin: 0;
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.tasks-look > h2 > small {
+  margin-left: var(--s-2);
+  font-size: var(--t--1);
+  font-weight: 400;
+  color: var(--dim);
+}
+.tasks-list,
+.tasks-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tasks-list ul {
+  padding-left: 1.75rem;
+}
+.tasks-list li + li:not(.tasks-group) {
+  border-top: var(--hair) solid var(--rule);
+}
+.tasks-list li.tasks-group {
+  padding: var(--s-3) 0 var(--s-1);
+  font-size: var(--t--1);
+  font-weight: 600;
+  color: var(--dim);
+}
+.tasks-list li.tasks-group:first-child {
+  padding-top: var(--s-1);
+}
+.tasks-list li.tasks-group + li {
+  border-top: 0;
+}
+.tasks-row {
+  display: flex;
+  align-items: flex-start;
+}
+.card-root .tasks-ring {
+  --ring: var(--dim);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.5rem;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tasks-ring > .card-tick {
+  --box: var(--ring);
+}
+.tasks-ring[style] > .card-tick {
+  --box-rule: var(--ring);
+}
+.card-root .tasks-what {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  height: auto;
+  display: block;
+  padding: var(--s-2) var(--s-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  --lines: 1.5rem;
+  text-align: left;
+  white-space: normal;
+}
+.card-root .tasks-what:is(:hover, [aria-expanded="true"]) {
+  background: var(--tint);
+}
+.tasks-what > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.tasks-what > small {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-2);
+  font-size: var(--t--1);
+  line-height: 1.25rem;
+  color: var(--dim);
+}
+.tasks-what .late {
+  color: var(--bad);
+}
+.tasks-of {
+  margin-left: auto;
+}
+.tasks-done > .tasks-row > .tasks-what > span {
+  text-decoration: line-through;
+  color: var(--dim);
+}
+.tasks-done > .tasks-row .late {
+  color: inherit;
+}
+.tasks-going {
+  animation: tasks-go 240ms ease forwards;
+}
+@keyframes tasks-go {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tasks-going {
+    animation: none;
+  }
+}
+.tasks-side {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: 0 var(--s-3) var(--s-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.tasks-side[hidden],
+.tasks-side [hidden] {
+  display: none;
+}
+.tasks-side > * {
+  flex: none;
+}
+.tasks-side > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--target);
+  margin-right: calc(-1 * var(--s-2));
+  background: var(--surface);
+}
+.tasks-from {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.tasks-name {
+  font-weight: 600;
+}
+.tasks-side textarea {
+  min-height: 4.5rem;
+  max-height: 14rem;
+  field-sizing: content;
+  resize: none;
+}
+.tasks-side :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.card-root .tasks-side select {
+  height: 2.25rem;
+  font-size: var(--t-0);
+}
+.tasks-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.tasks-levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+.tasks-levels > button {
+  color: var(--ring);
+}
+.tasks-levels > [aria-pressed="true"] {
+  border-color: var(--ring);
+  font-weight: 600;
+}
+/* On a narrow card the open task takes the list's place. */
+.tasks-open > .tasks-side {
+  grid-row: 1 / -1;
+  grid-column: 1;
+}
+@container card (max-width: 619px) {
+  .tasks-open > :is(.tasks-views, .tasks-main) {
+    display: none;
+  }
+}
+@container card (min-width: 620px) {
+  .tasks-body {
+    grid-template: minmax(0, 1fr) / 12rem minmax(0, 1fr);
+  }
+  .card-root .tasks-views {
+    flex-direction: column;
+    padding: var(--s-2);
+    overflow: hidden auto;
+    border-right: var(--hair) solid var(--rule);
+    border-bottom: 0;
+  }
+  .tasks-views > button {
+    width: 100%;
+  }
+  .tasks-body.tasks-open {
+    grid-template-columns: 12rem minmax(0, 1fr) minmax(15rem, 40%);
+  }
+  .tasks-open > .tasks-side {
+    grid-row: 1;
+    grid-column: 3;
+    border-left: var(--hair) solid var(--rule);
+  }
+}
+@container card (min-width: 620px) and (max-width: 799px) {
+  .tasks-body.tasks-open {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 45%);
+  }
+  .tasks-open > .tasks-views {
+    display: none;
+  }
+  .tasks-open > .tasks-side {
+    grid-column: 2;
+  }
+}

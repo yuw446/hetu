@@ -1,0 +1,11 @@
+# For a server whose own nginx already answers https (README.md, "Beside other sites"):
+#   docker compose -f compose.yaml -f behind-nginx.yaml up -d --build
+services:
+  hetu:
+    # Only this server itself can reach it, and its nginx says who is asking (nginx-in-front.conf). Never without the 127.0.0.1.
+    ports:
+      - "127.0.0.1:${HETU_PORT:-8799}:8080"
+    # So a busy Hetu can't slow the other sites down.
+    cpus: 1
+  caddy:
+    profiles: [not-here]

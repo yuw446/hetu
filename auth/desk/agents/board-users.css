@@ -1,0 +1,271 @@
+/* Users, a tab of the board's window (board-users.js), in the window's parts (boards/history.css): one line for each user with their level, and one for each thing there is to allow. */
+.board-cards.versions {
+  height: min(27rem, calc(100dvh - 2 * var(--s-3)));
+}
+.u-list .v-item {
+  min-height: var(--row-one);
+}
+.u-list .v-name {
+  flex: 1;
+}
+.u-level {
+  flex: none;
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.u-level.unset {
+  color: var(--dim);
+  font-weight: 400;
+}
+.v-list .u-none {
+  padding: 0 var(--s-2);
+}
+.u-levels {
+  display: grid;
+  gap: var(--s-1);
+}
+.u-levels .v-tabs {
+  order: 0;
+  margin: 0;
+  padding: 2px;
+}
+.u-levels .v-tab {
+  flex: 1 1 0;
+  justify-content: center;
+  height: var(--row-one);
+  min-height: 0;
+  padding: 0 var(--s-2);
+  font-size: var(--t-row);
+  white-space: nowrap;
+}
+/* This board, or all of them. */
+.u-where {
+  order: 0;
+  margin: 0 0 var(--s-1);
+  padding: 2px;
+}
+.u-where .v-tab {
+  flex: 1 1 0;
+  justify-content: center;
+  height: var(--row-one);
+  min-height: 0;
+  font-size: var(--t-row);
+}
+/* What there is to allow, what that can lead to beside it, and what to know under the shorter one. */
+.u-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: 0 var(--s-4);
+  align-items: start;
+}
+.u-group:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.u-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--row-one);
+}
+.versions .u-head h4 {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.versions .u-head .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  margin-right: -0.375rem;
+  color: var(--dim);
+}
+.u-head .icon svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.versions .v-head h3 + small {
+  flex: 1 1 0;
+  min-width: 6rem;
+  align-self: center;
+}
+.u-foot {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-1);
+}
+.u-grid {
+  display: grid;
+}
+.u-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  line-height: normal; /* as everything pressed has it (shared/rows.css), so the words sit in the middle */
+  min-height: var(--row-one);
+  margin: 0 calc(-1 * var(--s-1));
+  padding: 0 1.25rem 0 var(--s-1);
+  border-radius: calc(var(--radius) - 2px);
+}
+.u-cell:not(.fixed):hover {
+  background: var(--tint);
+}
+.u-cell:has(select:focus-visible) {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: -2px;
+}
+.u-word {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-row);
+}
+.u-word small {
+  display: block;
+}
+.explains .u-cell {
+  padding-block: 0.1875rem;
+}
+.u-val {
+  flex: none;
+  font-size: var(--t--1);
+}
+.u-val:is(.no, .as) {
+  color: var(--dim);
+}
+/* Not as Edit has it. */
+.differs .u-val {
+  font-weight: 600;
+}
+.differs .u-val.no {
+  color: var(--fg);
+}
+/* A way on, in the middle of a sentence. */
+.versions .u-go {
+  display: inline;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+/* The choice itself lies over the whole line, and the arrow says that there is one. */
+.u-cell select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.u-cell:not(.fixed)::after {
+  content: "";
+  position: absolute;
+  right: 0.4375rem;
+  top: calc(50% - 0.1875rem);
+  width: 0.25rem;
+  height: 0.25rem;
+  border: solid var(--dim);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+/* One person's level in a row that names them (levelPicker). */
+.u-pick {
+  flex: none;
+  width: 7rem;
+}
+.u-pick {
+  height: var(--target);
+  padding: 0 1.75rem 0 0.625rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  appearance: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t--1);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--dim) 50%) calc(100% - 14px) 55% / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--dim) 50%) calc(100% - 9px) 55% / 5px 5px no-repeat,
+    var(--tint);
+}
+/* What it may read stands by itself, with who that lets in under it. */
+.u-reads > .v-quiet {
+  margin-block: var(--s-1);
+}
+/* What waits for a yes has the colour of what waits everywhere (the tabs' count). */
+:is(.u-val.ask, .u-level.suggest) {
+  color: light-dark(#9a4a00, #ffb870);
+}
+/* Nothing leads from one to the next here, as it does from version to version. */
+.u-list .v-item + .v-item::before {
+  content: none;
+}
+@media (max-width: 720px) {
+  .board-cards.versions {
+    height: min(40rem, calc(100dvh - 2 * var(--s-3)));
+  }
+  .u-groups {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .u-group:nth-child(2) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .u-list .u-where {
+    width: auto;
+    margin: var(--s-2) var(--s-2) var(--s-1);
+  }
+  .u-cell {
+    padding-right: 1rem;
+  }
+  .u-cell .badge {
+    width: 1.25rem;
+  }
+  .u-groups:not(.explains) .u-rest {
+    display: none;
+  }
+  /* Two beside each other, or one where the longest word and value don't fit. */
+  .u-groups:not(.explains) .u-grid {
+    grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
+    column-gap: var(--s-2);
+  }
+}
+/* The levels as one field, on a phone: they don't fit beside each other there. */
+.u-field {
+  display: none;
+}
+@media (max-width: 720px) {
+  .u-levels > :is(.v-tabs, .v-quiet) {
+    display: none;
+  }
+  /* The tabs end where the window's lines end: its bar has less room on the right, for the cross. */
+  .board-cards .v-top .v-tabs {
+    width: calc(100% - var(--s-2));
+  }
+  .u-field {
+    display: flex;
+    min-height: var(--row-two);
+    margin: 0;
+    padding: var(--s-1) 2rem var(--s-1) var(--s-2);
+    background: var(--tint);
+  }
+  .u-field b {
+    font-weight: 600;
+  }
+  .u-field small {
+    color: var(--dim);
+    font-size: var(--t--1);
+    text-wrap: pretty;
+  }
+  .u-field::after {
+    right: 0.875rem;
+  }
+}

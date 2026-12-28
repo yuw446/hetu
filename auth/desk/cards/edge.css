@@ -1,0 +1,191 @@
+/* The border a card was given (edge.js): a band 3 to 11px outside it. The drawing's own box holds all of it, since an iPad may not paint what's outside
+   one. What marks a card for a moment goes round it, or fits between the two. */
+.edge {
+  position: absolute;
+  z-index: -1;
+  inset: -11px;
+  box-sizing: border-box;
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+  padding: 4px;
+  overflow: visible;
+  pointer-events: none;
+  --full: var(--edge, color-mix(in oklab, var(--fg) 58%, var(--bg)));
+  color: color-mix(in oklab, var(--full) 50%, var(--around, var(--bg)));
+} /* half as strong, or it's louder than the card */
+.strong-borders .edge {
+  color: var(--full);
+} /* a setting (settings.js) */
+.pane > .edge {
+  animation: came var(--fade);
+}
+/* In full on the card you point at, drag or have chosen: a finger can't point. It waits a moment, so nothing flickers when the pointer only crosses cards. */
+:is(.pane, .far-card, .far-frame) > .edge {
+  transition: color var(--fade);
+}
+:is(.pane:is(.chosen, .traced, .lifted), .far-card:focus-visible) > .edge {
+  color: var(--full);
+}
+@media (hover: hover) {
+  :is(.pane, .far-card, .far-frame):hover > .edge {
+    color: var(--full);
+    transition-delay: 120ms;
+  }
+}
+.edge rect {
+  fill: none;
+  stroke: currentColor;
+}
+.edge rect.hollow {
+  stroke: var(--around, var(--bg));
+}
+.world .edge rect.joins {
+  stroke-width: max(1.2px, var(--line, 1px));
+}
+/* Two lines and what's between them, none of them thinner than a line may be. */
+.world .edge[data-edge="double"] rect {
+  --both: max(7px, 3 * var(--line, 1px));
+  stroke-width: var(--both);
+}
+.world .edge[data-edge="double"] rect.hollow {
+  stroke-width: calc(var(--both) - 2 * max(1.75px, var(--line, 1px)));
+}
+/* With the gap for its round socket (.agent-point) while that one shows, and without it otherwise. */
+.edge > .parted {
+  display: none;
+}
+:is(
+    .pane:is(:hover, .pointed, :has(> .agent-point:is(:focus-visible, .on, .changed, .plugged, .fits))),
+    .stage.cording .pane.takes,
+    body.phone .pane
+  )
+  > .edge
+  > .whole {
+  display: none;
+}
+:is(
+    .pane:is(:hover, .pointed, :has(> .agent-point:is(:focus-visible, .on, .changed, .plugged, .fits))),
+    .stage.cording .pane.takes,
+    body.phone .pane
+  )
+  > .edge
+  > .parted {
+  display: inline;
+}
+.stage .pane.edged {
+  outline-offset: 12px;
+}
+.pane.edged > .machine-tag {
+  top: -41px;
+}
+.pane:is(.tucked, .viewed, .focused) > .edge,
+body.phone .pane.filled > .edge {
+  display: none;
+}
+:is(.far-card, .far-frame).edged {
+  overflow: visible;
+}
+:is(.far-card, .far-frame, .edge-card) > .edge {
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  padding: 3px;
+}
+.edge-ways {
+  --around: var(--surface);
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+.edge-ways button {
+  height: auto;
+  padding: var(--s-3) 0 var(--s-2);
+}
+.edge-ways button[aria-checked="true"] {
+  --around: var(--go);
+}
+.edge-ways button[aria-checked="true"] .edge {
+  color: inherit;
+}
+.edge-colours {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.edge-colours .dress-colours {
+  flex: 1;
+}
+/* Any colour at all: a ring of them, and once one is chosen, that one in the middle. */
+.edge-own {
+  position: relative;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: conic-gradient(#d8453c, #d6aa42, #4a8236, #1d9f97, #3a70bd, #8a5fd0, #d8453c);
+  cursor: pointer;
+}
+.edge-own.on {
+  background:
+    radial-gradient(var(--c) 55%, transparent 58%),
+    conic-gradient(#d8453c, #d6aa42, #4a8236, #1d9f97, #3a70bd, #8a5fd0, #d8453c);
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.edge-own:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.edge-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.edge-way {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  font-size: var(--t--1);
+}
+.edge-card {
+  position: relative;
+  z-index: 0;
+  width: 2.5rem;
+  height: 2rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: 5px;
+  background: var(--surface);
+}
+/* Folded away: it keeps its size and goes on running, out of sight behind its folder. */
+.pane.tucked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+.pane.tucked.settling {
+  transition:
+    left 240ms var(--settle),
+    top 240ms var(--settle),
+    opacity 200ms ease,
+    visibility 0s linear 240ms;
+}
+.pane.tucked * {
+  visibility: hidden;
+}
+/* A card of a board that goes on in the background (desk.js). It stays in the page, where nobody sees or reaches it. */
+.pane.behind,
+.pane.behind * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+.folder-list .none {
+  color: var(--dim);
+  font-weight: 400;
+}

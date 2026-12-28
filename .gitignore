@@ -1,0 +1,15 @@
+node_modules/
+/code/
+data/
+.env
+.env.staging
+.env.*
+!.env.example
+auth/client-files/Hetu-Client*
+auth/client-files/hetu-client*
+auth/client-files/UPDATE*.json
+auth/client-go/hetu-client
+auth/client-go/hetu-client.exe
+auth/client-room/dist/
+__pycache__/
+auth/client-go/hetu-client

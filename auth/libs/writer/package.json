@@ -1,0 +1,16 @@
+{
+  "name": "hetu-writer",
+  "private": true,
+  "description": "The writing box for notes, built into ../../desk/writer by build.mjs. Only for building: nothing here is installed on the server.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extensions": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "esbuild": "0.28.2"
+  }
+}

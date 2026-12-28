@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="RULES">
+<title>Neotype Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #050507; color: #f4f1e8; }
+  body { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; font: 400 15px/1.4 system-ui, sans-serif; touch-action: manipulation; }
+  #stage { position: absolute; inset: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+  #stage .was { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  /* The words are real text. They show only where the picture can't play */
+  h1 { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; font-size: clamp(32px, 11vw, 160px); line-height: 1; opacity: 0; animation: late 0s 5s forwards; pointer-events: none; } @keyframes late { to { opacity: 1; } } .plays h1 { animation: none; }
+  nav { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+  /* A Page card's label and links lie under the picture, never over it. The buttons may be left out: then each shows only while the keyboard is on it */
+  footer { position: absolute; inset: auto 0 0; box-sizing: border-box; height: 52px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; white-space: nowrap; }
+  footer span { overflow: hidden; text-overflow: ellipsis; opacity: 0.75; } footer div { display: flex; gap: 20px; margin-left: auto; } footer a { padding: 11px 0; color: inherit; text-underline-offset: 3px; } footer a:hover { text-decoration-thickness: 2px; } footer a:focus-visible { outline: 2px solid #f4f1e8; outline-offset: 2px; }
+  body:has(footer) :is(#stage, h1) { bottom: 52px; } footer ~ nav { bottom: 64px; } footer.alone ~ nav button:not(:focus-visible) { position: absolute; right: 0; opacity: 0; pointer-events: none; }
+  button { min-height: 44px; padding: 0 16px; border: 1px solid #f4f1e866; border-radius: 99px; background: #050507b3; color: inherit; font: inherit; cursor: pointer; opacity: 0.55; } button:hover, button:focus-visible { opacity: 1; } button:focus-visible { outline: 2px solid #f4f1e8; outline-offset: 2px; } button[hidden] { display: none; }
+  /* Sound: four bars that lie flat until it plays. In the line under the picture it looks like the links there */
+  #sound:not([hidden]) { display: flex; align-items: center; gap: 9px; } #sound svg { width: 15px; height: 14px; fill: currentColor; } #sound rect { transform-origin: 0 14px; transform: scaleY(0.15); transition: transform 0.3s; } #sound[aria-pressed='true'] rect { transform: scaleY(var(--up)); animation: beat 1.4s ease-in-out infinite alternate; animation-delay: var(--at); } @keyframes beat { 50% { transform: scaleY(0.3); } } @media (prefers-reduced-motion: reduce) { #sound rect { animation: none !important; transition: none; } }
+  footer #sound { order: 1; margin-left: auto; padding: 0; border: 0; border-radius: 0; background: none; opacity: 1; } footer #sound span { opacity: 1; } footer #sound:hover span { text-decoration: underline; text-underline-offset: 3px; } footer:has(#sound:not([hidden])) div { order: 2; margin-left: 0; } footer.alone #sound { position: static; }
+  /* Which music, while it plays. It comes to the left of the music button, so that nothing beside it moves. A list under 16px makes an iPhone zoom in */
+  #channel { appearance: none; min-height: 44px; padding: 0 32px 0 16px; border: 1px solid #f4f1e866; border-radius: 99px; background: #050507b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23f4f1e8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; color: inherit; font: inherit; cursor: pointer; } #channel option { background: #050507; color: #f4f1e8; } #channel:hover { text-decoration: underline; text-underline-offset: 3px; } #channel:focus-visible { outline: 2px solid #f4f1e8; outline-offset: 2px; } #channel[hidden] { display: none; }
+  footer #channel { order: 1; margin-left: auto; padding: 0 16px 0 0; border: 0; border-radius: 0; background-color: transparent; background-position: right 0 center; } footer #channel:not([hidden]) ~ #sound { margin-left: 0; } @media (pointer: coarse) { #channel { font-size: 16px; } }
+</style>
+<main><div id="stage" aria-hidden="true"></div><h1>WORDS</h1></main>
+FOOT<nav aria-label="The picture"><select id="channel" aria-label="Music channel" hidden></select><button type="button" id="sound" aria-pressed="false" hidden><svg viewBox="0 0 15 14" aria-hidden="true"><rect width="3" height="14" style="--up: 0.6; --at: -0.2s"/><rect x="4" width="3" height="14" style="--up: 1; --at: -0.9s"/><rect x="8" width="3" height="14" style="--up: 0.45; --at: -0.5s"/><rect x="12" width="3" height="14" style="--up: 0.8; --at: -1.2s"/></svg><span>music</span></button><button type="button" id="next">Change colors</button><button type="button" id="pause">Pause</button></nav>

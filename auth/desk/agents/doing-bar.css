@@ -1,0 +1,335 @@
+/* What runs on the board, and what agents do there (doing-bar.js): under the icons of who's here, at the right. Its head keeps its place and height, open or folded, and it's over the
+   board and under every menu and window. */
+.doing-bar {
+  position: fixed;
+  z-index: 43;
+  top: calc(var(--bar) + var(--s-2));
+  right: calc(var(--at-right) + var(--s-3)); /* beside the open chat (boards/room.css) */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 19rem;
+  max-width: calc(var(--board-wide) - 2 * var(--s-3));
+  max-height: min(60vh, 28rem);
+  overflow: hidden;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  --slow: calc(
+    2 * var(--fade)
+  ); /* it comes by itself, over a board that may be busy: at the usual pace it would seem to pop */
+  transition:
+    opacity var(--slow),
+    display var(--slow) allow-discrete;
+}
+.doing-bar.folded {
+  width: max-content;
+  max-width: min(19rem, calc(var(--board-wide) - 2 * var(--s-3)));
+}
+.doing-bar[hidden],
+.doing-body[hidden] {
+  display: none;
+}
+body.side .doing-bar {
+  top: calc(3.25rem + var(--s-1));
+}
+/* Under what's to be fixed or let go on, which stands there too. */
+body.side:has(.wrong-pill:not([hidden], .over-card)) .doing-bar {
+  top: calc(var(--s-3) + 2 * (var(--target) + var(--s-2)));
+}
+body.side:has(:is(.held, .yolo-pill).halt-pill:not([hidden])) .doing-bar {
+  top: calc(var(--s-3) + 3 * (var(--target) + var(--s-2)));
+}
+/* Its own Stop is in the place of the button in the bar. */
+body:has(.doing-bar.has-stops:not([hidden])) .halt-pill:not(.held, .yolo-pill) {
+  display: none;
+}
+.doing-bar.glides {
+  transition:
+    opacity var(--slow),
+    display var(--slow) allow-discrete,
+    translate var(--fade) ease-out;
+}
+.doing-bar.carried {
+  box-shadow: var(--lift);
+}
+.doing-bar.carried .doing-head {
+  cursor: grabbing;
+}
+.doing-top {
+  flex: none;
+  position: relative;
+}
+:is(body.guided, body.offline, body.deck-open) .doing-bar,
+.stage:is(.focusing, .all-boards) ~ .doing-bar {
+  display: none;
+}
+.doing-bar button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.doing-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  height: var(--target);
+  padding: 0 var(--s-2) 0 calc(var(--s-2) + 4px);
+  touch-action: none; /* it's dragged by this (shared/floats.js) */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.doing-head:hover {
+  background: color-mix(in oklab, var(--fg) 5%, transparent);
+}
+.doing-head:focus-visible {
+  outline-offset: -2px;
+}
+.doing-faces {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.doing-title {
+  flex: 1;
+  margin-left: 2px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--t--1);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doing-bar.folded .doing-title {
+  font-weight: 400;
+}
+.doing-says {
+  flex: none;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.doing-bar[data-state="ask"]:not(.folded) .doing-says,
+.doing-who small.is-ask {
+  color: var(--calm);
+}
+.doing-sign {
+  flex: none;
+  display: flex;
+  color: var(--dim);
+}
+.doing-sign svg {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate var(--fade);
+}
+.doing-bar:not(.folded) .doing-sign svg {
+  rotate: 180deg;
+}
+.doing-body {
+  position: relative;
+  min-height: 0;
+  padding: var(--s-2) 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: var(--hair) solid var(--rule);
+}
+.doing-agent + .doing-agent {
+  margin-top: var(--s-2);
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.doing-bar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doing-who {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-1);
+  font-size: var(--t--1);
+}
+.doing-who > :is(span, button) {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doing-who small {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: inherit;
+}
+.doing-bar .doing-stop {
+  flex: none;
+  align-self: center;
+  width: 1.5rem;
+  height: 1.25rem;
+  margin: 0 -0.625rem 0 0;
+  padding: 0;
+  color: var(--dim);
+}
+.doing-stop svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.doing-bar .doing-stop:hover {
+  color: var(--fg);
+}
+/* Before the arrow, which keeps its place at the edge. */
+.doing-bar .doing-halt {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--s-2) + 1.375rem);
+  height: 1.75rem;
+  margin: 0;
+  translate: 0 -50%;
+}
+.doing-halt[hidden] {
+  display: none;
+}
+.doing-top:has(.doing-halt:not([hidden])) .doing-says {
+  margin-right: 1.625rem;
+}
+/* A card's own work has the colour of its glow, an agent's is violet. */
+.is-job {
+  --mark: var(--accent);
+}
+.doing-faces > .who-face.job {
+  border-color: var(--rule);
+  background: none;
+  color: var(--dim);
+}
+.doing-by {
+  grid-area: 2 / 2 / auto / -1;
+}
+.doing-stays {
+  margin: var(--s-2) 0 0;
+  padding: var(--s-2) var(--s-3) 0;
+  border-top: var(--hair) solid var(--rule);
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.doing-task {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  column-gap: var(--s-2);
+  padding: 0.1875rem var(--s-3) 0.1875rem calc(var(--s-2) + 2px);
+  font-size: var(--t--1);
+  line-height: 1.25rem;
+}
+/* What a row says stands in one column, with a Stop beside it or not. */
+.is-job .doing-task {
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto 0.875rem;
+}
+.doing-task > i {
+  align-self: start;
+  justify-self: center;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: 0.3125rem;
+  box-sizing: border-box;
+  border: 2px solid var(--mark, var(--agent));
+  border-radius: 50%;
+  transition:
+    background var(--fade),
+    border-color var(--fade);
+}
+.doing-task.is-done > i {
+  background: var(--mark, var(--agent));
+}
+.doing-task.is-ask > i {
+  border-color: var(--calm);
+}
+.doing-task.is-ask > small {
+  color: var(--calm);
+}
+.doing-task.is-todo > i {
+  border-color: color-mix(in oklab, var(--fg) 30%, transparent);
+}
+.doing-task > :is(span, button) {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.doing-task.is-doing > :is(span, button:not(.doing-stop)):not(.doing-heard) {
+  font-weight: 600;
+}
+.doing-task.is-todo {
+  color: var(--dim);
+}
+.doing-bar small {
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.doing-task.bad > small {
+  color: var(--bad);
+}
+.doing-bar button[data-card]:hover {
+  text-decoration: underline;
+}
+.doing-task > ul {
+  grid-column: 2 / -1;
+  color: var(--dim);
+}
+.doing-task > ul > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.doing-heard {
+  position: absolute;
+  clip-path: inset(50%);
+}
+@media (pointer: coarse) {
+  .doing-head {
+    height: 2.75rem;
+  }
+  .doing-task {
+    padding-block: 0.375rem;
+  }
+}
+/* On a phone it's at the bottom, beside the + button, and opens upwards. */
+body.phone .doing-bar {
+  inset: auto auto calc(var(--at-foot) + 1rem + env(safe-area-inset-bottom)) 1rem;
+  max-width: calc(100vw - 6.5rem);
+  max-height: 50svh;
+  flex-direction: column-reverse;
+}
+body.phone .doing-body {
+  border-top: 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+body.phone .doing-sign svg {
+  rotate: 180deg;
+}
+body.phone .doing-bar:not(.folded) .doing-sign svg {
+  rotate: 0deg;
+}
+@media (pointer: coarse) {
+  .doing-bar .doing-stop {
+    width: 2rem;
+    height: 2rem;
+    margin-block: -0.375rem;
+  }
+  .doing-bar .doing-halt {
+    right: calc(var(--s-2) + 1.25rem);
+    height: 2.75rem;
+    margin: 0;
+  }
+  .doing-top:has(.doing-halt:not([hidden])) .doing-says {
+    margin-right: 2rem;
+  }
+}

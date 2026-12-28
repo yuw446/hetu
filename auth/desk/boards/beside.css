@@ -1,0 +1,135 @@
+/* Further out still: all the boards beside each other (beside.js). Lines keep their width, and names their size. */
+.beside {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage.all-boards .beside {
+  opacity: 1;
+  pointer-events: auto;
+}
+.stage.all-boards .far {
+  opacity: 0;
+  visibility: hidden;
+}
+.beside-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.beside-map :is(rect, path) {
+  vector-effect: non-scaling-stroke;
+}
+.beside-group {
+  fill: color-mix(in oklab, var(--fg) 4%, var(--bg));
+  stroke: var(--rule);
+  stroke-dasharray: 6 5;
+}
+.beside-board,
+.beside-name {
+  cursor: pointer;
+}
+.beside-tile {
+  fill: var(--surface);
+  stroke: var(--rule);
+  stroke-width: 1.25px;
+  transition: stroke var(--fade);
+}
+.beside-board:hover .beside-tile {
+  stroke: var(--dim);
+}
+.beside-board.now .beside-tile {
+  stroke: var(--fg);
+  stroke-width: 2.5px;
+}
+.beside-frame {
+  fill: color-mix(in oklab, var(--accent) 8%, transparent);
+  stroke: color-mix(in oklab, var(--accent) 45%, var(--rule));
+  stroke-dasharray: 3 2;
+}
+.beside-cord {
+  fill: none;
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke: color-mix(in oklab, var(--fg) 40%, var(--surface));
+}
+.beside-card {
+  fill: color-mix(in oklab, var(--accent) 22%, var(--surface));
+  stroke: color-mix(in oklab, var(--accent) 65%, var(--surface));
+}
+.beside-names > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.beside-title {
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dim);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.beside-name {
+  display: block;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  text-align: center;
+  --lines: 1.3;
+}
+.beside-name :is(b, span) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.beside-name b {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.beside-name span {
+  font-size: 0.6875rem;
+  color: var(--dim);
+}
+.beside-name em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--fg);
+}
+.stage.all-boards.panning :is(.beside-board, .beside-name) {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beside {
+    transition: none;
+  }
+}
+/* How cards, and the windows and panels over them, come and go. "Animations" in Settings: Dynamic grows and shrinks them, Less Motion only fades them, all at
+   one pace (calm() in desk.js). One set of keyframes for both, or choosing the other would play it on everything there is. What moves for show needs both. */
+body {
+  --comes: 200ms var(--settle);
+  --card-comes: 280ms var(--settle);
+  --goes: 200ms ease-in;
+  --grown-from: scale(0.6);
+  --shrunk-to: translateY(8px) scale(0.8);
+  --blurred: blur(4px);
+}
+body.less-motion {
+  --comes: var(--fade) ease;
+  --card-comes: var(--fade) ease;
+  --goes: var(--fade) ease;
+  --grown-from: none;
+  --shrunk-to: none;
+  --blurred: none;
+}

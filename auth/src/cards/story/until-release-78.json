@@ -1,0 +1,869 @@
+[
+  {
+    "at": "2026-12-22T16:24Z",
+    "cards": {
+      "note": "new: A note lives on the board as a card."
+    }
+  },
+  {
+    "at": "2026-12-22T22:39Z",
+    "cards": {
+      "note": "new: Cords bring text into a note and take its text on."
+    }
+  },
+  {
+    "at": "2026-12-22T22:40Z",
+    "cards": {
+      "camera": "new: A webcam’s live video, for other cards.",
+      "filter": "new: Twelve effects on live video, and filters can follow one another."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "capture": "new: Takes photos of live video and records it."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "mic": "new: Gives how loud it is, as a number.",
+      "screen": "new: Shows a window, a tab or the whole screen as live video.",
+      "media": "new: Plays a picture or a video from your device.",
+      "mouse": "new: Gives where the mouse is, across and up, as numbers.",
+      "slider": "new: Gives a number that you set by hand.",
+      "wave": "new: A number that goes up and down by itself, in four shapes.",
+      "filter": "new: A number can move its slider."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "ai": "new: Claude answers a prompt, and the answer goes on to the next card.",
+      "button": "new: Starts a chain when you press it.",
+      "timer": "new: Starts a chain every so many minutes.",
+      "arrival": "new: Starts a chain when something happens."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "spot": "new: Starts a chain when a chosen object appears in live video."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "button": "new: You choose what happens when it goes off while its last chain still runs.",
+      "timer": "new: You choose what happens when it goes off while its last chain still runs.",
+      "arrival": "new: You choose what happens when it goes off while its last chain still runs.",
+      "spot": "new: You choose what happens when it goes off while its last chain still runs."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "ask": "new: A chain stops here until you say yes or no.",
+      "ai": "new: An answer can be pinned, and a past run done over."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "route": "new: Sends what comes in down one of several ways, by its words or by an AI’s choice."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "chain": "new: A whole chain folded into one card.",
+      "enter": "new: Where a folded chain begins.",
+      "leave": "new: Where a folded chain ends."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "hook": "new: An address outside Hetu that starts a chain."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "ai": "new: It can look at a picture."
+    }
+  },
+  {
+    "at": "2026-12-23T00:48Z",
+    "cards": {
+      "capture": "new: Freezes a picture and gives it to other cards."
+    }
+  },
+  {
+    "at": "2026-12-23T01:43Z",
+    "cards": {
+      "listen": "new: Turns speech into text and starts a chain."
+    }
+  },
+  {
+    "at": "2026-12-23T01:25Z",
+    "cards": {
+      "midi": "new: Passes on what’s played on keyboards, pads and knobs."
+    }
+  },
+  {
+    "at": "2026-12-23T01:39Z",
+    "cards": {
+      "feedback": "new: Lists the feedback people sent."
+    }
+  },
+  {
+    "at": "2026-12-23T01:43Z",
+    "cards": {
+      "ai": "look: The prompt is on a page of its own, behind a tab at the left.",
+      "ask": "look: Icons for its buttons, and a layout that uses the width.",
+      "route": "look: Icons for its buttons, and a layout that uses the width.",
+      "timer": "look: Icons for its buttons, and a layout that uses the width.",
+      "arrival": "look: Icons for its buttons, and a layout that uses the width.",
+      "hook": "look: Icons for its buttons, and a layout that uses the width."
+    }
+  },
+  {
+    "at": "2026-12-23T01:43Z",
+    "cards": {
+      "ai": "new: Its prompt can come from another card."
+    }
+  },
+  {
+    "at": "2026-12-23T01:36Z",
+    "cards": {
+      "folder": "new: Several cards folded into one, with their inputs and outputs."
+    }
+  },
+  {
+    "at": "2026-12-23T01:36Z",
+    "cards": {
+      "camera": "fix: Closing it works again.",
+      "screen": "fix: Closing it works again.",
+      "media": "fix: Closing it works again."
+    }
+  },
+  {
+    "at": "2026-12-23T01:50Z",
+    "cards": {
+      "feedback": "new: An AI can sort new feedback, and asks you first."
+    }
+  },
+  {
+    "at": "2026-12-23T21:30Z",
+    "cards": {
+      "loop": "new: Runs a chain of AI cards again and again, for as many rounds as you allow."
+    }
+  },
+  {
+    "at": "2026-12-23T02:15Z",
+    "cards": {
+      "listen": "new: Says what it’s doing, and what’s wrong when it can’t listen."
+    }
+  },
+  {
+    "at": "2026-12-23T02:18Z",
+    "cards": {
+      "usage": "new: Shows what AI cards use, and can start a chain at a limit you set.",
+      "ai": "new: Shows the tokens it used."
+    }
+  },
+  {
+    "at": "2026-12-23T03:26Z",
+    "cards": {
+      "pd": "new: Plays a Pure Data patch in the browser."
+    }
+  },
+  {
+    "at": "2026-12-23T03:41Z",
+    "cards": {
+      "ai": "change: Now called Semantic, and any AI can answer: Claude, OpenAI, Gemini or a router."
+    }
+  },
+  {
+    "at": "2026-12-23T05:58Z",
+    "cards": {
+      "browser": "new: A real web page on the board."
+    }
+  },
+  {
+    "at": "2026-12-23T04:14Z",
+    "cards": {
+      "repo": "new: Turns a GitHub repo into a board of its parts.",
+      "part": "new: One part of a repo, with what it uses."
+    }
+  },
+  {
+    "at": "2026-12-23T04:25Z",
+    "cards": {
+      "records": "new: Rows with columns, kept on Hetu, safe with two pages open."
+    }
+  },
+  {
+    "at": "2026-12-23T05:58Z",
+    "cards": {
+      "part": "new: Opens its real code, and runs it where it can stand alone."
+    }
+  },
+  {
+    "at": "2026-12-23T05:58Z",
+    "cards": {
+      "ai": "new: The answer shows as it’s written."
+    }
+  },
+  {
+    "at": "2026-12-23T05:58Z",
+    "cards": {
+      "ai": "new: Text from other cards can go into one spot of the prompt."
+    }
+  },
+  {
+    "at": "2026-12-23T05:58Z",
+    "cards": {
+      "ai": "new: Waits for a computer that’s off, or uses any that’s on."
+    }
+  },
+  {
+    "at": "2026-12-23T11:56Z",
+    "cards": {
+      "ai": "new: Its token figure can show the average per run."
+    }
+  },
+  {
+    "at": "2026-12-23T11:56Z",
+    "cards": {
+      "ai": "new: Evolve: a chat that keeps one result and changes it."
+    }
+  },
+  {
+    "at": "2026-12-23T20:47Z",
+    "cards": {
+      "note": "new: You write in the same shape you read."
+    }
+  },
+  {
+    "at": "2026-12-23T11:56Z",
+    "cards": {
+      "ai": "new: Claude Code on your own computer can answer, on your own plan."
+    }
+  },
+  {
+    "at": "2026-12-23T20:47Z",
+    "cards": {
+      "note": "new: Holds pictures, video, sound and other files."
+    }
+  },
+  {
+    "at": "2026-12-23T11:56Z",
+    "cards": {
+      "note": "new: Text that a cord brings in can be saved, as a new version."
+    }
+  },
+  {
+    "at": "2026-12-23T11:56Z",
+    "cards": {
+      "paint": "new: Makes pictures from words, and can start from a picture."
+    }
+  },
+  {
+    "at": "2026-12-23T21:49Z",
+    "cards": {
+      "piano": "new: Keys to play with the mouse, a finger or the keyboard.",
+      "osc": "new: The tone of a synth, in several shapes.",
+      "env": "new: How a note begins, holds and ends.",
+      "tone": "new: Takes high or low sound away.",
+      "scope": "new: Draws sound as a line.",
+      "spectrum": "new: Draws how high and low a sound is.",
+      "volume": "new: Where the sound comes out, and how loud."
+    }
+  },
+  {
+    "at": "2026-12-23T18:36Z",
+    "cards": {
+      "ai": "new: It can use other cards as tools, once you allow it."
+    }
+  },
+  {
+    "at": "2026-12-23T18:36Z",
+    "cards": {
+      "guide": "new: Shows someone new how a board works."
+    }
+  },
+  {
+    "at": "2026-12-23T19:20Z",
+    "cards": {
+      "key": "new: A saved API key, plugged into the cards that may use it."
+    }
+  },
+  {
+    "at": "2026-12-23T19:48Z",
+    "cards": {
+      "send": "new: Sends text to an address outside Hetu."
+    }
+  },
+  {
+    "at": "2026-12-23T19:48Z",
+    "cards": {
+      "ais": "new: Shows what your connected AIs are doing, live."
+    }
+  },
+  {
+    "at": "2026-12-23T20:15Z",
+    "cards": {
+      "ais": "new: Gives its calls to other cards."
+    }
+  },
+  {
+    "at": "2026-12-23T20:35Z",
+    "cards": {
+      "item": "new: One thing from Invento, with its photo and box.",
+      "items": "new: A list of things from Invento, by box or tag."
+    }
+  },
+  {
+    "at": "2026-12-23T21:30Z",
+    "cards": {
+      "browser": "new: Everyone who signs in can add one, and it shows the page itself."
+    }
+  },
+  {
+    "at": "2026-12-23T21:30Z",
+    "cards": {
+      "repo": "new: Notices newer code, and updates its board when you say so."
+    }
+  },
+  {
+    "at": "2026-12-23T21:49Z",
+    "cards": {
+      "file": "new: Shows a file: 3D models, PDFs, code, tables, pictures, video and sound."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "browser": "new: Opens sites that refuse frames in your own computer’s browser."
+    }
+  },
+  {
+    "at": "2026-12-23T21:49Z",
+    "cards": {
+      "file": "new: A file can be shared, replaced, and taken back to an older one."
+    }
+  },
+  {
+    "at": "2026-12-23T22:22Z",
+    "cards": {
+      "note": "new: Newest first.",
+      "records": "new: Newest first."
+    }
+  },
+  {
+    "at": "2026-12-23T22:22Z",
+    "cards": {
+      "ai": "fix: It keeps its answer when its prompt only came by a cord."
+    }
+  },
+  {
+    "at": "2026-12-23T22:22Z",
+    "cards": {
+      "loop": "new: It can wait for you between rounds."
+    }
+  },
+  {
+    "at": "2026-12-23T22:22Z",
+    "cards": {
+      "ai": "look: The last answer dims while a new one is made.",
+      "paint": "look: The last picture dims while a new one is made."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "folder": "fix: The card it shows stays inside its edge."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "pads": "new: Sixteen pads to play sounds with.",
+      "sample": "new: Holds a sound you record or choose, to play from pads or keys."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "file": "new: Opens its file in Blender, Preview or a slicer on your Mac."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "env": "change: You drag its curve, bend its slopes, and start from presets."
+    }
+  },
+  {
+    "at": "2026-12-23T23:15Z",
+    "cards": {
+      "paint": "fix: “Who makes it” is filled at once on a new card."
+    }
+  },
+  {
+    "at": "2026-12-24T02:09Z",
+    "cards": {
+      "lights": "new: A pretend room, lit to match moving art."
+    }
+  },
+  {
+    "at": "2026-12-24T00:10Z",
+    "cards": {
+      "folder": "new: Starts and stops a webcam or mic inside it from its bar."
+    }
+  },
+  {
+    "at": "2026-12-24T00:10Z",
+    "cards": {
+      "folder": "change: Now called a stack."
+    }
+  },
+  {
+    "at": "2026-12-24T00:59Z",
+    "cards": {
+      "folder": "new: You choose what it shows when it’s closed."
+    }
+  },
+  {
+    "at": "2026-12-24T00:59Z",
+    "cards": {
+      "shot": "new: Makes a clip from a prompt and pictures."
+    }
+  },
+  {
+    "at": "2026-12-24T02:09Z",
+    "cards": {
+      "lights": "new: It can change your own Hue lamps."
+    }
+  },
+  {
+    "at": "2026-12-24T01:42Z",
+    "cards": {
+      "shot": "new: Agents can fill it in, and press Make while you let them."
+    }
+  },
+  {
+    "at": "2026-12-24T02:33Z",
+    "cards": {
+      "env": "look: Faint chart lines behind the curve.",
+      "sample": "look: Faint chart lines behind the curve.",
+      "scope": "look: Faint chart lines behind the curve.",
+      "tone": "look: Faint chart lines behind the curve.",
+      "spectrum": "look: Faint chart lines behind the curve.",
+      "osc": "look: Faint chart lines behind the curve."
+    }
+  },
+  {
+    "at": "2026-12-24T03:16Z",
+    "cards": {
+      "source": "new: Watches a GitHub repo and passes on what changed."
+    }
+  },
+  {
+    "at": "2026-12-24T03:16Z",
+    "cards": {
+      "tasks": "new: The to-do app’s tasks, on the board."
+    }
+  },
+  {
+    "at": "2026-12-24T06:35Z",
+    "cards": {
+      "usage": "new: Tells metered tokens from those a subscription includes."
+    }
+  },
+  {
+    "at": "2026-12-24T10:53Z",
+    "cards": {
+      "invites": "new: Shows who invited whom."
+    }
+  },
+  {
+    "at": "2026-12-24T12:29Z",
+    "cards": {
+      "part": "new: Look inside: its files, their functions and steps."
+    }
+  },
+  {
+    "at": "2026-12-24T12:53Z",
+    "cards": {
+      "hook": "new: It can feed custom cards, and agents can’t read what it gets."
+    }
+  },
+  {
+    "at": "2026-12-24T12:53Z",
+    "cards": {
+      "flyer": "new: A page for guests, each with their own address."
+    }
+  },
+  {
+    "at": "2026-12-24T12:53Z",
+    "cards": {
+      "gmail": "new: Writes an email for each guest, as drafts in your Gmail."
+    }
+  },
+  {
+    "at": "2026-12-24T13:23Z",
+    "cards": {
+      "style": "new: How pictures should look: up to 12 pictures and words, plugged into the cards that make them.",
+      "ai": "new: Takes a style from a Style card.",
+      "paint": "new: Takes a style from a Style card."
+    }
+  },
+  {
+    "at": "2026-12-24T14:16Z",
+    "cards": {
+      "wave": "new: A Speed socket, so another card can set its speed."
+    }
+  },
+  {
+    "at": "2026-12-24T16:35Z",
+    "cards": {
+      "paint": "new: Joins up to six pictures in one."
+    }
+  },
+  {
+    "at": "2026-12-24T16:35Z",
+    "cards": {
+      "paint": "new: Draw Things on your Mac can join pictures too."
+    }
+  },
+  {
+    "at": "2026-12-24T16:17Z",
+    "cards": {
+      "ai": "new: Says why an AI refused, in the AI’s own words.",
+      "paint": "new: Says why an AI refused, in the AI’s own words."
+    }
+  },
+  {
+    "at": "2026-12-24T17:15Z",
+    "cards": {
+      "wave": "new: It can be inverted.",
+      "range": "new: Inverts a number, and fits it between a lowest and a highest.",
+      "scope": "new: Draws numbers too, over 5 to 60 seconds."
+    }
+  },
+  {
+    "at": "2026-12-25T15:16Z",
+    "cards": {
+      "entry": "new: One thing Hetu knows, with everything that mentions it.",
+      "note": "new: Names Hetu knows lead to the things they name."
+    }
+  },
+  {
+    "at": "2026-12-24T17:45Z",
+    "cards": {
+      "shot": "new: Pictures can be how a clip starts and ends, and words and pictures come in by cords."
+    }
+  },
+  {
+    "at": "2026-12-24T17:58Z",
+    "cards": {
+      "paint": "change: Draw Things makes a smaller picture when it joins many."
+    }
+  },
+  {
+    "at": "2026-12-24T21:22Z",
+    "cards": {
+      "paint": "new: Says what Draw Things still needs."
+    }
+  },
+  {
+    "at": "2026-12-24T21:22Z",
+    "cards": {
+      "system": "new: A page of Hetu’s Settings as a card."
+    }
+  },
+  {
+    "at": "2026-12-25T18:35Z",
+    "cards": {
+      "terms": "new: The privacy notice and the agreement, in short."
+    }
+  },
+  {
+    "at": "2026-12-24T21:51Z",
+    "cards": {
+      "paint": "new: Shows exactly what was sent for each picture."
+    }
+  },
+  {
+    "at": "2026-12-24T23:25Z",
+    "cards": {
+      "note": "new: Dated headings show as entries, newest first if you like."
+    }
+  },
+  {
+    "at": "2026-12-25T00:25Z",
+    "cards": {
+      "note": "look: Pictures fill the width, open large, and text has a side margin."
+    }
+  },
+  {
+    "at": "2026-12-25T02:31Z",
+    "cards": {
+      "note": "look: A margin over and under the text."
+    }
+  },
+  {
+    "at": "2026-12-25T03:59Z",
+    "cards": {
+      "homelight": "new: Plays a board’s light on a real strip at home."
+    }
+  },
+  {
+    "at": "2026-12-25T11:13Z",
+    "cards": {
+      "homelight": "new: Plays through the Hetu app, with no window open."
+    }
+  },
+  {
+    "at": "2026-12-25T11:13Z",
+    "cards": {
+      "homelight": "new: It can go around a touch card, as a frame."
+    }
+  },
+  {
+    "at": "2026-12-25T15:16Z",
+    "cards": {
+      "repo": "change: Finer maps of big programs, and files up to 1 MB."
+    }
+  },
+  {
+    "at": "2026-12-25T15:16Z",
+    "cards": {
+      "happen": "new: Goes off when something happens on the desk.",
+      "act": "new: Does something on the desk when it’s set off."
+    }
+  },
+  {
+    "at": "2026-12-25T15:16Z",
+    "cards": {
+      "tasks": "change: A ticked task stays a few seconds, so a slip is easy to take back."
+    }
+  },
+  {
+    "at": "2026-12-25T16:10Z",
+    "cards": {
+      "thoughts": "new: Your thought garden as a tree.",
+      "thought": "new: One thought of the garden."
+    }
+  },
+  {
+    "at": "2026-12-25T17:26Z",
+    "cards": {
+      "camera": "new: Folds by itself when the next card shows its picture too, with Stable layout off.",
+      "screen": "new: Folds by itself when the next card shows its picture too, with Stable layout off.",
+      "media": "new: Folds by itself when the next card shows its picture too, with Stable layout off."
+    }
+  },
+  {
+    "at": "2026-12-25T17:26Z",
+    "cards": {
+      "slider": "new: Marks, points that hold it, fine steps, and a value to type."
+    }
+  },
+  {
+    "at": "2026-12-25T17:26Z",
+    "cards": {
+      "camera": "new: Mirror, freeze, zoom, light, colour and shape, and a sign that it’s on."
+    }
+  },
+  {
+    "at": "2026-12-25T23:29Z",
+    "cards": {
+      "scope": "change: It no longer slows the desk while its figure moves.",
+      "range": "change: It no longer slows the desk while its figure moves."
+    }
+  },
+  {
+    "at": "2026-12-26T01:40Z",
+    "cards": {
+      "piano": "new: Agents can add it.",
+      "pads": "new: Agents can add it.",
+      "osc": "new: Agents can add it.",
+      "sample": "new: Agents can add it.",
+      "env": "new: Agents can add it.",
+      "tone": "new: Agents can add it.",
+      "scope": "new: Agents can add it.",
+      "spectrum": "new: Agents can add it.",
+      "volume": "new: Agents can add it.",
+      "range": "new: Agents can add it.",
+      "style": "new: Agents can add it."
+    }
+  },
+  {
+    "at": "2026-12-26T15:09Z",
+    "cards": {
+      "folder": "new: “Tidy up inside…” lays out the cards in it."
+    }
+  },
+  {
+    "at": "2026-12-26T15:54Z",
+    "cards": {
+      "inventory": "new: Boxes and items of your own, kept in Hetu."
+    }
+  },
+  {
+    "at": "2026-12-26T15:09Z",
+    "cards": {
+      "step": "new: A step of how agents work, in words you can change."
+    }
+  },
+  {
+    "at": "2026-12-26T17:09Z",
+    "cards": {
+      "job": "new: Gives Claude Code a goal, with a run each time something sets it off."
+    }
+  },
+  {
+    "at": "2026-12-26T18:36Z",
+    "cards": {
+      "file": "change: “Open in a program” stays in sight, and says why when it can’t be used."
+    }
+  },
+  {
+    "at": "2026-12-26T18:36Z",
+    "cards": {
+      "job": "fix: Says by itself that its run is over."
+    }
+  },
+  {
+    "at": "2026-12-26T21:56Z",
+    "cards": {
+      "job": "look: The goal is behind a tab, and a change is answered on the card."
+    }
+  },
+  {
+    "at": "2026-12-27T00:15Z",
+    "cards": {
+      "file": "new: Renders a .blend on your Mac."
+    }
+  },
+  {
+    "at": "2026-12-27T00:15Z",
+    "cards": {
+      "told": "new: What a board’s agent is told."
+    }
+  },
+  {
+    "at": "2026-12-27T01:52Z",
+    "cards": {
+      "route": "new: Decides by meaning: a question, up to 24 options, and how sure it is."
+    }
+  },
+  {
+    "at": "2026-12-27T01:52Z",
+    "cards": {
+      "folder": "new: A card can lie see-through on top of another."
+    }
+  },
+  {
+    "at": "2026-12-27T02:54Z",
+    "cards": {
+      "route": "new: Shows what it decided, and how sure it was."
+    }
+  },
+  {
+    "at": "2026-12-27T05:20Z",
+    "cards": {
+      "inventory": "new: Brings in your own things from Invento."
+    }
+  },
+  {
+    "at": "2026-12-27T05:20Z",
+    "cards": {
+      "route": "fix: Undo brings back the cords that went with its sockets."
+    }
+  },
+  {
+    "at": "2026-12-27T15:27Z",
+    "cards": {
+      "site": "new: A website as a card, with what visitors do on it as cords."
+    }
+  },
+  {
+    "at": "2026-12-27T15:27Z",
+    "cards": {
+      "slider": "new: A Min and a Max to type, below zero too.",
+      "range": "new: A Min and a Max to type, below zero too."
+    }
+  },
+  {
+    "at": "2026-12-27T15:27Z",
+    "cards": {
+      "note": "fix: Ticks no longer get lost while they’re being saved."
+    }
+  },
+  {
+    "at": "2026-12-27T19:30Z",
+    "cards": {
+      "paint": "new: A PC’s graphics card can make the pictures."
+    }
+  },
+  {
+    "at": "2026-12-27T17:13Z",
+    "cards": {
+      "ai": "look: Answers flow in evenly, not in blocks."
+    }
+  },
+  {
+    "at": "2026-12-27T17:13Z",
+    "cards": {
+      "ai": "fix: What you type in the prompt is no longer lost while it’s being saved.",
+      "paint": "fix: What you type in the prompt is no longer lost while it’s being saved."
+    }
+  },
+  {
+    "at": "2026-12-27T17:13Z",
+    "cards": {
+      "shot": "fix: What you type is no longer lost while it’s being saved."
+    }
+  },
+  {
+    "at": "2026-12-27T17:13Z",
+    "cards": {
+      "site": "fix: The page has its music button without a Click cord."
+    }
+  },
+  {
+    "at": "2026-12-27T19:30Z",
+    "cards": {
+      "flyer": "new: A Hologram look."
+    }
+  },
+  {
+    "at": "2026-12-27T19:30Z",
+    "cards": {
+      "note": "change: Only read in play mode."
+    }
+  },
+  {
+    "at": "2026-12-27T19:30Z",
+    "cards": {
+      "paint": "new: FLUX.3 beside FLUX.2, on a PC."
+    }
+  },
+  {
+    "at": "2026-12-27T19:30Z",
+    "cards": {
+      "mic": "fix: Lets go of an iPad’s microphone when you leave Hetu."
+    }
+  },
+  {
+    "at": "2026-12-27T21:24Z",
+    "cards": {
+      "site": "fix: The mouse is where your finger is."
+    }
+  }
+]

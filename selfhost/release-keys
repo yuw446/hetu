@@ -1,0 +1,3 @@
+# Whose signature an update needs (update.sh). One key on a line, as ssh-keygen's "allowed signers" are:
+# releases namespaces="git" ssh-ed25519 AAAA…
+# Two of them: the one that signs, and a spare for when that one is lost or stolen. While there's none here, update.sh changes nothing.

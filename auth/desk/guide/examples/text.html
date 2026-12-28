@@ -1,0 +1,54 @@
+<!-- {"for":"Working on a text, with one answer","width":480,"height":288,"inlets":[{"name":"text","type":"text","label":"Text"}],"outlets":[{"name":"count","type":"text","label":"Words"}]} -->
+<main class="card-root">
+  <div class="card-look text">
+    <textarea class="card-fill-in" id="text" aria-label="Text to count" placeholder="Type or paste, or plug in some text"></textarea>
+  </div>
+  <p class="card-said bad" id="bad" role="status" hidden></p>
+  <div class="card-bar">
+    <p class="card-figure" role="status"><b id="count">0</b> <span id="unit">words</span> <small id="chars"></small></p>
+    <button class="icon" type="button" data-icon="clear" aria-label="Clear the text" id="clear" disabled></button>
+    <span class="card-info"><button class="icon" type="button" data-icon="info" aria-label="How it counts" aria-expanded="false" aria-describedby="tip"></button>
+      <span class="card-tip" id="tip" role="tooltip">Each Chinese character counts as one word.</span></span>
+  </div>
+</main>
+
+<script>
+  // Counts the words of a text.
+  // In:    text   the text to count
+  // Out:   count  how many words, as text
+  // Saved: text   what was typed, unless it's too long
+  const KEEP_MOST = 15000;   // characters
+  const SAVE_AFTER_MS = 400;   // so it saves once after typing, not at each key
+
+  const $ = (id) => document.getElementById(id);
+  const HAN = /\p{Script=Han}/gu, WORD = /[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu;
+  const many = (n, one) => `${one}${n === 1 ? '' : 's'}`;
+  let touched = false, timer;   // touched: somebody typed before the saved text came
+
+  function draw() {
+    const text = $('text').value, long = [...text].length;
+    const words = (text.match(HAN) || []).length + (text.replace(HAN, ' ').match(WORD) || []).length;
+    $('count').textContent = words.toLocaleString();
+    $('unit').textContent = many(words, 'word');
+    $('chars').textContent = long ? `${long.toLocaleString()} ${many(long, 'character')}` : '';
+    $('clear').disabled = !text;
+    hetu.send('count', String(words));
+  }
+  function keep() {
+    const long = $('text').value.length > KEEP_MOST;
+    $('bad').textContent = 'Counted, but too long to keep. Paste it again next time.';
+    $('bad').hidden = !long;
+    hetu.save({ text: long ? '' : $('text').value });
+  }
+  function changed() {
+    touched = true;
+    draw();
+    clearTimeout(timer);
+    timer = setTimeout(keep, SAVE_AFTER_MS);
+  }
+
+  $('text').addEventListener('input', changed);
+  $('clear').addEventListener('click', () => { $('text').value = ''; changed(); $('text').focus(); });
+  hetu.on('text', (now) => { $('text').value = now; changed(); });
+  hetu.ready.then((kept) => { if (!touched) { $('text').value = kept?.text ?? ''; draw(); } });
+</script>

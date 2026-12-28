@@ -1,0 +1,267 @@
+/* The Settings window. base.css comes before it. */
+body {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 216px minmax(0, 1fr);
+}
+nav {
+  padding: 16px 12px;
+  border-right: 1px solid var(--rule);
+}
+#state {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 0 10px;
+  align-items: center;
+  height: 40px;
+  margin: 0 0 12px;
+  padding: 0 10px;
+}
+#state > :not(i) {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#state small {
+  color: var(--dim);
+  font-size: 12.5px;
+}
+#state i {
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--dot, #8e8c82);
+}
+[data-dot="green"] {
+  --dot: #2f9e57;
+}
+[data-dot="blue"] {
+  --dot: #2d6cc0;
+}
+[data-dot="orange"] {
+  --dot: #e08a1e;
+}
+#groups {
+  display: grid;
+  gap: 2px;
+}
+#groups button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+#groups button:hover {
+  background: var(--tint);
+}
+#groups [aria-selected="true"] {
+  background: var(--tint);
+  font-weight: 600;
+}
+#groups [aria-selected="true"] svg {
+  color: var(--accent);
+}
+main {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 18px 22px 40px 28px;
+  outline: 0;
+}
+section {
+  max-width: 600px;
+}
+section + section {
+  margin-top: 26px;
+}
+h2 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.info {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--dim);
+}
+.info svg {
+  width: 16px;
+  height: 16px;
+}
+.tip {
+  margin: 0 0 8px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.what small {
+  display: block;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+.warn {
+  color: var(--bad) !important;
+}
+.right {
+  max-width: 45%;
+  color: var(--dim);
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lead {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  flex: none;
+  color: var(--dim);
+}
+label.row:hover,
+button.row:hover,
+summary.row:hover {
+  background: linear-gradient(var(--tint), var(--tint)) no-repeat;
+}
+input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 1px;
+  flex: none;
+  border: 2px solid color-mix(in oklab, var(--fg) 45%, var(--surface));
+  border-radius: 27%;
+  background: var(--surface);
+  transition:
+    background var(--fade),
+    border-color var(--fade);
+}
+input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+input[type="checkbox"]::after {
+  content: "";
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--surface);
+  border-width: 0 0 3px 3px;
+  border-radius: 1px;
+  rotate: -45deg;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+input[type="checkbox"]:checked::after {
+  opacity: 1;
+}
+input[type="checkbox"]:disabled {
+  opacity: 0.4;
+}
+input[type="number"] {
+  width: 76px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: right;
+  user-select: text;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
+.unit {
+  width: 44px;
+  color: var(--dim);
+  font-size: 13px;
+}
+select {
+  max-width: 55%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+}
+details > summary {
+  list-style: none;
+}
+details > summary .fold {
+  color: var(--dim);
+  transition: rotate var(--fade);
+}
+details[open] > summary .fold {
+  rotate: 90deg;
+}
+.inside {
+  padding-left: 36px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+}
+.icon:hover {
+  background: var(--tint);
+  color: var(--fg);
+}
+[aria-busy="true"] {
+  opacity: 0.5;
+}
+#said {
+  position: fixed;
+  right: 22px;
+  bottom: 16px;
+  max-width: min(420px, 60vw);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fade);
+}
+#said.on {
+  opacity: 1;
+}

@@ -1,0 +1,155 @@
+/* The rows at the foot of the side bar as one row of icons (bar-few.js). The arrow that turns them stands in the bar's bottom right corner either way. */
+.bar-few,
+.few-turn {
+  display: none;
+}
+body.side .bar {
+  /* Seven would fill the bar at its usual width, and the first and the last have their middles where a row's icons have them. In a thinner bar they're thinner. */
+  --few: min(1.9375rem, (var(--bar-wide) - 2 * var(--few-in) - 1px) / 7);
+  --few-in: calc(var(--s-2) + 0.15625rem);
+}
+body.side .few-turn {
+  position: absolute;
+  right: var(--few-in);
+  bottom: var(--s-2);
+  z-index: 1;
+  display: grid;
+  width: var(--few);
+  height: var(--row);
+}
+.few-turn svg {
+  transition: rotate 200ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.few > .few-turn svg {
+  rotate: 180deg;
+}
+body.side .bar.few > .bar-few {
+  order: 3;
+  flex: none;
+  display: flex;
+  height: var(--row);
+  margin: 2px var(--few-in) var(--s-2);
+}
+.bar-few > .icon {
+  position: relative;
+  flex: none;
+  width: var(--few);
+  height: 100%;
+}
+.bar-few > .icon[hidden] {
+  display: none;
+}
+:is(.bar-few, .few-turn) svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.bar-few > .few-system > svg {
+  color: var(--theme);
+}
+.bar-few > .icon[aria-current="page"] {
+  background: var(--tint);
+}
+.bar-few > .asks::after {
+  content: "";
+  position: absolute;
+  top: 0.375rem;
+  right: 0.25rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #b98a1d;
+}
+/* The rows the icons stand for, and the shield: while it's away the arrow has a dot for it. */
+body.side .bar.few > :is(.foot-row, .spent-total:not(.used-up)),
+body.side .bar.few > .tabs > .tab-add,
+body.side .bar.few > :is(.bar-system, .bar-waits),
+body.side .bar.few > .trusted:not(.safe-on, .unlocked) {
+  display: none;
+}
+.few-turn::after {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  right: 0.3125rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--dim);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.few > .few-turn.trusts::after {
+  opacity: 1;
+}
+/* The button for a narrow bar lies on the icons' row, at its end, before the arrow. It takes no height of its own. */
+body.side:not(.narrow) .bar.few > .bar-narrow {
+  position: absolute;
+  right: calc(var(--few-in) + var(--few));
+  bottom: var(--s-2);
+  z-index: 1;
+  justify-content: center;
+  width: var(--few);
+  height: var(--row);
+  margin: 0 !important;
+  padding: 0;
+}
+body.side:not(.narrow) .bar.few > .bar-narrow > .tab-name {
+  display: none;
+}
+/* A narrow bar: the arrow is a row over the one that widens it, and the rows are only away. The System board stays while it's open or waits for a yes. */
+body.side.narrow .few-turn {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  order: 3;
+  flex: none;
+  width: auto;
+  margin: 2px var(--s-2) 0;
+}
+body.side.narrow .bar > .bar-narrow {
+  order: 4;
+}
+body.side.narrow .bar.few > .bar-few {
+  display: none;
+}
+body.side.narrow .bar.few > :is(.bar-system, .bar-waits):not([hidden]):is([aria-current], :has(.waits)) {
+  display: flex;
+}
+/* What goes fades, and then what comes. */
+.bar:is(.few-out, .few-in)
+  > :is(
+    .bar-few,
+    .foot-row,
+    :is(.bar-system, .bar-waits),
+    .bar-narrow,
+    .spent-total:not(.used-up),
+    .trusted:not(.safe-on, .unlocked)
+  ),
+.bar:is(.few-out, .few-in) > .tabs > .tab-add {
+  animation: side-names 120ms ease-out both;
+}
+.bar.few-in
+  > :is(
+    .bar-few,
+    .foot-row,
+    :is(.bar-system, .bar-waits),
+    .bar-narrow,
+    .spent-total:not(.used-up),
+    .trusted:not(.safe-on, .unlocked)
+  ),
+.bar.few-in > .tabs > .tab-add {
+  animation: came-in 160ms ease-out both;
+}
+:is(.folding, .unfolding) .bar > :is(.bar-few, .few-turn) {
+  overflow: hidden;
+  animation: side-names 120ms ease-out both;
+}
+.unfolding .bar > :is(.bar-few, .few-turn) {
+  animation: came-in 160ms 60ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .few-turn svg,
+  .few-turn::after {
+    transition: none;
+  }
+}

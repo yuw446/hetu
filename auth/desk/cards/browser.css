@@ -1,0 +1,201 @@
+/* ---------- a Browser card (browser.js) ---------- */
+.web-page {
+  cursor: default;
+}
+.web-page > img {
+  object-fit: contain;
+  object-position: top;
+  background: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* What's typed goes here. It lies over the page without being seen or in the way, so a phone doesn't scroll to find it. */
+.web-type {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  pointer-events: none;
+  font-size: 16px;
+}
+.web-page:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.web-page.on {
+  touch-action: none;
+}
+.web-where {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+/* Forward is Back, turned round. */
+.web-ahead > svg {
+  transform: scaleX(-1);
+}
+/* What the page asks (browser-asks.js), at the foot of its picture. */
+.web-ask,
+.web-lets {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-height: 85%;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--t--1);
+}
+.web-ask[hidden],
+.web-lets[hidden] {
+  display: none;
+}
+.web-ask:focus {
+  outline: none;
+}
+.web-asker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: var(--dim);
+}
+.web-asker > small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+}
+.web-asks {
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.web-answers,
+.web-ways {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.web-ways {
+  justify-content: center;
+}
+/* Whether agents may read the page (browser-let.js). */
+.web-lets > label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  overflow-wrap: anywhere;
+}
+.web-lets {
+  gap: var(--s-1);
+}
+.web-lets > small {
+  padding-left: calc(var(--tick) + var(--s-2)); /* under the words, not under the box */
+  color: var(--dim);
+  font-size: inherit;
+}
+.web-page.asks > img {
+  opacity: 0.55;
+}
+@container card (max-width: 340px) {
+  .web-ahead,
+  .web-again {
+    display: none;
+  }
+} /* the address needs the room */
+.card-bar > .web-keys {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .card-bar > .web-keys {
+    display: inline-grid;
+  }
+}
+@container card (max-width: 340px) {
+  .card-bar > .web-keys {
+    display: none;
+  }
+} /* a tap on a field brings the keyboard up by itself */
+.web-where[aria-busy="true"] {
+  animation: card-busy 1s ease-in-out infinite alternate;
+}
+.card-bar.web-bar > .icon:not(:last-child) {
+  order: 0;
+} /* back and reload stand before the address, as in a browser */
+@media (pointer: coarse) {
+  .card-bar.web-bar > .icon:first-child {
+    margin-right: var(--s-2);
+  } /* as far apart as the ones after it, for a finger */
+  .card-bar > .web-keys {
+    margin-right: var(--s-2);
+  }
+  .card-root .card-bar > .web-where {
+    margin-left: 0;
+  }
+}
+.web-where > input {
+  width: 100%;
+  height: 2rem;
+  min-height: 0;
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  font-size: var(--t--1);
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-where[aria-busy="true"] {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+/* page.js: a page in a frame, or in the browser of a computer. */
+.web-card {
+  display: contents;
+}
+/* A page in a frame. Folded away, it stops drawing. */
+.web-says {
+  overflow-wrap: anywhere;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+.web-says > b {
+  color: var(--fg);
+}
+.pane.collapsed .web-page > iframe {
+  display: none;
+}
+body.phone .pane:not(.filled) .web-page {
+  flex: none;
+  height: 22rem;
+}
+
+/* A card an agent tests (tryout.js). It's in the window, since a browser draws nothing for a frame that's outside it, but can't be seen or pressed. */
+.tryout {
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.tryout.white {
+  background: #fff;
+}

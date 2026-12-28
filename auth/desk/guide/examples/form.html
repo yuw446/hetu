@@ -1,0 +1,51 @@
+<!-- {"for":"A few things to fill in, and what comes of them","width":360,"height":288,"inlets":[{"name":"total","type":"text","label":"Bill"}],"outlets":[{"name":"each","type":"text","label":"Each"}]} -->
+<main class="card-root">
+  <div class="card-look text">
+    <div class="card-fields">
+      <label class="card-field"><span>Bill</span><input id="total" inputmode="decimal" placeholder="0.00"></label>
+      <label class="card-field"><span>People</span><input id="people" type="number" min="1" max="99" value="2"></label>
+      <label class="card-field"><span>Tip, %</span><input id="tip" type="number" min="0" max="100" value="20"></label>
+    </div>
+    <div class="card-answer" role="status"><p class="card-big" id="each">0.00</p><p class="card-empty" id="why"></p></div>
+  </div>
+  <div class="card-bar">
+    <button class="icon" type="button" data-icon="clear" aria-label="Clear the bill" id="clear" disabled></button>
+  </div>
+</main>
+
+<script>
+  // Splits a bill between people, with a tip.
+  // In:    total  the bill, as text
+  // Out:   each   what each pays, as text, or nothing while something is wrong
+  // Saved: the three fields
+  const KEPT = ['total', 'people', 'tip'];
+  const SAVE_AFTER_MS = 400;   // so it saves once after typing, not at each key
+
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let touched = false, timer;   // touched: somebody typed before the saved fields came
+
+  function draw() {
+    const total = Number($('total').value.replace(/[^\d.-]/g, ''));   // without a currency sign
+    const people = Math.floor(Number($('people').value));
+    const tip = Number($('tip').value);
+    const wrong = !(total >= 0) ? 'The bill has to be a number.' : !(people >= 1) ? 'Put in at least one person.' : !(tip >= 0) ? 'The tip can’t be below zero.' : '';
+    const all = wrong ? 0 : total * (1 + tip / 100), each = wrong ? 0 : all / people;
+    $('each').textContent = wrong ? '–' : money(each);
+    $('why').textContent = wrong || (total ? `each, of ${money(all)} with the tip` : 'Write what the bill came to.');
+    $('clear').disabled = !$('total').value;
+    hetu.send('each', !wrong && total ? each.toFixed(2) : '');
+  }
+  const keep = () => hetu.save(Object.fromEntries(KEPT.map((k) => [k, $(k).value])));
+  function changed() {
+    touched = true;
+    draw();
+    clearTimeout(timer);
+    timer = setTimeout(keep, SAVE_AFTER_MS);
+  }
+
+  for (const k of KEPT) $(k).addEventListener('input', changed);
+  $('clear').addEventListener('click', () => { $('total').value = ''; changed(); $('total').focus(); });
+  hetu.on('total', (now) => { $('total').value = now.trim(); changed(); });
+  hetu.ready.then((kept) => { if (!touched && kept) for (const k of KEPT) $(k).value = kept[k] ?? $(k).value; draw(); });
+</script>

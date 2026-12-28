@@ -1,0 +1,168 @@
+/* ---------- the double-click menu (ring.js) ---------- */
+/* It covers the window, so the pointer never gets lost in an app's frame on its way. */
+.ring {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  outline: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+.ring[hidden] {
+  display: none;
+  opacity: 0;
+}
+@starting-style {
+  .ring {
+    opacity: 0;
+  }
+}
+.ring-disc {
+  position: absolute;
+  width: 228px;
+  height: 228px;
+  margin: -114px 0 0 -114px;
+  border: var(--hair) solid var(--rule);
+  border-radius: 50%;
+  box-shadow: var(--lift);
+  /* The board shows through the middle; under the names it's solid enough to read over any card. */
+  background: radial-gradient(
+    closest-side,
+    transparent 26%,
+    color-mix(in oklab, var(--surface) 40%, transparent) 38%,
+    color-mix(in oklab, var(--surface) 88%, transparent) 51%,
+    color-mix(in oklab, var(--surface) 97%, transparent) 75%,
+    var(--surface)
+  );
+}
+.ring-disc::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+/* How close the pointer is to making the card it's heading for (--near, 0 to 1): its slice fills outward and its part of the edge
+   gets thicker. Where the filling meets the edge the card is made, and the whole slice lights up. */
+.ring-disc::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  opacity: min(1, var(--near, 0) * 5);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  --full: calc(16% + var(--near, 0) * 84%);
+  --rim: calc(98% - var(--near, 0) * 6%);
+  background: conic-gradient(
+    from calc(var(--turn, 0deg) - var(--slice) / 2),
+    var(--lit, var(--fg)) var(--slice),
+    transparent 0
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent 14%,
+    rgb(0 0 0 / 0.3) 18%,
+    rgb(0 0 0 / 0.3) var(--full),
+    transparent calc(var(--full) + 0.5%),
+    transparent var(--rim),
+    #000 calc(var(--rim) + 1%)
+  );
+}
+.ring-disc.made::after {
+  mask: radial-gradient(closest-side, transparent 14%, rgb(0 0 0 / 0.6) 40%, #000 92%);
+}
+.ring-item {
+  z-index: 1;
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(50% + var(--y));
+  width: 5rem;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  outline: none;
+}
+.ring-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--fg) 8%, var(--surface));
+  color: var(--accent);
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+.ring-item.aimed .ring-icon {
+  background: color-mix(in oklab, var(--accent) 24%, var(--surface));
+  scale: calc(1 + var(--near, 0) * 0.2);
+}
+.ring-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.ring-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6563rem;
+  line-height: 1.25;
+  padding: 0 0.25rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+}
+.ring-item:is(:hover:active, :focus-visible) .ring-icon,
+.ring-disc.made .aimed .ring-icon {
+  background: var(--accent);
+  color: var(--surface);
+}
+.ring-item:focus-visible .ring-icon {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.picked-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+}
+.picked-fold:is(.second, [aria-pressed="false"]) {
+  background: var(--tint);
+  color: var(--fg);
+}
+.picked-fold.second:hover {
+  background: color-mix(in oklab, var(--fg) 14%, var(--surface));
+}
+.picked-fold.second:disabled {
+  opacity: 0.5;
+}
+.picked-hint {
+  margin-left: var(--s-2);
+  color: var(--dim);
+}
+.picked-fold svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}

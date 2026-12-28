@@ -1,0 +1,290 @@
+/* A row at the foot of the bar with buttons of its own at its right end. Where the bar isn't wide, only the row shows. */
+.foot-row {
+  display: contents;
+}
+.foot-acts {
+  display: none;
+}
+body.side .bar .foot-row {
+  order: 3;
+  position: relative;
+  flex: none;
+  display: flex;
+  margin: 0 var(--s-2);
+}
+body.side .bar .foot-row > .bar-docs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+body.side .bar .foot-row:has(> .bar-docs[hidden]) {
+  display: none;
+}
+body.side:not(.narrow) .foot-acts:not([hidden]) {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+}
+.foot-acts > .icon {
+  width: 2.25rem;
+  height: 100%;
+}
+.our-tip p + p {
+  color: var(--dim);
+}
+.confirm-actions .go {
+  border-color: transparent;
+  background: var(--fg);
+  color: var(--surface);
+  font-weight: 600;
+}
+.ours-row {
+  min-height: 4rem;
+} /* room for two lines, so nothing moves when something is said there */
+body.phone .ours-row {
+  flex-wrap: wrap;
+  padding-bottom: var(--s-2);
+}
+body.phone .ours-row > .set-what {
+  min-width: 70%;
+}
+body.phone .ours-row > .set-actions {
+  width: 100%;
+  justify-content: flex-end;
+}
+.ours-mark {
+  flex: none;
+  display: grid;
+}
+.ours-mark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ours-row > .set-actions {
+  gap: var(--s-1);
+}
+.ours-row > .set-actions > .ours-go {
+  min-width: 6.5rem;
+  border: var(--hair) solid var(--rule);
+}
+.bar-runs > svg,
+.tab-runs {
+  color: var(--go);
+}
+.tab-runs {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  padding-left: var(--s-1);
+}
+.tab-runs svg {
+  width: 1rem;
+  height: 1rem;
+}
+body.phone .bar .bar-runs:not([hidden]) {
+  flex: none;
+  display: grid !important;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+}
+body.phone .bar-runs .tab-name {
+  display: none;
+}
+.side .bar > .tab-input {
+  order: 3;
+  flex: none;
+  width: auto;
+  height: var(--row);
+  margin: 0 var(--s-2);
+  padding: 0 var(--s-2) 0 calc(2.25rem - 1px);
+}
+.side .bar > .tabs > .tab:hover,
+.side :is(.bar-narrow, .bar-docs):hover {
+  color: var(--fg);
+  background: var(--tint);
+}
+.side .tab-list > .tab:first-child {
+  margin-top: 0;
+}
+/* What the bar said at its right is said over the board. */
+.side .bar :is(.offline-note, .home-note) {
+  position: fixed;
+  top: var(--s-2);
+  right: calc(var(--at-right) + var(--s-3));
+  max-width: 24rem;
+  height: auto;
+  min-height: var(--target);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  white-space: normal;
+}
+.side .bar .offline-note {
+  z-index: 1;
+}
+/* The + panel opens where it stands, so it steps aside for it. */
+.side:has(.panel:not([hidden])) .home-note {
+  visibility: hidden;
+}
+.side .bar:has(> .wrong-pill:not([hidden])) > :is(.offline-note, .home-note) {
+  right: calc(var(--at-right) + var(--s-3) + 9rem + var(--s-2));
+  max-width: min(24rem, calc(var(--board-wide) - 9rem - 2 * var(--s-3) - 2 * var(--s-2)));
+} /* beside "things to fix", never over it */
+.side :is(.board-set, .zoom) {
+  left: calc(var(--beside) + var(--s-3));
+}
+.side .trail {
+  left: calc(var(--beside) + var(--s-3) + var(--sets) * var(--set-up) + var(--s-2) + var(--goes));
+}
+.side .trail {
+  max-width: calc(var(--board-wide) - 2 * var(--s-3) - var(--sets) * var(--set-up) - var(--s-2) - var(--goes));
+}
+.side .menu {
+  top: 3.25rem;
+  left: var(--s-2);
+}
+.side .spend {
+  top: auto;
+  bottom: var(--s-3);
+  right: auto;
+  left: calc(var(--beside) + var(--s-2));
+}
+/* Only the icons (what stands for a group, and the dots: narrow.css). */
+body.side.narrow .bar .mark {
+  padding-right: 0;
+}
+.side:is(.narrow, .folding) .bar .mark {
+  height: 2.75rem;
+} /* the dots are under the logo */
+.side:is(.narrow, .folding) .mark > svg {
+  translate: 0 -6px;
+}
+.narrow .mark-more {
+  position: absolute;
+  inset: auto 0 0;
+  place-content: center;
+  height: 0.6875rem;
+  margin: 0;
+  background: color-mix(in oklab, var(--fg) 10%, var(--surface));
+}
+.narrow .mark-more svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: -0.25rem 0;
+}
+.narrow
+  :is(
+    .bar-name,
+    .tab-name,
+    .tab-new,
+    .tab-runs,
+    .tab-delete,
+    .tab-count,
+    .tab-caret,
+    .spent-total > span,
+    .tab .waits,
+    .tab-head .waits
+  ) {
+  display: none !important;
+}
+body.side.narrow :is(.tab-list, .bar) :is(.tab, .tab-head, .tab-group .tab) {
+  padding: 0;
+}
+/* No scrollbar here: where they always show (a Mac with a mouse), it takes a third of the row, and the groups and counts are cut off. */
+body.side.narrow .tab-list {
+  scrollbar-width: none;
+}
+.narrow .tab-input {
+  position: fixed;
+  left: var(--s-2);
+  width: 14rem !important;
+  z-index: 1;
+}
+
+/* The bar on its way to narrow (folding) or wide (unfolding), as long as SLIDE in tabs.js. The rows are the wide bar's all the while, and what
+   only that one shows fades. The board has its new size at once when it gets more room, and at the end when it gets less (desk.js, slideSide). */
+body.unfolding :is(.stage, .rim, .empty) {
+  left: 3.25rem;
+}
+.folding .bar {
+  animation: side-in 220ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.unfolding .bar {
+  animation: side-out 220ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes side-in {
+  from {
+    width: var(--bar-wide);
+  }
+  to {
+    width: 3.25rem;
+  }
+}
+@keyframes side-out {
+  from {
+    width: 3.25rem;
+  }
+  to {
+    width: var(--bar-wide);
+  }
+}
+:is(.folding, .unfolding) .bar > :is(.bar-top, .tabs, .bar-narrow, .bar-docs, .spent-total, .trusted),
+:is(.folding, .unfolding) .bar :is(.tab, .tab-head, .tab-picked) {
+  overflow: hidden;
+}
+body:is(.folding, .unfolding) .bar .tab-name {
+  text-overflow: clip;
+}
+:is(.folding, .unfolding)
+  .bar
+  :is(
+    .bar-name,
+    .mark-more,
+    .tab-name,
+    .tab-new,
+    .tab-delete,
+    .tab-count,
+    [aria-expanded="false"] > .tab-caret,
+    .waits,
+    .foot-acts,
+    .tab-go > span,
+    .spent-total > span
+  ) {
+  animation: side-names 120ms ease-out both;
+}
+.unfolding
+  .bar
+  :is(
+    .bar-name,
+    .mark-more,
+    .tab-name,
+    .tab-new,
+    .tab-delete,
+    .tab-count,
+    [aria-expanded="false"] > .tab-caret,
+    .waits,
+    .foot-acts,
+    .tab-go > span,
+    .spent-total > span
+  ) {
+  animation: came-in 160ms 60ms ease-out both;
+}
+@keyframes side-names {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes came-in {
+  from {
+    opacity: 0;
+  }
+}
+:is(.folding, .unfolding) :is(.trail, .board-set, .goes, .zoom, .picked, .tour, .spend) {
+  transition: left 220ms cubic-bezier(0.3, 0, 0.2, 1);
+}

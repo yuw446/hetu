@@ -1,0 +1,9 @@
+# What stays out of the build. Docker takes this file and not a .dockerignore at the top, which is for the live site's image
+# and leaves out the client's downloads. Those have to go along here: client-files.sh gets them.
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/data
+**/*.db
+**/*.db-*

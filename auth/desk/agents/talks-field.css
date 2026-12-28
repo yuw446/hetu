@@ -1,0 +1,347 @@
+/* "version 2" in the line above an answer: as quiet as the words beside it, and with room around it for a finger. */
+.talk-version {
+  position: relative;
+  color: inherit;
+  font: inherit;
+}
+.talk-version::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem -0.25rem;
+}
+.talk-version:is(:hover, :focus-visible) {
+  color: var(--fg);
+}
+@media (hover: none) {
+  .talk-version::after {
+    inset: -0.875rem -0.5rem;
+  }
+}
+/* A card's name in the line: on the words' own baseline, and no higher than they are. */
+.talk-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.3125rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: color-mix(in oklab, var(--of, var(--accent)) 13%, var(--surface));
+  color: var(--fg);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.4;
+  vertical-align: baseline;
+}
+.talk-card:hover {
+  background: color-mix(in oklab, var(--of, var(--accent)) 24%, var(--surface));
+}
+.talk-card svg {
+  flex: none;
+  align-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--of, var(--accent));
+}
+.talk-card > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-card small {
+  margin-left: 0.3125rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.talk-gone {
+  color: var(--dim);
+}
+.talk-ai .notes-view {
+  flex: none;
+  margin-top: 0.125rem;
+  cursor: auto;
+  line-height: 1.55;
+}
+.talk-ai .notes-view > :last-child {
+  margin-bottom: 0;
+}
+.talk-log .talk-asked {
+  margin: 0.25rem 0 var(--s-2);
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+}
+.talk-asked > span {
+  display: block;
+  font-size: 0.75rem;
+}
+.talk-log .talk-changed {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: var(--s-1);
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk-changed svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* Work that came from another card's chat, or went on in one. */
+.talk-log .talk-handed {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: var(--s-2) 0 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.talk-handed + .notes-view {
+  margin-top: var(--s-2);
+}
+.talk-handed > svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-handed > span {
+  flex: none;
+}
+.talk-came > .talk-asked {
+  max-width: 88%;
+  white-space: pre-wrap;
+}
+:is(.talk-log, .xray-log, .xmap-side) > .talk-none {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  margin-block: auto;
+  padding: 0 var(--s-3);
+  color: var(--dim);
+  text-align: center;
+  text-wrap: balance;
+}
+.talk-none > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.talk-none > .tour-word {
+  color: var(--fg);
+}
+/* One field, with Send in it. It grows with what's written. */
+.talk-write {
+  position: relative;
+  inset: auto;
+  flex: none;
+  margin: var(--s-1) var(--s-3) var(--s-3);
+}
+.talk-write > .chat-field {
+  min-height: 2.5rem;
+  max-height: 8rem;
+  margin: 0;
+  padding: 0.5625rem 2.5rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--well);
+  color: var(--fg);
+  font-size: var(--t-0);
+  line-height: 1.25rem;
+}
+.talk-write > .chat-field:focus {
+  outline: var(--hair) solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+.talk-write > .icon {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.375rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  color: var(--dim);
+}
+.talk-write > .icon.ready {
+  background: var(--accent);
+  color: var(--surface);
+}
+.talk-write > .talk-add {
+  right: auto;
+  left: 0.375rem;
+}
+/* The settings icon stands after the +, and the words after it. */
+.talk-write > .talk-set {
+  right: auto;
+  left: 2.125rem;
+}
+.talk-write:has(> .talk-set:not([hidden])) > .chat-field {
+  padding-left: 4.25rem;
+}
+/* A finger gets more room for each, and the field is as much higher. */
+@media (pointer: coarse) {
+  .talk-write > .chat-field {
+    min-height: 2.75rem;
+    font-size: 1rem;
+    padding-block: 0.6875rem;
+    padding-right: 2.875rem;
+  }
+  .talk-write > .icon {
+    right: 0.25rem;
+    bottom: 0.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .talk-write > .talk-add {
+    left: 0.25rem;
+  }
+  .talk-write > .talk-auto {
+    bottom: 0.75rem;
+  }
+  .talk-write > .talk-set {
+    left: 2.625rem;
+  }
+  .talk-write:has(> .talk-add) > .chat-field {
+    padding-left: 2.875rem;
+  }
+  .talk-write:has(> .talk-set:not([hidden])) > .chat-field {
+    padding-left: 5.125rem;
+  }
+}
+:is(.talk-add, .talk-set)[aria-expanded="true"] {
+  background: var(--tint);
+  color: var(--fg);
+}
+/* Pictures and files: in a message above its words, and before they're sent in a row over the field. */
+.talk-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  width: 88%;
+  gap: var(--s-1);
+  margin-bottom: var(--s-1);
+}
+.talk-files > .note-file {
+  --tall: 12rem;
+  max-width: 100%;
+}
+.talk-files > .note-file.image.shaped {
+  width: min(var(--w), var(--tall) * var(--shape));
+}
+.talk-files > .note-file.image.shaped > img {
+  width: 100%;
+}
+.talk-tray {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-height: 8.5rem;
+  margin: var(--s-1) var(--s-3);
+  overflow-y: auto;
+}
+.talk-tray[hidden] {
+  display: none;
+}
+.talk-tray > .note-file.coming {
+  --tall: 3rem;
+  flex: 1 1 100%;
+  margin: 0;
+}
+.talk-has,
+.talk-getting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  max-width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--s-1) 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+}
+.talk-has > span,
+.talk-getting {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-has > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--dim);
+}
+.talk-has > .icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.talk-has.shown {
+  padding: 0;
+  border: 0;
+}
+.talk-has > .talk-mark {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+}
+.talk-has.shown img {
+  width: auto;
+  min-width: 4rem;
+  max-width: 8rem;
+  height: 4.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  object-fit: cover;
+}
+.talk-has.shown > .icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.talk.drop .talk-write {
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+/* One line over the field, only while there's something to say: what was just pressed, or what keeps an answer from coming. The field stays where it is. */
+.talk-foot {
+  flex: none;
+  padding: var(--s-1) var(--s-3);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  animation: came var(--fade);
+}
+.talk-foot:not(:has(> :not(:empty))),
+.talk-foot .said:empty,
+.talk-foot .said:not(:empty) + .talk-hint {
+  display: none;
+}
+.talk-foot .said {
+  margin: 0;
+}
+.talk-foot .said.bad {
+  color: var(--bad);
+}
+.talk-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-2);
+}
+body.phone .talk {
+  height: 60svh;
+  font-size: 1rem;
+}
+body.phone .talk .chat-field {
+  font-size: 1rem;
+} /* under 16px, Safari zooms in on a field */

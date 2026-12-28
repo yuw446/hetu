@@ -1,0 +1,241 @@
+/* A message as it's sent, and the line where its answer will come (talk-out.js). */
+.talk-comes {
+  animation: came var(--fade) both;
+}
+/* What there is to do about what it waits for. */
+.talk-steps > .talk-more {
+  margin: -0.25rem 0 0 1.5rem;
+  color: var(--dim);
+}
+/* Why it wasn't sent, across the chat, with what to do about it under that at the right. */
+.talk-unsent > .talk-wrong > .card-said.bad {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.talk-unsent > .talk-wrong > .card-said.bad > span {
+  flex: 1 0 100%;
+}
+/* What Claude Code does in a card's chat (talk-steps.js): its own words as in an answer, and between them one line for its steps, with their time at the right. */
+.talk-steps {
+  margin-top: var(--s-1);
+  font-size: 0.8125rem;
+}
+.talk-steps svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-steps :is(li > button, li > div:not(.chat-more, .notes-view), .chat-fold) {
+  gap: var(--s-2);
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  padding: 0.125rem 0;
+}
+.talk-steps .chat-time {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.talk-steps .chat-more {
+  margin-left: 1.5rem;
+}
+.talk-steps pre {
+  font-size: 0.75rem;
+}
+.talk-steps .talk-says {
+  padding: 0.125rem 0;
+  font-size: 0.875rem;
+}
+.talk-steps li.talk-says > .notes-view {
+  display: block;
+  padding: 0;
+  color: var(--fg);
+  font-weight: 400;
+}
+/* The line is as high with any words in it: long ones are cut off, and the list under it has them whole. */
+.talk-steps li.talk-roll > button {
+  grid-template-columns: 1rem minmax(0, 1fr) auto 0.875rem;
+  height: 1.75rem;
+  align-items: center;
+  overflow: hidden;
+}
+.talk-steps li.talk-roll > button svg {
+  margin-top: 0;
+}
+.talk-steps li.talk-roll > button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.talk-roll .chat-mark {
+  display: grid;
+}
+.talk-now {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-roll.live > button > :is(.talk-now, .chat-mark) {
+  animation: talk-roll 0.18s ease-out;
+}
+.talk-roll.live > button > .chat-mark {
+  animation:
+    talk-roll 0.18s ease-out,
+    card-busy 1s ease-in-out infinite alternate;
+}
+@keyframes talk-roll {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+.less-motion .talk-roll.live > button > :is(.talk-now, .chat-mark) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-roll.live > button > :is(.talk-now, .chat-mark) {
+    animation: none;
+  }
+}
+/* In an opened line only the step that's under way looks like it. */
+.talk-steps li.talk-roll > ul,
+.talk-steps li.talk-roll > ul > li:not(.live) > * {
+  color: var(--dim);
+  font-weight: 400;
+}
+.talk-steps li.talk-roll > ul > li.no > :not(pre, .chat-why) {
+  color: var(--bad);
+}
+.talk-steps li.talk-roll > ul > li:not(.live) .chat-mark {
+  color: inherit;
+  animation: none;
+}
+.talk-steps li.talk-roll > ul > li:not(.live) svg {
+  stroke-width: 2;
+}
+.talk-roll > ul {
+  margin: 0 0 var(--s-1) 0.4375rem;
+  padding-left: var(--s-3);
+  border-left: var(--hair) solid var(--rule);
+}
+.talk-steps + .notes-view {
+  margin-top: var(--s-2);
+}
+.talk-you > .talk-ai {
+  align-self: stretch;
+}
+/* Links in the field: the plain words stay in it, and here is what each one leads to. */
+.talk-links {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  max-height: 5rem;
+  margin: var(--s-1) var(--s-3) 0;
+  overflow-y: auto;
+}
+.talk-links[hidden] {
+  display: none;
+}
+/* The list lies where they are. */
+.talk-links:has(+ .talk-write > .talk-pick:not([hidden])) {
+  visibility: hidden;
+}
+/* What the message names and Claude Code can't read, over the field. */
+.talk-shut {
+  flex: none;
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-1) var(--s-3) 0;
+  color: var(--dim);
+}
+.talk-shut[hidden] {
+  display: none;
+}
+.talk-shut > p {
+  margin: 0;
+}
+.talk-you > .talk-words a {
+  color: inherit;
+}
+.talk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding-left: 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--tint);
+  font-size: 0.75rem;
+}
+.talk-link > svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--dim);
+}
+.talk-link > :is(span, small) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-link > span {
+  flex: 0 1 auto;
+}
+.talk-link > small {
+  flex: 0 4 auto;
+  color: var(--dim);
+  font-size: inherit;
+}
+.talk-link > .icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* The list of cards and boards, and the field for an address, over the field and as wide as it. */
+.talk-pick.card-root {
+  inset: auto 0 calc(100% + var(--s-1));
+  z-index: 3;
+  display: block;
+  container: none;
+  max-height: 14rem;
+  overflow: auto;
+  padding: var(--s-1);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--t--1);
+}
+.talk-pick[hidden] {
+  display: none;
+}
+.talk-pick .card-pick {
+  margin: 0;
+}
+.talk-pick .card-pick button {
+  font-weight: 400;
+}
+/* The card's name comes first when there isn't room for both: a board's can be long. */
+.talk-pick .card-pick button > :is(span, small) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-pick .card-pick button > small {
+  flex: 0 1 auto;
+  max-width: 45%;
+}
+.talk-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.talk-ask > input {
+  flex: 1;
+  min-width: 0;
+}
+body.phone .talk-ask > input {
+  font-size: 1rem;
+}
+.talk-steps li.no > .chat-why {
+  margin-left: 1.5rem; /* in line with the words above it */
+}

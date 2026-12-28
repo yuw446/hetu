@@ -1,0 +1,429 @@
+/* ---------- live video (video.js): the webcam and filter cards ---------- */
+.video-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+.video-screen video,
+.video-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* It lies over the picture, so it can fade away too (guide/card.css). */
+.video-note {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+.video-note[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* A webcam: a red dot says it's on, and what's zoomed in or cut can be dragged. */
+.video-live {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+}
+.video-live::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.video-live.lit {
+  color: var(--bad);
+  font-weight: 600;
+}
+.video-live.lit::before {
+  background: var(--bad);
+}
+.camera-card .card-bar > select {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.video-screen > canvas.moves {
+  cursor: grab;
+  touch-action: none;
+}
+.video-screen > canvas.moving {
+  cursor: grabbing;
+}
+.video-framing > .icon:first-of-type {
+  margin-left: auto;
+}
+.camera-card > .video-screen {
+  min-height: 5.5rem;
+}
+/* Two and two, so the picture they change stays in sight. A narrow card leaves out the figures. */
+.video-framing > .card-rows {
+  grid-template-columns: repeat(2, auto minmax(2rem, 1fr) auto);
+  column-gap: var(--s-2);
+}
+.video-framing > .card-rows > .card-row {
+  grid-column: span 3;
+}
+.video-framing > .card-rows > .card-row > span:first-child {
+  min-width: 0;
+}
+.video-framing > .card-rows > .card-row:nth-child(even) > span:first-child {
+  margin-left: var(--s-2);
+}
+@container card (max-width: 459px) {
+  .video-framing > .card-rows {
+    grid-template-columns: repeat(2, auto minmax(2rem, 1fr));
+  }
+  .video-framing > .card-rows > .card-row {
+    grid-column: span 2;
+  }
+  .video-framing > .card-rows output {
+    display: none;
+  }
+}
+@container card (max-width: 300px) {
+  .video-framing > .card-rows {
+    grid-template-columns: auto minmax(2rem, 1fr);
+  }
+  .video-framing > .card-rows > .card-row:nth-child(even) > span:first-child {
+    margin-left: 0;
+  }
+  .camera-card .card-bar > select {
+    display: none;
+  }
+}
+@container card (max-width: 260px) {
+  .lights-card .card-bar > label > span {
+    display: none;
+  }
+} /* the slider keeps its length beside “Pretend room” */
+/* A Real light card's address takes the width. */
+.home-light-at {
+  flex: 1;
+}
+.home-light-at input {
+  flex: 1;
+}
+/* A Website card (cards/website.js): what stands under the picture on the page, in the page's own colours, and never over it. */
+.site-card .video-screen canvas {
+  cursor: pointer;
+  touch-action: none;
+}
+.site-card .video-screen canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.site-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-1) var(--s-3);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--t--1);
+  background: #050507;
+  color: #f4f1e8;
+}
+.site-foot[hidden] {
+  display: none;
+}
+.site-foot > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site-foot > div > span + span {
+  margin-left: var(--s-3);
+}
+/* Words, since a press here shares something: as small as the address beside them. */
+.site-card .card-bar > button {
+  flex: none;
+  font-size: var(--t--1);
+}
+/* How often it was opened (cards/visits.js): beside the address, quieter than the button that puts it online. */
+.site-card .card-bar > .site-seen {
+  order: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.site-card .card-bar > .site-seen[hidden] {
+  display: none;
+}
+.site-card .card-bar > .site-seen:is(:hover, [aria-expanded="true"]) {
+  color: var(--fg);
+}
+.site-visits:not([hidden]) {
+  display: block;
+}
+.site-visits > .card-figure {
+  flex-wrap: wrap;
+}
+.site-visits > .card-figure > b {
+  color: var(--fg);
+}
+.site-visits > .card-chart {
+  height: 3.5rem;
+  margin: var(--s-2) 0 var(--s-1);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.site-visits > p:not(.card-figure) {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+.site-visits > .site-more[hidden] {
+  display: none;
+}
+@container card (max-width: 300px) {
+  .site-word {
+    display: none;
+  }
+}
+.site-card .card-said a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+/* The real page in the card (cards/site-page.js), in place of the board's picture and what stands under it. */
+.site-real {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #050507;
+}
+.site-real[hidden],
+.shows-page > :is(.video-screen, .site-foot) {
+  display: none;
+}
+.site-real > .card-off {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+}
+.site-real > iframe {
+  position: absolute;
+  background: #050507;
+  transform-origin: 0 0;
+}
+body.phone .pane:not(.filled) .site-real {
+  flex: none;
+  aspect-ratio: var(--shape);
+  max-height: 70svh;
+}
+.site-ways {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.site-ways[hidden] {
+  display: none;
+}
+.site-ways > .due {
+  color: var(--accent);
+}
+.site-card .site-ways > button:not(.icon) {
+  min-height: var(--button);
+  padding: 0 var(--s-2);
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.site-card .site-ways > button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+/* A narrow card has room for one: the view it isn't showing. Going there and back loads the page again. */
+@container card (max-width: 340px) {
+  .site-card .site-ways > :is(.icon:not(.due), [aria-pressed="true"]) {
+    display: none;
+  }
+  .site-card .card-said:not(:has(a)) {
+    display: none;
+  }
+}
+@container card (max-width: 260px) {
+  .site-card .card-said,
+  .site-shapes > .icon:not([data-shape]),
+  .site-ways:has(> .due) > button:not(.icon) {
+    display: none !important;
+  }
+  .site-card .site-ways > button:not(.icon) {
+    padding: 0 var(--s-1);
+  }
+}
+/* What visitors wrote (cards/letters.js): an envelope beside the button that puts it online, quieter than that one. */
+.site-card .card-bar > .site-post {
+  order: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.site-card .card-bar > .site-post[hidden] {
+  display: none;
+}
+.site-card .card-bar > .site-post:is(:hover, [aria-expanded="true"], :has(> span + span:not(:empty))) {
+  color: var(--fg);
+}
+/* When links ask first: beside the envelope, not after the button that puts it online. */
+.site-card .card-bar > .site-links {
+  order: 0;
+}
+.site-post > span + span:empty {
+  display: none;
+}
+.site-mark {
+  display: inline-flex;
+}
+.site-letters:not([hidden]) {
+  display: flex;
+  flex-flow: column;
+  align-items: stretch;
+  max-height: 72%;
+  overflow: hidden;
+}
+.site-letters > p,
+.site-letters li p {
+  margin: 0;
+}
+.site-letters > .card-list {
+  margin: 0;
+}
+.site-letters > .card-list[hidden],
+.site-letters > p[hidden],
+.site-letters-set > [hidden] {
+  display: none;
+}
+.site-letters li {
+  align-items: flex-start;
+  padding-block: var(--s-2);
+}
+.site-letters li:first-child {
+  padding-top: 0;
+}
+.site-letters li > div {
+  flex: 1;
+  min-width: 0;
+}
+.site-letters li p {
+  font-size: var(--t-0);
+  line-height: 1.45;
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The words end, and who and when stand a little under them. */
+.site-letters li small {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.site-letters li b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.site-letters li a {
+  color: inherit;
+}
+.site-letters .armed {
+  color: var(--bad);
+}
+.site-letters-set {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.site-letters-set > label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 1.75rem;
+}
+.site-letters-set > button {
+  margin-left: auto;
+}
+/* Two rows, unless it's wide: what the card shows and what it knows, then the address and its button. */
+@container card (max-width: 720px) {
+  .site-card .card-bar {
+    flex-wrap: wrap;
+  }
+  .site-shapes {
+    order: -4;
+  }
+  .site-card .card-bar > .site-ways {
+    flex: 1 0 auto;
+    order: -3;
+  }
+  .site-shapes:has(+ .site-ways[hidden]) {
+    flex: 1 0 auto;
+  }
+  .site-card .card-bar > :is(.site-seen, .site-post, .site-links) {
+    order: -1;
+  }
+  .site-card .card-bar > .card-said {
+    flex: 1 1 calc(100% - 7rem);
+  }
+}
+/* On a narrow one the visits and the envelope go to the second row, and the address gets what's left. */
+@container card (max-width: 340px) {
+  .site-card .card-bar > .site-links {
+    order: -2;
+  }
+  .site-card .card-bar > .card-said {
+    flex: 1 1 0;
+  }
+}
+/* The shapes a page is shown in, at the start of its bar. */
+.site-shapes {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.site-shapes > .icon[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.site-ratio {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+/* Where it's online has no room beside a ratio. */
+.site-ratio ~ .card-said {
+  visibility: hidden;
+}
+.site-ratio > input {
+  width: 3.25rem;
+  text-align: center;
+}
+.shape-sign {
+  display: grid;
+  flex: none;
+  color: var(--accent);
+}
+.shape-sign > svg {
+  width: 14px;
+  height: 14px;
+}

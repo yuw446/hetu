@@ -1,0 +1,441 @@
+/* Boards and groups carried to another place (carry.js). What's in hand goes with the pointer; a gap as big opens where it will be, and the rest makes way. */
+.tab-dragging,
+.tab-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tabs :is(.tab, .tab-head) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tab-dragging .tab-list :is(.tab, .tab-head):hover {
+  background: none;
+}
+.tab-dragging .tab-set .tab-head:hover,
+.tab-dragging .tab-drop:hover {
+  background: color-mix(in oklab, var(--set) 13%, transparent);
+}
+/* Only among the tabs (an opened group's list stands outside the bar): a card and a prompt's block in hand are "lifted" too, and stay in sight. */
+:is(.tabs, .tab-spill) .lifted {
+  display: none !important;
+}
+:is(.tabs, .tab-spill) .landing {
+  visibility: hidden;
+}
+.tab-gap {
+  flex: none;
+  height: 0;
+  margin-bottom: -2px;
+  border-radius: var(--radius);
+  transition:
+    height 180ms cubic-bezier(0.2, 0, 0, 1),
+    margin 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tab-gap.open {
+  height: var(--room);
+  margin-bottom: 0;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+body:not(.side, .phone) .tabs .tab-gap {
+  height: var(--target);
+  width: 0;
+  margin: 0 calc(-1 * var(--s-1)) 0 0;
+  transition-property: width, margin;
+}
+body:not(.side, .phone) .tabs .tab-gap.open {
+  width: var(--room);
+  margin: 0;
+}
+.tab-gap.once {
+  transition: none !important;
+}
+/* Over a folded group, or New group, that's where it goes: the gap only keeps the place it came from. */
+.tabs:has(.onto) .tab-gap.open {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+:is(.tab-set, .tab-spill).taking {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--set, var(--accent)) 60%, transparent);
+}
+/* A folded group, or New group, that would take it. It fills up while they stay, and then it opens. */
+.tabs .onto {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tabs .onto:is(.tab-head, .tab-drop) {
+  background:
+    linear-gradient(color-mix(in oklab, var(--set) 34%, transparent) 0 0) no-repeat 0 0 / 0 100%,
+    color-mix(in oklab, var(--set) 16%, transparent) !important;
+  animation: tab-fills 550ms linear forwards;
+}
+@keyframes tab-fills {
+  to {
+    background-size: 100% 100%;
+  }
+}
+.tab-float {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  will-change: transform;
+}
+.tab-float-in {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    var(--lift);
+  transition:
+    scale 160ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 160ms ease-out,
+    translate 160ms cubic-bezier(0.2, 0, 0, 1);
+  animation: tab-up 160ms cubic-bezier(0.2, 0, 0, 1);
+  scale: 1.03;
+}
+@keyframes tab-up {
+  from {
+    scale: 1;
+    box-shadow:
+      0 0 0 1px transparent,
+      0 0 0 transparent;
+  }
+}
+.tab-float.away .tab-float-in {
+  opacity: 0.55;
+  scale: 0.96;
+}
+/* Over a folded group it steps aside, so that the group's name shows. */
+.tab-float.over .tab-float-in {
+  translate: 1.25rem 78%;
+  scale: 0.92;
+}
+body:not(.side, .phone) .tab-float.over .tab-float-in {
+  translate: 0 88%;
+}
+.tab-float.lands .tab-float-in {
+  translate: 0;
+  scale: 1;
+}
+body .tab-float .tab-list {
+  position: static;
+  display: flex;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+body .tab-float .tab-list > * {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.tab-float .tab {
+  color: var(--fg);
+}
+.tab-float .tab-head {
+  width: 100%;
+  border-radius: var(--radius);
+}
+.tab-float .tab-drop .tab-mark {
+  display: inline-grid;
+  margin: 0;
+}
+.tab-float.many .tab-float-in::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px -4px -5px 4px;
+  border-radius: inherit;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    var(--lift);
+}
+.tab-float-more {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.tab-float-name {
+  display: none;
+}
+/* Only icons there, so what's in hand says its name beside it. */
+.narrow .tab-float-name {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--s-3));
+  translate: 0 -50%;
+  max-width: 14rem;
+  padding: var(--s-1) var(--s-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--t--1);
+}
+/* A group's boards under the top bar, while something is held over it. */
+.tab-list.tab-spill {
+  position: fixed;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 13rem;
+  max-width: 20rem;
+  max-height: calc(100vh - 5rem);
+  padding: var(--s-1);
+  overflow: hidden auto;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    var(--lift);
+  animation: tab-spills 160ms ease-out;
+}
+/* It only fades in: its rows are measured as it opens. */
+@keyframes tab-spills {
+  from {
+    opacity: 0;
+  }
+}
+.tab-spill .tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--target);
+  text-align: left;
+}
+.tab-spill .tab-group .tab {
+  flex: 1;
+}
+body .tab-spill .tab-gap {
+  width: auto;
+  height: 0;
+}
+body .tab-spill .tab-gap.open {
+  height: var(--room);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-gap,
+  .tab-float-in {
+    transition: none;
+    animation: none;
+  }
+  .tabs .onto {
+    animation-duration: 1ms;
+  }
+}
+
+body.phone {
+  --row: 2.75rem;
+}
+/* The open board's button has all the room that's left, and at least enough for a few letters of its name. The gear beside it keeps its place whatever
+   the name. What's quiet (the tokens, the agents they trust) is in the Hetu menu, and icons of who's here that don't fit go to a second line, out of sight. */
+.phone .tabs {
+  flex: 1 1 7.5rem;
+  min-width: 3.5rem;
+  max-width: 20rem;
+  overflow: visible;
+}
+.phone .tab-now {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 2.75rem;
+  min-width: 0;
+  padding: 0 var(--s-2);
+  text-align: left;
+}
+.phone .tab-now .tab-mark {
+  flex: none;
+  display: grid;
+  margin: 0;
+}
+.phone .tab-now .tab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone .tab-now .tab-caret {
+  flex: none;
+}
+.phone .tab-now .tab-new {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--accent);
+} /* a dot, so the name keeps its room */
+.phone .tab-now .tab-new svg {
+  display: none;
+}
+body.phone .bar :is(.trusted:not(.safe-on, .unlocked), .spent-total:not(.used-up)) {
+  display: none;
+}
+body.phone .who {
+  flex: 0 1000 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-width: 0;
+  height: 2.75rem;
+  margin-right: -4px;
+  padding-right: 4px;
+  overflow: hidden;
+}
+body.phone .who::before {
+  content: "";
+  width: 0;
+  height: 2.75rem;
+  margin-right: -0.375rem;
+} /* holds the first line when not even one icon fits */
+body.phone .who > .who-face {
+  margin-block: 0.375rem;
+}
+@media (max-width: 359px) {
+  .phone .bar {
+    gap: var(--s-1);
+  }
+}
+.phone .bar .tab-list {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: var(--s-3);
+  right: var(--s-3);
+  max-height: calc(100dvh - var(--bar) - 2 * var(--s-3) - env(safe-area-inset-bottom));
+  padding: var(--s-1);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+.phone .bar .tab-list :is(.tab-add:not(.tab-new-set), .tab-foot) {
+  margin-top: var(--s-2);
+}
+
+.menu {
+  position: fixed;
+  top: calc(var(--bar) + var(--s-2));
+  left: var(--s-3);
+  width: min(20rem, calc(100vw - 2 * var(--s-3)));
+  padding: var(--s-1);
+  font-size: var(--t--1); /* as in the right-click menus */
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  z-index: 60;
+  max-height: calc(100dvh - var(--bar) - 2 * var(--s-2)); /* a phone on its side is lower than the menu */
+  overflow-y: auto;
+  display: grid;
+}
+.menu p {
+  margin: var(--s-1) var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.menu .menu-name {
+  font-size: var(--t-0);
+  font-weight: 600;
+  color: var(--fg);
+}
+.menu-name span {
+  font-weight: 400;
+  color: var(--dim);
+}
+.menu > hr {
+  width: calc(100% - 2 * var(--s-2));
+  margin: var(--s-1) var(--s-2);
+  border: 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.menu :is(button, a) > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--dim);
+}
+.menu button:disabled {
+  opacity: 0.5;
+}
+.menu button,
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  text-align: left;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--fg);
+  text-decoration: none;
+  min-height: var(--button);
+}
+/* A finger needs taller rows than a mouse. */
+@media (pointer: coarse) {
+  .menu button,
+  .menu a {
+    min-height: 2.5rem;
+  }
+}
+.menu button:hover,
+.menu a:hover {
+  background: color-mix(in oklab, var(--fg) 7%, transparent);
+}
+.menu form {
+  margin: 0;
+}
+.switch-track {
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--rule);
+  position: relative;
+  transition: background 150ms ease;
+}
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  border-radius: 50%;
+  background: var(--fg);
+  transition: transform 150ms ease;
+}
+.switch[aria-checked="true"] .switch-track {
+  background: var(--accent, #6f9a4e);
+}
+.switch[aria-checked="true"] .switch-knob {
+  transform: translateX(1rem);
+  background: var(--surface);
+}

@@ -1,0 +1,168 @@
+/* ---------- what stands before the boards: the ones that run in the background, and the pinned ones (shelf.js) ---------- */
+/* Along the top: a pin and the pinned boards' names, before the others. */
+.tab-shelf,
+.shelf-set,
+.shelf-rows {
+  display: contents;
+}
+.shelf-head {
+  display: none;
+}
+.shelf-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+.shelf-row.now {
+  background: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+.shelf-row.now > .tab {
+  color: var(--fg);
+  font-weight: 600;
+}
+body:not(.side, .phone) .shelf-pins > .shelf-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+}
+body:not(.side, .phone) .shelf-head > svg {
+  margin: 0 var(--s-1) 0 var(--s-2);
+}
+body:not(.side, .phone) .shelf-row {
+  position: relative;
+}
+body:not(.side, .phone) .shelf-row:last-child {
+  margin-right: var(--s-2);
+}
+body:not(.side, .phone) .shelf-row .tab-name {
+  display: block;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:not(.side, .phone) :is(.shelf-head .tab-name, .shelf-row .tab-mark) {
+  display: none;
+}
+/* Down the side, and on a phone in the list: a name for each section over its rows, which are like all others. */
+:is(body.side, body.phone) .tab-shelf {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+body.side .tab-shelf {
+  max-height: 45vh;
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  border-bottom: var(--hair) solid var(--rule);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+body.phone .tab-shelf {
+  margin-bottom: var(--s-1);
+  padding-bottom: var(--s-2);
+  border-bottom: var(--hair) solid var(--rule);
+}
+:is(body.side, body.phone) :is(.shelf-set, .shelf-rows) {
+  display: flex;
+  flex-direction: column;
+}
+:is(body.side, body.phone) .shelf-rows {
+  gap: 2px;
+}
+:is(body.side, body.phone) .shelf-head {
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.shelf-head > svg {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.625rem;
+}
+.shelf-runs > .shelf-head > svg {
+  color: var(--go);
+}
+:is(body.side, body.phone) .shelf-row {
+  height: var(--row);
+}
+:is(body.side, body.phone) .shelf-row > .tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--s-2) 0 0;
+  font-size: var(--t-0);
+  text-align: left;
+}
+:is(body.side, body.phone) .shelf-row .tab-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  margin: 0;
+}
+:is(body.side, body.phone) .tab-shelf .tab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(body.side, body.phone) .shelf-row:not(.now):hover {
+  background: var(--tint);
+}
+.shelf-row:hover > .tab {
+  color: var(--fg);
+}
+/* As wide as the row is high, so a finger finds it. */
+.shelf-stop.icon {
+  flex: none;
+  width: var(--row);
+  height: var(--row);
+}
+.shelf-stop svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* Only the icons: a section's sign stands in its name's place, so nothing moves up or down. */
+.narrow .shelf-stop {
+  display: none;
+}
+body.side.narrow .tab-shelf {
+  scrollbar-width: none;
+}
+.narrow .shelf-row {
+  position: relative;
+}
+/* One in hand. */
+.shelf-dragging .shelf-row {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.shelf-dragging .shelf-row.held {
+  z-index: 1;
+  transition: none;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.shelf-dragging,
+.shelf-dragging * {
+  cursor: grabbing;
+}
+.shelf-pins .shelf-row {
+  position: relative;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* What runs is listed above, so down the side its button at the foot isn't needed (behind.js). */
+body.side .bar .bar-runs {
+  display: none !important;
+}

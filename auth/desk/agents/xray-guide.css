@@ -1,0 +1,319 @@
+/* X-ray as the board's guide. It comes after desk.css, which has the rest of X-ray. */
+/* A tour's stop. It has one height whatever a card says, so Back and Next stay under the finger. */
+.xray-tour {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.xray-says {
+  height: 8.25rem;
+  overflow-y: auto;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.xray-says > * {
+  margin: 0 0 var(--s-1);
+  font-size: inherit;
+}
+.xray-says > .xray-flow {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.xray-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.xray-steps > :is(.tour-word, .tour-main) {
+  min-width: 4.5rem;
+}
+.xray-steps > .tour-word:disabled {
+  opacity: 0.5;
+}
+.xray-steps > .xray-open {
+  white-space: nowrap;
+}
+.xray-stop {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.phone .xray-says {
+  height: 5rem;
+}
+/* Under the board: the words beside the buttons, or over them where it's narrow. */
+.xray-tour.below {
+  position: fixed;
+  z-index: 46;
+  left: var(--beside);
+  right: var(--at-right);
+  bottom: 0;
+  box-sizing: border-box;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  border-bottom: 0;
+  background: var(--surface);
+  animation: came var(--fade);
+}
+.xray-tour.below > .xray-says {
+  flex: 1 1 22rem;
+  min-width: 0;
+  height: 5.5rem;
+}
+/* First, so that Back and Next stay under the finger when the number gets longer. */
+.xray-tour.below .xray-stop {
+  order: -1;
+}
+.xray-tour.below > .xray-steps {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+body.phone .xray-tour.below {
+  left: 0;
+  right: 0;
+  bottom: var(--xray-high);
+}
+/* A phone has little room: the empty talk says nothing there, and an answer gets the room of the words until the next stop. */
+body.phone .xray-tour ~ .xray-log > .talk-none {
+  display: none;
+}
+body.phone .xray:has(.chat-answer.lit, .xray-wait) .xray-says {
+  height: 1.4rem;
+  overflow: hidden;
+}
+/* What X-ray gives to a card's chat: the box under an answer, and the list of what was given over the field. */
+.xray-give {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  padding: var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--well);
+}
+.xray-give > *,
+.xray-given > * {
+  margin: 0;
+}
+.xray-give h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: inherit;
+}
+.xray-give h3 svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.xray-give textarea {
+  min-height: 3.5rem;
+  max-height: 8rem;
+  field-sizing: content;
+  padding: 0.375rem var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  resize: none;
+}
+.xray-found > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.xray-found > p {
+  max-height: 9rem;
+  overflow-y: auto;
+  margin: 0 0 var(--s-1);
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xray-found,
+.xray-keeps {
+  font-size: var(--t--1);
+}
+.xray-found small,
+.xray-keeps {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.xray-given {
+  flex: none;
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.xray-given[hidden] {
+  display: none;
+}
+.xray-given h3 {
+  color: var(--dim);
+  font-size: inherit;
+}
+.xray-given ul {
+  max-height: 7.5rem;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+}
+.xray-given li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.5rem;
+}
+.xray-given li > span {
+  min-width: 0;
+  display: grid;
+  line-height: 1.3;
+}
+.xray-given b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xray-given small {
+  color: var(--dim);
+  font-size: inherit;
+}
+.xray-given .is-ready small {
+  color: var(--fg);
+  font-weight: 600;
+}
+body.phone .xray-given ul {
+  max-height: 2.5rem;
+}
+/* On a phone the box has the room of the question's field while it's open. */
+body.phone .xray:has(.xray-give) > :is(.xray-given, .xray-write, .xray-note) {
+  display: none;
+}
+body.phone .xray-give {
+  padding: var(--s-2) var(--s-3);
+}
+body.phone .xray-give textarea {
+  min-height: 2.25rem;
+}
+/* What it points at just now, among the rest that an answer names. It closes in on it once, so the eye finds it. */
+/* The ring is a thing of its own (xray-rings.js): with an animation on the card itself, the card would come onto the board again when the ring goes. */
+.xray-at {
+  position: absolute;
+  z-index: -2; /* under the sockets, so that their names stay whole */
+  inset: -7px;
+  border: 3px solid var(--fg);
+  border-radius: calc(var(--radius) + 6px);
+  pointer-events: none;
+  animation: xray-closes 0.3s ease-out;
+}
+.xray-at[data-is="xray-now"] {
+  inset: -9px;
+  border-width: 4px;
+  border-radius: calc(var(--radius) + 8px);
+}
+.pane.tucked > .xray-at {
+  display: none;
+}
+.pane-bar > .xray-n {
+  animation: came var(--fade);
+}
+/* On its way out (leave in xray-rings.js) */
+:is(.xray-at, .xray-marks, .pane-bar > .xray-n).leaving {
+  opacity: 0;
+}
+:is(.xray-at.leaving, .pane-bar > .xray-n.leaving, .xray-marks.leaving > *) {
+  animation: none;
+}
+.xray-ring.is-now {
+  outline-width: calc(4px * var(--back));
+  outline-offset: calc(2px * var(--back));
+  animation: xray-rings 0.45s ease-out;
+}
+.xray-marks > * {
+  transition: opacity var(--fade);
+}
+.xray-marks.has-now > :not(.is-now) {
+  opacity: 0.4;
+}
+.xray-marks > .xray-n.is-now {
+  z-index: 1;
+}
+.xray-marks > .xray-n:has(> svg:only-child) {
+  min-width: 1.375rem;
+}
+@keyframes xray-closes {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes xray-rings {
+  from {
+    outline-offset: calc(18px * var(--back));
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xray-at,
+  .xray-ring.is-now {
+    animation: none;
+  }
+}
+/* Where it is, when that's out of view. */
+.xray-way {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  max-width: 14rem;
+  height: 2.25rem;
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 0;
+  border-radius: 1.125rem;
+  background: var(--fg);
+  color: var(--bg);
+  font: inherit;
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.xray-way > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.xray-way > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xray-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  font-size: var(--t--1);
+}
+.xray-parts[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .xray-way {
+    height: var(--target);
+    border-radius: calc(var(--target) / 2);
+  }
+  .xray-parts > .xray-name {
+    min-height: 2.25rem;
+  }
+}

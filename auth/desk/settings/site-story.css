@@ -1,0 +1,65 @@
+/* The story of a website (site-story.js): the parts of the Versions window (boards/history.css), with the pictures and rows of the window that publishes (site.css). */
+.site-story .v-changes > .site-looks {
+  flex: none;
+}
+.site-story .v-changes h3 {
+  margin-top: var(--s-2);
+}
+.site-story.none-yet {
+  width: min(28rem, calc(100vw - 2 * var(--s-3)));
+  height: fit-content;
+}
+.site-story.none-yet .v-list {
+  padding: var(--s-3);
+}
+.site-story.none-yet .v-list > p {
+  padding: 0;
+}
+.site-story.none-yet .v-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.site-story.none-yet .v-side-list {
+  border-right: 0;
+}
+.site-story.none-yet .v-panel {
+  display: none;
+}
+.site-story .v-what strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.site-story .site-until {
+  flex: none;
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.site-story .v-changes > .site-looks img {
+  width: auto;
+  max-width: 100%;
+  max-height: 13rem;
+}
+@media (min-width: 721px) {
+  .site-story:not(.none-yet) .v-body {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+}
+.site-story h2 {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-story .v-board {
+  flex: none;
+}
+.site-ways {
+  display: flex;
+  gap: var(--s-2);
+}
+.site-look .site-ways > button {
+  flex: 0 1 auto;
+  width: auto;
+}
+.site-look .site-ways > :first-child {
+  flex: 1;
+}

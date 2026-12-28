@@ -1,0 +1,110 @@
+/* ---------- Key cards (key.js): a saved key, and which cards may use it ---------- */
+.key-look {
+  gap: var(--s-2);
+}
+.key-look.paused > .card-list {
+  opacity: 0.55;
+}
+.key-top {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.key-top code {
+  color: var(--fg);
+}
+.key-host {
+  flex: none;
+  font-size: var(--t--1);
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.key-look > .card-list > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-look .key-open {
+  display: block;
+  white-space: normal;
+}
+.key-only {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: auto;
+  font-size: var(--t--1);
+  color: var(--dim);
+  cursor: pointer;
+}
+.key-asks > p {
+  flex: 1 0 100%;
+  margin: 0;
+  line-height: 1.45;
+}
+.key-answer {
+  display: flex;
+  gap: var(--s-2);
+}
+
+/* A File card (file.js): the file to the card's edges, and the line of one on its way in the middle. */
+.file-look > .code {
+  position: absolute;
+  inset: 0;
+}
+.file-look > .card-table {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--s-3);
+}
+.pane-body .file-frame {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+} /* never hidden, not even while it opens: a browser stops the drawing in a frame nobody sees */
+.file-look > .card-empty {
+  margin: auto;
+}
+.file-versions {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface);
+}
+.file-versions > button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.file-versions > .card-list {
+  margin: 0;
+}
+.file-versions span > small {
+  display: block;
+}
+.file-programs button {
+  flex: none;
+}
+.file-coming {
+  margin: auto;
+  width: calc(100% - 2 * var(--s-3));
+  max-width: 24rem;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.file-coming > .note-file {
+  margin: 0 auto;
+}
+body.phone .pane:not(.filled) .file-look {
+  min-height: 18rem;
+}

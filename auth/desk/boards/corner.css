@@ -1,0 +1,234 @@
+/* The way into a board that's a card on another one (nest.js): a row under the bar, each step a way back. */
+.trail {
+  position: fixed;
+  z-index: 44;
+  top: calc(var(--bar) + var(--s-2));
+  left: var(--s-3);
+  max-width: calc(var(--board-wide) - 2 * var(--s-3));
+  display: flex;
+  align-items: center;
+  padding: var(--s-1);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  white-space: nowrap;
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+.trail[hidden] {
+  display: none;
+  opacity: 0;
+}
+/* The open board's settings, at its top left. The way into a board stands beside it. On a phone it's in the bar. */
+:is(.board-set, .goes, .trail) {
+  --set-up: var(--target);
+  --sets: 2;
+}
+:is(.can-xray, .can-board-talk) :is(.goes, .trail, .board-access) {
+  --sets: 3;
+}
+.can-xray.can-board-talk :is(.goes, .trail, .board-access) {
+  --sets: 4;
+}
+.trail {
+  --goes: 0px;
+}
+.can-go .trail {
+  --goes: calc(3 * var(--set-up) + 2 * var(--s-2));
+}
+@media (pointer: coarse) {
+  :is(.board-set, .goes, .trail) {
+    --set-up: 2.75rem;
+  }
+}
+body:not(.phone, .side) .board-set {
+  left: var(--s-3);
+}
+body:not(.phone, .side) .trail {
+  left: calc(var(--s-3) + var(--sets) * var(--set-up) + var(--s-2) + var(--goes));
+  max-width: calc(var(--board-wide) - 2 * var(--s-3) - var(--sets) * var(--set-up) - var(--s-2) - var(--goes));
+}
+body:not(.phone) .trail {
+  height: var(--set-up);
+  padding: 0 var(--s-1);
+}
+body:not(.phone) .trail > .icon {
+  height: 2rem;
+}
+body:not(.phone) .board-set {
+  width: var(--set-up);
+  height: var(--set-up);
+  position: fixed;
+  z-index: 44;
+  top: calc(var(--bar) + var(--s-2));
+  border: var(--hair) solid var(--rule);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+/* With the boards down the side, they're in line with the logo, and as high. */
+body.side :is(.board-set, .goes, .trail) {
+  top: calc((3.25rem - var(--set-up)) / 2);
+}
+body:not(.phone) .board-set:hover {
+  color: var(--fg);
+  background: color-mix(in oklab, var(--fg) 7%, var(--surface));
+}
+body.phone .board-set {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+body.phone .board-lock {
+  display: none;
+} /* the gear wears it, and its menu has it: the board's name needs the room */
+.stage:is(.focusing, .all-boards) ~ :is(.board-set, .goes) {
+  display: none;
+}
+/* Back and forward (places.js), beside them. On a phone they're in the board's settings. */
+.goes {
+  position: fixed;
+  z-index: 44;
+  top: calc(var(--bar) + var(--s-2));
+  left: calc(var(--beside) + var(--s-3) + var(--sets) * var(--set-up) + var(--s-2));
+  display: flex;
+  height: var(--set-up);
+}
+body.phone .goes {
+  display: none;
+}
+.goes .icon {
+  width: var(--set-up);
+  height: var(--set-up);
+  border: var(--hair) solid var(--rule);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.goes .icon:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.goes .icon:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.goes .icon:hover:enabled {
+  color: var(--fg);
+  background: color-mix(in oklab, var(--fg) 7%, var(--surface));
+}
+.goes .icon:disabled > svg {
+  opacity: 0.35;
+}
+.goes .icon:focus-visible {
+  z-index: 1;
+}
+/* The lock beside it (fixed.js), joined to the gear. Closed, it's filled in. */
+body:not(.phone) .board-set:not(.board-lock) {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+body:not(.phone) .board-lock {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+body:not(.phone, .side) .board-lock {
+  left: calc(var(--s-3) + var(--set-up) - 1px);
+}
+.side .board-lock {
+  left: calc(var(--beside) + var(--s-3) + var(--set-up) - 1px);
+}
+.board-set:focus-visible {
+  z-index: 45;
+}
+/* X-ray (xray.js), the third of them. */
+.board-xray[hidden],
+body.phone .board-xray {
+  display: none;
+}
+body:not(.phone):is(.can-xray, .can-board-talk) .board-lock {
+  border-radius: 0;
+}
+body:not(.phone) .board-xray.board-xray {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+body:not(.phone, .side) .board-xray {
+  left: calc(var(--s-3) + 2 * (var(--set-up) - 1px));
+}
+.side .board-xray {
+  left: calc(var(--beside) + var(--s-3) + 2 * (var(--set-up) - 1px));
+}
+/* The board's Work chat (board-talk.js), the last of them. */
+body:not(.phone).can-xray.can-board-talk .board-xray.board-xray {
+  border-radius: 0;
+}
+.board-talk[hidden],
+body.phone .board-talk {
+  display: none;
+}
+body:not(.phone) .board-talk.board-talk {
+  border-radius: 0 var(--radius) var(--radius) 0;
+  left: calc(var(--beside, 0px) + var(--s-3) + (var(--sets) - 1) * (var(--set-up) - 1px));
+}
+body.can-xray .board-talk {
+  --sets: 4;
+}
+body:not(.can-xray) .board-talk {
+  --sets: 3;
+}
+body.phone .board-set.worn,
+body :is(.board-lock, .board-xray)[aria-pressed="true"],
+body:not(.phone) .board-talk:is([aria-expanded="true"], .held),
+body:not(.phone) :is(.board-lock, .board-xray)[aria-pressed="true"]:hover {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--go-fg);
+}
+/* What the cards ask for (access.js), beside the way back and forward, with how many of them wait for a yes. */
+.board-access {
+  overflow: visible;
+}
+body:not(.phone) .board-access.board-access {
+  border-radius: var(--radius);
+  left: calc(var(--beside, 0px) + var(--s-3) + var(--sets) * var(--set-up) + 2 * var(--set-up) + 2 * var(--s-2));
+}
+.board-access .count {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.375rem;
+}
+body.phone .board-access {
+  position: relative;
+}
+/* On a locked board, what would only change a card keeps its place, out of sight, and settings are dimmed. A choice takes no press, so no list opens; guardFixed in desk.js says why. */
+.fixed .pane > .grip {
+  visibility: hidden;
+}
+/* Nor does its bar offer more than to fill the window and come back, and a stack's to start and stop what's in it. The rest is in its menu. */
+.fixed
+  .pane[data-id]
+  > .pane-bar
+  > .tools
+  > :not(.talk-sign.some, [data-act="pen"], [data-act="focus"], [data-act="turn"], [data-act="halt"]) {
+  display: none !important;
+}
+.fixed .pane[data-id]:is(.brief, .collapsed):not(.filled, .many) > .pane-bar > .tools > [data-act="focus"] {
+  display: inline-grid;
+}
+.stage.fixed .pane-bar {
+  cursor: default;
+}
+/* Nor do the sockets nothing is plugged into (IDLE in desk.js), or their names. They keep their place, so no card or cord moves. */
+.stage.fixed
+  :is(
+    .port:not(.plugged),
+    .side-sockets:not(.used) > :is(.side-tab, .port),
+    .side-tab.more:not(.plugged),
+    .agent-point:not(.plugged, .on, .changed)
+  ) {
+  opacity: 0;
+  visibility: hidden;
+}
+.stage.fixed .port-row > .idle:not([data-more]),
+.stage.fixed .port-row > .unused {
+  visibility: hidden;
+}
+.stage.fixed .port-row:not(:has(> :not(.idle))) {
+  display: none;
+}

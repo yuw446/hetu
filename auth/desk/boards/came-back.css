@@ -1,0 +1,166 @@
+/* Changes from a computer that wait to be brought in (came-back.js, came-back-window.js). The window keeps its size whatever is said at its foot. */
+.came-back {
+  color: var(--fg);
+}
+.came-back::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--s-2);
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* Below who's here: how many those are changes, and this never moves for them. */
+body.side .bar .came-back {
+  top: calc(var(--s-2) + var(--target) + var(--s-2));
+}
+/* A card that fills the window has all of it. */
+body:has(.pane.focused) .came-back {
+  display: none;
+}
+body.phone .came-back span {
+  display: none;
+}
+.cb {
+  height: min(34rem, calc(100dvh - 2 * var(--s-3)));
+  overflow: hidden;
+}
+.cb-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cb header {
+  padding: var(--s-2) var(--s-2) 0 var(--s-3);
+}
+.cb .cb-about {
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-2);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.cb-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--s-3) var(--s-3);
+}
+.cb-list:focus {
+  outline: none;
+}
+.cb-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cb-list li {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+}
+.cb-list li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cb-list li b {
+  display: block;
+  font-weight: 600;
+}
+.cb-list section + section {
+  margin-top: var(--s-2);
+}
+.cb .badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--dim);
+}
+.cb .badge svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.cb .cb-what {
+  display: block;
+}
+.cb .cb-note {
+  margin: var(--s-1) 0 0;
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--accent);
+  font-size: var(--t--1);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.cb-words {
+  margin-top: var(--s-1);
+}
+.cb-words summary {
+  color: var(--dim);
+  font-size: var(--t--1);
+  cursor: pointer;
+}
+.cb-words small {
+  display: block;
+  margin-top: var(--s-1);
+  color: var(--dim);
+}
+.cb-text {
+  max-height: 12rem;
+  margin-top: 2px;
+  padding: var(--s-1) var(--s-2);
+  overflow-y: auto;
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  font-size: var(--t--1);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.cb-text mark {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: inherit;
+}
+.cb .cb-empty {
+  margin: 0;
+  padding: var(--s-3) 0;
+  color: var(--dim);
+}
+.cb footer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.cb :is(.plain, .save) {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: inherit;
+  white-space: nowrap;
+}
+.cb .save {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+}
+.cb :is(.plain, .save):disabled {
+  opacity: 0.6;
+}
+.cb .cb-said {
+  flex: 1;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.cb .cb-said.bad {
+  color: var(--bad);
+}

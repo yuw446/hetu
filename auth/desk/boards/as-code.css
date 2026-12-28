@@ -1,0 +1,77 @@
+/* Translate to code (as-code.js): what of a stack goes along, and what stays and why. */
+.connect.as-code {
+  width: min(36rem, calc(100vw - 2 * var(--s-3)));
+}
+.code-lists {
+  display: grid;
+  gap: var(--s-3);
+  max-height: min(30rem, 56dvh);
+  margin: var(--s-2) 0 var(--s-3);
+  overflow: auto;
+  overscroll-behavior: none;
+}
+.code-lists h3 {
+  margin: 0;
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.connect .code-lists p {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.code-lists ul {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.code-lists li {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  column-gap: var(--s-2);
+  align-items: center;
+  padding: var(--s-2) 0;
+  border-top: var(--hair) solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.code-lists li > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--accent);
+}
+.code-lists b {
+  font-weight: 500;
+}
+/* Each thing found has a line. */
+.code-lists .look-first li > span {
+  white-space: pre-line;
+}
+.code-lists li > span {
+  grid-column: 2;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.code-lists li:not(:has(svg)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.code-lists li:not(:has(svg)) > .code-note {
+  grid-column: 1;
+}
+/* Mostly only names: two beside each other, and one with more to say has the whole line. */
+.code-lists .goes-along ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--s-4);
+}
+.code-lists .goes-along li:has(span) {
+  grid-column: 1 / -1;
+}
+.connect.as-code .tidy-end p {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+@media (max-width: 480px) {
+  .code-lists .goes-along ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

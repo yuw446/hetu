@@ -1,0 +1,42 @@
+/* Actions with a risk (docs/risks.md): how a button shows that something would be lost, and the question on the card before it is. */
+/* What takes something away for good: its icon or words in red, before it's pressed. */
+.card-root .card-risk {
+  color: var(--bad);
+}
+/* A question before that happens, where a problem would be: what goes, and the two answers at the right, or under it when the card is narrow. */
+.card-ask {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin: var(--s-2);
+  padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  line-height: 1.4;
+}
+.card-ask[hidden] {
+  display: none;
+}
+.card-ask > p {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@container card (min-width: 460px) {
+  .card-ask > p {
+    flex-basis: 0;
+  }
+}
+.card-root .card-ask > .card-risk {
+  border-color: transparent;
+  background: var(--bad);
+  color: var(--surface);
+}
+.card-root .card-ask > .card-risk:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--bad) 85%, var(--fg));
+}

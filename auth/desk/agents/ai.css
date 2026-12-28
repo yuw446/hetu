@@ -1,0 +1,406 @@
+/* ---------- Semantic cards and what sets them off (ai.js): what the shared parts (guide/card.css) don't cover ---------- */
+.ai-ask {
+  width: 100%;
+  min-height: 4.75rem;
+  padding: var(--s-2);
+  resize: none;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: inherit;
+  font: inherit;
+}
+/* A prompt with its placeholders as blocks (prompt.js): the box's own letters are see-through, and .ask-ink draws them. Both must break
+   their lines at the same places, so nothing here may make a block wider than its text. */
+.ask-box {
+  position: relative;
+  flex: 1;
+  min-height: 4.75rem;
+  display: flex;
+}
+.ask-box > .ai-ask {
+  flex: 1;
+  min-height: 0;
+  color: transparent;
+  caret-color: var(--fg);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.ask-box > .ai-ask::selection {
+  color: transparent;
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+.ask-box > .ai-ask::placeholder {
+  color: var(--dim);
+}
+.ask-ink {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  padding: var(--s-2);
+  overflow: hidden;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ask-box.dragging > .ask-ink {
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ask-box.dragging > .ai-ask {
+  pointer-events: none;
+}
+.ask-box.composing > .ai-ask {
+  color: inherit;
+}
+.ask-box.composing > .ask-ink {
+  color: transparent;
+}
+.ask-blank {
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 var(--hair) color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--accent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ask-blank.fed {
+  background: var(--accent);
+  color: var(--surface);
+}
+.ask-blank.held {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.ask-blank.lifted {
+  opacity: 0.45;
+}
+.ask-blank > i {
+  color: transparent;
+  font-style: normal;
+}
+.ask-blank > em {
+  font-style: normal;
+  opacity: 0.75;
+}
+.ask-drop {
+  position: absolute;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.ask-box.holding > .ai-ask::selection {
+  background: transparent;
+}
+/* The cards a Semantic card may use, on its prompt page. */
+.ai-kit {
+  flex: none;
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.ai-kit[hidden] {
+  display: none;
+}
+/* The cards it may use: rows to choose from (card-pick), low ones, since the prompt needs the room. */
+.ai-kit > .card-pick {
+  max-height: 6.5rem;
+  margin-inline: -0.375rem;
+}
+.ai-kit > .card-pick button {
+  gap: var(--s-1);
+  min-height: 1.625rem;
+  padding: 0 0.375rem;
+  color: var(--dim);
+  font-size: inherit;
+}
+.ai-kit > .card-pick button:is(:hover, :focus-visible) {
+  color: var(--fg);
+}
+.ai-kit > .card-pick svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ai-kit > .card-pick .on svg,
+.ai-kit > .card-pick :not(.on) > small {
+  color: var(--accent);
+}
+.ai-who .ai-alone {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.ai-step > pre {
+  margin: var(--s-1) 0 var(--s-2);
+  max-height: 12rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--t--1);
+}
+.ask-under {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.ai-out {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.ai-new {
+  animation: ai-new var(--fade) ease-out backwards;
+} /* words of an answer as they're written (ai.js) */
+@keyframes ai-new {
+  from {
+    opacity: 0;
+  }
+}
+.ai-work .ai-text > :first-child {
+  margin-top: 0;
+}
+.ai-old,
+.ai-out.stale > .ai-text > *,
+.ai-out.asked > [data-gone] > *,
+.paint-look.stale > img {
+  opacity: 0.5;
+} /* of the last version, while the next is being made */
+.ai-out > .ai-text > *,
+.paint-look > img {
+  transition: opacity var(--fade);
+}
+/* The answer, with the chat beside it on a card that evolves. The prompt's page stands in for them as for a .card-look. */
+.ai-work {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.ai-work > .ai-out {
+  flex: 1;
+  min-width: 0;
+}
+.card-page:not([hidden]) ~ .ai-work {
+  display: none;
+}
+@container card (min-width: 460px) {
+  .card-page:not([hidden]) ~ .ai-work {
+    display: flex;
+    border-left: var(--hair) solid var(--rule);
+  }
+}
+.chat-list .chat-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+}
+.chat-list .chat-act {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0 var(--s-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+}
+.chat-act:hover {
+  color: var(--fg);
+  background: var(--tint);
+}
+.chat-act svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.ai-out:empty {
+  display: none;
+}
+.card-look > .ai-out {
+  flex: 1 0 auto;
+}
+.card-look > .ai-out > .card-empty:only-child {
+  margin-block: auto;
+} /* in the middle, as on a card with nothing else in it */
+@container card (min-width: 460px) {
+  .card-look.wide > .ai-out {
+    flex: 1 1 0;
+  }
+}
+.ai-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.card-bar select {
+  flex: 0 9 auto;
+  max-width: 11rem;
+}
+.card-root .card-go.on,
+.card-root .card-go.on:is(:hover, :focus-visible) {
+  background: var(--tint);
+  color: var(--fg);
+}
+.card-root .ai-yes {
+  border: 0;
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+}
+.ai-asking button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.loop-card .card-go:not(.icon) {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.loop-card .card-bar {
+  flex-wrap: wrap;
+}
+.loop-card input {
+  width: 4rem;
+  flex: none;
+}
+.loop-card .card-bar .card-row {
+  flex: none;
+}
+.loop-card .card-row > span:first-child {
+  min-width: 0;
+}
+.loop-card .card-gauge {
+  min-width: 4rem;
+}
+.ai-need,
+.ai-looks {
+  flex: none;
+  margin: 0;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.ai-mind {
+  flex: 0 1 auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+  max-width: 100%;
+}
+.ai-mind svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.ai-mind span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-root button.ai-mind {
+  padding: 0 var(--s-2);
+  border-color: transparent;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.card-root button.ai-mind:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--tint);
+  color: var(--fg);
+}
+.card-more.ai-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 20rem);
+  justify-content: start;
+}
+.ai-who[hidden] {
+  display: none;
+}
+.ai-who > label {
+  display: contents;
+}
+.ai-who > label[hidden] {
+  display: none;
+}
+.ai-who :is(select, input:where(:not([type="checkbox"]))) {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.ai-who :is(select, input, button):focus-visible {
+  outline-offset: -2px; /* it scrolls, which would cut an outline off */
+}
+.ai-who > small {
+  grid-column: 1 / -1;
+}
+.card-root .ai-who > .ai-all {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.ai-who > small:empty {
+  display: none;
+}
+/* On a narrow page a list beside its name has no room for its words, so it goes under it. */
+@container card (max-width: 320px) or ((min-width: 460px) and (max-width: 560px)) {
+  .card-page .ai-who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-page .ai-who > label:not([hidden]) {
+    display: grid;
+    gap: 0.125rem;
+  }
+  .card-root .card-page .ai-who > .ai-all {
+    padding-inline: var(--s-1);
+    white-space: nowrap;
+  }
+}
+.card-page .ai-who {
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+} /* never squeezed to nothing: the page scrolls instead */
+.card-page .ai-mind {
+  flex: none;
+}
+.card-bar > .ai-mind {
+  align-self: center;
+}
+.card-root .card-page button.ai-mind {
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0 0.375rem;
+  margin-inline: -0.375rem;
+  max-width: none;
+} /* its words line up with the box above */
+.card-page .ask-under {
+  min-width: 0;
+}
+.card-page .ask-under > .ai-mind:first-child {
+  flex: 0 1 auto;
+} /* a long model's name gives way to the button beside it */
+/* The switch that lets it search the web: lit while it's on. */
+.card-root button.ai-seek[aria-pressed="true"] {
+  color: var(--accent);
+}
+.ai-need {
+  padding: var(--s-2) var(--s-3) 0;
+}
+.ai-need:has(> button:not([hidden])) {
+  padding-bottom: var(--s-2);
+}

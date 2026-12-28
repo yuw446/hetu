@@ -1,0 +1,77 @@
+/* Marking up a picture for a card's chat (marking.js): the picture as large as there's room for, and one row of tools under it. */
+.marking {
+  width: fit-content;
+  min-width: min(22rem, calc(100vw - 2 * var(--s-3)));
+  max-width: calc(100vw - 2 * var(--s-3));
+  padding: var(--s-3);
+  overflow: hidden;
+}
+.marking h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mark-stage {
+  position: relative;
+  width: fit-content;
+  margin: var(--s-2) auto;
+}
+.mark-stage > canvas {
+  display: block;
+  max-width: min(64rem, calc(100vw - 4 * var(--s-3) - 2px));
+  max-height: calc(100dvh - 11rem);
+  border-radius: calc(var(--radius) - 2px);
+  outline: var(--hair) solid var(--rule);
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mark-words {
+  position: absolute;
+  box-sizing: border-box;
+  width: 14rem;
+  min-width: 5rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  translate: -0.25rem -50%;
+  border: var(--line) dashed #e5232e;
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 0.9);
+  color: #e5232e;
+  font:
+    600 1.125rem system-ui,
+    sans-serif;
+}
+.mark-bar,
+.mark-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.mark-bar > .card-go {
+  min-height: var(--target);
+  margin-left: auto;
+  padding: 0 var(--s-3);
+  border: var(--hair) solid transparent;
+  border-radius: var(--radius);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.mark-tools > [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--fg);
+}
+@media (max-width: 22rem) {
+  .marking {
+    padding: var(--s-2);
+  }
+  .mark-bar > .card-go {
+    padding: 0 var(--s-2);
+  }
+}
+.mark-bar > :disabled {
+  opacity: 0.4;
+}

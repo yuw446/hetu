@@ -1,0 +1,185 @@
+/* The board that decides what agents may do: its decisions stand at the right (judge.js). */
+.judge {
+  position: fixed;
+  z-index: 40;
+  top: 4.25rem;
+  right: calc(var(--at-right) + var(--s-3));
+  bottom: 5.5rem;
+  width: 21rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.judge[hidden] {
+  display: none;
+}
+.judge h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.judge select {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.5rem;
+}
+.judge fieldset {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+.judge legend {
+  padding: 0;
+  color: var(--dim);
+}
+.step-rule,
+.judge label {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: 2rem;
+}
+.judge-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border-top: var(--hair) solid var(--rule);
+}
+.judge-list li {
+  padding: var(--s-2) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.judge-list p {
+  margin: 0;
+}
+.judge-list select {
+  margin-top: var(--s-1);
+  color: var(--dim);
+}
+.judge-list .tool-gives {
+  max-height: 9em;
+  overflow: auto;
+}
+.judge-head {
+  display: flex;
+  justify-content: space-between;
+}
+.judge-head time,
+.judge-why {
+  color: var(--dim);
+}
+.judge-allow {
+  color: light-dark(#4a8236, #8abb6c);
+}
+.step-card .step-stops,
+.judge-ask {
+  color: light-dark(#95700e, #d6aa42);
+}
+.judge-no {
+  color: light-dark(#c23f38, #ef8177);
+}
+.judge-list li.wrong {
+  box-shadow: inset 3px 0 light-dark(#c23f38, #ef8177);
+  padding-left: var(--s-2);
+}
+.judge-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+/* How agents work: a Step card, and the last jobs beside its board (steps.js). */
+.step-card .card-field > textarea {
+  min-height: 5rem;
+  resize: none;
+}
+:is(.step-notes, .step-stops, .steps-about) {
+  flex: none;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.steps-side {
+  bottom: auto;
+  max-height: calc(100dvh - 10rem);
+}
+body.phone .steps-side {
+  inset: auto 5.5rem 1rem var(--s-3);
+  width: auto;
+}
+.steps-side > .judge-head {
+  align-items: center;
+}
+.steps-side.folded > :not(.judge-head) {
+  display: none;
+}
+/* Names of cards can be long here, and what's asked has to be read whole. */
+:is(.tool-go, .tool-said) {
+  white-space: normal;
+}
+.tool-go {
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+.tool-may input[type="checkbox"] {
+  flex: none;
+  width: var(--tick);
+  margin: 1px 0 0;
+}
+.tool-may > span {
+  padding-top: 3px;
+}
+.tool-may {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin: var(--s-2) 0 0;
+  font-size: var(--t--1);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.tool-wait svg {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  color: var(--accent);
+}
+.tool-log {
+  margin-top: var(--s-2);
+  padding-top: var(--s-1);
+  border-top: var(--hair) solid var(--rule);
+  color: var(--dim);
+}
+.tool-log li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dress > :is(.tour-main, .tour-word) {
+  width: 100%;
+  margin-top: var(--s-2);
+}
+.dress > .card-said {
+  margin: var(--s-2) 0 0;
+}
+/* How to use a card (howto.js). One that can be written keeps room to write from the start, so it stays put. */
+.tools > [data-act="lock"][hidden],
+.tools > [data-act="howto"][hidden] {
+  display: none;
+}
+body:not(.phone) .pane.slim .spent {
+  display: none;
+} /* the name needs that room too, and the board's total lists every card */

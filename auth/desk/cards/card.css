@@ -1,0 +1,381 @@
+/* The colours of the whole page change in one cross-fade (crossFade in desk.js). */
+::view-transition-group(root) {
+  animation-duration: 360ms;
+}
+:root:has(> body.less-motion)::view-transition-group(root) {
+  animation-duration: var(--fade);
+}
+.pane.leaving {
+  animation: leave var(--goes) forwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: var(--grown-from);
+    filter: var(--blurred);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: var(--shrunk-to);
+    filter: var(--blurred);
+  }
+}
+.pane-bar {
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 2.5rem;
+  padding: 0 var(--s-1) 0 calc(var(--stand) - 1.125rem / 2);
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  border-bottom: var(--hair) solid var(--rule);
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+}
+.pane.lifted .pane-bar {
+  cursor: grabbing;
+}
+/* A card's icon (dress.js), on its bar and wherever cards are listed. */
+.badge {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+}
+.badge svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.title {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.host {
+  color: var(--dim);
+  font-size: var(--t--1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.tools {
+  margin-left: auto;
+  display: flex;
+  flex: none;
+}
+/* The buttons that don't fit beside the name are behind "…" (bar-room.js). On a locked board few show, and none of them folds. */
+body:not(.phone) .stage:not(.fixed) .tools > [data-folded],
+.tools:not([data-folds]) > [data-act="folded"] {
+  display: none;
+}
+.tools > [data-act="folded"] svg {
+  stroke-width: 3;
+}
+/* What this button opens is open: its how-to, chat, code or developer tools. "…" says it for those behind it. */
+.tools > [aria-expanded="true"],
+.tools:has(> [data-folded][aria-expanded="true"]) > .icon-folded {
+  color: var(--accent);
+}
+body:not(.phone) .pane.tight .tools > .icon {
+  width: var(--button);
+} /* as many as a wide card has, and the name keeps its room */
+/* Undo and Redo of the card itself (card-steps.js), while it has either. */
+.tools > :is([data-act="undo"], [data-act="redo"])[hidden] {
+  display: none;
+}
+.tools > :is([data-act="undo"], [data-act="redo"]):disabled {
+  opacity: 0.35;
+}
+/* Clipped, not hidden: a hidden box still scrolls when a field in it takes the focus, and the card's bar would go with it. */
+.pane-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+}
+.pane-body iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--surface);
+}
+/* An error nobody handled (trouble.js): over the top of its card, at the end of a popup, or at the top of the board. */
+.trouble {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--surface);
+  color: var(--bad);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.trouble > p {
+  flex: 1 1 10rem;
+  margin: 0;
+  padding-block: var(--s-1);
+}
+.trouble > button:not(.icon) {
+  min-height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.trouble > .icon {
+  width: var(--button);
+  height: var(--button);
+}
+.trouble > button:not(.icon):hover {
+  background: var(--tint);
+}
+.pane-body > .trouble,
+body.phone .pane:not(.filled) .pane-body > .trouble {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+}
+/* The same mark and tint as a problem on a card (card-said bad, in guide/card.css). */
+.trouble,
+.made-said:not(:empty) {
+  background: color-mix(in oklab, var(--bad) 9%, var(--surface));
+}
+.trouble::before,
+.made-said:not(:empty)::before {
+  content: "!";
+  content: "!" / "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--bad);
+  color: var(--surface);
+  font: 700 0.75rem/1rem var(--font-body);
+  text-align: center;
+}
+.trouble > p {
+  color: var(--fg);
+}
+.trouble b {
+  font-weight: 600;
+}
+body > .trouble.fell {
+  border-color: color-mix(in oklab, var(--bad) 38%, var(--surface));
+}
+body > .trouble {
+  position: fixed;
+  z-index: 65;
+  top: calc(env(safe-area-inset-top) + 4rem);
+  left: var(--board-mid);
+  translate: -50%;
+  width: min(30rem, calc(var(--board-wide) - 2 * var(--s-3)));
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+.notes-trouble {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--t--1);
+}
+.shield {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+body.dragging .shield,
+.stage.turning .shield {
+  display: block;
+}
+.stage.focusing .pane:not(.focused) {
+  opacity: 0.25;
+  pointer-events: none;
+}
+.pane.focused .pane-bar {
+  cursor: default;
+}
+.pane.focused .grip,
+.pane.focused [data-act="fold"] {
+  display: none;
+}
+/* Showing only its essentials (card.css says what goes). Open it to work with it. */
+.pane.brief > .grip,
+.pane.brief .host,
+.pane.brief
+  .tools
+  > :not(
+    .talk-sign.some,
+    [data-act="thaw"],
+    [data-act="open"],
+    [data-act="fold"],
+    [data-act="folded"],
+    [data-act="lock"],
+    [data-act="turn"],
+    [data-act="halt"],
+    [data-act="past"][aria-pressed="true"],
+    [data-act="keeps"][aria-pressed="true"],
+    [data-act="drawn-on"][aria-pressed="true"],
+    :last-child
+  ),
+.pane:not(.brief) .tools > [data-act="open"] {
+  display: none;
+}
+/* Its two arrows are slimmer, to leave its name some room. */
+.pane.brief .tools > .icon:not(:last-child) {
+  width: var(--button);
+}
+.brief :is(.records-add, .repo-ask, .sample-drums, .ai-way > .icon, .send-to > .icon) {
+  display: none;
+}
+.pane.brief :is(.usage-look > .card-row, .spent) {
+  display: none;
+}
+.pane.brief .card-page:not([hidden]) ~ .ai-work {
+  display: flex;
+  border: 0;
+}
+/* A question isn't answered where it can't be read whole: the mark on its bar opens the card. */
+.pane.brief :is(.made-asks, .made-held, .ai-asking) button {
+  display: none;
+}
+.pane.brief .invites-look > .card-empty {
+  padding-inline: var(--s-3);
+}
+/* Collapsed to its bar. What's inside stays laid out at its full size, unseen. */
+.pane.collapsed .pane-bar {
+  flex: 1;
+  height: auto;
+  border-bottom: 0;
+  border-radius: calc(var(--radius) - 1px);
+}
+.pane.collapsed .pane-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--full-w);
+  height: var(--full-h);
+  visibility: hidden;
+  pointer-events: none;
+}
+.pane.collapsed .pane-body * {
+  visibility: hidden;
+}
+.pane-bar .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.pane.collapsed .grip,
+.pane.collapsed .host,
+.pane.collapsed
+  .tools
+  > :not(
+    .talk-sign.some,
+    [data-act="thaw"],
+    [data-act="fold"],
+    [data-act="folded"],
+    [data-act="lock"],
+    [data-act="turn"],
+    [data-act="halt"],
+    [data-act="past"][aria-pressed="true"],
+    [data-act="keeps"][aria-pressed="true"],
+    [data-act="drawn-on"][aria-pressed="true"],
+    :last-child
+  ) {
+  display: none;
+}
+.grip,
+.leaf-grip {
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 66%,
+    var(--accent) 66% 72%,
+    transparent 72% 80%,
+    var(--accent) 80% 86%,
+    transparent 86%
+  );
+}
+/* A leaf's corner is all there is to say it can be resized, so its lines are plainer. */
+.leaf-grip {
+  background: linear-gradient(
+    135deg,
+    transparent 60%,
+    var(--accent) 60% 67%,
+    transparent 67% 77%,
+    var(--accent) 77% 84%,
+    transparent 84%
+  );
+}
+/* A card's is quieter until it's pointed at. It takes a press outside the card too, --out round the corner and --along both its edges, where nothing else
+   is: inside, the card's main button is right beside it. Less than the 24px between two cards, and the sockets lie over it. */
+.grip {
+  --out: 12px;
+  --along: 36px;
+  opacity: 0.6;
+  transition: opacity var(--fade);
+}
+.grip::before {
+  content: "";
+  position: absolute;
+  inset: calc(100% - var(--along)) calc(-1 * var(--out)) calc(-1 * var(--out)) calc(100% - var(--along));
+}
+.grip:hover,
+.grip:active {
+  opacity: 1;
+}
+/* Zoomed out, all of it is smaller on the screen. */
+.world:is([data-line="1.6"], [data-line="2"], [data-line="2.5"]) .grip {
+  --out: 16px;
+  --along: 48px;
+}
+/* Only its corner takes the mouse, and for a card what's outside it. */
+@media (pointer: fine) {
+  .leaf-grip {
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  .grip {
+    --far: calc(100% + var(--out));
+    --back: calc(100% - var(--along));
+    clip-path: polygon(
+      100% 0,
+      100% var(--back),
+      var(--far) var(--back),
+      var(--far) var(--far),
+      var(--back) var(--far),
+      var(--back) 100%,
+      0 100%
+    );
+  }
+}
+/* A finger needs more, and its square in the card is whole: only what's outside gets longer. */
+@media (pointer: coarse) {
+  .grip,
+  .world .grip {
+    --out: 20px;
+    --along: 1.25rem;
+  }
+}

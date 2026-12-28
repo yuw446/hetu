@@ -1,0 +1,49 @@
+/* The narrow side bar while it's open by itself (bar-peek.js): as wide as the wide one, and over the board. What stands beside it stays beside the narrow one. */
+body.side.peeking > :not(.bar) {
+  --beside: 3.25rem;
+}
+body.side .bar {
+  transition: box-shadow 220ms ease-out;
+}
+body.side.peeking:not(.folding) .bar {
+  box-shadow: var(--lift);
+}
+/* Each icon stays where it was in the narrow bar, so a press lands on what the mouse was on: the arrow keeps the row over "Keep open", and the icons
+   of the folded rows come after it there. (The shield and the tokens keep their rows too, tabs.css.) */
+body.side.peeking .few-turn {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  order: 3;
+  flex: none;
+  align-self: flex-start;
+  width: 2.25rem;
+  margin: 2px var(--s-2) 0;
+}
+body.side.peeking .bar > .bar-narrow {
+  order: 4;
+}
+body.side.peeking .bar.few > .bar-few {
+  order: 3;
+  margin: calc(-1 * var(--row)) var(--s-2) 0 calc(var(--s-2) + 2.25rem);
+}
+body.side.peeking .bar.few > .few-turn {
+  order: 2;
+}
+body.side.peeking .bar.few > .bar-narrow {
+  position: static;
+  justify-content: flex-start;
+  width: auto;
+  margin: 0 var(--s-2) var(--s-2) !important;
+}
+body.side.peeking .bar.few > .bar-narrow > .tab-name {
+  display: block;
+}
+body.side.peeking .bar.few > :is(.bar-system, .bar-waits):not([hidden]):is([aria-current], :has(.waits)) {
+  display: flex;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.side .bar {
+    transition: none;
+  }
+}

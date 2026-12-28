@@ -1,0 +1,1886 @@
+/* What every card on a Hetu board starts from, the desk's own and the ones an agent writes: made.js puts it into every custom card's page. guide.md says
+   how to use it. A shared part belongs here and nowhere else. It may load nothing (no @import, no url): a custom card reaches no address. */
+:root {
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --t--1: 0.8rem;
+  --t-0: 1rem;
+  --t-1: 1.25rem;
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 1rem;
+  --s-4: 2rem;
+  --radius: 0.5rem;
+  --target: 2.25rem;
+  --button: 1.75rem;
+  --button-side: 0.625rem;
+  --tick: 1.5rem;
+  --fade: 200ms;
+  --hair: 1px; /* how wide a thin line is. The desk makes it wider as the board gets smaller, so that no line drops out (hairAt in camera.js) */
+  --stand: 23px; /* what stands at a card's left has its middle here: its icon, its tab, its first button. With the border it's 24px, where its first port is */
+  --bg: #fbfaf8;
+  --surface: #ffffff;
+  --well: #fbfaf8;
+  --fg: #16150f;
+  --dim: #6b6a62;
+  --rule: #e2e0d8;
+  --accent: #d8590f;
+  --bad: #c23a2b;
+  --axis-x: #b8432f;
+  --axis-y: #3f7d3a;
+  --axis-z: #2d6cc0; /* the three directions in 3D */
+  --tint: color-mix(in oklab, var(--fg) 7%, transparent);
+  /* The board's colour, for its main buttons: the desk sets it (dress.js). Orange, unless they chose one: grey looks like a button that's off. */
+  --theme: #bc5513;
+  --go: var(--theme);
+  --go-fg: var(--surface);
+  color-scheme: light dark;
+}
+/* Dark when the device is, unless they chose Light (Settings, <html data-scheme>), and when they chose Dark. So it's here twice, the same:
+   as light-dark() a canvas couldn't read them. :where() keeps a card's own :root stronger. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-scheme="light"])) {
+    --theme: #ef9450;
+    --bg: #12110e;
+    --surface: #1b1a16;
+    --well: #12110e;
+    --fg: #ecebe4;
+    --dim: #8e8c82;
+    --rule: #2c2a24;
+    --accent: #ff8a3d;
+    --bad: #ff8577;
+    --axis-x: #f08a76;
+    --axis-y: #8fc987;
+    --axis-z: #86b9ff;
+  }
+}
+:root:where([data-scheme="dark"]) {
+  --theme: #ef9450;
+  --bg: #12110e;
+  --surface: #1b1a16;
+  --well: #12110e;
+  --fg: #ecebe4;
+  --dim: #8e8c82;
+  --rule: #2c2a24;
+  --accent: #ff8a3d;
+  --bad: #ff8577;
+  --axis-x: #f08a76;
+  --axis-y: #8fc987;
+  --axis-z: #86b9ff;
+}
+:root:where([data-scheme="light"]) {
+  color-scheme: light;
+}
+:root:where([data-scheme="dark"]) {
+  color-scheme: dark;
+}
+/* A custom card's own page (<html class="made-page">). There is no board behind it, so its --bg is the card's colour. */
+:root.made-page {
+  --accent: #3d8a72;
+  --bg: var(--surface);
+}
+@media (prefers-color-scheme: dark) {
+  :root.made-page {
+    --accent: #5fb598;
+  }
+}
+:where(.made-page),
+:where(.made-page) body {
+  height: 100%;
+}
+:where(.made-page) body {
+  margin: 0;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  font: var(--t-0)/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.made-page, .card-root) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(.made-page, .card-root) :where(button, input, select) {
+  line-height: normal;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* A finger that presses or drags doesn't select words, which on an iPad brings up a menu and a magnifier. Text to read, copy or type in can still be
+   selected, except where it's on something to press. card-copy says so for anything else. Safari knows only the -webkit- name. */
+:where(.made-page, .card-root) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(.made-page, .card-root)
+  :where(p, pre, code, blockquote, .card-look.text, .card-table, input, textarea, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+:where(.made-page, .card-root)
+  :where(
+    button,
+    label,
+    select,
+    summary,
+    [role="button"],
+    input:is([type="range"], [type="checkbox"], [type="radio"]),
+    .card-bar,
+    .card-bar p,
+    .card-rows,
+    .card-off,
+    .card-off p,
+    .card-empty,
+    .card-big
+  ) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(.made-page, .card-root) :where(.card-copy) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------- the card: something to look at, over one bar of controls ---------- */
+.card-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  container: card / inline-size;
+}
+.card-look {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+}
+/* Text to read or fields to fill in: from the top, and it scrolls. */
+.card-look.text {
+  justify-content: flex-start;
+  padding-block: var(--s-3);
+  overflow: auto;
+  overscroll-behavior: none;
+  overflow-wrap: anywhere;
+}
+/* A picture: to the card's edges. */
+.card-look.full {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.card-look.full > :is(canvas, img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.card-look > :where(p, h2, h3, ul, ol, pre) {
+  margin: 0;
+}
+/* Two things, one above the other, or side by side once the card itself has the room: 480px wide, which is 478 inside its border. */
+@container card (min-width: 460px) {
+  .card-look.wide {
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
+  .card-look.wide > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+/* Icon buttons, then settings, then what the card says. Clear of the resize corner at the right, or a chat's button there (--room, from made-frame.js). */
+.card-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 2.75rem;
+  padding: 0 var(--room, 1.5rem) var(--s-1) var(--s-2);
+}
+/* Its first icon button stands under the icon in the title bar, middle to middle. */
+.card-bar > .icon:first-child {
+  margin-left: calc(var(--stand) - var(--button) / 2 - var(--s-2));
+}
+.card-bar > label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  margin-left: var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.card-bar > select:first-child {
+  margin-left: var(--s-2);
+}
+.card-said {
+  margin: 0 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t--1);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.card-said:empty {
+  display: none;
+}
+/* On a card it's a strip like the title bar at the other end: as high, with the same tint and line, and its buttons at the right too. The first comes
+   last, under the close button, the rest to its left, so it stays when one more shows up. Settings and what the card says keep their order, at the left. */
+.card-root .card-bar {
+  --under: -0.25rem;
+  min-height: 2.5rem;
+  padding: var(--s-1) var(--room, var(--s-2)) var(--s-1) var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+}
+.card-root .card-bar::after {
+  content: "";
+  order: 1;
+  margin-left: auto;
+}
+:where(.card-root .card-bar) > :where(button:not(.ai-mind), .card-info) {
+  order: 2;
+}
+:where(.card-root .card-bar > :nth-child(1 of button:not(.ai-mind), .card-info)) {
+  order: 7;
+}
+:where(.card-root .card-bar > :nth-child(2 of button:not(.ai-mind), .card-info)) {
+  order: 6;
+}
+:where(.card-root .card-bar > :nth-child(3 of button:not(.ai-mind), .card-info)) {
+  order: 5;
+}
+:where(.card-root .card-bar > :nth-child(4 of button:not(.ai-mind), .card-info)) {
+  order: 4;
+}
+:where(.card-root .card-bar > :nth-child(5 of button:not(.ai-mind), .card-info)) {
+  order: 3;
+}
+.card-root .card-bar > :is(button, .card-info) {
+  margin-left: 0;
+}
+.card-root .card-bar > :not(button, .card-info, .card-more) {
+  margin-left: var(--s-2);
+}
+/* Without a button, what's at the end keeps clear of the resize corner. */
+.card-root .card-bar:not(:has(> :is(button:not([hidden], .ai-mind), .card-info))) {
+  padding-right: max(var(--room, 0px), 1.5rem);
+}
+/* Over another card on a stack's front (hetu.sheet): no ground of its own, and of its bar only the buttons, over the corner of the picture. */
+:is(.sheet, .sheet :is(body, .card-root, .card-look)) {
+  background: transparent !important;
+}
+.sheet .card-root .card-bar {
+  position: absolute;
+  inset: auto var(--s-2) var(--s-2) auto;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sheet .card-root .card-bar > :not(button) {
+  display: none;
+}
+/* A problem is a notice of its own, above the bar: tinted, with a mark. It stays until it's solved or put away, and a long one scrolls. */
+.card-root > .card-said {
+  flex: none;
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.card-said.bad {
+  color: var(--bad);
+}
+/* A problem that can be tried again has its button at the right. */
+.card-root > .card-said:has(> button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.card-root > .card-said.bad {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  max-height: 45%;
+  overflow: hidden auto;
+  margin: var(--s-2);
+  padding: 0.4375rem var(--s-2) 0.4375rem 2rem;
+  border: var(--hair) solid color-mix(in oklab, var(--bad) 38%, var(--surface));
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--bad) 9%, var(--surface));
+  color: var(--fg);
+  line-height: 1.4;
+}
+/* The mark, so a problem isn't told by its colour alone. */
+.card-root > .card-said.bad:not(:empty)::before {
+  content: "!";
+  content: "!" / "";
+  position: absolute;
+  top: 0.5625rem;
+  left: 0.5625rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--bad);
+  color: var(--surface);
+  font: 700 0.75rem/1rem var(--font-body);
+  text-align: center;
+}
+.card-root > .card-said.bad > span {
+  flex: 1;
+  min-width: 0;
+}
+.card-root > .card-said.bad > .icon {
+  align-self: flex-start;
+  margin: -0.25rem -0.1875rem -0.25rem 0;
+}
+.card-said > button {
+  flex: none;
+}
+/* Settings that rarely change, opened above the bar by its "tune" button. On a small card they scroll, and the bar stays where it is, also at the end, where Safari would bounce. */
+.card-more {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.card-root:has(> .card-more:not([hidden])) > .card-look {
+  min-height: min(33%, 6rem) !important; /* it gives them room, or the bar is pushed out */
+}
+.card-more > label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.card-more > .card-rows {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.card-more input {
+  min-width: 0;
+}
+/* Nothing to show yet: one line in the middle. */
+.card-empty {
+  margin: 0 auto;
+  max-width: 18rem;
+  text-align: center;
+  font-size: var(--t--1);
+  line-height: 1.45;
+  color: var(--dim);
+}
+.card-look.text > .card-empty {
+  margin-block: auto;
+}
+/* On its way: the same line, breathing. What comes at once doesn't show it. */
+.card-empty[aria-busy="true"] {
+  animation:
+    card-come var(--fade) 400ms backwards,
+    card-busy 1s 600ms ease-in-out infinite alternate;
+}
+@keyframes card-come {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-empty[aria-busy="true"] {
+    animation: none;
+  }
+}
+/* Off: the round button that starts it, and under it, small, what to know before pressing. */
+.card-off {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  text-align: center;
+  font-size: var(--t--1);
+  line-height: 1.45;
+  color: var(--dim);
+}
+.card-off > p {
+  margin: 0;
+  max-width: 18rem;
+}
+.card-look.full > .card-off {
+  position: absolute;
+  inset: 0;
+}
+.card-off .card-start {
+  order: -1;
+}
+
+/* ---------- a long text beside what's looked at: a page behind a narrow tab on the left ---------- */
+.card-pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+/* The tab's word stands under the icon in the card's title bar, middle to middle, and the rule at its side stands where the title starts. */
+.card-tab {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 2.5rem;
+  padding: var(--s-3) 0 var(--s-3) calc(var(--stand) - 0.5em);
+  border: 0;
+  border-right: var(--hair) solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 600 var(--t--1)/1 var(--font-body);
+  --lines: 1;
+}
+/* The words stand in a span: Safari doesn't turn a button's own text. */
+.card-tab > span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.card-tab:not(:has(> span)) {
+  display: block;
+  padding: var(--s-3) calc(var(--stand) - 0.5em) var(--s-3) 0;
+  border-right: 0;
+  border-left: var(--hair) solid var(--rule);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: right;
+}
+/* It fills its column to the card's edge, which would cut a ring around it: the ring goes inside. */
+.card-tab:focus-visible {
+  outline-offset: -2px;
+}
+.card-tab:hover,
+.card-tab[aria-expanded="true"] {
+  color: var(--fg);
+  background: var(--tint);
+}
+.card-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  overflow: auto;
+  overscroll-behavior: none;
+}
+.card-page > textarea {
+  flex: 1;
+}
+/* Open, the page stands in for the rest on a narrow card, and beside it on a wide one. */
+.card-page:not([hidden]) ~ .card-look {
+  display: none;
+}
+@container card (min-width: 460px) {
+  .card-page:not([hidden]) ~ .card-look {
+    display: flex;
+    border-left: var(--hair) solid var(--rule);
+  }
+}
+
+/* ---------- controls ---------- */
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--dim);
+}
+.icon:hover,
+.icon:focus-visible {
+  color: var(--fg);
+  background: var(--tint);
+}
+/* On a card they're slimmer than on the desk itself. A finger still gets the room of a big one: see the end of this part. */
+:where(.card-root, .made-page) .icon {
+  width: var(--button);
+  height: var(--button);
+}
+.icon svg,
+.card-go svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+/* Something that's on: a frozen picture, a pinned answer. */
+.icon.held {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+/* The one main button a card may have, for what it's for: filled, except as an icon in the bar. */
+.icon.card-go,
+.icon.card-start {
+  background: var(--go);
+  color: var(--go-fg);
+}
+.icon:is(.card-go, .card-start):is(:hover, :focus-visible) {
+  color: var(--go-fg);
+  background: color-mix(in oklab, var(--go) 85%, var(--fg));
+}
+/* There it's in the card's colour, like the icon in the title bar right above it. */
+:where(.card-root) .card-bar > .icon.card-go {
+  background: transparent;
+  color: var(--accent);
+}
+:where(.card-root) .card-bar > .icon.card-go:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.icon.card-start {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+.icon.card-start svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+:where(.card-root) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* A button with words, for what an icon can't say. */
+:where(.made-page, .card-root) :where(button:not(.icon, .card-tab)) {
+  min-height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+}
+:where(.made-page, .card-root) :where(button:not(.icon, .card-tab)):hover {
+  background: var(--tint);
+}
+/* The filled one with words, where a press costs money. */
+.card-go:not(.icon) {
+  border-color: transparent;
+  background: var(--go);
+  color: var(--go-fg);
+}
+.card-go:not(.icon):is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--go) 85%, var(--fg));
+}
+.card-bar > button:not(.icon) {
+  flex: none;
+  white-space: nowrap;
+}
+/* For a finger, what's pressed reaches past what's drawn, but not past the card's foot (--under). Without it: data-flat (cards/reach.js). */
+@media (pointer: coarse) {
+  /* A phone zooms in on a field with smaller words than this. */
+  :is(.pane-body, .card-root) :is(select, input:not([type="range"], [type="checkbox"]), textarea) {
+    font-size: 1rem;
+  }
+  :where(.card-root, .made-page) :where(button:not(.card-tab, .card-start)) {
+    position: relative;
+  }
+  :where(.card-root, .made-page) :where(button:not(.card-tab, .card-start, [data-flat]))::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0 var(--under, -0.5rem);
+  }
+  :where(.card-root, .made-page) .icon:not(.card-start)::after {
+    inset: -0.5rem -0.375rem var(--under, -0.5rem);
+  }
+  .card-bar > .icon + :is(.icon, .card-info),
+  .card-bar > .card-info + .icon {
+    margin-left: var(--s-2);
+  }
+  .card-root .card-bar > .icon + :is(.icon, .card-info),
+  .card-root .card-bar > .card-info + .icon {
+    margin: 0 var(--s-2) 0 0;
+  }
+}
+
+/* Small print, behind an info icon: over the bar when it's pointed at or tapped (info.js). */
+.card-info {
+  flex: none;
+  display: flex;
+}
+.card-tip {
+  position: absolute;
+  inset-inline: var(--s-2);
+  bottom: 100%;
+  z-index: 2;
+  width: fit-content;
+  max-width: min(18rem, 100% - 2 * var(--s-2));
+  padding: var(--s-2);
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--t--1);
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade),
+    visibility 0s var(--fade);
+}
+.card-info > [aria-expanded="true"] + .card-tip {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fade);
+}
+/* Over its icon, at the right. */
+.card-root .card-bar > .card-info > .card-tip {
+  margin-left: auto;
+}
+@media (hover: hover) {
+  .card-info > :hover + .card-tip {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--fade);
+  }
+}
+
+/* A field with its name over it, and a row with its name in front. */
+.card-field {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.card-field:has(> textarea) {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.card-field > * {
+  font-size: var(--t-0);
+  color: var(--fg);
+}
+.card-field > span {
+  font-size: inherit;
+  color: inherit;
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t--1);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.card-row > span:first-child:not(:only-child) {
+  min-width: 4.5rem;
+}
+.card-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.card-row > output {
+  flex: none;
+  min-width: 3.25rem;
+  text-align: right;
+  white-space: nowrap;
+}
+/* Rows under each other: names, sliders and values each in a column, as wide as the longest name needs. */
+.card-rows {
+  flex: none;
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(3rem, 1fr) auto;
+  gap: var(--s-1) var(--s-2);
+}
+.card-rows > .card-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  min-height: var(--button);
+}
+.card-rows > .card-row > span:first-child {
+  min-width: 4.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-rows > .card-row > :nth-child(2):last-child {
+  grid-column: 2 / -1;
+}
+.card-rows > .card-row > :is(button, select) {
+  justify-self: start;
+}
+/* When the values are what the card is for: as large as an answer. */
+.card-rows.answers {
+  row-gap: var(--s-2);
+}
+.card-rows.answers output {
+  font-size: var(--t-1);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fg);
+}
+.card-rows input[type="range"] {
+  width: 100%;
+}
+/* A slider with a scale (kit.js, hetu.slider): marks under it, where the middle of the thumb stands, and a value to press and type over. */
+.card-slider {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.card-slider > input {
+  width: 100%;
+  min-width: 0;
+}
+.card-slider:has(> .card-ticks) {
+  padding-bottom: 0.625rem;
+}
+.card-slider > input:focus-visible {
+  outline: none;
+}
+.card-slider > input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.card-slider > input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.card-ticks {
+  position: absolute;
+  inset: 1.125rem 0.5rem auto;
+  height: 0;
+  pointer-events: none;
+  font-size: 0.625rem;
+  line-height: 1;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.card-ticks > span {
+  position: absolute;
+  left: calc(100% * var(--p));
+}
+.card-ticks > span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  background: color-mix(in oklab, var(--fg) 35%, transparent);
+}
+.card-ticks > .start::before {
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.card-ticks b {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.card-ticks b[hidden] {
+  display: none;
+}
+.card-row > .card-value {
+  cursor: text;
+  border-radius: 3px;
+}
+.card-value:has(> input) {
+  position: relative;
+}
+.card-value > input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 1.375rem;
+  min-height: 0;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-size: inherit;
+  text-align: right;
+}
+@media (hover: hover) {
+  .card-value:hover {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+}
+:where(.made-page, .card-root)
+  :where(textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"])) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target);
+  padding: var(--s-1) var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-0);
+}
+:where(.made-page, .card-root) :where(textarea) {
+  min-height: 4.75rem;
+  padding: var(--s-2);
+  resize: none;
+}
+:where(.own-ticks input[type="checkbox"], :is(.made-page, .card-root) input[type="radio"]) {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+/* A tick box, on the desk, in its windows and in every card: big enough to hit, with round corners and a thick round tick. Underneath it's still the
+   browser's own, so keys, labels and forms work as ever. card-tick is the same box drawn inside a button with aria-pressed. --box is its colour, --tick its
+   size. made.js puts own-ticks on the page of a card that draws its own. The sign-in's pages take these rules too, up to the next part (core.js). */
+:where(:root:not(.own-ticks) input[type="checkbox"], .card-tick) {
+  --box: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--tick);
+  height: var(--tick);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--box-rule, color-mix(in oklab, var(--fg) 45%, var(--surface)));
+  border-radius: 27%;
+  background: var(--well);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background var(--fade),
+    border-color var(--fade);
+}
+:where(:root:not(.own-ticks) input[type="checkbox"], .card-tick)::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: var(--surface);
+  opacity: 0;
+  transition: opacity var(--fade);
+  pointer-events: none;
+  clip-path: polygon(
+    21.7% 57.5%,
+    19.7% 53.6%,
+    20.4% 49.3%,
+    23.5% 46.2%,
+    27.8% 45.5%,
+    31.7% 47.5%,
+    43.1% 58.9%,
+    68.9% 30.3%,
+    72.7% 28.1%,
+    77.1% 28.5%,
+    80.3% 31.5%,
+    81.2% 35.7%,
+    79.4% 39.7%,
+    48.6% 73.9%,
+    45.4% 75.9%,
+    41.6% 76%,
+    38.3% 74.2%
+  );
+}
+:where(:root:not(.own-ticks) input[type="checkbox"]:is(:checked, :indeterminate), [aria-pressed="true"] > .card-tick) {
+  border-color: var(--box);
+  background: var(--box);
+}
+:where(
+  :root:not(.own-ticks) input[type="checkbox"]:is(:checked, :indeterminate),
+  [aria-pressed="true"] > .card-tick
+)::before {
+  opacity: 1;
+}
+/* A button that holds only the box is just the box. */
+:where(.made-page, .card-root) :where(button:has(> .card-tick:only-child)),
+:where(.made-page, .card-root) :where(button:has(> .card-tick:only-child)):hover {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Some of a list, not all: a thick line. */
+:where(:root:not(.own-ticks) input[type="checkbox"]:indeterminate)::before {
+  clip-path: inset(43% 24% round 1rem);
+}
+:where(:root:not(.own-ticks) input[type="checkbox"]:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (hover: hover) {
+  :where(
+    :root:not(.own-ticks) :is(input[type="checkbox"]:hover, label:hover > input[type="checkbox"]):not(:disabled),
+    button:hover > .card-tick
+  ) {
+    border-color: var(--box);
+  }
+}
+/* A finger reaches past what's drawn, to 44px across and as high as a row. */
+@media (pointer: coarse) {
+  :where(:root:not(.own-ticks) input[type="checkbox"])::after {
+    content: "";
+    position: absolute;
+    inset: -8px -12px;
+  }
+}
+@media (forced-colors: active) {
+  :where(:root:not(.own-ticks) input[type="checkbox"]) {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+  .card-tick::before {
+    background: CanvasText;
+  }
+}
+/* Where you're typing: the field's own edge, so nothing sticks out past what's above and below it. */
+.card-root
+  :is(
+    textarea,
+    input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"])
+  ):focus-visible {
+  outline: var(--hair) solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+:is(.pane-body, .card-root) select {
+  height: var(--button);
+  min-width: 0;
+  padding: 0 1.75rem 0 0.625rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  appearance: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t--1);
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--dim) 50%) calc(100% - 14px) 55% / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--dim) 50%) calc(100% - 9px) 55% / 5px 5px no-repeat,
+    var(--tint);
+}
+/* Under a name, beside fields to type in, it's as high as they are and looks like them. */
+.card-root .card-field > select {
+  width: 100%;
+  height: var(--target);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--t-0);
+  text-overflow: ellipsis;
+  --tint: var(--well);
+}
+.card-root .card-field > select:disabled {
+  opacity: 1;
+  cursor: default;
+}
+/* In the strip it's flat, as the icons there are, and so is a number to type: the sockets on the card's edge reach up to it. Its words start where the title's icon does. */
+.card-root .card-bar > select,
+.card-root .card-bar > :not(.card-more) select {
+  --tint: transparent;
+}
+.card-root .card-bar > select:hover,
+.card-root .card-bar > :not(.card-more) select:hover {
+  --tint: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+.card-root .card-bar > :nth-child(1 of :not(button:not(.ai-mind), .card-info, .card-more, [hidden])):is(select) {
+  margin-left: -3px;
+}
+.card-root .card-bar input[type="number"] {
+  height: var(--button);
+  min-height: 0;
+  border-color: transparent;
+}
+.card-root .card-bar input[type="number"]:not(:hover, :focus) {
+  background: transparent;
+}
+:is(.pane-body, .card-root) select option {
+  background: var(--surface);
+  color: var(--fg);
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"] {
+  appearance: none;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(2px - 0.5rem);
+  border-radius: 50%;
+  background: var(--accent);
+  translate: var(--slide, 0px); /* while it glides (driven.js) */
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"]::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: var(--slide, 0px);
+}
+:is(.pane-body, .card-root, .set-page) input[type="range"]:disabled {
+  cursor: default;
+}
+/* A control that a cord moves (driven.js): the hand leaves it alone, and a press says which card moves it. --by: that card's colour. --at: how far a slider is.
+   A slider is the cord itself, two lines as on the board, from its left end into a socket where the thumb would be. */
+:is(.pane-body, .card-root) input[type="range"][data-driven] {
+  --by-now: var(--by, var(--accent));
+  --cord-end: calc(0.25rem + (100% - 1rem) * var(--at, 0) + var(--slide, 0px));
+  background:
+    linear-gradient(var(--by-now), var(--by-now)) 0 calc(50% - 2px) / var(--cord-end) 1.5px no-repeat,
+    linear-gradient(var(--by-now), var(--by-now)) 0 calc(50% + 2px) / var(--cord-end) 1.5px no-repeat,
+    linear-gradient(var(--track), var(--track)) 100% 50% / calc(100% - var(--cord-end) - 0.5rem) 2px no-repeat;
+  --track: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+:is(.pane-body, .card-root) input[type="range"][data-driven]::-webkit-slider-runnable-track {
+  background: none;
+}
+:is(.pane-body, .card-root) input[type="range"][data-driven]::-moz-range-track {
+  background: none;
+}
+:is(.pane-body, .card-root) input[type="range"][data-driven]::-webkit-slider-thumb {
+  border: 2px solid var(--by-now);
+  border-radius: 5px;
+  background: radial-gradient(circle, var(--by-now) 2.5px, var(--surface) 3px);
+}
+:is(.pane-body, .card-root) input[type="range"][data-driven]::-moz-range-thumb {
+  box-sizing: border-box;
+  border: 2px solid var(--by-now);
+  border-radius: 5px;
+  background: radial-gradient(circle, var(--by-now) 2.5px, var(--surface) 3px);
+}
+:is(.pane-body, .card-root) [data-driven]:not([type="range"]) {
+  outline: 4px double var(--by, var(--accent));
+}
+:is(.pane-body, .card-root) :is([data-driven="trigger"], [data-driven="list"], [data-driven="text"]) {
+  outline-style: solid;
+  outline-width: 2px;
+}
+:is(.pane-body, .card-root) :is(label, .card-row, .card-field):has([data-driven="number"], [data-driven="text"]) {
+  cursor: pointer;
+}
+.card-bar input[type="range"] {
+  flex: 1;
+  width: 100%;
+  min-width: 3rem;
+}
+
+/* The text a card is for: all the room there is, and no label, since its placeholder and aria-label say what it is. */
+.card-fill-in {
+  flex: 1;
+}
+/* Short fields, next to each other as far as they fit. */
+.card-fields {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+  gap: var(--s-2);
+}
+.card-fields > button {
+  justify-self: start;
+  align-self: end;
+  margin-bottom: calc((var(--target) - var(--button)) / 2);
+}
+/* Rows with a line between them, which scroll by themselves, so what's over them stays. In a row: a tick or icon, what it is, and at the end something small about it. */
+.card-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+.card-list > li {
+  border-top: var(--hair) solid var(--rule);
+}
+.card-list > li:first-child {
+  border-top: 0;
+}
+.card-list > li,
+.card-list > li > label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+}
+.card-list > li > label {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--s-1);
+  cursor: pointer;
+}
+/* Room for the ring around a tick box, which the list's edge would cut. */
+:where(.card-list):has(> li > label > input[type="checkbox"]) {
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.card-list > li > label:has(:focus-visible:not([type="checkbox"])) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+.card-list input {
+  flex: none;
+  margin: 0;
+}
+.card-list input:not([type="checkbox"]) {
+  outline: 0;
+}
+.card-list span {
+  flex: 1;
+  min-width: 0;
+}
+.card-list small {
+  flex: none;
+  font-size: var(--t--1);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.card-list :checked + span {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+/* Rows to choose from, each a button: an icon, what it is, something small at the end. Words stand on the card's left edge, what lights up reaches past. */
+.card-pick {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  margin: 0 calc(-1 * var(--s-2));
+  padding: 0;
+  list-style: none;
+}
+.card-pick button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+.card-pick button:is(:hover, [aria-pressed="true"], [aria-current="true"]) {
+  background: var(--tint);
+}
+.card-pick button:focus-visible {
+  outline-offset: -2px;
+}
+.card-pick button:is([aria-pressed="true"], [aria-current="true"]) {
+  font-weight: 600;
+}
+.card-pick svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--dim);
+}
+.card-pick button:is([aria-pressed="true"], [aria-current="true"]) > svg {
+  color: var(--accent);
+}
+.card-pick span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-pick small {
+  flex: none;
+  font-size: var(--t--1);
+  font-weight: 400;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+/* In the words themselves, it's a second line. */
+.card-pick span > small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A table, in a box that scrolls under its head. A column of figures: class "number" on its cells. */
+.card-table {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.card-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.card-table :is(th, td) {
+  height: var(--target);
+  padding: 0 var(--s-2) 0 0;
+  border-top: var(--hair) solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+.card-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.card-table :is(th, td).number {
+  text-align: right;
+}
+.card-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 1.75rem;
+  border-top: 0;
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--surface);
+  font-size: var(--t--1);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.card-table thead + tbody > tr:first-child > * {
+  border-top: 0;
+}
+@container card (max-width: 340px) {
+  .card-table .extra {
+    display: none;
+  }
+}
+/* A line or bars (kit.js draws them, and hetu.chart in a custom card): all the room that's left, over what else there is. */
+.card-chart {
+  position: relative;
+  flex: 1;
+  min-height: 2rem;
+  margin: var(--s-1) 0;
+}
+.card-look.full > .card-chart {
+  margin: var(--s-3);
+}
+.card-chart > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  clip-path: inset(-2px 0);
+}
+/* A chart somebody wrote themselves stands over Hetu's own, which is there again at once when that one can't be drawn (shapes.js). */
+.card-chart > .card-own {
+  overflow: hidden;
+  clip-path: none;
+  pointer-events: none;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-chart:is(.as-own, .as-waits) > :is(svg:not(.card-own), .card-axis, .card-dot) {
+  visibility: hidden;
+}
+.card-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.card-under {
+  fill: var(--accent);
+  stroke: none;
+}
+.card-chart.bars .card-line {
+  fill: var(--accent);
+  stroke: none;
+}
+.card-marks {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: var(--hair);
+  vector-effect: non-scaling-stroke;
+}
+/* What a line across a chart stands for: under the chart, or with "up" at its left, on the line. Give it left or top in %. */
+.card-axis {
+  position: absolute;
+  top: 100%;
+  padding-top: 2px;
+  transform: translateX(-50%);
+  font-size: calc(var(--t--1) * 0.86);
+  line-height: 1.2;
+  color: var(--dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.card-axis.up {
+  left: var(--s-1);
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--surface);
+  transform: translateY(-100%);
+}
+.card-chart:has(> .card-axis:not(.up)) {
+  margin-bottom: 1.25rem;
+}
+.card-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+/* A number from 0 to 1, as a level: set --at on .card-fill. */
+.card-gauge {
+  flex: 1;
+  min-width: 0;
+  height: 0.75rem;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--fg) 9%, transparent);
+}
+/* Right in the card, over the bar, it's a slim line to the edges. In a narrow card's bar the figure needs its room. */
+.card-root > .card-gauge {
+  flex: none;
+  height: 0.25rem;
+  border-radius: 0;
+}
+@container card (max-width: 300px) {
+  .card-bar > .card-gauge {
+    display: none;
+  }
+}
+.card-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--at, 0));
+  transform-origin: 0 0;
+}
+/* The one figure or word a card is about. */
+.card-big {
+  margin: 0;
+  font-size: clamp(1.75rem, 14cqi, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* The same, with the line that explains it, in the middle of the room that's left. */
+.card-answer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-1);
+}
+.card-answer > .card-empty {
+  margin-block: 0;
+}
+/* An answer on one line: the figure, what it counts, and more about it. First in a bar, it sends the buttons to the other end. */
+.card-figure {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.card-figure > b {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.card-figure > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-figure > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: var(--s-1);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.card-bar > .card-figure {
+  margin-left: var(--s-2);
+}
+.card-bar > .card-figure > b {
+  font-size: 1.5rem;
+}
+/* Too long for the bar, it ends in "…" and never runs into the buttons. First the small words beside it give way. */
+.card-bar > .card-figure > b {
+  flex: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-block: -0.1em;
+  padding-block: 0.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* With several buttons beside it, they fold behind one (info.js), and come out in its place. */
+.card-bar.folds > .card-figure > b {
+  font-size: 1.25rem;
+}
+.card-bar > .bar-more > svg {
+  stroke-width: 3;
+}
+.card-root .card-bar.folds > .bar-more {
+  order: 8;
+}
+.card-root .card-bar.folds > .card-go {
+  order: 9;
+}
+.card-bar:not(.folds) > .bar-more,
+.card-bar.folds:not(.bar-out) > :is(.icon:not(.card-go, .ai-mind, .bar-more), .card-info),
+.card-bar.folds.bar-out > .card-figure {
+  display: none;
+}
+@container card (max-width: 300px) {
+  .card-bar > .card-figure > small {
+    display: none;
+  }
+}
+
+/* What came in by a cord and changes something of the owner's: shown, and used only once they say so. */
+.card-offer {
+  flex: none;
+  padding: var(--s-2);
+  border: var(--hair) solid var(--accent);
+  border-radius: var(--radius);
+}
+.card-offer > :is(p, dl) {
+  margin: 0 0 var(--s-2);
+}
+.card-offer dl {
+  max-height: 11rem;
+  overflow: auto;
+  white-space: pre-line;
+}
+.card-offer dt {
+  color: var(--dim);
+}
+.card-offer dd {
+  margin: 0 0 var(--s-1);
+}
+
+/* Small pictures in a row, such as those a card works from, each a button with its number on it. */
+.card-thumbs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  border-radius: var(--radius);
+}
+.card-thumb {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.card-root .card-thumb > button:not(.icon) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-style: dashed;
+}
+.card-root .card-thumb > button.used {
+  border-style: solid;
+}
+.card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-thumb span {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  min-width: 1.125rem;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.card-thumb .used span {
+  background: var(--fg);
+  color: var(--surface);
+}
+.card-root .card-thumb > .icon {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.card-thumb > .icon svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.card-thumb button > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--dim);
+}
+
+/* ---------- only its essentials ---------- */
+/* Between open and only its bar, a card is small and shows what it's giving or set to (.brief on the card, and on a custom card's page). What it takes to
+   change it goes: buttons, menus, a prompt, fields over a list or an answer, small print. A slider stays, unless its value stands beside it. card-extra goes too. */
+.brief :is(.card-tab, .card-page, .card-more, .card-ask, .card-info, .card-extra) {
+  display: none;
+}
+.brief .card-bar > :is(button, select, input, label:not(:has(> [type="range"]))) {
+  display: none;
+}
+.brief
+  .card-bar:not(
+    :has(
+      > .card-figure:not([hidden]) > b:not(:empty),
+      > .card-said:not(:empty, [hidden]),
+      > label:not([hidden]) > [type="range"],
+      > .card-gauge:not([hidden])
+    )
+  ) {
+  display: none;
+}
+.brief .card-bar > .card-gauge:not([hidden]) {
+  display: block;
+}
+.brief .card-root .card-bar {
+  min-height: 2.25rem;
+  padding-block: 0 0.5rem;
+}
+.brief .card-page:not([hidden]) ~ .card-look {
+  display: flex;
+  border: 0;
+}
+.brief .card-look {
+  gap: var(--s-1);
+}
+.brief .card-list > li,
+.brief .card-list > li > label {
+  min-height: 2rem;
+}
+.brief .card-look.text {
+  padding-block: var(--s-2);
+}
+.brief
+  .card-look
+  > :is(input, form, .card-fields, .card-field, .card-row):has(
+    ~ :is(.card-swap, .card-list, .card-pick, .card-table, .card-answer, .card-figure, .card-big)
+  ) {
+  display: none;
+}
+.brief .card-rows {
+  row-gap: 0;
+}
+.brief .card-rows > .card-row {
+  min-height: 1.375rem;
+}
+/* Two values to a row. One that's too long for half of it has a row of its own. */
+.brief .card-rows:has(> .card-row > output) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-2);
+}
+.brief .card-rows:has(> .card-row > output) > .card-row {
+  display: flex;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+}
+.brief .card-rows > .card-row.card-row:has(> output) {
+  flex-basis: calc(50% - var(--s-2) / 2);
+  gap: var(--s-1);
+  min-width: max-content;
+}
+.brief .card-rows > .card-row > :first-child:has(~ output) {
+  min-width: 0;
+}
+.brief .card-rows > .card-row > output {
+  min-width: 0;
+  color: var(--fg);
+}
+.brief .card-rows > .card-row > .card-gauge {
+  flex: 1;
+}
+.brief .card-rows > .card-row:has(> output) > :is(input, .card-slider) {
+  display: none;
+}
+/* What to do with an empty card, in two lines. */
+.brief :is(.card-empty, .card-off > p) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.brief .card-big {
+  font-size: 1.75rem;
+}
+.brief .card-bar > .card-figure > b {
+  font-size: 1.25rem;
+}
+.brief .card-axis {
+  display: none;
+}
+.brief .card-chart:has(> .card-axis) {
+  margin-bottom: var(--s-1);
+}
+
+/* ---------- 3D: a view to turn, and handles on what's picked (view3d.js draws them: hetu.space and hetu.gumball) ---------- */
+.card-space {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.card-look.full > .card-space {
+  position: absolute;
+  inset: 0;
+}
+.card-space,
+.card-space > canvas {
+  touch-action: none;
+}
+.card-space > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline-offset: -2px;
+}
+.card-space > canvas:active {
+  cursor: grabbing;
+}
+.view-looks {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  display: flex;
+  gap: var(--s-1);
+}
+.view-looks > button {
+  background: var(--surface);
+}
+.view-looks > button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--fg) 10%, var(--surface));
+}
+.view-looks > button[aria-pressed="false"] {
+  color: var(--dim);
+}
+.gumball {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.gumball :is(g, path) {
+  outline: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gumball .x {
+  --axis: var(--axis-x);
+}
+.gumball .y {
+  --axis: var(--axis-y);
+}
+.gumball .z {
+  --axis: var(--axis-z);
+}
+.gumball .free {
+  --axis: var(--fg);
+}
+.gumball .back {
+  stroke: var(--surface);
+  stroke-width: 6px;
+}
+.gumball .line {
+  stroke: var(--axis);
+  stroke-width: 2.5px;
+}
+.gumball .solid {
+  fill: var(--axis);
+  stroke: var(--axis);
+  stroke-width: 1px;
+}
+.gumball :is(.size, .free) .solid {
+  fill: var(--surface);
+  stroke-width: 2px;
+}
+.gumball .on .line {
+  stroke-width: 4px;
+}
+.gumball .on .solid {
+  fill: var(--axis);
+  stroke-width: 3px;
+}
+.gumball g:focus-visible .back {
+  stroke: var(--accent);
+  stroke-width: 9px;
+}
+.gumball .pie {
+  fill: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+.on-handle,
+.on-handle > canvas {
+  cursor: move;
+}
+.gumball-says,
+.gumball-types {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+.gumball-says {
+  padding: 0 var(--s-2);
+  pointer-events: none;
+}
+:where(.made-page, .card-root) .gumball-types {
+  width: 5.5rem;
+  height: 2.25rem;
+  padding: 0 var(--s-2);
+  text-align: center;
+}
+
+/* ---------- coming and going: toggle hidden, and these fade ---------- */
+/* Things that take each other's place, one on top of the other, so nothing jumps while they change over. */
+.card-swap {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.card-swap > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+.card-fade,
+.card-more,
+.card-ask,
+.card-swap > *,
+.card-look.full > .card-off {
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+:is(.card-fade, .card-more, .card-ask, .card-swap > *, .card-look.full > .card-off)[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* These only fade in: while they went, they'd squeeze what comes in their place. */
+.card-off,
+.card-page,
+.card-pages > .card-look {
+  transition: opacity var(--fade);
+}
+@starting-style {
+  .card-fade,
+  .card-more,
+  .card-ask,
+  .card-swap > *,
+  .card-off,
+  .card-page,
+  .card-pages > .card-look {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fade: 0s;
+  }
+}

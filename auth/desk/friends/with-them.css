@@ -1,0 +1,36 @@
+/* The desk as the page of somebody who works together on someone else's board (with-them.js). What isn't theirs to use isn't there: other boards, the board's own settings, closing a card of the host's. */
+[data-with] :is(.tabs, .board-set, .bar-narrow, .mark, .sign-in) {
+  display: none;
+}
+[data-with] .pane:not([data-id^="p-"]) > .pane-bar [data-act="close"] {
+  display: none;
+}
+.with-whom {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0 var(--s-2);
+  white-space: nowrap;
+}
+.with-whom b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.with-whom span {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+[data-with]:is([data-over], [data-no-add]) .add {
+  display: none;
+}
+/* At the bar's end: whoever comes by a key has no account to find the notice in. */
+.with-privacy {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+}

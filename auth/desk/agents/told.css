@@ -1,0 +1,135 @@
+/* ---------- what a board's agent is told (told.js) ---------- */
+.told-row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+}
+.told-row > select {
+  max-width: 100%;
+}
+.told-all {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.told-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.told-list > li {
+  padding: var(--s-2) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.told-list > li:last-child {
+  border-bottom: 0;
+}
+.told-list p,
+.talk-told > p {
+  margin: 0;
+}
+.told-list p {
+  white-space: pre-line;
+}
+/* The same words in Settings (settings/agent-words.js): they take the room between its rows, and scroll there. */
+.set-page > .told-now {
+  flex: 1 1 0;
+  min-height: 9rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--t--1);
+}
+/* Lists in windows are indented; this one keeps to the page's edge. */
+.set-page > .told-now > .told-list {
+  margin: 0;
+  padding: 0;
+}
+.set-page > .told-now + .set-row {
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.talk-told {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  max-height: 55%;
+  padding: var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.talk-told > .told-list {
+  align-self: stretch;
+  min-height: 0;
+  overflow: auto;
+}
+.talk-told > :not(.told-list) {
+  flex: none;
+}
+.told-why {
+  color: var(--dim);
+}
+
+/* ---------- what every connected AI is told (front-door.js) ---------- */
+.door-part {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.door-part > span {
+  font-weight: 400;
+}
+.door-part:not(:first-child) {
+  margin-top: var(--s-4);
+}
+.door-ais {
+  flex: none;
+  max-height: 45%;
+  overflow: auto;
+  border-top: var(--hair) solid var(--rule);
+}
+.steps-more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.steps-more > button {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.steps-more > button:hover {
+  border-color: var(--dim);
+}
+.door-who::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0 0.2em 0.6em;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  display: inline-block;
+}
+.door-who[aria-expanded="true"]::after {
+  margin-bottom: -0.05em;
+  rotate: 225deg;
+}
+.steps-more:not(:has(> :not([hidden]))) {
+  display: none;
+}

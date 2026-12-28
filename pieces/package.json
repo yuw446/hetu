@@ -1,0 +1,18 @@
+{
+  "name": "hetu-pieces",
+  "version": "0.1.0",
+  "description": "Hetu's pieces: notes (and later images, files, links and small web apps) with every version kept.",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "hetu-kit": "file:kit"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

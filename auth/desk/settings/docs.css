@@ -1,0 +1,258 @@
+/* The docs for making cards (docs.js): a list beside the page, or where that's too narrow, one in place of the other. */
+.docs {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  background: var(--surface);
+}
+.docs-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 2.75rem;
+  padding: 0 var(--s-2);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.search-box.docs-seek {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 var(--s-1);
+  border: 0;
+}
+.docs-seek svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.docs-seek input::-webkit-search-cancel-button {
+  display: none;
+}
+.docs-top:has(input:focus-visible) {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.docs-index,
+.docs-text {
+  grid-area: 2 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.docs-index {
+  padding: var(--s-2);
+  background: var(--well);
+}
+.docs[data-at="page"] .docs-index,
+.docs[data-at="list"] .docs-text {
+  visibility: hidden;
+}
+.docs[data-at="list"] .docs-back {
+  visibility: hidden;
+}
+.docs .win-item {
+  width: 100%;
+  font: inherit;
+}
+.docs .win-item b {
+  font-weight: 550;
+}
+.docs .win-item :is(b, small) {
+  display: block;
+  line-height: 1.3;
+}
+.docs .win-item small {
+  color: var(--dim);
+  font-size: var(--t--1);
+  white-space: normal;
+}
+.docs .win-item[aria-current] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.docs-none {
+  margin: var(--s-3);
+  color: var(--dim);
+}
+.docs-text.notes-view {
+  padding: var(--s-3) 1.25rem 3rem;
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.docs-text > * {
+  max-width: 44rem;
+}
+.docs-text h3 {
+  margin-top: 1.5rem;
+}
+.docs-text li {
+  margin-bottom: var(--s-1);
+}
+.docs-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.docs-sign > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.docs-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  --lines: 1.55;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.docs-code {
+  position: relative;
+  margin: 0 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.docs-text .docs-code pre {
+  max-height: 26rem;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 0;
+  background: var(--well);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+}
+.docs-text .docs-code pre code {
+  font-size: 1em;
+}
+.docs-code > .icon {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  background: var(--well);
+}
+.docs-code > figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.docs-what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-3);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.docs-what b {
+  color: var(--fg);
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.docs-code .plain {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--button);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.docs-code .plain:hover {
+  background: var(--tint);
+}
+.docs-code .plain svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.docs-code > .card-said {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  white-space: normal;
+}
+@media (min-width: 46rem) {
+  .docs-win .docs {
+    grid-template: auto minmax(0, 1fr) / 17rem minmax(0, 1fr);
+  }
+  .docs-win .docs-top {
+    grid-area: 1 / 1;
+    border-right: var(--hair) solid var(--rule);
+  }
+  .docs-win .docs-back {
+    display: none;
+  }
+  .docs-win .docs-index {
+    grid-area: 2 / 1;
+    border-right: var(--hair) solid var(--rule);
+  }
+  .docs-win .docs-text {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .docs-win .docs > :is(.docs-index, .docs-text) {
+    visibility: visible;
+  }
+}
+.editor-middle {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.editor-middle > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+.editor-middle.with-docs > .card-swap {
+  visibility: hidden;
+}
+@container card (min-width: 56rem) {
+  .editor-middle.with-docs {
+    grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
+  }
+  .editor-middle.with-docs > .card-swap {
+    visibility: visible;
+  }
+  .editor-middle > .docs {
+    grid-column: 2;
+    border-left: var(--hair) solid var(--rule);
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

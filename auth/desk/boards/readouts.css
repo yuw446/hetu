@@ -1,0 +1,299 @@
+/* ---------- values from cards in the bar (readouts.js) ---------- */
+.outs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.outs[hidden] {
+  display: none;
+}
+.outs:not([hidden]) ~ :is(.trusted, .who, .spent-total) {
+  margin-left: 0 !important;
+}
+body:not(.side, .phone) .bar-docs {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  margin-left: auto;
+  padding: 0;
+}
+body:not(.side, .phone) .bar-system:not([hidden]) + .foot-row > .bar-docs {
+  margin-left: 0;
+}
+body:not(.side, .phone) .bar-docs:hover {
+  color: var(--fg);
+  background: var(--tint);
+}
+body:not(.side, .phone) .bar-docs svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+body:not(.side, .phone) .bar-docs .tab-name {
+  display: none;
+}
+body.offline:not(.side) .bar-docs,
+body:not(.side)
+  .bar
+  > :is(.home-note, .outs, .trusted, .who, .spent-total):not([hidden])
+  ~ :is(.bar-docs, .foot-row > .bar-docs) {
+  margin-left: 0;
+}
+.outs-head {
+  display: contents;
+}
+.outs-head > span {
+  display: none;
+}
+.outs .out-eye {
+  order: 9;
+  width: var(--target);
+  height: var(--target);
+  color: var(--dim);
+}
+.outs .out-eye svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.pinned-value {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--target);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--t--1);
+  white-space: nowrap;
+}
+.pinned-value:is(:hover, :focus-visible) {
+  color: var(--fg);
+  background: var(--tint);
+}
+.pinned-value > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.pinned-value > * {
+  pointer-events: none;
+} /* a press is the button's, however often the number is drawn again */
+.out-value {
+  position: relative;
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pinned-value.low .out-value {
+  color: var(--bad);
+}
+.pinned-value.old .out-value {
+  color: var(--dim);
+  font-weight: 400;
+}
+.out-age {
+  color: var(--dim);
+}
+.pinned-value sup {
+  position: absolute;
+  left: 100%;
+  top: -0.2em;
+  margin-left: 1px;
+  font-size: 0.75em;
+  line-height: 1;
+  color: var(--waits);
+}
+:is(body.side .bar, .tab-list) .outs {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin: var(--s-2) var(--s-2) 0;
+  padding-top: var(--s-1);
+  border-top: var(--hair) solid var(--rule);
+}
+:is(body.side .bar, .tab-list) .outs-head {
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  padding-left: 0.5625rem;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+:is(body.side .bar, .tab-list) .outs-head > span {
+  display: block;
+  flex: 1;
+}
+:is(body.side .bar, .tab-list) .outs .out-eye {
+  width: 2.25rem;
+  height: 1.75rem;
+}
+:is(body.side .bar, .tab-list) .pinned-value {
+  gap: 0;
+  height: var(--row);
+  padding: 0 0.6875rem 0 0;
+}
+:is(body.side .bar, .tab-list) .pinned-value > svg {
+  margin: 0 0.5625rem;
+}
+:is(body.side .bar, .tab-list) .out-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+:is(body.side .bar, .tab-list) .out-age {
+  margin-right: var(--s-2);
+}
+body.side .bar .outs:not([hidden]) ~ :is(.bar-docs, .foot-row),
+body.side .bar .outs:not([hidden]) ~ .foot-row:has(> .bar-docs[hidden]) + .bar-narrow {
+  margin-top: var(--s-1);
+}
+:is(.out-name, .out-age, .outs-head > span) {
+  text-box: trim-both cap alphabetic;
+  padding-block: 0.35em;
+}
+.out-value {
+  text-box: trim-both cap alphabetic;
+}
+body.phone .tab-list .outs {
+  margin-inline: 0;
+}
+.tab-list .pinned-value,
+.tab-list .outs-head {
+  font-size: var(--t-0);
+}
+/* A pinned card (pins.js): its icon and name, or along the top only the icon. */
+body:not(.side, .phone) .pinned-card .out-name {
+  display: none;
+}
+body:not(.side, .phone) .outs:has(.pinned-card) {
+  flex-shrink: 1;
+  min-width: 7rem;
+  max-width: 30vw;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.bar-pin[aria-pressed="true"] {
+  color: var(--accent);
+}
+/* With many of them they scroll, so that the boards above keep some room and what's under them always shows. */
+body.side .bar .outs {
+  flex: 0 1 auto;
+  min-height: 4.25rem;
+  max-height: min(45dvh, max(4.25rem, 100dvh - 27rem));
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+body.side.narrow .outs-head:not(:has(.out-eye)) {
+  display: none;
+}
+body.side.narrow .outs-head {
+  padding: 0;
+  justify-content: center;
+}
+body.side.narrow :is(.outs-head > span, .out-name, .out-age) {
+  display: none;
+}
+body.side.narrow .pinned-value {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 2.75rem;
+  padding: 0;
+}
+body.side.narrow .pinned-card {
+  height: var(--row);
+}
+body.side.narrow .pinned-card > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+}
+body.side.narrow .pinned-value:not(.pinned-card) > svg {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+}
+body.side.narrow .out-value {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+@media (max-width: 999px) {
+  body:not(.side, .phone) .out-name {
+    display: none;
+  }
+}
+
+/* An Invite page card (flyer.js): the page as guests see it, in its own styles. */
+.flyer-look {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+.flyer-paper {
+  min-height: 100%;
+}
+.flyer-card .card-page > .card-field > textarea {
+  resize: vertical;
+}
+
+/* A Gmail card (gmail.js): the guests, and the email of the one that's pressed. */
+.gmail-guests {
+  flex: none;
+  max-height: 50%;
+}
+.card-root .gmail-guest {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: var(--s-1);
+  border: 0;
+  text-align: left;
+}
+.card-root .gmail-guest[aria-pressed="true"] {
+  background: var(--tint);
+}
+.gmail-guest > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gmail-guest > small {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gmail-letter {
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.gmail-letter > p {
+  margin: var(--s-1) 0 0;
+  white-space: pre-wrap;
+}
+.gmail-whose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.gmail-whose[hidden] {
+  display: none;
+}
+.gmail-whose > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dim);
+}

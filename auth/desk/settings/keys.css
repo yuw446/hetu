@@ -1,0 +1,295 @@
+/* API keys (keys.js). A service's mark is a letter in its own colour. */
+.key-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.45rem;
+  background: var(--tint);
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.key-mark[style] {
+  background: light-dark(oklch(0.93 0.045 var(--hue)), oklch(0.32 0.045 var(--hue)));
+  color: light-dark(oklch(0.45 0.11 var(--hue)), oklch(0.82 0.09 var(--hue)));
+}
+.key-top-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+}
+.key-top-row > .key-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.1rem;
+}
+.key-top-row small:not(.bad) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-state {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.key-state::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4b9a5f;
+}
+.key-state.bad::before {
+  background: var(--bad);
+}
+.key-state.new::before {
+  background: var(--dim);
+}
+.key-top-row h3 {
+  overflow-wrap: anywhere;
+}
+.key-other .key-fixed {
+  background: transparent;
+  color: var(--dim);
+}
+.key-figures {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+.key-figures > div {
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+}
+.key-figures > div + div {
+  border-left: var(--hair) solid var(--rule);
+}
+.key-figures b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.key-users h4 {
+  margin: 0 0 var(--s-1);
+  font-size: var(--t--1);
+  font-weight: 600;
+  color: var(--dim);
+}
+.key-users ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.key-users li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: 0.4rem 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.key-user {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.key-user > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-user > small {
+  flex: 1 1 20%;
+}
+.key-user > span {
+  flex: 0 1 auto;
+}
+.key-way > .win-note {
+  min-height: 1.45em;
+}
+.key-way > .set-actions > .plain {
+  margin-left: calc(-1 * var(--s-2));
+}
+@media (max-width: 480px) {
+  .key-way li {
+    flex-wrap: wrap;
+  }
+  .key-way .key-user {
+    flex-basis: 100%;
+  }
+  .key-way li > .plain {
+    margin-left: auto;
+  }
+}
+.key-code {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--well);
+  font-size: var(--t--1);
+  -webkit-user-select: all;
+  user-select: all;
+}
+.key-users li > small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.key-users .plain {
+  min-height: 1.5rem;
+  margin-right: calc(-1 * var(--s-2));
+}
+.key-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--s-2);
+}
+.key-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-1) var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.key-kind > .key-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
+}
+.key-kind > .key-mark > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.key-kind:hover {
+  background: var(--tint);
+}
+.key-kind[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.key-other {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--s-2) var(--s-3);
+}
+.set-form :is(input:where(:not([type="checkbox"])), select) {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--fg);
+  font: inherit;
+}
+@media (pointer: coarse) {
+  .set-form :is(input:where(:not([type="checkbox"])), select) {
+    font-size: var(--t-0);
+  }
+}
+/* Sites cards may ask (sites.js). */
+.key-kinds.site-ways {
+  grid-template-columns: repeat(3, 1fr);
+}
+.site-page .set-line {
+  min-height: 2.8em;
+}
+.site-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+}
+.site-list b {
+  font-weight: 550;
+}
+.site-list li > .icon {
+  margin-right: calc(-1 * var(--s-2));
+}
+/* The Claude that Hetu calls (settings.js): the steps to set it up. */
+.connect .call-steps {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.call-steps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  counter-increment: step;
+}
+.call-steps > li::before {
+  content: counter(step);
+  flex: none;
+  width: 1.25rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.call-steps b {
+  display: block;
+  font-weight: 550;
+}
+.call-form {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin-left: calc(1.25rem + var(--s-2));
+}
+.call-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.call-page a.plain {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.call-page a.plain > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.win-foot > .site-add {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+.site-add > input {
+  flex: 1;
+  min-width: 0;
+}
+.win-foot .site-add > .card-go {
+  margin: 0;
+}

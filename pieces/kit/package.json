@@ -1,0 +1,13 @@
+{
+  "name": "hetu-kit",
+  "version": "0.1.0",
+  "description": "The doors between Hetu’s graph and an app that gives it data.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    "./hetu": "./src/hetu.js",
+    "./source": "./src/source.js",
+    "./package.json": "./package.json"
+  }
+}

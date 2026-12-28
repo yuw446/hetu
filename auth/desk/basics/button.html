@@ -1,0 +1,72 @@
+<!-- {"name":"Button","about":"Sets off what it’s plugged into when you press it","outlets":[{"name":"trigger","type":"trigger","label":"Trigger"}],"icon":"button","colour":"blue","width":288,"height":192} -->
+<main class="card-root">
+  <div class="card-look text">
+    <button class="card-press" type="button" data-icon="play" aria-label="Start the chain"></button>
+  </div>
+  <div class="card-more" hidden>
+    <label><span>If it’s still running</span><select data-busy></select></label>
+  </div>
+  <div class="card-bar">
+    <button class="icon" type="button" data-icon="tune" aria-label="More settings" aria-expanded="false" data-tune></button>
+    <span class="card-said" role="status"></span>
+    <span class="card-count" role="status"></span>
+  </div>
+</main>
+
+<script>
+  // Sets off what it's plugged into, when it's pressed.
+  // Out:   trigger
+  // Saved: busy, what a press does while the last one's chain still runs
+
+  // Settings
+  const WAYS = {              // by the names that hetu.send knows
+    queue: 'Queue it',
+    skip: 'Skip',
+    replace: 'Replace it',
+    beside: 'Side by side',
+  };
+  const FIRST = 'queue';
+
+  // What it knows now
+  let busy = FIRST;
+
+  const press = document.querySelector('.card-press');
+  const more = document.querySelector('.card-more');
+  const tune = document.querySelector('[data-tune]');
+  const pick = document.querySelector('[data-busy]');
+  const count = document.querySelector('.card-count');
+
+  function take(saved) {
+    busy = Object.hasOwn(WAYS, saved?.busy) ? saved.busy : FIRST;
+    pick.value = busy;
+  }
+
+  for (const [way, words] of Object.entries(WAYS)) {
+    const option = document.createElement('option');
+    option.value = way;
+    option.textContent = words;
+    pick.append(option);
+  }
+
+  press.addEventListener('click', async () => {
+    press.disabled = true;
+    await hetu.send('trigger', undefined, { busy }); // when nothing starts, Hetu says why under the card
+    press.disabled = false;
+  });
+  tune.addEventListener('click', () => {
+    more.hidden = !more.hidden;
+    tune.setAttribute('aria-expanded', String(!more.hidden));
+  });
+  pick.addEventListener('change', () => {
+    busy = pick.value;
+    hetu.save({ busy });
+  });
+
+  hetu.waiting((n, { forYes }) => {
+    count.textContent = n ? `${n} waiting${forYes ? ' for your yes' : ''}` : '';
+  });
+  hetu.ready.then((saved) => {
+    take(saved);
+    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+  });
+</script>

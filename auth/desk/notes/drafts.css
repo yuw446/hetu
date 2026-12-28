@@ -1,0 +1,147 @@
+/* ---------- drafts of a note, its versions, and an older text to read (drafts.js) ---------- */
+/* The row that keeps a draft, over the bar. */
+.notes-draft {
+  flex-wrap: nowrap;
+  gap: var(--s-2);
+}
+.notes-draft > input {
+  flex: 1;
+  color: var(--fg);
+}
+.notes-draft > span {
+  display: flex;
+  flex: none;
+  gap: var(--s-1);
+}
+.notes-draft button {
+  white-space: nowrap;
+}
+.notes-draft:has(> .notes-draft-bad:not([hidden])) {
+  flex-wrap: wrap;
+}
+.notes-draft-bad {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--t--1);
+}
+@container foot (max-width: 23rem) {
+  .notes-draft {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .notes-draft > input {
+    flex: 1 0 100%;
+  }
+  /* The bar's buttons in one line, down to 240 pixels. */
+  .notes-foot > .card-bar {
+    gap: 0;
+    padding-inline: var(--s-1);
+  }
+}
+/* The list. A draft is what stands out, and the saves between two are one quiet line. */
+.notes-versions {
+  flex: none;
+  margin: 0;
+  list-style: none;
+}
+.notes-versions button > span {
+  font-weight: 600;
+}
+.notes-versions .notes-save button > span {
+  font-weight: 400;
+}
+.notes-versions .notes-save button {
+  padding-left: var(--s-3);
+}
+.notes-versions .notes-saves {
+  min-height: var(--button);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.notes-versions .notes-saves > span {
+  font-weight: 400;
+}
+.notes-versions .notes-saves > span::after {
+  content: "";
+  display: inline-block;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  margin: 0 0 0.1875rem 0.5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.notes-versions .notes-saves[aria-expanded="true"] > span::after {
+  margin-bottom: 0;
+  transform: rotate(-135deg);
+}
+/* Reading one: the text where the note's own stands, between a line that says which it is and a bar. */
+.notes.reading {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.notes.reading > .notes-top {
+  flex-wrap: nowrap;
+  padding: var(--s-1) var(--s-2);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.notes.reading > .notes-top > .icon:first-child {
+  margin-left: 0;
+}
+.notes-which {
+  flex: 1;
+  min-width: 0;
+}
+.notes-which > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-which > small {
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.notes-old {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--note-end) var(--note-side);
+}
+.notes-old:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.notes-old > .notes-view {
+  cursor: auto;
+}
+.notes-diff {
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notes-diff > p {
+  margin: 0 0 var(--s-3);
+}
+.notes.reading > .notes-foot > .card-bar {
+  font-size: var(--t--1);
+}
+.notes-diff del + ins {
+  margin-left: 0.2em;
+}
+.notes-key {
+  font-size: var(--t--1);
+}
+.notes-diff-title {
+  font-weight: 600;
+}
+.notes-diff del {
+  color: var(--dim);
+}
+.notes-diff ins {
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  text-decoration: none;
+}

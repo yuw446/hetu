@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-28T07:08Z",
+  "cards": {
+    "site": "fix: A press on an arrow or a link in the picture no longer counts as a click on the whole page, as on the website."
+  }
+}

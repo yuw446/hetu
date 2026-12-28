@@ -1,0 +1,64 @@
+<!-- {"for":"A list to go through","width":360,"height":336,"inlets":[{"name":"items","type":"text","label":"Items"}],"outlets":[{"name":"left","type":"text","label":"Left"},{"name":"done","type":"trigger","label":"Done"}]} -->
+<main class="card-root">
+  <div class="card-look text">
+    <form id="form"><input id="add" aria-label="Add something" placeholder="Add something" maxlength="200" enterkeyhint="done"></form>
+    <ul class="card-list" id="list"></ul>
+    <p class="card-empty" id="empty">Nothing on the list yet.</p>
+  </div>
+  <div class="card-bar">
+    <p class="card-figure" role="status"><b id="left">0</b> <span>left</span> <small id="of"></small></p>
+    <button class="icon" type="button" data-icon="undo" aria-label="Bring back what was cleared" id="undo" disabled></button>
+    <button class="icon" type="button" data-icon="clear" aria-label="Clear what’s ticked" id="clear" disabled></button>
+  </div>
+</main>
+
+<script>
+  // A list to tick off.
+  // In:    items  text, each line one more thing on the list
+  // Out:   left   what isn't ticked, a line each
+  //        done   a trigger, when the last one is ticked
+  // Saved: the list
+  const LONGEST = 200;   // characters of one item, as in the field
+
+  const $ = (id) => document.getElementById(id);
+  let items = [], cleared = null, touched = false;   // items: { text, done }; cleared: the list before, for undo
+
+  function draw() {
+    $('list').replaceChildren(...items.map((it) => {
+      const row = document.createElement('li'), label = document.createElement('label'), tick = document.createElement('input'), text = document.createElement('span');
+      tick.type = 'checkbox'; tick.checked = it.done; text.textContent = it.text;
+      tick.addEventListener('change', () => {
+        it.done = tick.checked;
+        changed(false);
+        if (items.every((x) => x.done)) hetu.send('done');
+      });
+      label.append(tick, text); row.append(label);
+      return row;
+    }));
+    sum();
+  }
+  function sum() {
+    const left = items.filter((it) => !it.done);
+    $('empty').hidden = !!items.length;
+    $('left').textContent = left.length;
+    $('of').textContent = items.length ? `of ${items.length}` : '';
+    $('clear').disabled = left.length === items.length;
+    $('undo').disabled = !cleared;
+    hetu.send('left', left.map((it) => it.text).join('\n'));
+  }
+  /** all: the rows changed too. A tick only changes the sums, so the focus stays where it is. */
+  function changed(all = true) { touched = true; all ? draw() : sum(); hetu.save(items); }
+  function add(text) {
+    const lines = text.split('\n').map((l) => l.trim().slice(0, LONGEST)).filter((l) => l && !items.some((it) => it.text === l));
+    if (!lines.length) return;
+    items.push(...lines.map((l) => ({ text: l, done: false })));
+    changed();
+    $('list').lastChild.scrollIntoView({ block: 'nearest' });
+  }
+
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); add($('add').value); $('add').value = ''; });
+  $('clear').addEventListener('click', () => { cleared = items; items = items.filter((it) => !it.done); changed(); $('undo').focus(); });
+  $('undo').addEventListener('click', () => { items = [...cleared, ...items.filter((it) => !cleared.includes(it))]; cleared = null; changed(); $('add').focus(); });
+  hetu.on('items', add);
+  hetu.ready.then((kept) => { if (!touched && Array.isArray(kept)) items = kept; draw(); });
+</script>

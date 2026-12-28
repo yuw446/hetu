@@ -1,0 +1,410 @@
+/* Versions (history.js): a timeline, and beside it what changed in the chosen one. The popup keeps its size whatever is chosen. */
+.versions {
+  width: min(56rem, calc(100vw - 2 * var(--s-3)));
+  height: min(38rem, calc(100dvh - 2 * var(--s-3)));
+  overflow: hidden;
+}
+.v-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.versions h3,
+.versions h4,
+.versions p {
+  margin: 0;
+}
+.versions small,
+.v-quiet {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.versions .bad {
+  color: var(--bad);
+}
+.versions .badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--dim);
+}
+.versions .badge svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.v-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.versions .v-top {
+  position: relative;
+  flex: none;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.v-top h2 {
+  font-size: var(--t-0);
+}
+.v-board {
+  min-width: 0;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-top > .icon {
+  margin-left: auto;
+}
+.v-top .card-tip {
+  inset: calc(100% + var(--s-1)) var(--s-3) auto;
+  max-width: 22rem;
+}
+.v-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  font-size: var(--t-row);
+}
+.v-side-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: var(--hair) solid var(--rule);
+}
+.v-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-1) var(--s-2);
+}
+.v-sealed {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-two);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-top: var(--hair) solid var(--rule);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--t--1);
+  text-align: left;
+}
+.v-sealed:hover {
+  background: var(--tint);
+}
+.v-sealed[aria-current] {
+  background: color-mix(in oklab, var(--fg) 10%, transparent);
+  color: var(--fg);
+}
+.v-sealed svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0 0.1875rem;
+}
+.v-sealed.bad {
+  color: var(--bad);
+}
+.v-list > .v-quiet {
+  padding: var(--s-2);
+}
+.v-day > h3 {
+  padding: var(--s-2) var(--s-2) 2px;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.v-day:first-child > h3 {
+  padding-top: var(--s-2);
+}
+.v-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--row-two);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+.v-item:hover {
+  background: var(--tint);
+}
+.v-item[aria-current] {
+  background: color-mix(in oklab, var(--fg) 10%, transparent);
+}
+/* The line from one version to the next, between their icons. */
+.v-item + .v-item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--s-2) + 0.75rem);
+  top: -0.625rem;
+  height: 1.25rem;
+  border-left: var(--hair) solid var(--rule);
+}
+.v-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.v-what small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-item.blank .v-name {
+  color: var(--dim);
+}
+.v-when {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.v-by {
+  display: grid;
+}
+.v-by svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.v-older,
+.v-plain {
+  min-height: var(--row-one);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-row);
+}
+.v-older {
+  width: 100%;
+  color: var(--dim);
+}
+.v-older:hover,
+.v-plain:hover {
+  background: var(--tint);
+}
+.v-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  outline: 0;
+}
+.versions .v-head {
+  flex: none;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  min-height: var(--row-two);
+  padding: var(--s-2) var(--s-2) 0 var(--s-3);
+}
+.v-head > div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.v-head h3 {
+  font-size: var(--t-row);
+}
+.v-back {
+  display: none;
+}
+.v-changes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.v-card {
+  display: grid;
+  gap: var(--s-2);
+}
+.v-card + .v-card {
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.v-card h4,
+.v-rows li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-row);
+}
+.v-card h4 small,
+.v-rows small {
+  flex: none;
+  margin-left: auto;
+  font-weight: 400;
+}
+.v-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+.v-sides.one {
+  grid-template-columns: 1fr;
+}
+.v-side {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.v-side p {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  background: var(--tint);
+  white-space: pre-wrap;
+}
+.v-side i {
+  color: var(--dim);
+  font-style: normal;
+}
+.versions del {
+  color: var(--dim);
+  text-decoration-color: var(--bad);
+}
+.versions ins {
+  border-radius: 3px;
+  background: color-mix(in oklab, light-dark(#4a8236, #8abb6c) 24%, transparent);
+  text-decoration: none;
+}
+.v-set {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.v-set svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--dim);
+}
+.v-wrong {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.v-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-1) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.v-go {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-one);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-fg);
+  font: inherit;
+  font-size: var(--t-row);
+  font-weight: 600;
+}
+.v-go svg {
+  width: 1rem;
+  height: 1rem;
+}
+.v-go.danger {
+  background: var(--bad);
+  color: var(--surface);
+}
+.v-go:disabled,
+.v-plain:disabled {
+  opacity: 0.5;
+}
+.v-ask {
+  font-size: var(--t-1);
+}
+.v-label + ul,
+.v-label + p {
+  margin-top: calc(-1 * var(--s-2));
+}
+.versions :is(.v-rows, .v-wont) {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+}
+.v-wont li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+}
+.v-also {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  cursor: pointer;
+}
+.v-told:empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  .versions {
+    height: calc(100dvh - 2 * var(--s-3));
+  }
+  .v-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-side-list {
+    border-right: 0;
+  }
+  .v-open .v-side-list,
+  .versions:not(.v-open) .v-panel {
+    display: none;
+  }
+  .v-back {
+    display: grid;
+  }
+  .versions .v-head {
+    padding-left: var(--s-2);
+  }
+}
+@media (max-width: 480px) {
+  .v-sides {
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+}

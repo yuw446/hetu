@@ -1,0 +1,183 @@
+/* ---------- the code editor, a card beside the one whose code it is (codecard.js, editor.js, code.js) ---------- */
+.editor {
+  --press: var(--button);
+  --bad-tint: color-mix(in oklab, var(--bad) 13%, transparent);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  container: card / inline-size;
+}
+.editor.leaving {
+  pointer-events: none;
+}
+.pane.coded {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+}
+.editor > :not(header) .icon {
+  width: var(--press);
+  height: var(--press);
+}
+body:not(.phone) .editor .card-bar {
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+}
+.editor > header {
+  flex: none;
+}
+.editor h2 {
+  margin: 0;
+  font-size: var(--t-0);
+}
+.editor > header small {
+  padding-top: 2px;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.editor > .card-bar {
+  padding-block: var(--s-1);
+  border-top: var(--hair) solid var(--rule);
+}
+.editor > .card-said {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-height: 7rem;
+  overflow: auto;
+  background: var(--bad-tint);
+}
+.editor > .card-said button {
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.editor :is(.editor-offer, .editor-answer) button,
+.editor .editor-save {
+  flex: none;
+  height: var(--press);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+}
+.editor .editor-save.editor-save,
+.editor .editor-offer .yes.yes {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--go-fg);
+}
+.editor .editor-save {
+  margin-left: auto;
+}
+.editor .card-said:not(:empty) + .editor-save {
+  margin-left: var(--s-2);
+}
+.editor button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.editor .editor-offer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.editor-offer p {
+  flex: 1;
+  margin: 0;
+}
+.code {
+  --size: calc(0.8125rem + var(--more, 0px));
+  --high: round(calc(var(--size) * 1.5), 1px);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  overflow: hidden;
+  font:
+    var(--size)/var(--high) ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  tab-size: 2;
+}
+.code-numbers,
+.code-page,
+.code-stripes {
+  grid-row: 2;
+}
+.code-numbers {
+  grid-column: 1;
+}
+.code-page {
+  grid-column: 2;
+}
+/* Every other line that's shown is a little darker, over the numbers too. It lies under the text, so what's selected, found or wrong is as clear as before. */
+.code-stripes {
+  grid-column: 1 / -1;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: var(--s-2);
+  pointer-events: none;
+}
+.code-stripes p {
+  margin: 0;
+}
+.code-stripes .odd {
+  background: color-mix(in oklab, var(--fg) 4.5%, transparent);
+}
+/* In whole pixels: the field beside it says its width in those, and part of one would wrap a line that just fits in one of the two and not in the other. */
+.code-numbers {
+  width: round(up, calc(var(--digits, 2) * 1ch + 1.75rem), 1px);
+  overflow: hidden;
+  padding: var(--s-2) 0 0;
+  text-align: right;
+  color: var(--dim);
+  opacity: 0.75;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.code-numbers span {
+  position: relative;
+  display: block;
+  padding-right: 1.125rem;
+}
+.code-numbers .can {
+  cursor: pointer;
+}
+.code-numbers .can:hover {
+  color: var(--fg);
+}
+.code-numbers svg {
+  position: absolute;
+  right: 0.125rem;
+  top: calc((var(--high) - 0.875rem) / 2);
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.15s;
+}
+.code-numbers .shut svg {
+  rotate: -90deg;
+}

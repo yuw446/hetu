@@ -1,0 +1,17 @@
+{
+  "about": "A fixed example of the lock and the code in CONTRACT.md, for the tests of both ends. The keys in it are made up.",
+  "private": "4Kp1pLhmydXCBq1MipNspjevv5ex1zI-QZDROjxF_FQ",
+  "half": "8ejVcQNIjEJbr8cUEX177p1ZfKuuZNAYhNgVQJhfHTQ",
+  "code": "MN5M-9EYQ-BG4L",
+  "computer": "pc-0a1b2c3d",
+  "job": "0123456789abcdef01234567",
+  "do": "picture",
+  "body": "{\"model\":\"gemini-nano-banana-3\",\"input\":[{\"type\":\"text\",\"text\":\"A red cup “红杯”\"}]}",
+  "bound": "hetu google v1\npc-0a1b2c3d\n0123456789abcdef01234567\npicture\n\n009bd93dd03ca9b45f51686b5e150e39ef23dd7afc8ee1a9a2bcc91ed6bba549",
+  "key": {
+    "pub": "lVlhyqKeXU2NFaNER-H6QgONuubbbd3gxny2ywP6Qxw",
+    "iv": "Y7UE7RHTpB5Nfrju",
+    "box": "Dd-F0slAcu7vmnsPf5F756tK-YWPGvXbtv8FrXQCn2puP7U"
+  },
+  "opens": "AIza-not-a-real-key"
+}

@@ -1,0 +1,28 @@
+/* One size for a row in every list, menu and window of Hetu's own: with one line, with two, its text and its icon. Taller for a finger. */
+:root {
+  --row-one: 1.75rem;
+  --row-two: 2.5rem;
+  --t-row: 0.875rem;
+  --row-icon: 1rem;
+}
+/* The fields, buttons and ticks of a window, a popup beside a card (cards/dress.js) and a question have the size of a row, so a new one has it by itself. */
+:is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .spend:not(.load-panel)) {
+  --target: var(--row-one);
+  --tick: 1.25rem;
+}
+@media (pointer: coarse) {
+  :root {
+    --row-one: 2.5rem;
+    --row-two: 3rem;
+    --row-icon: 1.125rem;
+  }
+  :is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .spend:not(.load-panel)) {
+    --tick: 1.5rem;
+  }
+}
+/* Words on one line sit in the middle of what's pressed. A line height such as 1.45 leaves an odd bit over, which the browser takes off above them, so
+   they stand up to a pixel too high; normal leaves nothing over, in any size and font. Stronger than a part's own `font: inherit`, which brings the
+   line height of the text around it back. Words that run on to a second line say how close they are with --lines. */
+:is(button, select, input, summary, .plain, .card-go, [role="tab"], [role="menuitem"], [role="option"]):not(#_) {
+  line-height: var(--lines, normal);
+}

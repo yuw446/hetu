@@ -1,0 +1,41 @@
+/* The message box (letter-box.js), for a page none of whose cards has a place for it: a button beside the others, and over it a paper of its own. */
+#letter {
+  position: absolute;
+  right: 16px;
+  bottom: 72px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(320px, 100vw - 32px);
+  max-height: calc(100% - 88px);
+  overflow: auto;
+  padding: 20px 22px;
+  background: #f4f1e8;
+  color: #1b1a17;
+  border-radius: 3px;
+  box-shadow: 0 12px 40px #0008;
+}
+#letter[hidden] {
+  display: none;
+}
+#letter p {
+  margin: 0;
+  font-size: 14px;
+}
+body:has(footer) #letter {
+  bottom: 64px;
+}
+footer #write {
+  order: 3;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+}
+footer #write:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer:not(:has(div, #sound:not([hidden]))) #write {
+  margin-left: auto;
+}

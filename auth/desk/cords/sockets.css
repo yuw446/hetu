@@ -1,0 +1,364 @@
+/* The names of a card's ports, a row over its inlets and one under its outlets. They slide out from behind the card's edge
+   when you point near the sockets on that edge (socketsAt in route.js), and while a cord is pulled, on every card that takes it. The card it's pulled from puts its own
+   away: the cord would cross them out. The row is as wide as the card, with its corners, so it reads as more of the card. */
+.port-row {
+  position: absolute;
+  z-index: -1;
+  left: -1px;
+  right: -1px;
+  display: flex;
+  height: calc(1.75rem + var(--radius));
+  border: var(--hair) solid color-mix(in oklab, var(--accent) 55%, var(--rule));
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.7rem;
+  line-height: 1rem;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--settle);
+}
+.port-row span {
+  flex: none;
+  width: 48px;
+  padding: 0 2px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.port-row span:first-child {
+  margin-left: -1px;
+} /* the row's own border, so each name's middle is its port's */
+/* Each reaches in behind the card by its corner's radius, in the colour it meets there, so no gap shows at the round corner. */
+.port-row.in {
+  bottom: calc(100% - var(--radius));
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transform: translateY(1.75rem);
+}
+.port-row.in,
+.pane.collapsed > .port-row,
+.pane.windowed > .port-row,
+.pane:has(.card-root .card-bar:not([hidden]), .made-frame) > .port-row.out {
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+}
+.port-row.out {
+  top: calc(100% - var(--radius));
+  padding-top: calc(0.625rem + var(--radius));
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  transform: translateY(-1.75rem);
+}
+.pane:is([data-names="in"], [data-keyed="in"]):not(.pulling) > .port-row.in,
+.pane:is([data-names="out"], [data-keyed="out"]):not(.pulling) > .port-row.out,
+.pane.takes[data-takes="in"] > .port-row.in,
+.pane.takes[data-takes="out"] > .port-row.out {
+  opacity: 1;
+  transform: none;
+}
+/* What a stack shows is a card of its own, behind the stack: there the row would lie over its foot, so that part is cut out along the round corners. */
+.pane.windowed > .port-row.out {
+  --r: var(--radius);
+  background: color-mix(in oklab, var(--foot, var(--accent)) 10%, var(--surface));
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 0 0 / var(--r)
+      var(--r) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 100% 0 / var(--r)
+      var(--r) no-repeat,
+    linear-gradient(#000 0 0) 0 var(--r) / 100% calc(100% - var(--r)) no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 0 0 / var(--r)
+      var(--r) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 100% 0 / var(--r)
+      var(--r) no-repeat,
+    linear-gradient(#000 0 0) 0 var(--r) / 100% calc(100% - var(--r)) no-repeat;
+}
+/* One name for sockets beside each other that say the same: a line over it reaches from the first to the last. */
+.port-row span[data-more] {
+  position: relative;
+}
+.port-row span[data-more]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: var(--hair);
+  background: color-mix(in oklab, var(--accent) 55%, var(--rule));
+}
+.port-row.in span[data-more]::before {
+  top: 1rem;
+}
+/* A socket with its word in it needs no name under it. */
+.port-row > .said {
+  visibility: hidden;
+}
+.port-row.all-said {
+  display: none;
+}
+/* Crossing the sockets on the way somewhere else doesn't call them up. */
+.pane[data-names]:not(.pulling) > .port-row {
+  transition-delay: 90ms;
+}
+/* A port's middle is on the grid (--c from the card's edge, less its border), so its cord is too. It widens for its cords, to both sides, so it stays in line with its name and the card's icon. */
+.port {
+  position: absolute;
+  left: calc(var(--c) - 1px);
+  translate: -50%;
+  display: grid;
+  place-items: center;
+  width: var(--w, 22px);
+  height: 14px;
+  padding: 0;
+  border: var(--line, 1px) solid var(--accent);
+  --round: 4px;
+  border-radius: var(--round);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: crosshair;
+  touch-action: none;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 120ms ease,
+    left 200ms var(--settle),
+    width 200ms var(--settle);
+}
+/* It lies across the card's edge, as much in as out, so it leaves the border outside (edge.js) alone as far as it can. */
+.port.in {
+  top: -7px;
+}
+.port.out {
+  bottom: -7px;
+}
+/* A word in it says what it's for (wordOf in patch.js), as wide as wordWidth in route.js works out: change both together. */
+.port.worded {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 4px;
+  height: 16px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.port.in.worded {
+  top: -8px;
+}
+.port.out.worded {
+  bottom: -8px;
+}
+.port-word {
+  position: relative;
+  pointer-events: none;
+}
+.port:not(.worded) > .port-word {
+  display: none;
+}
+/* A socket that takes several cords, each adding to the others, has one more outline close behind it, up and to the right, like a small pile. One
+   without takes a single cord, or nobody said. Its corner has its middle where the socket's has, so the gap stays as wide round it, and its ends turn in
+   behind the socket as round as the socket's own corners (--end: how far along). It's cut to the strip that would show, since it's drawn over the socket's fill. */
+.port-more {
+  --step: calc(2 * var(--line, 1px));
+  --cut: calc(2.5 * var(--line, 1px));
+  --edge: calc(-1 * var(--line, 1px));
+  --end: var(--step);
+  --turn: calc(var(--round) + var(--step));
+  position: absolute;
+  inset: calc(var(--edge) - var(--step)) calc(var(--edge) - var(--step)) calc(var(--edge) + var(--end))
+    calc(var(--edge) + var(--end));
+  border: var(--line, 1px) solid var(--faded, var(--accent));
+  border-radius: var(--round) var(--turn) var(--round) 0;
+  box-shadow: inset 0 0 0 var(--line, 1px) var(--surface);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100% - var(--cut)) 100%,
+    calc(100% - var(--cut)) var(--turn),
+    calc(100% - var(--turn)) var(--cut),
+    0 var(--cut)
+  );
+  pointer-events: none;
+}
+/* Past the outer line of one that streams, which has a wider corner. */
+.port.live > .port-more {
+  --edge: calc(-3 * var(--line, 1px));
+  --end: calc(4 * var(--line, 1px));
+  --turn: calc(var(--round) + 4 * var(--line, 1px));
+}
+/* The gap between a socket and its outline is filled, so the card's edge ends at the pile and doesn't run through it. A shadow lies only outside the
+   socket's own border, and stays short of the outline's far side at the corner. The outline fills the rest from its side, since browsers draw a border
+   thinner than --line when that isn't a whole pixel. */
+.port.many {
+  --fill: calc(1.25 * var(--line, 1px)) calc(-1.25 * var(--line, 1px));
+  box-shadow: var(--fill) 0 0 var(--surface);
+}
+/* What it's for and what's in it, for the socket the pointer rests on. On the page and not the board, so it can be read at any zoom. */
+.port-note {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: var(--s-2) var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift);
+  font-size: var(--t--1);
+  line-height: 1.4;
+  pointer-events: none;
+  animation: port-note 120ms ease;
+}
+.port-note b span,
+.port-note small {
+  color: var(--dim);
+  font-weight: 400;
+}
+.port-note small {
+  font-size: inherit;
+}
+@keyframes port-note {
+  from {
+    opacity: 0;
+  }
+}
+/* What streams has a double edge, like its cord. The outer line is a border and not a shadow: Firefox rounds a
+   shadow's edges to whole pixels, so zoomed out it came out thicker on one side than on the other. The shadow only fills the gap, and reaches in under the line. */
+.port.live {
+  box-shadow: 0 0 0 calc(1.5 * var(--line, 1px)) var(--surface);
+}
+.port.live.many {
+  box-shadow:
+    0 0 0 calc(1.5 * var(--line, 1px)) var(--surface),
+    var(--fill) 0 calc(2 * var(--line, 1px)) var(--surface);
+}
+.port.live::after {
+  content: "";
+  position: absolute;
+  inset: calc(-3 * var(--line, 1px));
+  border: var(--line, 1px) solid var(--faded, var(--accent));
+  border-radius: calc(var(--round) + 2 * var(--line, 1px));
+  pointer-events: none;
+}
+/* The mark of what a port carries: icons.js has one for each kind. */
+.kind {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.kind .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+.kind .solid {
+  fill: currentColor;
+  stroke: none;
+}
+.port .kind {
+  position: relative;
+  pointer-events: none;
+}
+/* One for each cord: a knob sunk into the port where the cord goes in, so only its last 2px stand out. Where it streams too, so all
+   knobs are level: there it bridges the gap to the outer line. */
+.bump {
+  position: absolute;
+  left: calc(50% + var(--x));
+  width: var(--bump, 4px);
+  height: 6px;
+  margin-left: calc(var(--bump, 4px) / -2);
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.port.in .bump {
+  top: calc(-2px - var(--line, 1px));
+}
+.port.out .bump {
+  bottom: calc(-2px - var(--line, 1px));
+}
+/* Its knobs reach through the pile to their cords. */
+.port.in.many .bump {
+  top: calc(-2px - 3 * var(--line, 1px));
+  height: calc(6px + 2 * var(--line, 1px));
+}
+/* Easier to hit than it looks, mostly outside the card so its bar and text stay free, but short of a port 24px across from it. */
+.port::before {
+  content: "";
+  position: absolute;
+  inset: -0.625rem -0.625rem -0.0625rem;
+}
+.port.out::before {
+  inset: -0.0625rem -0.625rem -0.625rem;
+}
+.port.plugged,
+.port:hover,
+.port:focus-visible,
+.port.aimed {
+  background: var(--accent);
+  color: var(--surface);
+}
+.port.fits,
+body:not(.less-motion) .port:hover {
+  transform: scale(1.25);
+}
+.stage.cording .port:not(.fits) {
+  --faded: color-mix(in oklab, var(--accent) 35%, var(--surface));
+  border-color: var(--faded);
+  color: color-mix(in oklab, var(--fg) 35%, var(--surface));
+}
+.stage.cording .port.plugged:not(.fits) {
+  background: var(--faded);
+  color: var(--surface);
+}
+.stage.cording .port:not(.fits) .bump {
+  background: var(--faded);
+}
+/* Someone who knows the sockets can hide the marks (in Settings). The sockets are slimmer then, until a cord is pulled, their
+   names show, or all of them are asked for (peek in desk.js). They keep their middle, so nothing moves. */
+.port,
+.port .kind {
+  transition-property: background, color, transform, left, width, height, top, bottom, opacity, visibility;
+}
+.port .kind {
+  transition-duration: 160ms;
+}
+.no-marks
+  .stage:not(.cording, .peeking)
+  .port:not(
+    .pane:is([data-names="in"], [data-keyed="in"]) > .in,
+    .pane:is([data-names="out"], [data-keyed="out"]) > .out
+  ) {
+  height: 8px;
+  --round: 3px;
+}
+.no-marks .stage:not(.cording, .peeking) .port.in:not(.pane:is([data-names="in"], [data-keyed="in"]) > .in) {
+  top: -4px;
+}
+.no-marks .stage:not(.cording, .peeking) .port.out:not(.pane:is([data-names="out"], [data-keyed="out"]) > .out) {
+  bottom: -4px;
+}
+.no-marks
+  .stage:not(.cording, .peeking)
+  .port:not(
+    .pane:is([data-names="in"], [data-keyed="in"]) > .in,
+    .pane:is([data-names="out"], [data-keyed="out"]) > .out
+  )
+  .kind {
+  opacity: 0;
+}
+.stage.peeking .port-row:not(.cramped) {
+  opacity: 1;
+  transform: none;
+}

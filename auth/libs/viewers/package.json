@@ -1,0 +1,12 @@
+{
+  "name": "hetu-viewers",
+  "private": true,
+  "description": "What reads a PDF or a 3D model on a File card, built into ../../desk/viewers by build.mjs. Only for building: nothing here is installed on the server.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
+    "three": "0.188.0"
+  }
+}

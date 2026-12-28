@@ -1,0 +1,85 @@
+/* An edge that resizes what it belongs to: the side bar (bar-edge.js), and X-ray's panel (xray.css). The short bar shows where, and the whole edge takes a mouse. */
+.edge-grip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 0.75rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: col-resize;
+  touch-action: none;
+}
+.edge-grip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: content-box;
+  width: 0.25rem;
+  height: 2.5rem;
+  border: 2px solid var(--surface);
+  border-radius: 0.25rem;
+  background: var(--dim);
+}
+.edge-grip:is(:hover, :active, :focus-visible)::before {
+  background: var(--fg);
+}
+@media (pointer: coarse) {
+  .edge-grip {
+    top: calc(50% - 3.5rem);
+    bottom: auto;
+    height: 7rem;
+    width: 2rem;
+  }
+}
+/* The side bar's: a mouse finds it at the edge, or sees it faintly while it's over the bar. It lies mostly outside, clear of the boards' scrollbar. */
+.bar-edge {
+  display: none;
+}
+body.side .bar-edge {
+  display: block;
+  right: -0.5rem;
+}
+.bar-edge::before {
+  left: calc(100% - 0.5rem);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.bar:hover > .bar-edge::before {
+  opacity: 0.4;
+}
+.bar > .bar-edge:is(:hover, :active, :focus-visible)::before {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  body.side .bar-edge {
+    right: -1.25rem;
+  }
+  .bar-edge::before {
+    left: calc(100% - 1.25rem);
+    opacity: 0.4;
+  }
+}
+/* While it's pulled. The board has its largest size, under the bar. */
+body.pulling :is(.stage, .rim, .empty) {
+  left: 3.25rem;
+}
+body.pulls {
+  cursor: col-resize;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.pulls .bar > .bar-edge::before {
+  opacity: 1;
+}
+body.snaps .bar {
+  transition: width 160ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+body.snaps :is(.trail, .board-set, .goes, .zoom, .hold-keys, .picked, .tour, .spend, .load-note) {
+  transition: left 160ms cubic-bezier(0.3, 0, 0.2, 1);
+}

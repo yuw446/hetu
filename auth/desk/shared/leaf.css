@@ -1,0 +1,266 @@
+/* ---------- a leaf of a card (leaf.js): how it's used, or its chat. It's in the card's own element, so it moves and zooms with it. Its bar is level with the card's and in its colour, and a short line joins them. */
+.leaf {
+  position: absolute;
+  z-index: 5;
+  top: -1px;
+  left: calc(100% + 25px);
+  box-sizing: border-box;
+  width: clamp(280px, var(--leaf-w, 360px), 900px);
+  max-height: 696px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--fg);
+  border: var(--hair) solid color-mix(in oklab, var(--accent) 55%, var(--rule));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: auto;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  animation: came var(--fade);
+  transition: opacity var(--fade);
+}
+.leaf[data-side="left"] {
+  left: auto;
+  right: calc(100% + 25px);
+}
+/* Resized by its corner, which is at the side away from its card. --room: what fits in view, as it opens. */
+.leaf:is(.sized, .fitted) {
+  max-height: none;
+}
+/* As high as its card was when it opened. */
+body:not(.phone) .pane:not(.focused) > .leaf.fitted:not(.sized) {
+  height: var(--card-h);
+}
+.leaf.fitted:has(.howto-write) {
+  min-height: 280px;
+}
+body:not(.phone) .leaf.sized {
+  height: min(clamp(200px, var(--leaf-h), 1200px), var(--room, 1200px));
+}
+body:not(.phone) :is(.leaf.sized, .pane:not(.focused) > .leaf.fitted) > .howto-page {
+  flex: 1 1 0;
+}
+.leaf-grip {
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+body.phone .leaf-grip {
+  display: none;
+}
+:is(.leaf[data-side="left"], .pane.focused > .leaf) > .leaf-grip {
+  right: auto;
+  left: 0;
+  scale: -1 1;
+  cursor: nesw-resize;
+}
+.leaf.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.leaf::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 100%;
+  width: 24px;
+  border-top: var(--hair) solid color-mix(in oklab, var(--accent) 55%, var(--rule));
+  pointer-events: none;
+}
+.leaf[data-side="left"]::before {
+  right: auto;
+  left: 100%;
+}
+.leaf-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0 var(--s-1) 0 var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pane.lifted .leaf-bar {
+  cursor: grabbing;
+}
+.leaf-bar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaf-bar .icon + .icon {
+  margin-left: calc(-1 * var(--s-2));
+}
+.pane:is(.viewed, .tucked) > .leaf {
+  display: none;
+}
+/* Over a card that fills the window: inside it, at the right. */
+.pane.focused > .leaf {
+  left: auto;
+  right: 8px;
+  top: 48px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 56px);
+  box-shadow: var(--lift);
+}
+.pane.focused > .leaf::before {
+  display: none;
+}
+/* On the phone it’s in the card’s column, between its bar and what’s in it. It comes into view above the + button. */
+body.phone .pane > .leaf {
+  scroll-margin-bottom: 5.5rem;
+  position: relative;
+  order: 1;
+  inset: auto;
+  width: auto;
+  max-height: 60svh;
+  margin: var(--s-2);
+  box-shadow: none;
+}
+body.phone .leaf::before {
+  display: none;
+}
+body.phone .pane:has(> .leaf) > .pane-body {
+  order: 2;
+}
+body.phone .leaf-bar {
+  height: 2.75rem;
+  touch-action: auto;
+  cursor: default;
+}
+.howto-page {
+  flex: 0 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 0.9375rem;
+  /* A shade at the bottom while there's more below: the white over it scrolls along, and covers it at the end. */
+  background:
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 2.5rem no-repeat local,
+    linear-gradient(transparent, color-mix(in oklab, var(--fg) 12%, transparent)) bottom / 100% 0.875rem no-repeat
+      scroll;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.howto-page:focus {
+  outline: none;
+}
+.howto-page:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.howto .notes-view {
+  flex: none;
+  cursor: auto;
+  line-height: 1.5;
+}
+.howto .notes-view > :last-child {
+  margin-bottom: 0;
+}
+.howto .notes-view ul {
+  padding-left: 1rem;
+}
+.howto .notes-view li + li {
+  margin-top: var(--s-1);
+}
+.howto .notes-view li::marker {
+  color: var(--accent);
+}
+.howto-sockets {
+  flex: none;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  line-height: 1.4;
+}
+.howto-sockets h3 {
+  margin: 0 0 var(--s-1);
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--dim);
+}
+.howto-sockets ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.howto-sockets ul + h3 {
+  margin-top: var(--s-2);
+}
+.howto-sockets li {
+  display: flex;
+  gap: var(--s-2);
+  padding: 2px 0;
+  color: var(--dim);
+}
+.howto-sockets b {
+  font-weight: 600;
+  color: var(--fg);
+}
+/* The mark as it is on the card's edge, so a row here is found there. */
+.howto-sockets .kind {
+  box-sizing: content-box;
+  padding: 1px 5px;
+  margin-top: 2px;
+  border: var(--hair) solid var(--accent);
+  border-radius: 4px;
+  color: var(--fg);
+}
+.howto-write {
+  position: static;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  background: none;
+}
+.howto-write > textarea {
+  flex: 1;
+  min-height: 0;
+  line-height: 1.5;
+}
+.howto-from {
+  margin: 0 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.howto-keep {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.howto > .card-said {
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-3);
+  white-space: normal;
+}
+.howto > .card-said:empty {
+  display: none;
+}
+.tool-ask .tour-says {
+  max-height: 9rem;
+  overflow-y: auto;
+}

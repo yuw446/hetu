@@ -1,0 +1,12 @@
+{
+  "name": "hetu-reader",
+  "private": true,
+  "description": "What reads a repository's code (src/repos/repo-inside.js), built into ../../src/libs by build.mjs. Only for building: nothing here is installed on the server.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "esbuild": "0.28.2",
+    "sucrase": "3.35.1"
+  }
+}

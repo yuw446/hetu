@@ -1,0 +1,212 @@
+/* Connected apps (linked.js), and the question before a use of one (agents/app-asks.js). */
+.app-rows li {
+  position: relative;
+  align-items: center;
+  padding: var(--s-1) 0;
+}
+.app-rows .set-what > label:first-child,
+.app-rows .set-name > label {
+  font-weight: 550;
+}
+.app-rows .app-says {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-rows h4 {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.app-all {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.app-all > summary {
+  width: fit-content;
+  padding: var(--s-1) 0;
+  cursor: pointer;
+}
+.app-all > pre {
+  max-height: 14rem;
+  margin: 0 0 var(--s-1);
+  padding: var(--s-2);
+  overflow: auto;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--fg);
+  font-family: var(--mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.app-free {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.app-where {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.app-where > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+.app-where dt {
+  color: var(--dim);
+}
+.app-where dd {
+  margin: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.win a.app-go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  text-decoration: none;
+}
+.win a.app-go > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ai-sends {
+  max-height: 14rem;
+  margin: var(--s-1) 0;
+  padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ai-sends dt {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.ai-sends dd {
+  margin: 0 0 var(--s-1);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* Its switch stays beside the name when the words under it open. */
+.app-rows li:has(details) {
+  align-items: start;
+}
+/* The bar over the tools, and what "Allow all" asks at the bottom (linked-all.js). */
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+}
+.app-bar h4 {
+  margin: 0;
+}
+.app-bar-does {
+  flex: none;
+  display: flex;
+  margin-right: calc(-1 * var(--s-2));
+}
+.app-bar [data-all] {
+  color: var(--fg);
+  font-weight: 550;
+}
+.win-foot.app-asking {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-block: var(--s-2);
+}
+.app-asking > .win-ask {
+  flex: 1 0 100%;
+  margin: 0 0 var(--s-1);
+  line-height: 1.45;
+}
+/* What an agent may change for now, and what it changed (agents/app-sessions.js). */
+.app-sessions {
+  display: grid;
+  gap: var(--s-2);
+}
+.app-sessions[hidden] {
+  display: none;
+}
+.app-sessions .ai-bar:not(:first-child) {
+  margin-top: var(--s-2);
+}
+.app-session {
+  display: flex;
+  align-items: start;
+  gap: var(--s-2);
+}
+.app-session > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app-changes ul {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.app-changes li {
+  display: block;
+  padding: var(--s-1) 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.app-changes summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.app-changes summary small {
+  display: block;
+  color: var(--dim);
+}
+.app-changes summary small.bad {
+  color: var(--bad);
+}
+/* Two marks can be there at once: this one stands under the other. */
+body.side:has(.halt-pill:not(.yolo-pill, [hidden])) .halt-pill.yolo-pill {
+  top: calc(var(--s-3) + 3 * (var(--target) + var(--s-2)));
+}
+/* What to set up once at an app's maker (linked-hand.js). */
+.app-hand {
+  display: grid;
+  gap: var(--s-3);
+}
+.app-hand[hidden] {
+  display: none;
+}
+.app-steps {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.app-steps small {
+  display: block;
+  color: var(--dim);
+}
+.app-steps .copy-row {
+  margin-bottom: 0;
+}
+.app-steps .key-other {
+  margin-top: var(--s-2);
+}
+.app-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.app-steps a > svg {
+  width: 1rem;
+  height: 1rem;
+}

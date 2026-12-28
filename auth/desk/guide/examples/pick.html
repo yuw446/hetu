@@ -1,0 +1,58 @@
+<!-- {"for":"Something picked out of many, and read","width":600,"height":312,"inlets":[{"name":"texts","type":"text","label":"Texts"}],"outlets":[{"name":"picked","type":"text","label":"Picked"}]} -->
+<main class="card-root">
+  <div class="card-look text wide" id="look" hidden>
+    <div class="card-pick" id="list"></div>
+    <p id="read" tabindex="0"></p>
+  </div>
+  <div class="card-look" id="none"><p class="card-empty">Plug the texts to pick from into the inlet on top.</p></div>
+  <div class="card-more" id="more" hidden>
+    <label><input type="checkbox" id="sorted"> In order of name</label>
+  </div>
+  <div class="card-bar">
+    <p class="card-figure" role="status"><b id="count">0</b> <span id="unit">texts</span></p>
+    <button class="icon" type="button" data-icon="tune" aria-label="Settings" aria-expanded="false" aria-controls="more" id="tune"></button>
+  </div>
+</main>
+
+<style>
+  #list { max-height: calc(3 * var(--target) + 4px); }
+  #read { flex: 1; min-height: 0; padding-block: var(--s-1); overflow: auto; white-space: pre-wrap; }
+  @container card (min-width: 460px) { #look > #list { flex: 0 0 34%; max-height: none; } }
+</style>
+
+<script>
+  // Texts to pick from, and the picked one to read.
+  // In:    texts   text, one from each card plugged in
+  // Out:   picked  the text of the one that's picked
+  // Saved: picked  its title
+  //        sorted  whether the list goes by name
+  const $ = (id) => document.getElementById(id);
+  let all = [], kept = { picked: '', sorted: false };   // all: { title, text }, one for each card plugged in
+
+  function draw() {
+    const rows = kept.sorted ? [...all].sort((a, b) => a.title.localeCompare(b.title)) : all;
+    const now = all.find((x) => x.title === kept.picked) || rows[0];
+    $('look').hidden = !all.length; $('none').hidden = !!all.length;
+    $('count').textContent = all.length; $('unit').textContent = all.length === 1 ? 'text' : 'texts';
+    $('sorted').checked = kept.sorted;
+    $('list').replaceChildren(...rows.map((x) => {
+      const row = document.createElement('button'), name = document.createElement('span');
+      row.type = 'button'; name.textContent = x.title; row.append(name);
+      row.setAttribute('aria-pressed', x === now);
+      row.addEventListener('click', () => {
+        kept.picked = x.title;
+        draw();
+        $('list').querySelector('[aria-pressed="true"]').focus();   // draw() made new rows
+        hetu.save(kept);
+      });
+      return row;
+    }));
+    $('read').textContent = now?.text || '';
+    hetu.send('picked', now?.text || '');
+  }
+
+  $('tune').addEventListener('click', () => { const open = $('more').hidden; $('more').hidden = !open; $('tune').setAttribute('aria-expanded', open); });
+  $('sorted').addEventListener('change', () => { kept.sorted = $('sorted').checked; draw(); hetu.save(kept); });
+  hetu.on('texts', (text, parts) => { all = parts.filter((x) => x.text.trim()); draw(); });
+  hetu.ready.then((was) => { if (was) kept = was; draw(); });
+</script>

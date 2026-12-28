@@ -1,0 +1,868 @@
+{
+  "changes": [
+    "artifact_make",
+    "artifact_update",
+    "artifact_test",
+    "artifact_keep",
+    "board_make",
+    "access_ask",
+    "board_send",
+    "card_working",
+    "board_working",
+    "board_show",
+    "view_ask",
+    "card_use",
+    "computer_use",
+    "board_add_card",
+    "board_set_card",
+    "video_make",
+    "note_add_files",
+    "board_card_look",
+    "board_stack",
+    "board_look",
+    "board_pin",
+    "board_cords",
+    "board_remove_card",
+    "app_use",
+    "feedback_send",
+    "wish_take",
+    "wish_done",
+    "wish_plan",
+    "card_chat_add",
+    "board_swap_card",
+    "card_history",
+    "board_move_cards"
+  ],
+  "tools": [
+    {
+      "name": "board_add_card",
+      "description": "Put an artifact that exists, one of Fran's notes, or a built-in card on a board that's there (board_make makes a new one): webcam, screen and media (an image or video file) give out video, filter changes it, capture saves it; mic, mouse, slider and wave give out numbers from 0 to 1 (a slider between any two, in settings), and one into a wave's \"speed\" inlet sets how fast it goes; range inverts a number or fits it between two others; midi gives out what is played on a MIDI keyboard: events (its \"midi\" outlet, for an artifact with a midi inlet), numbers and a trigger; real_light plays a light cord on a real strip at Fran's home, only after Fran presses play on it; records keeps rows with named columns on Hetu's server, for a custom app that has data. A records card's \"rows\" outlet gives an artifact all its rows as JSON, [{ \"id\": \"…\", \"Name\": \"Rice\", \"Done\": false }], and its \"table\" outlet a Markdown table for a note or a Semantic card. Its \"changes\" inlet takes text from an artifact's text outlet: JSON { \"log\": [{ \"n\": \"<a new unique string for each change>\", \"put\": { \"id\": \"rice\", \"Done\": true } }, { \"n\": \"…\", \"drop\": \"rice\" }] }. put changes only the columns it names, and makes the row, and a column that's new, when there is none; without an id it's always a new row. Each n counts once, and a cord carries only the latest text, so keep the last 20 or so changes in the log. An artifact that shows the rows may be plugged back into it. You can't read the rows from here. The sound cards make a synth: piano, pads or midi give notes (\"midi\" to \"midi\"); oscillator makes a wave and sample plays a drum; envelope shapes how a note starts and ends, sound_filter takes off highs or lows; scope and spectrum show a sound; volume is the one you hear it from, so end with one (\"sound\" to \"sound\"). It stays silent until Fran presses play on the volume card, so say so. Set them with settings. style says how pictures should look (look, always, never) and goes from \"style\" into picture and semantic cards. Its \"image\" gives all its pictures by one cord, to work from: to a picture card (as many as fit, 6 at most, called by the cord's \"as\" and a number, like \"Red 1\"), a semantic or a video card. Only Fran adds pictures to it, and you can't see them. send_webhook, file, browser and pd come empty: Fran gives the address, the file or the patch on the card, and only Fran plugs a file card in. A camera, a microphone or MIDI still starts only when Fran presses Start on it. website is a public page: plug a custom card's picture into its \"video\" inlet and a Page card's text into \"page\". Its \"click\" (trigger) and \"mouse\" (touch) outlets carry what visitors do, into artifacts only, and may lead back to that picture. Only Fran puts it online. video makes a clip once Make is pressed (video_make says who may): you fill in its prompt, pictures and length. semantic, picture, loop, ask, switch, chain, in, out, usage and the triggers (button, timer, event, look_for, listen, webhook) make chains: read about them in board_make. What costs money in them waits until Fran presses Start on the board. repo makes a board of a GitHub repo's parts, once Fran presses the button on it. item (one item from Invento), items (a list of them), tasks (the to-do app's lists) and thoughts (the thought garden as a tree) show Fran's own things, so use them and never a copy in code. They come with nothing chosen: Fran chooses the item or the list on the card, and only Fran plugs an item in, so say so. A card of a type for real things, like a light bar, is an artifact: find it with artifact_list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "artifact",
+              "note",
+              "webcam",
+              "screen",
+              "media",
+              "filter",
+              "capture",
+              "mic",
+              "mouse",
+              "slider",
+              "wave",
+              "range",
+              "midi",
+              "piano",
+              "pads",
+              "oscillator",
+              "sample",
+              "envelope",
+              "sound_filter",
+              "scope",
+              "spectrum",
+              "volume",
+              "real_light",
+              "records",
+              "semantic",
+              "loop",
+              "ask",
+              "switch",
+              "button",
+              "timer",
+              "event",
+              "look_for",
+              "listen",
+              "webhook",
+              "send_webhook",
+              "api_call",
+              "picture",
+              "picture_boxes",
+              "style",
+              "video",
+              "chain",
+              "in",
+              "out",
+              "usage",
+              "repo",
+              "source",
+              "web_page",
+              "web_search",
+              "file",
+              "browser",
+              "website",
+              "pd",
+              "item",
+              "items",
+              "tasks",
+              "thoughts"
+            ]
+          },
+          "artifact": {
+            "type": "string",
+            "description": "For an artifact: its id"
+          },
+          "note": {
+            "type": "string",
+            "description": "For a note: its id, from pieces_search or pieces_write_note"
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "trails",
+              "glow",
+              "edges",
+              "pixels",
+              "kaleidoscope",
+              "hue",
+              "mono",
+              "threshold",
+              "posterize",
+              "invert",
+              "blur",
+              "mirror"
+            ],
+            "description": "For a filter"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Where a filter's or a number card's slider starts, on its own scale"
+          },
+          "always": {
+            "type": "string",
+            "description": "For a style: what every picture has, up to 600 characters"
+          },
+          "never": {
+            "type": "string",
+            "description": "For a style: what no picture has, up to 600 characters"
+          },
+          "settings": {
+            "type": "object",
+            "description": "How a wave, range or sound card starts; leave out what you don’t mind. Knobs go from 0 to 1. wave: shape (sine, triangle, saw, square), flip. range: low, high (any numbers, 0 and 1 without them), flip. slider: low, high (the same, such as -12 and 12) and value; most inlets take 0 to 1 and get no more, so fit it with a range card or into an inlet with from and to. piano: octave (\"-2\" to \"2\"). oscillator: shape, octave (\"-2\" to \"2\", or \"slow\": too slow to hear, to move another card), knobs { tune (0.5 is in tune, 0 to 1 is an octave down to an octave up), bend }. envelope: knobs { attack, decay, sustain, release, attackBend, decayBend, releaseBend }; a time is 0.003 × 2667^knob seconds. sound_filter: mode (low, band, high: what it lets through), knobs { cutoff (30 × 600^knob Hz), peak, sweep }. scope: span (5, 10, 30 or 60 seconds). volume: knobs { level }, 0.6 at most. picture_boxes: boxes (up to 12 of { box: [top, left, bottom, right], whole numbers 0 to 1000; name; words: what goes there; what: stays or goes, for a thing in the picture plugged in; was: the box a thing that stays had before it moves }), frame (square, wide, tall). sample: shape (kick, snare, hat, clap), mode (once, held, loop), pad (1 to 16: the one pad it answers), knobs { start, end, tune }. Example: { \"shape\": \"saw\", \"octave\": \"-1\", \"knobs\": { \"tune\": 0.503 } }"
+          },
+          "at": {
+            "type": "object",
+            "description": "Where you want its top left corner, in whole pixels, x to the right and y down, like the \"at\" in board_get. If another card is there, it goes to the nearest free room, and the answer says where. Leave it out and Hetu finds a place. In board_make either every card has one or none does. Keep 48 between cards, and multiples of 24 line up",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "For semantic: what the AI should do with the text that comes in, up to 4,000 characters. For picture: what to show. For video: who and what is in the clip, what happens, the light and how the camera moves, up to 8,000 characters"
+          },
+          "title": {
+            "type": "string",
+            "description": "For semantic, picture and loop: its name, a few words. The next card is told whose text it reads by this name"
+          },
+          "rounds": {
+            "type": "number",
+            "description": "For loop: how many rounds at most, 1 to 200 (default 10)"
+          },
+          "ways": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "type": "string"
+            },
+            "description": "For switch: what to look for, one text for each way out, 24 at most. The outlets are \"r1\" to \"r5\" for the first five, in this order, and \"else\". With ai or model, or over five ways, \"choice\" gives the text of the way it went for"
+          },
+          "question": {
+            "type": "string",
+            "description": "For switch with ai or model: the question the ways answer, like \"How urgent is this?\", up to 200 characters"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "words",
+              "ai",
+              "model"
+            ],
+            "description": "For switch: words (free: each way is a list of words, like \"winner, champion\"), ai (an AI picks the first way that fits; one AI run) or model (a decision model, which also says how sure it is; one AI run, and Fran chooses which model on the card before it can run). model adds the outlets \"unsure\" (what came in, when it isn’t sure enough; with no cord there that goes out by \"else\") and \"sure\" (a number from 0 to 1; with one way it is the chance of yes)"
+          },
+          "every": {
+            "type": "number",
+            "description": "For timer: minutes, 5 to 1440 (default 60)"
+          },
+          "daily": {
+            "type": "string",
+            "description": "For timer: once a day at this time, like \"08:00\", with tz"
+          },
+          "tz": {
+            "type": "string",
+            "description": "For daily, which needs it: Fran’s time zone, like \"America/New_York\". Don’t guess: ask if you don’t know it"
+          },
+          "watch": {
+            "type": "string",
+            "enum": [
+              "item",
+              "box",
+              "thought",
+              "task",
+              "list",
+              "note"
+            ],
+            "description": "For event: what new thing to wait for, in the app plugged into it"
+          },
+          "look": {
+            "type": "string",
+            "description": "For look_for: the object to find in the video, like \"cup\", \"dog\" or \"person\". For a new style: how its pictures should look, up to 1,500 characters"
+          },
+          "lang": {
+            "type": "string",
+            "description": "For listen: the language, like \"en-US\" or \"zh-CN\""
+          },
+          "on": {
+            "type": "boolean",
+            "description": "For timer, event, look_for, listen and webhook: turned on, once Fran has pressed Start"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "square",
+              "wide",
+              "tall"
+            ],
+            "description": "For picture (default square), and for video wide or tall (default wide)"
+          },
+          "seconds": {
+            "type": "number",
+            "description": "For video: how long the clip is, 3 to 15 (default 6)"
+          },
+          "sharpness": {
+            "type": "string",
+            "enum": [
+              "360p",
+              "720p",
+              "1080p"
+            ],
+            "description": "For video (default 720p). A second costs about $0.02, $0.07 or $0.10"
+          },
+          "frames": {
+            "type": "boolean",
+            "description": "For video: true when the clip starts with the first picture and ends with the second, if there is one. The prompt then has no tags, and with two pictures seconds is 10 at most"
+          },
+          "pictures": {
+            "type": "number",
+            "description": "For video: how many pictures of who and what is in it you will send, up to 6. The answer says where to send the files. With more than one, and without frames, the prompt has to name each as <IMAGE_REF_0>, <IMAGE_REF_1>… in that order. They take the place of pictures an agent sent before"
+          },
+          "holds": {
+            "type": "string",
+            "description": "For chain: the name or id of the board that the card holds"
+          },
+          "counts": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "tokens",
+              "runs",
+              "failed",
+              "waiting"
+            ],
+            "description": "For usage: what it counts today (default cost, in dollars: only what API keys are charged for, not what a subscription includes)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "For usage: where it goes off"
+          },
+          "all_boards": {
+            "type": "boolean",
+            "description": "For usage: count every board, and not only its own"
+          },
+          "repo": {
+            "type": "string",
+            "description": "For repo and source: the GitHub repo, like \"owner/name\""
+          },
+          "page": {
+            "type": "string",
+            "description": "For web_page: the https address of a public page. Fran allows each address on the card before it’s read"
+          },
+          "words": {
+            "type": "string",
+            "description": "For web_search: what to search the web for. The words go to a search company, so nothing private in them. Fran allows them on the card first"
+          },
+          "call": {
+            "type": "object",
+            "description": "For api_call: { does: read, send, change, change_part or delete; address, without a secret in it; sends: the JSON for a send or change; headers; key: true when that site needs a key, which Hetu puts in; takes: { city: [\"Boston\", \"New York\"], days: \"number\" } to hold a placeholder to those; outlets: [{ name: \"temp\", path: [\"now\", \"temp\"] }] }. {{city}} or {{city: Boston}} in the address or in sends makes an inlet. Leave out what stays"
+          },
+          "busy": {
+            "type": "string",
+            "enum": [
+              "queue",
+              "skip",
+              "replace",
+              "beside"
+            ],
+            "description": "For a trigger: what to do when it goes off while its last run is still going (default queue)"
+          },
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "cords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "out": {
+                  "type": "string",
+                  "description": "Its outlet"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "in": {
+                  "type": "string",
+                  "description": "Its inlet"
+                },
+                "as": {
+                  "type": "string",
+                  "description": "Only for a picture that goes into a picture card: what it is, a word or two, like \"Face\" or \"Outfit\". The maker is told each picture by this name, and the prompt can use it (default: its card's name)"
+                },
+                "style": {
+                  "type": "boolean",
+                  "description": "Only for a picture that goes into a picture card: true when just its style counts, how it's drawn and not what it shows"
+                }
+              },
+              "required": [
+                "from",
+                "out",
+                "to",
+                "in"
+              ]
+            },
+            "description": "Cords to plug in at once. Write \"this\" for the new card's own id."
+          },
+          "icon": {
+            "type": "string",
+            "description": "The icon in the card's bar: a name from artifact_guide's card_icons, or \"default\""
+          },
+          "colour": {
+            "type": "string",
+            "enum": [
+              "default",
+              "red",
+              "orange",
+              "gold",
+              "green",
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "brown",
+              "grey"
+            ],
+            "description": "The colour of its icon, edge and ports"
+          },
+          "width": {
+            "type": "number",
+            "description": "In pixels, 240 to 1200 (default: the size the artifact had before, or 360)"
+          },
+          "height": {
+            "type": "number",
+            "description": "In pixels, 240 to 1200, or as low as a built-in card starts (default: as before, or what suits the kind), with a 40-pixel title bar in it. artifact_test answers with comfortable_size: use that"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "board_set_card",
+      "description": "Change a semantic or picture card's prompt or title, a loop's rounds, a switch's ways, the board a chain card holds, the settings of a trigger, a usage or a repo card, or what's on a video card that an agent added. Whatever you leave out stays. The card then waits until Fran presses Start on the board again, a usage card until Fran turns it on, and a video card until Make is pressed. Answers the prompt it had before. For a custom card whose picture goes to a Website card, screen and values give its settings another value on screens of one shape, like a phone held upright. Every other screen keeps what Fran set. It goes in at once, and what the card had is kept as an older save.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "card": {
+            "type": "string",
+            "description": "The card's id"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "For semantic: what the AI should do with the text that comes in, up to 4,000 characters. For picture: what to show. For video: who and what is in the clip, what happens, the light and how the camera moves, up to 8,000 characters"
+          },
+          "title": {
+            "type": "string",
+            "description": "For semantic, picture and loop: its name, a few words. The next card is told whose text it reads by this name"
+          },
+          "rounds": {
+            "type": "number",
+            "description": "For loop: how many rounds at most, 1 to 200 (default 10)"
+          },
+          "ways": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "type": "string"
+            },
+            "description": "For switch: what to look for, one text for each way out, 24 at most. The outlets are \"r1\" to \"r5\" for the first five, in this order, and \"else\". With ai or model, or over five ways, \"choice\" gives the text of the way it went for"
+          },
+          "question": {
+            "type": "string",
+            "description": "For switch with ai or model: the question the ways answer, like \"How urgent is this?\", up to 200 characters"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "words",
+              "ai",
+              "model"
+            ],
+            "description": "For switch: words (free: each way is a list of words, like \"winner, champion\"), ai (an AI picks the first way that fits; one AI run) or model (a decision model, which also says how sure it is; one AI run, and Fran chooses which model on the card before it can run). model adds the outlets \"unsure\" (what came in, when it isn’t sure enough; with no cord there that goes out by \"else\") and \"sure\" (a number from 0 to 1; with one way it is the chance of yes)"
+          },
+          "every": {
+            "type": "number",
+            "description": "For timer: minutes, 5 to 1440 (default 60)"
+          },
+          "daily": {
+            "type": "string",
+            "description": "For timer: once a day at this time, like \"08:00\", with tz"
+          },
+          "tz": {
+            "type": "string",
+            "description": "For daily, which needs it: Fran’s time zone, like \"America/New_York\". Don’t guess: ask if you don’t know it"
+          },
+          "watch": {
+            "type": "string",
+            "enum": [
+              "item",
+              "box",
+              "thought",
+              "task",
+              "list",
+              "note"
+            ],
+            "description": "For event: what new thing to wait for, in the app plugged into it"
+          },
+          "look": {
+            "type": "string",
+            "description": "For look_for: the object to find in the video, like \"cup\", \"dog\" or \"person\". For a new style: how its pictures should look, up to 1,500 characters"
+          },
+          "lang": {
+            "type": "string",
+            "description": "For listen: the language, like \"en-US\" or \"zh-CN\""
+          },
+          "on": {
+            "type": "boolean",
+            "description": "For timer, event, look_for, listen and webhook: turned on, once Fran has pressed Start"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "square",
+              "wide",
+              "tall"
+            ],
+            "description": "For picture (default square), and for video wide or tall (default wide)"
+          },
+          "seconds": {
+            "type": "number",
+            "description": "For video: how long the clip is, 3 to 15 (default 6)"
+          },
+          "sharpness": {
+            "type": "string",
+            "enum": [
+              "360p",
+              "720p",
+              "1080p"
+            ],
+            "description": "For video (default 720p). A second costs about $0.02, $0.07 or $0.10"
+          },
+          "frames": {
+            "type": "boolean",
+            "description": "For video: true when the clip starts with the first picture and ends with the second, if there is one. The prompt then has no tags, and with two pictures seconds is 10 at most"
+          },
+          "pictures": {
+            "type": "number",
+            "description": "For video: how many pictures of who and what is in it you will send, up to 6. The answer says where to send the files. With more than one, and without frames, the prompt has to name each as <IMAGE_REF_0>, <IMAGE_REF_1>… in that order. They take the place of pictures an agent sent before"
+          },
+          "holds": {
+            "type": "string",
+            "description": "For chain: the name or id of the board that the card holds"
+          },
+          "counts": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "tokens",
+              "runs",
+              "failed",
+              "waiting"
+            ],
+            "description": "For usage: what it counts today (default cost, in dollars: only what API keys are charged for, not what a subscription includes)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "For usage: where it goes off"
+          },
+          "all_boards": {
+            "type": "boolean",
+            "description": "For usage: count every board, and not only its own"
+          },
+          "repo": {
+            "type": "string",
+            "description": "For repo and source: the GitHub repo, like \"owner/name\""
+          },
+          "page": {
+            "type": "string",
+            "description": "For web_page: the https address of a public page. Fran allows each address on the card before it’s read"
+          },
+          "words": {
+            "type": "string",
+            "description": "For web_search: what to search the web for. The words go to a search company, so nothing private in them. Fran allows them on the card first"
+          },
+          "call": {
+            "type": "object",
+            "description": "For api_call: { does: read, send, change, change_part or delete; address, without a secret in it; sends: the JSON for a send or change; headers; key: true when that site needs a key, which Hetu puts in; takes: { city: [\"Boston\", \"New York\"], days: \"number\" } to hold a placeholder to those; outlets: [{ name: \"temp\", path: [\"now\", \"temp\"] }] }. {{city}} or {{city: Boston}} in the address or in sends makes an inlet. Leave out what stays"
+          },
+          "busy": {
+            "type": "string",
+            "enum": [
+              "queue",
+              "skip",
+              "replace",
+              "beside"
+            ],
+            "description": "For a trigger: what to do when it goes off while its last run is still going (default queue)"
+          },
+          "screen": {
+            "type": "string",
+            "description": "For a custom card: the shape of screen that values is for, one of the Website card's shapes in board_get: upright, or a ratio like 3:4. Not wide"
+          },
+          "values": {
+            "type": "object",
+            "description": "For a custom card, with screen: { setting: value }, by the names the card saves them under, like { \"focus\": 0.42 }. null: the same as Wide again. Only settings that are a number, true or false, or a short text"
+          },
+          "leaving": {
+            "type": "string",
+            "enum": [
+              "never",
+              "away",
+              "all"
+            ],
+            "description": "For a website card: when its page asks a visitor before a link opens. away: before other sites (the start), all: before every link, never. Links open in a new tab anyway. It gets online when Fran presses Update"
+          }
+        },
+        "required": [
+          "card"
+        ]
+      }
+    },
+    {
+      "name": "board_card_look",
+      "description": "Give one card on a board, of any kind, another icon or colour, or both. Each kind of card has its own already, so change them when Fran asks, or to tell cards apart. An icon or colour you leave out stays. For every card of an artifact, use artifact_update.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "card": {
+            "type": "string",
+            "description": "The card's id, from board_get"
+          },
+          "icon": {
+            "type": "string",
+            "description": "The icon in the card's bar: a name from artifact_guide's card_icons, or \"default\""
+          },
+          "colour": {
+            "type": "string",
+            "enum": [
+              "default",
+              "red",
+              "orange",
+              "gold",
+              "green",
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "brown",
+              "grey"
+            ],
+            "description": "The colour of its icon, edge and ports"
+          }
+        },
+        "required": [
+          "card"
+        ]
+      }
+    },
+    {
+      "name": "board_stack",
+      "description": "Put two or more cards of a board in one stack with a name, to keep a full board easy to read. The cards and their cords go on working as before, and cards that lay far apart or on each other are brought together in it. Closed, it shows one of its cards (shows), and the ports with a cord across its edge; inlets and outlets add others, which stay on a copy of the stack that has no cords yet. With stack and one of those three, it changes a stack that's there; with stack and nothing else, it takes that stack apart and leaves its cards on the board. With frame, a Real light card goes around a card that takes light, such as a touch bar: Fran touches that card, and the frame plays the same light on the strip. Do it when Fran asks, or on a board you made.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "cards": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            },
+            "description": "The cards' ids, from board_get"
+          },
+          "name": {
+            "type": "string",
+            "description": "The stack's name, a few words"
+          },
+          "stack": {
+            "type": "string",
+            "description": "Instead of cards and name: the id of a stack to change or take apart"
+          },
+          "frame": {
+            "type": "string",
+            "description": "For two cards: the id of the one, a real_light card, that goes around the other as a frame"
+          },
+          "shows": {
+            "type": "string",
+            "description": "The id of the card in it to show while it's closed, or \"none\". Left out: the last one in the flow"
+          },
+          "inlets": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Its inlet or outlet"
+                }
+              },
+              "required": [
+                "card",
+                "name"
+              ]
+            },
+            "description": "Loose inlets of its cards to have on the stack, in place of those there now"
+          },
+          "outlets": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Its inlet or outlet"
+                }
+              },
+              "required": [
+                "card",
+                "name"
+              ]
+            },
+            "description": "The same for outlets, ones that go to a card inside too"
+          }
+        }
+      }
+    },
+    {
+      "name": "board_look",
+      "description": "Give a board another icon or colour, or both. The icon shows on its tab, and the colour is for the main buttons on that board, custom cards' too. Do it when Fran asks. An icon or colour you leave out stays.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "icon": {
+            "type": "string",
+            "description": "The icon on its tab: a name from artifact_guide's card_icons, or \"default\""
+          },
+          "colour": {
+            "type": "string",
+            "enum": [
+              "default",
+              "red",
+              "orange",
+              "gold",
+              "green",
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "brown",
+              "grey"
+            ],
+            "description": "The colour of its main buttons"
+          }
+        }
+      }
+    },
+    {
+      "name": "board_cords",
+      "description": "Plug cords in between cards on a board, or unplug them. A cord joins an outlet to an inlet of the same type, and can't make a circle except back into a loop card or with a touch cord in it. An inlet for video or a number holds one cord, so a new one takes its place. A cord into a chain makes the cards it sets off wait until Fran presses Start again. All of it happens, or none.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "plug": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "out": {
+                  "type": "string",
+                  "description": "Its outlet"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "in": {
+                  "type": "string",
+                  "description": "Its inlet"
+                },
+                "as": {
+                  "type": "string",
+                  "description": "Only for a picture that goes into a picture card: what it is, a word or two, like \"Face\" or \"Outfit\". The maker is told each picture by this name, and the prompt can use it (default: its card's name)"
+                },
+                "style": {
+                  "type": "boolean",
+                  "description": "Only for a picture that goes into a picture card: true when just its style counts, how it's drawn and not what it shows"
+                }
+              },
+              "required": [
+                "from",
+                "out",
+                "to",
+                "in"
+              ]
+            }
+          },
+          "unplug": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "out": {
+                  "type": "string",
+                  "description": "Its outlet"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "A card's id"
+                },
+                "in": {
+                  "type": "string",
+                  "description": "Its inlet"
+                },
+                "as": {
+                  "type": "string",
+                  "description": "Only for a picture that goes into a picture card: what it is, a word or two, like \"Face\" or \"Outfit\". The maker is told each picture by this name, and the prompt can use it (default: its card's name)"
+                },
+                "style": {
+                  "type": "boolean",
+                  "description": "Only for a picture that goes into a picture card: true when just its style counts, how it's drawn and not what it shows"
+                }
+              },
+              "required": [
+                "from",
+                "out",
+                "to",
+                "in"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "board_remove_card",
+      "description": "Take a card off a board. An artifact's card goes at once; for a built-in one Fran has to allow it (access_ask). The artifact and its versions are kept, and Fran can bring the card back from the board's closed cards, with what it saved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "card": {
+            "type": "string",
+            "description": "The card's id"
+          }
+        },
+        "required": [
+          "card"
+        ]
+      }
+    },
+    {
+      "name": "board_swap_card",
+      "description": "Let a custom card on a board use another artifact, as when a board has an old copy of a card and Fran wants the latest there. The card keeps its id, what it saved, its cords, place, size, stack and name, which taking it off and adding another would lose. Hetu compares the code and answers whether it was the same, an older or a newer version of the other, or different; different code is refused unless you say that you read both. It's also refused when a socket in use isn't on the other one, and when Fran decides what the code may reach: a site, a key, rows, an item or a real light. Do it only when Fran asks for it, one card at a time. A card that came from someone else stays marked as that. The old artifact is kept, and swapping back undoes it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "A board's name or id. Left out: the board changed last"
+          },
+          "card": {
+            "type": "string",
+            "description": "The card's id"
+          },
+          "artifact": {
+            "type": "string",
+            "description": "The id of the artifact it should use from now on, from artifact_list"
+          },
+          "different": {
+            "type": "boolean",
+            "description": "true: the code differs, you read both, and the other does all that this card does and reads what it saved"
+          }
+        },
+        "required": [
+          "card",
+          "artifact"
+        ]
+      }
+    }
+  ]
+}

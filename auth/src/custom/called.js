@@ -1,0 +1,25 @@
+/** What the tools call a card, where that isn't the board's own word for it. */
+export const CALLED = {
+  artifact: 'made',
+  webcam: 'camera',
+  oscillator: 'osc',
+  envelope: 'env',
+  sound_filter: 'tone',
+  semantic: 'ai',
+  claude: 'ai',
+  real_light: 'homelight',
+  website: 'site',
+  picture_boxes: 'places',
+  send_webhook: 'send',
+  api_call: 'api',
+  switch: 'route',
+  stack: 'folder',
+  event: 'arrival',
+  look_for: 'spot',
+  webhook: 'hook',
+  picture: 'paint',
+  video: 'shot',
+  in: 'enter',
+  out: 'leave',
+};
+export const calledOf = (app) => Object.keys(CALLED).find((k) => CALLED[k] === app) || app;

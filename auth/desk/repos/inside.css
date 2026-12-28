@@ -1,0 +1,143 @@
+/* ---------- what a repo's part is made of, over the board (inside.js) ---------- */
+.inside {
+  position: fixed;
+  inset: var(--bar) var(--at-right) var(--at-foot) var(--beside);
+  z-index: 46;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: var(--bg);
+  outline: none;
+}
+.inside.reading {
+  grid-template-columns: minmax(0, 1fr) min(42rem, 48%);
+}
+body.looking-in > :is(.stage, .deck, .trail, .board-set, .goes, .zoom, .hold-keys, .add, .picked, .empty, .starts-bar) {
+  visibility: hidden;
+}
+.inside-stage {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+.inside-stage.roaming,
+.inside-stage.roaming * {
+  cursor: grabbing;
+}
+.inside-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.inside-world.came {
+  animation: came var(--fade);
+}
+.inside-world .pane {
+  animation: none;
+}
+.inside-world .pane.read {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.inside-world .port {
+  cursor: inherit;
+  pointer-events: none;
+}
+.inside-world .pane-bar {
+  cursor: inherit;
+}
+.inside-about {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin: 0 0 var(--s-3);
+  width: max-content;
+  color: var(--dim);
+}
+.inside-world .cord-line.lit {
+  stroke: var(--fg);
+}
+.inside-group {
+  position: absolute;
+  border: var(--hair) dashed var(--rule);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--fg) 3%, transparent);
+}
+.inside-group > b {
+  display: block;
+  padding: var(--s-2) var(--s-3);
+}
+.inside-snip {
+  margin: 0;
+  font:
+    var(--t--1)/1.45 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.inside-snip::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+.inside-said {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  padding: var(--s-3);
+  color: var(--dim);
+}
+.inside-said:empty {
+  display: none;
+}
+.inside-said .card-root {
+  background: none;
+}
+.inside > :is(.trail, .zoom),
+.xmap > .zoom {
+  position: absolute;
+}
+body .inside > .trail.trail {
+  top: var(--s-2);
+  left: var(--s-3);
+  max-width: calc(100% - 2 * var(--s-3));
+}
+body :is(.inside, .xmap) > .zoom.zoom {
+  left: var(--s-3);
+}
+.inside.reading:not(.flat) > .trail.trail {
+  max-width: calc(100% - min(42rem, 48%) - 2 * var(--s-3));
+}
+.inside-code {
+  grid-area: 1 / 2;
+  min-width: 0;
+  min-height: 0;
+  border-left: var(--hair) solid var(--rule);
+}
+/* On a phone the cards go one below the other. */
+.inside.flat {
+  grid-template-columns: minmax(0, 1fr);
+}
+.inside.flat > .inside-stage {
+  overflow: hidden auto;
+  touch-action: auto;
+  cursor: auto;
+  padding: 4rem max(var(--s-3), env(safe-area-inset-right)) 3rem max(var(--s-3), env(safe-area-inset-left));
+}
+.inside.flat .inside-world {
+  position: static;
+}
+.inside.flat .inside-about {
+  position: static;
+  width: auto;
+}

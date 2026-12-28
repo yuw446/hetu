@@ -1,0 +1,254 @@
+/* Developer mode's tools for one card (devtools.js), in a panel beside it that stands where the code editor does. */
+.pane.probed {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+}
+.devtools > header .title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dev-tabs {
+  flex: none;
+  display: flex;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.dev-tabs button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--s-2) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--t--1);
+}
+.dev-tabs svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.dev-tabs button:hover {
+  background: var(--tint);
+}
+.dev-tabs [aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+.dev-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-2) var(--s-3);
+}
+.dev-page > * {
+  flex: 1;
+  min-height: 0;
+  margin-block: 0;
+}
+.dev-page > .card-empty,
+.dev-none {
+  flex: none;
+  margin-block: auto;
+}
+.dev-none {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+.dev-speed {
+  display: flex;
+  flex-direction: column;
+}
+.dev-figures {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-2);
+  font-variant-numeric: tabular-nums;
+}
+.dev-figures b {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.dev-figures small,
+.dev-axis {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.dev-axis {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.dev-axis small {
+  font-size: inherit;
+}
+.devtools .card-list {
+  margin: 0;
+}
+.devtools .card-list span {
+  overflow-wrap: anywhere;
+}
+/* How much is used of what a card may keep: a line under its name. */
+.dev-total b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dev-total b + b {
+  margin-left: auto;
+}
+.dev-level {
+  flex-wrap: wrap;
+  padding-bottom: var(--s-2);
+  border-bottom: 0 !important;
+}
+.dev-level > .card-gauge {
+  flex: 1 0 100%;
+  height: 0.25rem;
+}
+.dev-level.bad small {
+  color: var(--bad);
+}
+.dev-level.bad .card-fill {
+  background: var(--bad);
+}
+.devtools .card-table td {
+  overflow-wrap: anywhere;
+}
+.devtools .number {
+  white-space: nowrap;
+}
+.dev-last {
+  padding-left: var(--s-2) !important;
+}
+.dev-log .bad span {
+  color: var(--bad);
+}
+.dev-words {
+  flex: none;
+  height: var(--press);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.dev-words:hover {
+  background: var(--tint);
+}
+.dev-words.bad {
+  color: var(--bad);
+}
+.dev-sure {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-1) var(--room, var(--s-2)) var(--s-1) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.dev-sure > span {
+  flex: 1;
+}
+.dev-sure[hidden],
+.devtools > .card-bar[hidden] {
+  display: none;
+}
+.devtools > .card-bar > .card-said {
+  display: block;
+  flex: 1;
+  margin: 0 0 0 var(--s-1);
+}
+
+/* System cards (system.js): pages of Settings on a card, which has its own room at the sides. */
+.system-look > .set-page,
+.system-look > .computers {
+  padding: 0;
+  overflow: visible;
+}
+.system-look a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.system-look .key-cards {
+  margin-top: var(--s-1);
+}
+.system-look .key-cards li {
+  min-height: var(--target);
+  padding: var(--s-1) 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.system-list,
+.system-look .trust-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.system-look .trust-list {
+  gap: var(--s-3);
+}
+.system-list > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+}
+.system-list > li + li {
+  border-top: var(--hair) solid var(--rule);
+}
+.system-maps > li {
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  align-content: center;
+  padding: var(--s-2) 0;
+}
+.system-maps b {
+  flex: 1 0 100%;
+  font-weight: 600;
+}
+.system-maps span {
+  color: var(--dim);
+}
+.system-list .switch {
+  flex: none;
+  display: grid;
+  place-items: center end;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+/* The view has just been moved by a Desk action: a press meant for what was there goes nowhere, over custom cards too (happen.js). */
+.stage.resting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3000000;
+}
+.happen-swap {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t--1);
+}
+.happen-swap[hidden] {
+  display: none;
+}

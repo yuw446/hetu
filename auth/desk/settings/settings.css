@@ -1,0 +1,300 @@
+/* A page of Settings (settings.js, computers.js): what a row is on the left, its controls at the right edge. */
+.set-page {
+  gap: var(--s-1);
+}
+.set-page > * {
+  flex: none;
+}
+.set-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--row-one);
+}
+.set-page > .set-row + .set-row,
+.set-charts > .set-row,
+.set-charts + .set-row {
+  padding-top: var(--s-1);
+  border-top: var(--hair) solid var(--rule);
+}
+.set-row + .win-note {
+  padding-top: var(--s-2);
+}
+.set-row > .set-what {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+/* The one that was searched for shows where it is, and lets go of it. */
+.set-found {
+  border-radius: calc(var(--radius) - 2px);
+  animation: set-found 2.4s ease-out;
+}
+@keyframes set-found {
+  0%,
+  50% {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    box-shadow: 0 0 0 var(--s-1) color-mix(in oklab, var(--accent) 16%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 var(--s-1) transparent;
+  }
+}
+.set-about {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.set-about:empty {
+  display: none;
+}
+.set-row > .set-what ~ .plain {
+  flex: none;
+  min-height: var(--row-one);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface);
+}
+.set-what {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.set-name {
+  display: flex;
+  align-items: center;
+}
+.set-name .icon {
+  min-width: 0;
+  min-height: 0;
+  width: var(--row-one);
+  height: var(--row-one);
+}
+.set-name .icon svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+/* Icons and the switch end on one line at the right: an icon's drawing sits 8px inside its button. */
+:is(.prefs, .system-look) :is(.set-actions, .win-foot) > .icon:last-child {
+  margin-right: calc(-1 * var(--s-2));
+}
+.set-row > input[type="range"] {
+  flex: 0 1 12rem;
+  min-width: 6rem;
+}
+.set-row > input:disabled {
+  opacity: 0.45;
+}
+.set-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.set-actions > a.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  border: var(--hair) solid var(--rule);
+  text-decoration: none;
+}
+.set-actions > a.plain svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* One of two or three, by name. */
+.set-choice {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+.set-way {
+  min-height: calc(var(--row-one) - 6px);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--t--1);
+  white-space: nowrap;
+}
+.set-row:has(> .set-choice) {
+  gap: var(--s-1);
+}
+.set-way:hover {
+  color: var(--fg);
+}
+.set-way[aria-checked="true"] {
+  background: var(--go);
+  color: var(--go-fg);
+}
+/* The quick menu's cards: the ring they stand in, and every card beside it. */
+.quick-pick {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1.25rem;
+  min-height: 0;
+}
+.set-page > .quick-pick {
+  flex: 1 1 0;
+  min-height: 12rem;
+}
+.quick-ring {
+  position: relative;
+  align-self: center;
+  width: 10rem;
+  height: 10rem;
+  border: var(--hair) dashed var(--rule);
+  border-radius: 50%;
+}
+.quick-ring > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+}
+.quick-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  align-content: start;
+  gap: 2px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.quick-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: var(--row-one);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  font-size: var(--t-row);
+}
+.quick-card > span:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick-card > small:empty {
+  display: none;
+}
+.quick-card:hover {
+  background: var(--tint);
+}
+.quick-card[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--fg) 9%, transparent);
+}
+.quick-card:focus-visible {
+  outline-offset: -2px;
+}
+.keys {
+  display: grid;
+  gap: var(--s-2);
+}
+.key-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.key-cards li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.key-cards .plain {
+  margin-right: calc(-1 * var(--s-2));
+}
+.set-form {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-1) 0 var(--s-2);
+}
+.computers:has(.set-form) .keys > .quiet {
+  display: none;
+}
+/* A page's rows in groups, two beside each other where there's room. */
+.set-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s-2) var(--s-4);
+}
+.set-cols > div {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+.set-group > h3 {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 550;
+  line-height: 1.5rem;
+}
+/* Reading and searching the web (web-rows.js): under the sites, and the people's part apart from it. */
+.web-rows {
+  display: grid;
+  gap: var(--s-1);
+}
+.web-rows > .web-use {
+  margin: 0;
+  font-size: var(--t--1);
+}
+.web-rows > .web-who {
+  margin-top: var(--s-3);
+}
+/* A long address has a line of its own where the page is narrow. */
+.web-rows > .web-who ~ .set-row {
+  flex-wrap: wrap;
+  row-gap: var(--s-1);
+}
+.web-rows > .web-who ~ .set-row > .set-what {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+.set-group > .set-row {
+  border-top: var(--hair) solid var(--rule);
+}
+/* A choice doesn't touch the lines above and under it. */
+.set-group > .set-row:has(> :is(.set-choice, select)) {
+  padding: 2px 0;
+}
+.set-cols .set-row {
+  gap: var(--s-1);
+}
+/* A tip is wider than its column, and stays on the page. */
+.set-cols .card-tip {
+  width: 22rem;
+  max-width: none;
+  right: auto;
+}
+.set-cols > div:last-child .card-tip {
+  right: 0;
+  left: auto;
+}
+.set-cols select {
+  flex: 0 1 9rem;
+  min-width: 0;
+  min-height: var(--row-one);
+}

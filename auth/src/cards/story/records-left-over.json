@@ -1,0 +1,5 @@
+{
+  "cards": {
+    "records": "fix: An empty Records card keeps quiet about rows of other tables: those of deleted ones wait behind a button, private ones behind your check."
+  }
+}

@@ -1,0 +1,482 @@
+/* What's wrong on the board (wrong.js): the button beside who's here, the list behind it, and how far a card's run gets. */
+.wrong-pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  margin-left: auto;
+  padding: 0 0.75rem 0 0.5rem;
+  border: var(--hair) solid color-mix(in oklab, var(--told, var(--bad)) 45%, var(--surface));
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--told, var(--bad)) 9%, var(--surface));
+  color: var(--told, var(--bad));
+  font: inherit;
+  font-size: var(--t--1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wrong-pill.waits,
+.wrong-steps.waits {
+  --told: var(--calm);
+} /* nothing failed: it goes on once that's there */
+.wrong-pill[hidden] {
+  display: none;
+}
+.wrong-pill:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in oklab, var(--told, var(--bad)) 17%, var(--surface));
+}
+.wrong-pill svg {
+  width: 1rem;
+  height: 1rem;
+}
+.wrong-pill b {
+  font-variant-numeric: tabular-nums;
+}
+.trusted:not([hidden]) ~ :is(.wrong-pill, .halt-pill),
+.home-note ~ .wrong-pill:not([hidden]) ~ :is(.who, .spent-total) {
+  margin-left: 0;
+}
+body.side .wrong-pill {
+  position: fixed;
+  top: calc(2 * var(--s-2) + var(--target));
+  right: calc(var(--at-right) + var(--s-3));
+  z-index: 2;
+}
+/* While a card fills the window they stand on its bar, side by side and in line with its buttons (keepClear in boards/bars.js). */
+body.side .who.over-card {
+  top: calc(var(--s-2) + 2px);
+}
+body.side .wrong-pill.over-card {
+  top: calc(var(--s-2) + 2px + (var(--target) - 2rem) / 2);
+  right: calc(var(--at-right) + var(--s-3) + var(--who, 0px));
+}
+body.phone .wrong-pill {
+  padding: 0 0.5rem;
+}
+body.phone .wrong-pill > span {
+  display: none;
+}
+body.side .wrong {
+  top: calc(var(--s-2) + 2 * (var(--target) + var(--s-2)));
+  right: calc(var(--at-right) + var(--s-3));
+  bottom: auto;
+  left: auto;
+  max-height: calc(100dvh - 8rem);
+}
+.wrong :is(.wrong-cards, .wrong-do, .wrong-foot) > button {
+  font-size: var(--t--1);
+  gap: 0.375rem;
+  padding-inline: 0.625rem;
+}
+.wrong button[hidden] {
+  display: none;
+}
+.wrong button:disabled {
+  opacity: 0.5;
+}
+/* The title stays in view as the list scrolls. */
+.wrong .spend-head {
+  position: sticky;
+  top: calc(-1 * var(--s-3));
+  z-index: 1;
+  margin: calc(-1 * var(--s-3)) 0 0;
+  padding: var(--s-3) 0 var(--s-1);
+  background: var(--surface);
+}
+.wrong .spend-head > [data-icon="back"] {
+  margin-left: calc(-1 * var(--s-2));
+}
+.wrong ul.wrong-list {
+  gap: 0;
+  margin: 0;
+}
+.wrong .wrong-list li {
+  align-items: start;
+  gap: var(--s-1) var(--s-2);
+  padding: var(--s-3) 0;
+}
+.wrong .wrong-list li + li {
+  border-top: var(--hair) solid var(--rule);
+}
+.wrong .wrong-list li:first-child {
+  padding-top: var(--s-2);
+}
+.wrong .wrong-list li:last-child {
+  padding-bottom: 0;
+}
+.wrong-part {
+  margin-top: var(--s-2);
+}
+.wrong-part + .wrong-part {
+  margin-top: var(--s-4);
+}
+.wrong-part,
+.wrong .wrong-list li {
+  transition: opacity 180ms ease;
+}
+.wrong :is(.wrong-part, .wrong-list li).leaving {
+  opacity: 0;
+}
+.wrong .wrong-part h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0 auto 0 0;
+  color: var(--told, var(--dim));
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.wrong-part h3 svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.wrong-part.bad {
+  --told: var(--bad);
+}
+.wrong-part.waits {
+  --told: var(--calm);
+}
+.wrong-all {
+  align-items: center;
+  justify-content: flex-end;
+}
+.wrong .wrong-part :is(.wrong-cards, .wrong-do) > button {
+  height: var(--button, 28px);
+}
+.wrong .wrong-part .wrong-card {
+  border-color: transparent;
+  background: var(--tint);
+}
+.wrong .wrong-part .wrong-card:hover {
+  background: color-mix(in oklab, var(--fg) 12%, transparent);
+}
+/* A row: its cards at the left, what to do about it at the right, under the title's own buttons, and what it is below. */
+.wrong .wrong-list li > .wrong-cards:first-child {
+  grid-column: 1;
+}
+.wrong .wrong-list li > .wrong-one {
+  grid-column: 2;
+  flex-wrap: nowrap;
+  gap: var(--s-1);
+}
+.wrong .wrong-one > .icon {
+  justify-content: center;
+  padding: 0;
+  border: 0;
+}
+.wrong .wrong-list li > .wrong-say {
+  grid-column: 1 / -1;
+  font-size: var(--t--1);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.wrong .wrong-list li > .wrong-cards > small {
+  align-self: center;
+}
+.wrong-past {
+  animation: came-in 180ms ease-out;
+}
+.wrong .wrong-log li > small {
+  grid-column: auto;
+  line-height: var(--button, 28px);
+  font-variant-numeric: tabular-nums;
+}
+.wrong > .wrong-past > .wrong-kept {
+  margin-top: var(--s-3);
+}
+.wrong-say {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wrong-say b {
+  display: block;
+  font-weight: 600;
+}
+.wrong-say p {
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.wrong-cards,
+.wrong-do {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.wrong-do:empty {
+  display: none;
+}
+.wrong-cards > .wrong-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.wrong-card svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent);
+}
+.wrong-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spend-head + .wrong-cards {
+  margin-top: var(--s-2);
+}
+.wrong-check {
+  transition: opacity var(--fade);
+  margin-top: var(--s-3);
+}
+.wrong-check.looking {
+  opacity: 0.45;
+}
+.wrong-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wrong ol.wrong-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0 0.625rem;
+  padding-bottom: 0.75rem;
+}
+.wrong-steps li:not(:last-child) > i::after {
+  content: "";
+  position: absolute;
+  left: calc(0.75rem - 0.75px);
+  top: 1.5rem;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--rule);
+}
+.wrong-steps i {
+  --c: light-dark(#4a8236, #8abb6c);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  color: var(--c);
+}
+.wrong-steps i svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+  stroke-width: 2.75;
+}
+.wrong-steps [data-is="no"] i {
+  --c: var(--told, var(--bad));
+  background: var(--c);
+  color: var(--surface);
+}
+.wrong-steps [data-is="no"] b {
+  color: var(--told, var(--bad));
+}
+.wrong-steps [data-is="now"] i {
+  --c: var(--waits);
+}
+.wrong-steps [data-is="later"] i {
+  --c: var(--rule);
+  border-style: dashed;
+}
+.wrong-steps [data-is="later"] {
+  color: var(--dim);
+}
+.wrong-steps div {
+  min-width: 0;
+  padding-top: 0.125rem;
+  overflow-wrap: anywhere;
+}
+.wrong-steps b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.wrong-steps :is(p, q, small) {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.wrong-steps :is(p, small) {
+  color: var(--dim);
+}
+.wrong-steps small {
+  font-variant-numeric: tabular-nums;
+}
+.wrong > .wrong-foot {
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.who-says {
+  font-size: var(--t--1);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.who-says:not(:empty) {
+  margin-right: var(--s-1);
+  padding: 2px var(--s-2);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+}
+.who-says b {
+  font-weight: 600;
+  color: light-dark(#95700e, #d6aa42);
+}
+body.phone .who-says {
+  display: none;
+}
+.who-face {
+  --c: var(--dim);
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--c) 16%, var(--surface));
+  color: var(--c);
+  font: 600 0.8125rem/1 var(--font-body);
+}
+.who-face > svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+.who-face.person {
+  border: 0;
+  background: light-dark(#4c4a43, #d9d6cb);
+  color: light-dark(#fff, #1a1914);
+}
+.who-face.agent {
+  --c: var(--agent);
+}
+.who-face.machine {
+  --c: var(--machine);
+  border-radius: 0.5625rem;
+}
+.who-face.more {
+  border-color: var(--rule);
+  background: var(--surface);
+  font-size: 0.75rem;
+}
+.who-face[hidden] {
+  display: none;
+}
+.who-face.away > svg,
+.who-face.away > small {
+  opacity: 0.5;
+}
+.who-face.away {
+  border-color: color-mix(in oklab, var(--c) 40%, transparent);
+  background: color-mix(in oklab, var(--c) 7%, var(--surface));
+}
+.who-face:not(.small):hover {
+  background: color-mix(in oklab, var(--c) 28%, var(--surface));
+}
+.who-face.person:hover {
+  background: light-dark(#35332d, #fff);
+}
+button.who-face[aria-expanded="true"]:not(.looked) {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.who-face > i {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--c);
+  display: none;
+}
+.who-face:is(.on, .ask) > i {
+  display: block;
+}
+.who-face.ask > i {
+  background: var(--waits);
+}
+.who-face.off {
+  --c: var(--dim);
+}
+.who-face.off::after {
+  content: "";
+  position: absolute;
+  width: 1.75rem;
+  height: 1.5px;
+  background: var(--dim);
+  rotate: -45deg;
+}
+.who-face > small {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 0.875rem;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  text-align: center;
+}
+.who-face.small {
+  width: 1rem;
+  height: 1rem;
+  border-width: 1px;
+}
+.who-face.small.machine {
+  border-radius: 0.25rem;
+}
+.who-face.small > svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  stroke-width: 2.5;
+}
+@media (pointer: coarse) {
+  button.who-face::before {
+    content: "";
+    position: absolute;
+    inset: -6px -3px;
+  }
+}
+.who-card {
+  width: min(19rem, calc(var(--board-wide) - 2 * var(--s-3)));
+}
+body.side .who-card,
+body.side .spend[aria-label="Connected AIs"] {
+  top: calc(var(--s-3) + var(--target) + var(--s-2));
+  right: calc(var(--at-right) + var(--s-3));
+  bottom: auto;
+  left: auto;
+}
+.who-card .ai-rows.ai-rows {
+  margin-top: 0;
+}
+/* Its icon already has the dot, so the words start where the buttons do. */
+.who-card .ai-list .ai-row {
+  grid-template-columns: [words] minmax(0, 1fr) [tools] auto [end];
+}
+.who-card .ai-row > i {
+  display: none;
+}
+.ai-list .ai-row > small.told {
+  grid-column: words / end;
+}
+.who-is b {
+  display: block;
+  font-weight: 600;
+}

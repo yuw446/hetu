@@ -1,0 +1,41 @@
+<style>
+/* card.css */
+svg .metal { fill: light-dark(#c9ccd0, #6e7276); } svg .side { fill: light-dark(#a9adb2, #54585c); } svg .hole { fill: light-dark(#7d8187, #2f3235); } svg .label { fill: light-dark(#f7f7f4, #d9d9d4); }
+svg text { font: 600 9px var(--font-body); fill: #33322c; }
+.without svg { opacity: 0.45; }
+.load { font-size: var(--t--1); line-height: 1.5; }
+.load.wrong { color: var(--bad); }
+.load:empty, .feeding #notes, .feeding #volts:not(:empty) ~ #plug { display: none; }
+</style>
+<main class="card-root">
+  <div class="pic"><svg viewBox="0 0 288 150" role="img" aria-label="A power supply in a metal case" id="art"></svg><div class="photo" id="photo"></div></div>
+  <div class="about"><p class="none dim" id="none" hidden></p>
+    <p class="card-figure fact"><b id="most"></b> <span id="unit"></span> <small id="out"></small></p><p class="fact load" id="volts" role="status"></p><p class="fact load" id="load" role="status"></p><p class="dim fact" id="plug"></p><p class="dim fact" id="notes"></p></div>
+  <div class="card-bar"><span class="card-said" id="where"></span></div>
+</main>
+<script>
+/* card.js */
+  let holes = '', screws = '';
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) holes += `<circle class="hole" cx="${122 + x * 11 + (y % 2) * 5.5}" cy="${46 + y * 10}" r="3"/>`;
+  for (let i = 0; i < 5; i++) screws += `<rect x="59" y="${40 + i * 14}" width="22" height="11" rx="1.5" fill="#d8b45a"/><path d="M64 ${45.5 + i * 14}h12" stroke="#7a5f1c" stroke-width="1.6"/>`;
+  $('art').innerHTML = `<rect class="side" x="50" y="30" width="190" height="92" rx="4"/><rect class="metal" x="96" y="26" width="146" height="92" rx="4"/><rect x="52" y="34" width="38" height="82" rx="2" fill="#25262a"/>${screws}${holes}<rect class="label" x="122" y="97" width="104" height="16" rx="2"/><text x="174" y="108.5" text-anchor="middle" id="tag"></text>`;
+  let gives = {}, loads = [];
+  /** What's plugged in, against what it gives. */
+  function weigh() {
+    const { volts, watts } = gives, used = Math.round(loads.reduce((n, x) => n + (x.watts || 0), 0) * 100) / 100, blank = loads.filter((x) => x.watts === undefined).length;
+    const off = volts === undefined ? 0 : loads.filter((x) => x.volts !== undefined && Math.abs(x.volts - volts) > volts * 0.1).length, over = watts !== undefined && used > watts;
+    say('most', loads.length ? num(used) : watts === undefined ? '?' : num(watts)); say('unit', watts === undefined ? (loads.length ? 'W plugged in' : 'How many watts isn’t filled in') : loads.length ? `of ${num(watts)} W` : 'W');
+    say('volts', off ? `${off} of ${loads.length} plugged in ${off === 1 ? 'needs' : 'need'} other volts` : ''); $('volts').classList.toggle('wrong', !!off);
+    say('load', !loads.length ? '' : over ? `${num(used - watts)} W too much` : list(watts === undefined ? 'What it can give isn’t filled in' : `${num(watts - used)} W left`, blank && `${blank} didn’t say how many watts`));
+    $('load').classList.toggle('wrong', over); document.body.classList.toggle('feeding', !!loads.length);
+  }
+  hetu.on('feeds', (all) => { loads = all; weigh(); });
+  const tell = (volts, watts) => { gives = { ...(volts > 0 && volts <= 1000 ? { volts } : {}), ...(watts > 0 && watts <= 1e5 ? { watts } : {}) }; hetu.send('feeds', gives); weigh(); };
+  thing((it, f) => {
+    const watts = f.watts ?? (f.volts !== undefined && f.amps !== undefined ? Math.round(f.volts * f.amps * 10) / 10 : undefined), out = list(with_(f.volts, 'V'), with_(f.amps, 'A'));
+    $('art').style.visibility = it.photo && f.photo ? 'hidden' : '';
+    $('tag').textContent = out;
+    say('out', out); tell(f.volts, watts);
+    say('plug', f.plug); say('notes', oneLine(it.notes));
+  }, () => { $('tag').textContent = ''; $('art').style.visibility = ''; tell(); for (const p of document.querySelectorAll('.load')) p.hidden = true; }, (f) => f.photo);
+</script>

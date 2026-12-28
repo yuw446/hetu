@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-28T00:52Z",
+  "cards": {
+    "ai": "fix: A board with many of these cards no longer freezes when something on it changes."
+  }
+}

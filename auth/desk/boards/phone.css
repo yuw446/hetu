@@ -1,0 +1,475 @@
+/* ---------- the phone: the board's cards in one column ---------- */
+.deck {
+  position: fixed;
+  inset: var(--bar) var(--at-right) var(--at-foot) var(--beside);
+  overflow: hidden auto;
+  padding: var(--s-3) max(var(--s-3), env(safe-area-inset-right)) 6rem max(var(--s-3), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.deck-empty {
+  color: var(--dim);
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Behind the cards that cords join, from the first one's row to the last one's. */
+.deck-group {
+  grid-column: 1;
+  margin-bottom: var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) + var(--s-2));
+  background: color-mix(in oklab, var(--fg) 4%, transparent);
+}
+.pane-from,
+.app-open,
+.icon[data-act="more"],
+.icon[data-act="back"] {
+  display: none;
+}
+body.phone .pane {
+  grid-column: 1;
+  min-width: 0;
+  margin-bottom: var(--s-3);
+}
+body.phone .pane:not(.filled) {
+  position: relative;
+}
+body.phone :is(.machine-tag, .due-tag) {
+  top: -19px;
+}
+/* Lower, so that the first card's isn't under the top bar: it lies over the card's edge a little. */
+body.phone .due-tag {
+  top: -14px;
+  height: 1.125rem;
+  padding: 0 0.4375rem 0 0.3125rem;
+  font-size: 0.6875rem;
+}
+body.phone .due-tag svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+/* The cord's name is beside it, so there's room for what goes on and no more; one that waits has its icon alone. */
+body.phone .due-tag > :is(.due-on, .due-time),
+body.phone
+  .due-tag:not([data-is="sending"], [data-is="starting"], [data-is="thinking"], [data-is="making"], [data-is="writing"])
+  .due-now
+  > span:last-child {
+  display: none;
+}
+body.phone .agent-tag {
+  top: -4px;
+  bottom: auto;
+} /* under the cord's name between two cards */
+body.phone .agent-tag > .icon::after {
+  inset: -18px -10px -2px -4px;
+}
+body.phone .pane.filled > .agent-ring {
+  display: none;
+}
+body.phone .pane.joined:not(.filled) {
+  margin: var(--s-2) var(--s-2) 0;
+}
+body.phone .pane.edged:not(.filled) {
+  margin-block: 12px calc(var(--s-3) + 8px);
+}
+body.phone .pane.joined.last:not(.filled),
+body.phone .front-strip.front-end.joined.last {
+  margin-bottom: calc(var(--s-3) + var(--s-2));
+}
+/* The cord into a card: a short line in line with the card's icon, double when it streams, and the names of the cards it comes from. */
+body.phone .pane-from:not([hidden]) {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: 0;
+  padding-left: 2.5rem;
+  font-size: var(--t--1);
+  line-height: 1.75rem;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.phone .pane:not(.filled):has(> .pane-from:not([hidden])) {
+  margin-top: 1.75rem;
+}
+.pane-from .kind {
+  margin-right: 0.375rem;
+  vertical-align: -1px;
+}
+.pane-from::before {
+  content: "";
+  position: absolute;
+  left: var(--stand);
+  translate: -50%;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid color-mix(in oklab, var(--fg) 55%, var(--bg));
+}
+.pane-from.live::before {
+  border-left: 6px double color-mix(in oklab, var(--fg) 55%, var(--bg));
+}
+body.phone :is(.port, .side-sockets, .port-row, .grip, .pane-bar .host) {
+  display: none;
+}
+body.phone :is(.spent-cost, .used-up > span) {
+  display: none;
+} /* the board's name needs the room, and gold says it */
+body.phone .pane-bar {
+  cursor: default;
+  touch-action: auto;
+  height: 2.75rem;
+  -webkit-user-select: none;
+}
+body.phone .pane .tools > * {
+  display: none;
+}
+body.phone
+  .pane
+  .tools
+  > :is(
+    [data-act="more"],
+    [data-act="focus"],
+    [data-act="fold"],
+    [data-act="thaw"],
+    [data-act="lock"]:not([hidden]),
+    .talk-sign:not([hidden])
+  ) {
+  display: inline-grid;
+}
+body.phone .pane.collapsed .tools > :is([data-act="focus"], .talk-sign:not(.some)),
+body.phone .pane.filled .tools > :is([data-act="focus"], [data-act="fold"]) {
+  display: none;
+}
+.icon[data-act="more"] svg {
+  stroke-width: 3;
+}
+/* Safari zooms the page in on a field with smaller text. */
+body.phone .pane :is(input, select, textarea) {
+  font-size: 1rem;
+}
+/* Each card is as high as what's in it, up to most of the screen; an app, which can't say how high it is, shows its top. */
+body.phone .pane:not(.filled) .pane-body {
+  flex: none;
+}
+body.phone .pane:not(.filled) .pane-body > * {
+  position: relative;
+  inset: auto;
+}
+body.phone .pane:not(.filled) .pane-body > iframe {
+  height: 18rem;
+}
+body.phone .pane:not(.filled) .pane-body > .shield {
+  display: none;
+}
+body.phone .pane:not(.filled) .pane-body > .app-open {
+  display: grid;
+  place-items: end center;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: var(--s-2);
+  border: 0;
+  background: transparent;
+}
+.app-open span {
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.75rem;
+  box-shadow: var(--shadow);
+}
+body.phone .pane:not(.filled) .gone {
+  height: auto;
+}
+body.phone .pane:not(.filled) .pane-wait:not(.over) {
+  height: min(var(--full-h), 18rem);
+}
+body.phone .pane:not(.filled) .pane-body > .pane-wait.over {
+  position: absolute;
+  inset: 0;
+}
+body.phone .pane:not(.filled) .notes {
+  max-height: 75svh;
+}
+body.phone .pane:not(.filled) .notes-body {
+  flex: none;
+  field-sizing: content;
+  min-height: 8rem;
+  max-height: 50svh;
+}
+body.phone .pane:not(.filled) .video-screen {
+  flex: none;
+}
+body.phone .pane:not(.filled) .video-screen > :is(video, canvas):not(.frozen) {
+  position: relative;
+  display: block;
+  height: auto;
+  max-height: 70svh;
+}
+body.phone .pane:not(.filled) .video-screen > .video-note {
+  position: relative;
+  inset: auto;
+  min-height: 9rem;
+  transition: opacity var(--fade);
+}
+body.phone .pane:not(.filled) .video-screen:has(> .video-note:not([hidden])) > :is(video, canvas) {
+  position: absolute;
+  height: 100%;
+}
+body.phone .pane:not(.filled) .midi-meters {
+  min-height: 8rem;
+}
+body.phone .pane:not(.filled) .card-chart {
+  flex: none;
+  height: 5rem;
+}
+body.phone .pane:not(.filled) .piano {
+  flex: none;
+  height: 9rem;
+}
+body.phone .pane:not(.filled) .pads {
+  flex: none;
+  height: auto;
+  aspect-ratio: 1;
+}
+body.phone .pane:not(.filled) :is(.synth-scope, .synth-spectrum) {
+  min-height: 9rem;
+}
+body.phone .pane:not(.filled) .card-look.ai-out,
+body.phone .pane:not(.filled) .card-look > .ai-out {
+  min-height: min(var(--was, 0px), 60svh);
+  max-height: 60svh;
+}
+body.phone .pane:not(.filled) .ai-ask {
+  min-height: 14rem;
+}
+body.phone .pane:not(.filled) .made-frame {
+  flex: none;
+  height: min(var(--full-h), 75svh);
+}
+/* Collapsed: what's inside keeps its size, unseen. */
+body.phone .pane:not(.filled) .records-grid {
+  max-height: 60svh;
+}
+body.phone .pane:not(.filled) .items-pic {
+  min-height: 14rem;
+}
+body.phone .pane:not(.filled) .items-list {
+  max-height: 60svh;
+}
+body.phone .pane:not(.filled) :is(.tasks-look, .tasks-side) {
+  max-height: 60svh;
+}
+body.phone .pane:not(.filled) .invites-look {
+  min-height: 18rem;
+}
+body.phone .pane.collapsed .pane-body {
+  position: absolute;
+  width: 100%;
+  height: 0;
+}
+/* A folded folder is its bar with the card it shows joined under it; an open one is a bar above its cards. */
+body.phone .pane.tucked {
+  display: none;
+}
+body.phone .pane.folder:is(.windowed, .opened):not(.filled) {
+  pointer-events: auto;
+}
+body.phone .pane.folder.windowed:not(.filled) {
+  margin-bottom: 0;
+  background: var(--surface);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+body.phone .pane.folder:is(.windowed, .opened) > .pane-body {
+  display: none;
+}
+body.phone .pane.folder:not(.filled) .folder-list {
+  height: auto;
+}
+body.phone .pane.viewed:not(.filled) {
+  margin-top: 0;
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--rule));
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+body.phone .pane.viewed:not(.filled) > .pane-bar {
+  display: none;
+}
+body.phone .pane.viewed.filled > .pane-bar {
+  visibility: visible;
+}
+body.phone .pane.viewed.part.filled > .pane-bar {
+  display: flex;
+}
+body.phone .front-strip {
+  grid-column: 1;
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  border: var(--hair) solid color-mix(in oklab, var(--accent) 55%, var(--rule));
+  border-top: 0;
+  background: var(--surface);
+}
+body.phone .pane.viewed.part:not(.filled) {
+  border: var(--hair) solid color-mix(in oklab, var(--of-folder, var(--accent)) 55%, var(--rule));
+  border-top: var(--hair) solid var(--rule);
+}
+body.phone :is(.pane.viewed.part:not(.filled), .front-strip):not(.front-end) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-radius: 0;
+}
+body.phone :is(.pane.viewed.part:not(.filled), .front-strip).front-end {
+  margin-bottom: var(--s-3);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+body.phone .front-strip.joined {
+  margin-inline: var(--s-2);
+}
+body.phone .pane.viewed.part.joined:not(.filled) {
+  margin-top: 0;
+}
+body.phone .pane.many > .pane-bar [data-act="focus"] {
+  display: none;
+} /* it has no one card to fill the screen with */
+body.phone .front-box,
+body.phone .pane.viewed.part::before,
+body.phone .pane.viewed.part::after {
+  display: none;
+}
+body.phone .front-strip > .card-root {
+  position: relative;
+  display: block;
+  height: auto;
+  contain: none;
+  container-type: inline-size;
+}
+body.phone .front-piece {
+  height: auto;
+}
+body.phone .front-piece.text textarea {
+  min-height: 4.5rem;
+}
+body.phone .front-panel {
+  inset: auto 0 0;
+  width: auto;
+  max-width: none;
+  max-height: 75dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+body.phone .pane.opened > .pane-bar {
+  width: auto;
+  padding-right: var(--s-1);
+  border-radius: calc(var(--radius) - 1px);
+}
+body.phone .pane .tools > [data-act="folder"] {
+  display: inline-grid;
+}
+body.phone .pane .tools > .turn:not([hidden]) {
+  display: inline-flex;
+}
+body.phone .picked:not(.news-bar) {
+  display: none;
+}
+body.phone .picked.undo[data-fixed]:not([hidden]) {
+  display: flex;
+  left: var(--s-3);
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 3.25rem - 4 * var(--s-3));
+  transform: none;
+} /* beside the + (fixed.js) */
+body.phone .picked.undo > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.phone .news-bar:not([hidden]) {
+  flex-wrap: wrap;
+  white-space: normal;
+  left: var(--s-3);
+  right: calc(3.25rem + 2 * var(--s-3));
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  transform: none;
+}
+body.phone .news .tidy-maps {
+  display: none;
+}
+body.phone .news-list {
+  margin-top: var(--s-3);
+}
+body.phone .news-list {
+  height: min(26rem, 50dvh);
+}
+/* One card over the whole screen. */
+body.phone .pane.filled {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  z-index: 1;
+}
+body.phone .pane.filled .pane-from {
+  display: none;
+}
+body.phone .pane.filled .pane-bar {
+  height: auto;
+  min-height: var(--bar);
+  padding: env(safe-area-inset-top) var(--s-2) 0;
+  border-radius: 0;
+}
+body.phone .pane.filled .icon[data-act="back"] {
+  display: inline-grid;
+}
+body.deck-open .deck {
+  z-index: 60;
+  overflow: hidden;
+}
+body.deck-open .add,
+body.deck-open .panel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane,
+  .panel,
+  .confirm,
+  .connect,
+  .pane.working .badge,
+  .pane-bar .way {
+    animation: none !important;
+  }
+  .zoom,
+  .zoom .icon,
+  .ring-icon,
+  .ring-disc::after {
+    transition: none;
+  }
+  .ring-item.aimed .ring-icon {
+    scale: 1;
+  }
+  .switch-track,
+  .switch-knob {
+    transition: none;
+  }
+  .pane.settling,
+  .pane.tucked.settling,
+  .port,
+  .port .kind,
+  .port-row {
+    transition: none;
+  }
+  .pane.leaving {
+    animation: none;
+    opacity: 0;
+  }
+}

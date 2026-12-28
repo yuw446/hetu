@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="RULES">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WRITE</title>
+<!-- The message box on a website, in a frame of its own (../cards/site-letters.js). It listens to nothing the page around it says, and tells it only how tall it is and that Escape was pressed. -->
+<style>
+  html, body { margin: 0; background: transparent; color: #1b1a17; font: 400 14px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #box { display: grid; gap: 14px; padding: 0 0 2px; } [hidden] { display: none !important; }
+  label { display: grid; gap: 4px; font-size: 13px; color: #5f5b52; }
+  textarea, input { box-sizing: border-box; width: 100%; margin: 0; padding: 6px 0; border: 0; border-bottom: 1px solid #8a8578; border-radius: 0; background: none; color: #1b1a17; font: 400 14px/1.5 system-ui, sans-serif; outline: none; }
+  textarea { display: block; height: 77px; resize: none; } textarea:focus, input:focus { border-bottom-color: #1b1a17; box-shadow: 0 1px 0 #1b1a17; }
+  #site { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .end { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .end p { min-height: 34px; margin: 0; font-size: 12px; line-height: 1.4; text-wrap: balance; color: #5f5b52; } #say.bad { color: #a3260f; }
+  button { flex: none; min-height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: #1b1a17; color: #f4f1e8; font: inherit; cursor: pointer; } button:disabled { opacity: 0.4; cursor: default; } button:focus-visible { outline: 2px solid #f4f1e8; outline-offset: -5px; }
+  #done { margin: 0; padding: 2px 0; outline: none; }
+  @media (pointer: coarse) { textarea, input { font-size: 16px; } textarea { height: 85px; } button { min-height: 44px; } }
+</style>
+<div id="box" role="form" aria-label="WRITE" data-stamp="STAMP">
+<label>WRITE<textarea id="words" maxlength="1000" required></textarea></label>
+<label>Email, if you’d like an answer<input id="answer" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+<input id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="end"><p id="say" role="status">GOES</p><button type="button" id="send" disabled>Send</button></div>
+</div>
+<p id="done" role="status" tabindex="-1" hidden>Sent. Thank you for writing.</p>
+<script>
+  const $ = (id) => document.getElementById(id),
+    tell = (what) => parent.postMessage({ letter: 1, ...what }, '*'),
+    size = () => tell({ height: Math.ceil(($('box').hidden ? $('done') : $('box')).getBoundingClientRect().height) }),
+    WHY = { 422: 'That email address doesn’t look right.', 429: 'That’s a lot of messages just now. Try again later.', 507: 'The box is full just now. Try again another day.', 404: 'Messages are off just now.' };
+  new ResizeObserver(size).observe($('box'));
+  size();
+  $('words').addEventListener('input', () => { $('send').disabled = !$('words').value.trim(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') tell({ close: true }); });
+  const post = () =>
+    fetch('/letter', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ words: $('words').value, answer: $('answer').value, site: $('site').value, stamp: $('box').dataset.stamp }) }).catch(() => null);
+  // A press and not a form: in this sandbox no form is ever sent
+  async function send() {
+    if ($('send').disabled) return;
+    $('send').disabled = true;
+    let r = await post();
+    if (r?.status === 409) {
+      $('box').dataset.stamp = await r.text();
+      await new Promise((go) => { setTimeout(go, 3500); });
+      r = await post();
+    }
+    if (r?.ok) {
+      $('box').hidden = true;
+      $('done').hidden = false;
+      $('done').focus();
+      size();
+      return;
+    }
+    $('say').textContent = WHY[r?.status] || 'That didn’t go through. Try again in a minute.';
+    $('say').className = 'bad';
+    $('send').disabled = false;
+  }
+  $('send').addEventListener('click', send);
+  $('answer').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) send(); });
+</script>

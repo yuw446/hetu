@@ -1,0 +1,390 @@
+/* ---------- an agent guides the view (tour.js) ---------- */
+.tour {
+  position: fixed;
+  z-index: 58;
+  left: var(--board-mid);
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: min(34rem, max(20rem, var(--board-wide) - 12rem), var(--board-wide) - 2 * var(--s-3));
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border: var(--hair) solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  font-size: var(--t-row);
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+.tour[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  .tour {
+    opacity: 0;
+  }
+}
+.tour > svg {
+  color: var(--accent);
+}
+.tour[data-state="on"] .tour-says {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.tour[data-state="on"] .tour-says strong {
+  font-size: var(--t--1);
+  font-weight: 400;
+  color: var(--dim);
+}
+.tour[data-state="on"] .tour-says span {
+  font-size: var(--t-row);
+  font-weight: 600;
+  color: var(--fg);
+}
+.tour:is([data-state="paused"], [data-state="over"]) {
+  border-color: var(--rule);
+}
+.tour:is([data-state="paused"], [data-state="over"]) > svg {
+  color: var(--dim);
+}
+.tour-says {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.tour-says strong {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.tour-says span {
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.tour-word,
+.tour-main {
+  flex: none;
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  white-space: nowrap;
+}
+.tour-main {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+}
+.tour button:disabled {
+  opacity: 0.5;
+}
+/* Someone asks them to come and look (come-look.js). Left alone it folds to one small button. */
+.tour.look[data-state="small"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border-color: var(--rule);
+}
+.look-waits {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--target);
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  white-space: nowrap;
+}
+.look-waits svg {
+  color: var(--accent);
+}
+/* Whose view it is shows at the window's edge too, and the card being shown has a ring. */
+body.guided::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 57;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+body.guided .pane-body:has(iframe) > .shield,
+body.phone.guided .pane:not(.filled) .pane-body:has(iframe) > .shield {
+  display: block;
+}
+.pane.came-to:not(.tucked) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+} /* where back or forward led, for a moment */
+.pane.toured:not(.tucked) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.stage,
+.deck {
+  transition: opacity 160ms ease;
+}
+body.tour-away :is(.stage, .deck) {
+  opacity: 0;
+}
+body:has(.tour:not([hidden])) .picked {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+body.phone .tour {
+  width: auto;
+  left: var(--s-2);
+  right: 5.25rem;
+  translate: none;
+  flex-wrap: wrap;
+}
+body.phone .tour[data-state="asked"],
+body.phone .tour[data-state="over"] {
+  right: var(--s-2);
+  z-index: 62;
+}
+body.phone .tour-says {
+  flex-basis: calc(100% - 3rem);
+}
+body.phone .tour[data-state="on"] .tour-says {
+  flex-basis: 0;
+}
+body.phone .tour > .tour-word:first-of-type,
+body.phone .tour[data-state="paused"] > .tour-main {
+  margin-left: auto;
+}
+body.phone .tour.look[data-state="small"] {
+  right: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .deck {
+    transition: none;
+  }
+}
+
+/* ---------- cards an agent may use as tools (tool.js) ---------- */
+/* Round, on the right edge, where cords never go: sockets are square, on the top and bottom. */
+.agent-point {
+  position: absolute;
+  z-index: 2;
+  right: -12px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: var(--hair) solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: auto;
+  transition:
+    opacity var(--fade),
+    visibility var(--fade),
+    background 120ms ease,
+    color 120ms ease;
+}
+.agent-point::before {
+  content: "";
+  position: absolute;
+  inset: -11px -11px -11px -3px;
+}
+.agent-point svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.4;
+}
+.pane:is(:hover, .pointed) > .agent-point,
+.agent-point:focus-visible,
+.agent-point:is(.on, .changed, .plugged, .fits),
+.stage.cording .takes > .agent-point,
+body.phone .agent-point {
+  opacity: 1;
+}
+.agent-point:is(.on, :hover) {
+  background: var(--accent);
+  color: var(--surface);
+}
+.agent-point.changed {
+  border-style: dashed;
+}
+.pane:is(.viewed, .tucked, .opened) > .agent-point,
+.stage.focusing .agent-point {
+  display: none;
+}
+.pane.tool-asked {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pane.in-use > .agent-point {
+  animation: in-use 900ms ease-out infinite;
+}
+@keyframes in-use {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane.in-use > .agent-point {
+    animation: none;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+}
+.dress :is(input:where(:not([type="checkbox"])), textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--s-1);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well, var(--bg));
+  color: var(--fg);
+  font: inherit;
+  resize: none;
+}
+/* A name's field, and not a tick or a colour. */
+.dress input:not([type]) {
+  min-height: var(--target);
+}
+/* As tall as what's in it, up to six lines, so none is cut in half. */
+.dress textarea {
+  height: calc(3lh + 2 * var(--s-1));
+  max-height: calc(6lh + 2 * var(--s-1));
+  padding-block: var(--s-1);
+}
+@supports (field-sizing: content) {
+  .dress textarea {
+    height: auto;
+    field-sizing: content;
+  }
+}
+@media (pointer: coarse) {
+  .dress :is(input:where(:not([type="checkbox"])), textarea) {
+    font-size: var(--t-0);
+  }
+}
+.dress :is(input:where(:not([type="checkbox"])), textarea):disabled {
+  border-color: transparent;
+  opacity: 1;
+}
+.tool-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.tool-ports h3 {
+  margin: 0;
+  font-size: var(--t--1);
+  font-weight: 400;
+  color: var(--dim);
+}
+.tool-ports ul,
+.tool-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t--1);
+  line-height: 1.5;
+}
+.tool-ports li {
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.tool-ports b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.tool-wait {
+  display: flex;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.tool-block {
+  max-height: 9rem;
+  overflow: auto;
+}
+.tool-to {
+  margin: var(--s-2) 0 0;
+}
+/* Something Live: all of what it's about first, and the buttons under it. */
+.tool-ask.to-live {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: start;
+  padding: var(--s-3);
+}
+.tool-ask.to-live .tour-says {
+  flex: 1 0 calc(100% - 3rem);
+  max-height: none;
+  overflow: visible;
+}
+.tool-ask.to-live .tool-block {
+  max-height: min(14rem, 32dvh);
+}
+.to-the-end {
+  margin: var(--s-1) 0 0;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.to-the-end.done {
+  visibility: hidden;
+}
+.ai-asking .card-go:disabled {
+  opacity: 0.5;
+}
+.tool-gives {
+  margin: var(--s-1) 0 0;
+  padding: 0 0 0 var(--s-2);
+  border-left: 2px solid var(--rule);
+  font-size: var(--t--1);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool-gives b {
+  display: block;
+  font-weight: 400;
+  color: var(--dim);
+}
+.tool-hand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--target);
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--t--1);
+  text-align: left;
+  cursor: pointer;
+}
+.tool-hand:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+.tool-hand svg {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+}

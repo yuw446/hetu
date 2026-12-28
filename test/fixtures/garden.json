@@ -1,0 +1,10 @@
+{
+  "app": "garden",
+  "base_url": "https://garden.example.test",
+  "thoughts": [
+    { "id": "aaaa1111", "title": "Light bars", "body": "Slim round tubes. The strips live in P-001.", "stage": "budding", "tags": ["art"], "links": ["bbbb2222"], "sources": [{ "title": "WLED docs", "url": "https://kno.wled.ge/#top", "note": "segments" }], "growth": [{ "at": 1766300000000, "text": "Use the Matrix Portal S3 as the brain." }], "created": 1766200000000, "updated": 1766300000000 },
+    { "id": "bbbb2222", "title": "Lamplight", "body": "Touch makes the light linger. See [[Touch sensing]].", "stage": "seedling", "tags": ["art", "light bars"], "links": [], "sources": [], "growth": [], "created": 1766200000000, "updated": 1766300000000 },
+    { "id": "cccc3333", "title": "Touch sensing", "body": "MPR121 with copper tape.", "stage": "seedling", "tags": [], "links": ["nothere0"], "sources": [], "growth": [], "created": 1766200000000, "updated": 1766300000000 },
+    { "id": "dddd4444", "deleted": true, "updated": 1766300000000 }
+  ]
+}

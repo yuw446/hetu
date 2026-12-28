@@ -1,0 +1,5 @@
+{
+  "cards": {
+    "slider": "fix: The number beside it follows when an agent or a closed stack's front moves the slider."
+  }
+}

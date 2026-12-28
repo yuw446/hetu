@@ -1,0 +1,198 @@
+<!-- {"name":"Range","about":"Changes a number on its way: fits it between two others, or inverts it","inlets":[{"name":"level","type":"number","label":"Number","about":"The one to change","from":-1000000,"to":1000000,"single":true}],"outlets":[{"name":"level","type":"number","label":"Number","about":"Inverted, or in its new range"}],"icon":"range","colour":"pink","width":336,"height":264} -->
+<main class="card-root">
+  <div class="card-look">
+    <div class="card-chart" role="img" aria-label="What goes out, for each number that comes in">
+      <span class="card-dot" data-dot hidden></span>
+    </div>
+    <div class="card-rows short">
+      <div class="card-row" data-row="high"><span>Max</span><input class="card-number" type="text" aria-label="Max" autocomplete="off" enterkeyhint="done" maxlength="12"></div>
+      <div class="card-row" data-row="low"><span>Min</span><input class="card-number" type="text" aria-label="Min" autocomplete="off" enterkeyhint="done" maxlength="12"></div>
+    </div>
+  </div>
+  <div class="card-bar">
+    <button class="icon" type="button" data-icon="invert" data-set aria-label="Invert"></button>
+    <p class="card-figure"><b data-figure>–</b></p>
+  </div>
+</main>
+
+<script>
+  // Takes a number and gives it on between two others, or inverted.
+  // In:    level  any number, with the ends it stays between
+  // Out:   level  a number from Min to Max
+  // Saved: low (Min), high (Max) and flip (inverted)
+
+  // Settings
+  const UNIT = { from: 0, to: 1 };
+  const FARTHEST = 1e6;       // no limit lies further out, either way
+  const QUARTERS = [0, 0.25, 0.5, 0.75, 1]; // where a slider is held
+  const STEPS_BY_ARROW = 10;  // steps that an arrow key moves a limit
+  const LEAST = 1e-6;         // between Min and Max, when both are the same number
+  const NAMES = { low: 'Min', high: 'Max' };
+
+  // What it knows now
+  const limits = { low: 0, high: 1 };
+  let flip = false;
+  let came = null;            // the number that comes in, or null
+  let ends = UNIT;            // what it's read on
+  let track = { low: 0, high: 1 }; // how far the sliders reach: it only grows while the card is open
+  const sliders = {};
+
+  const chart = document.querySelector('.card-chart');
+  const dot = document.querySelector('[data-dot]');
+  const figure = document.querySelector('[data-figure]');
+  const invert = document.querySelector('[data-set]');
+  const row = (which) => document.querySelector(`[data-row="${which}"]`);
+  const field = (which) => row(which).querySelector('.card-number');
+
+  const held = (n, from, to) => Math.max(from, Math.min(to, n));
+  const tidy = (n) => +n.toFixed(6) || 0;                    // never -0
+  const words = (n) => String(tidy(n)).replace('-', '−');
+  /** One step on a scale: 0.01 from 0 to 1, 1 from 0 to 100. */
+  const step = (from, to) => +(10 ** (Math.floor(Math.log10(to - from) + 1e-9) - 2)).toPrecision(1);
+  /** The chart's own height: from 0 to 1, and as far beyond as the limits go. */
+  const foot = () => Math.min(0, limits.low);
+  const peak = () => Math.max(1, limits.high);
+  /** Where in what comes in a number lies, 0 to 1. */
+  const place = (n) => held((n - ends.from) / (ends.to - ends.from), 0, 1);
+  const fitted = (at) => limits.low + (limits.high - limits.low) * (flip ? 1 - at : at);
+
+  /** The number in what somebody typed, like "−6", "3,5 dB" or "1.2k", or null. */
+  function typed(text) {
+    const found = /([+\-−–]?)\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(k(?![a-z]*g))?/i.exec(text);
+    if (!found) return null;
+    const [, sign, digits, thousands] = found;
+    return (/[-−–]/.test(sign) ? -1 : 1) * Number(digits.replace(',', '.')) * (thousands ? 1000 : 1);
+  }
+
+  /** The number that goes out, with as many digits as a step has. */
+  function drawNow() {
+    const there = came !== null;
+    const n = there ? fitted(place(came)) : null;
+    const digits = Math.max(0, -Math.floor(Math.log10(step(foot(), peak())) + 1e-9));
+    const text = there ? n.toFixed(digits) : '–';
+    figure.firstChild.data = (Number(text) === 0 ? text.replace('-', '') : text).replace('-', '−');
+    dot.hidden = !there;
+    if (there) {
+      dot.style.left = `${100 * place(came)}%`;
+      dot.style.top = `${100 - (100 * (n - foot())) / (peak() - foot())}%`;
+    }
+  }
+
+  function give() {
+    hetu.ends('level', { from: limits.low, to: Math.max(limits.high, limits.low + LEAST) });
+    hetu.send('level', came === null ? null : fitted(place(came)));
+    drawNow();
+  }
+
+  function drawChart() {
+    const middle = foot() < 0 ? 0 : 0.5;
+    const level = (middle - foot()) / (peak() - foot());
+    const named = foot() < 0 && level > 0.12 && level < 0.88;
+    hetu.chart(chart, [fitted(0), fitted(1)], {
+      from: foot(),
+      to: peak(),
+      marks: [[peak(), words(peak())], [middle, named ? '0' : ''], [foot(), words(foot())]],
+    });
+  }
+
+  function drawSlider(which) {
+    const { low, high } = track;
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.setAttribute('aria-label', NAMES[which]);
+    sliders[which]?.root.remove();
+    sliders[which] = hetu.slider(input, {
+      from: low,
+      to: high,
+      step: step(low, high),
+      start: which === 'low' ? 0 : 1,
+      snap: [...QUARTERS.map((q) => low + (high - low) * q), 0, 1],
+      on: (n) => setLimit(which, n),
+    });
+    field(which).before(sliders[which].root);
+  }
+
+  function showSettings() {
+    const { low, high } = limits;
+    if (low < track.low || high > track.high || !sliders.low) {
+      track = { low: Math.min(track.low, low), high: Math.max(track.high, high) };
+      drawSlider('low');
+      drawSlider('high');
+    }
+    for (const which of ['low', 'high']) {
+      if (sliders[which].value !== limits[which]) sliders[which].value = limits[which];
+      if (document.activeElement !== field(which)) field(which).value = words(limits[which]);
+    }
+    invert.setAttribute('aria-pressed', String(flip));
+    invert.classList.toggle('held', flip);
+    drawChart();
+    give();
+  }
+
+  function keep() {
+    hetu.save({ ...limits, flip });
+    showSettings();
+  }
+
+  /** Move a limit. Pushed past the other, it takes that one along. */
+  function setLimit(which, n) {
+    const to = tidy(held(n, -FARTHEST, FARTHEST));
+    if (to === limits[which]) return;
+    limits[which] = to;
+    if (which === 'low') limits.high = Math.max(to, limits.high);
+    else limits.low = Math.min(to, limits.low);
+    keep();
+  }
+
+  function listen(which) {
+    const input = field(which);
+    const now = () => words(limits[which]);
+    const take = () => {
+      const n = input.value.trim() === now() ? null : typed(input.value);
+      if (n !== null) setLimit(which, n);
+      input.value = now();
+    };
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('blur', take);
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      const way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (way) {
+        e.preventDefault();
+        const by = limits.high > limits.low ? step(limits.low, limits.high) * STEPS_BY_ARROW : 1;
+        setLimit(which, limits[which] + way * by);
+        input.value = now();
+      } else if (e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        if (e.key === 'Escape') input.value = now();
+        take();
+        input.select();
+      }
+    });
+  }
+
+  function take(saved) {
+    const [low, high] = [saved?.low ?? 0, saved?.high ?? 1].map((n) => tidy(held(Number(n) || 0, -FARTHEST, FARTHEST)));
+    limits.low = low;
+    limits.high = Math.max(low, high);
+    flip = saved?.flip === true;
+    showSettings();
+  }
+
+  hetu.ready.then((saved) => {
+    take(saved);
+    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+    // What stays within 0 and 1 is read on that scale, and what goes beyond on its own.
+    hetu.on('level', (n, its = UNIT) => {
+      came = Number.isFinite(n) ? n : null;
+      ends = its.from < 0 || its.to > 1 ? its : UNIT;
+      give();
+    }, { none: true });
+    listen('low');
+    listen('high');
+    invert.addEventListener('click', () => {
+      flip = !flip;
+      keep();
+    });
+  });
+</script>

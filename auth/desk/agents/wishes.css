@@ -1,0 +1,181 @@
+/* ---------- wishes (wishes.js): a small tag where Fran would like something, and the panel to write it in ---------- */
+.wish {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 12.5rem;
+  height: 1.625rem;
+  padding: 0 0.625rem 0 0.375rem;
+  border: 1.5px dashed var(--wish);
+  border-radius: 0.8125rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: opacity var(--fade);
+  --wish: light-dark(#a8480a, #ffa35c);
+}
+@starting-style {
+  .wish {
+    opacity: 0;
+  }
+}
+.wish::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+} /* room for a finger */
+.wish > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.wish svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--wish);
+}
+.wish.middle {
+  translate: -50% -50%;
+}
+.wish.beside {
+  translate: -0.8125rem -50%;
+} /* its star lies on the cord */
+.wish.star {
+  translate: -50% -50%;
+  padding: 0 0.3125rem;
+}
+.wish.star > span {
+  display: none;
+}
+.wish.barred {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 1.625rem;
+  height: 1.375rem;
+  margin-left: auto;
+}
+.wish.barred + .tools {
+  margin-left: 0;
+}
+body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) {
+  flex: none;
+  min-width: 0;
+  padding: 0 0.1875rem;
+}
+body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) > span {
+  display: none;
+} /* a narrow card keeps its name */
+.wish.barred.ready {
+  flex: none;
+}
+.wish:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--wish) 12%, var(--surface));
+}
+.wish.taken {
+  border: 0;
+  background: var(--agent);
+  color: var(--agent-fg);
+}
+.wish.taken svg {
+  color: inherit;
+}
+.wish.ready {
+  border-style: solid;
+}
+.card-root.wish-panel {
+  position: fixed;
+  z-index: 70;
+  inset: auto;
+  box-sizing: border-box;
+  width: min(21rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  animation: ctx-in 120ms ease-out;
+}
+.wish-panel header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2rem;
+  margin-right: calc(-1 * var(--s-1));
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.wish-panel header > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.wish-panel header > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.wish-panel textarea {
+  flex: none;
+  height: 6.5rem;
+  margin: var(--s-1) 0;
+  line-height: 1.4;
+}
+.wish-panel .said {
+  min-height: 1.3em;
+  margin: 0 0 var(--s-1);
+  font-size: var(--t--1);
+  line-height: 1.3;
+  color: var(--dim);
+}
+.wish-panel .said.bad {
+  color: var(--bad);
+}
+.wish-text {
+  margin: var(--s-1) 0 var(--s-2);
+  max-height: 12rem;
+  overflow-y: auto;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wish-by {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 var(--s-1);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.wish-by svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--agent);
+}
+.wish-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.wish-row > small {
+  flex: 1;
+  font-size: var(--t--1);
+  color: var(--dim);
+  line-height: 1.3;
+}
+.wish-row > button:not(.icon) {
+  flex: none;
+  margin-left: auto;
+}
+.wish-row > button:not(.icon) + button {
+  margin-left: 0;
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<!-- Shows one custom card inside a chat (Claude), as an MCP App: https://github.com/modelcontextprotocol/ext-apps.
+     Hetu's MCP serves this page (src/mcp.js, ui://hetu/card). The page itself is Hetu's own; the card's code, which an
+     agent wrote, runs in a sealed frame inside it (src/custom/made.js) and can't speak to the chat or to Hetu's tools. It gets
+     what the chat gave the card, and what it gives out goes to the chat as text. -->
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hetu card</title>
+<style>
+  :root { color-scheme: light dark; --surface: light-dark(#fff, #1b1a16); --fg: light-dark(#16150f, #ecebe4); --dim: light-dark(#6b6a62, #8e8c82); --bad: light-dark(#c23a2b, #ff8577); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--surface); color: var(--fg); font: 1rem/1.5 ui-sans-serif, system-ui, sans-serif; }
+  #card { position: relative; height: 248px; flex: none; }
+  #card iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #card iframe.white { background: #fff; color-scheme: light; }
+  #card p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 1rem; text-align: center; font-size: .8rem; color: var(--dim); }
+  #problem { margin: 0; padding: .25rem 1rem; font-size: .8rem; color: var(--bad); overflow-wrap: anywhere; }
+  /* The chat's one button. It sits in the card's own bar, over the room made-frame.js keeps for it, and looks like the
+     icons there (guide/card.css); a card without a bar gets it on a row below. It's never in the card's page, whose code could press it. */
+  #view { position: relative; flex: none; display: flex; flex-direction: column; }
+  #send { align-self: flex-end; display: grid; place-items: center; position: relative; width: 1.75rem; height: 1.75rem; margin: .5rem; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }
+  #send.in { position: absolute; right: 0; bottom: 0; margin-block: 0; }
+  @media (pointer: coarse) { #send::after { content: ""; position: absolute; inset: -.5rem; } }
+  #send:hover { background: color-mix(in oklab, var(--fg) 7%, transparent); }
+  #send:disabled { opacity: .45; cursor: default; background: transparent; }
+  #send[aria-busy="true"] { opacity: .45; }
+  #send:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  svg { display: block; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  [hidden] { display: none !important; }
+  body.full { height: 100vh; } body.full :is(#view, #card) { flex: 1; height: auto; min-height: 0; }
+</style></head>
+<body>
+<div id="view"><div id="card"><p role="status">Opening the card…</p></div>
+  <button id="send" type="button" aria-label="Send to Claude" title="Send to Claude" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button></div>
+<p id="problem" role="status" hidden></p>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), holder = $('card');
+  const MAX = 16_000, MAX_SENT = 7_500;   // what a card may save or give out, and what a chat takes in one message
+  let host = {}, ids = 0, shown = null, frame = null, wire = null, state = null, height = 248, problem = '';
+  const waiting = new Map(), outs = new Map();
+
+  // ---------- the chat's side: JSON-RPC with the window around this one, and nobody else ----------
+  const post = (m) => parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
+  const ask = (method, params) => new Promise((done, fail) => { const id = ++ids; waiting.set(id, { done, fail }); post({ id, method, params }); });
+  const tool = async (name, args) => {
+    const r = await ask('tools/call', { name, arguments: args });
+    if (r.isError) throw new Error(r.content?.[0]?.text || 'Hetu didn’t answer.');
+    return r.structuredContent ?? JSON.parse(r.content[0].text);
+  };
+  addEventListener('message', (e) => {
+    if (frame && e.source === frame.contentWindow) { if (e.data?.hetu === 'hello' && e.ports[0] && !wire) connect(e.ports[0]); return; }
+    if (e.source !== parent || e.data?.jsonrpc !== '2.0') return;
+    const { id, method, params, result, error } = e.data;
+    if (!method) { const w = waiting.get(id); waiting.delete(id); if (w) error ? w.fail(new Error(error.message || 'The chat refused.')) : w.done(result ?? {}); return; }
+    if (method === 'ui/notifications/tool-result') return show(params);
+    if (method === 'ui/notifications/tool-cancelled') return tell('This was stopped.');
+    if (method === 'ui/notifications/host-context-changed') { host = { ...host, ...params }; return fit(); }
+    if (id !== undefined && (method === 'ping' || method === 'ui/resource-teardown')) { keepNow().finally(() => post({ id, result: {} })); return; }
+    if (id !== undefined) post({ id, error: { code: -32601, message: 'Not here.' } });
+  });
+
+  const tell = (text) => { const p = document.createElement('p'); p.role = 'status'; p.textContent = text; holder.replaceChildren(p); frame = null; };
+  const full = () => host.displayMode === 'fullscreen';
+  function fit() {
+    if (host.theme) document.documentElement.style.colorScheme = host.theme;
+    document.body.classList.toggle('full', full());
+    const s = host.safeAreaInsets; if (s) document.body.style.padding = [s.top, s.right, s.bottom, s.left].map((n) => `${Number(n) || 0}px`).join(' ');
+    holder.style.height = full() ? '' : `${Math.min(height, Math.max(160, (host.containerDimensions?.maxHeight || Infinity) - 60))}px`;   // 60: the row or a problem below
+    if (!full()) post({ method: 'ui/notifications/size-changed', params: { width: innerWidth, height: Math.ceil(document.body.getBoundingClientRect().height) } });
+  }
+
+  // ---------- the card ----------
+  async function show(r) {
+    if (shown) return;
+    let c = r?.structuredContent;
+    if (!c && !r?.isError) try { c = JSON.parse(r.content[0].text); } catch {}
+    if (r?.isError || !c?.view) return tell(r?.content?.[0]?.text || 'There’s no card to show.');
+    // Without an answer, say so rather than wait for good.
+    setTimeout(() => { if (!wire) tell('This app can’t open Hetu’s cards here. It works on your desk.'); }, 40_000);
+    shown = c; height = c.height || height; fit();
+    try {
+      const get = (part) => tool('artifact_page', { view: c.view, artifact: c.artifact, version: c.version, part });
+      const first = await get(0), rest = await Promise.all(Array.from({ length: first.parts - 1 }, (_, i) => get(i + 1)));
+      const bytes = Uint8Array.from(atob([first, ...rest].map((x) => x.data).join('')), (x) => x.charCodeAt(0));
+      let html = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      // The chat's light or dark can differ from the system's, which is all a page inside could ask for.
+      if (host.theme === 'dark' || host.theme === 'light') html = html.replace(/\(prefers-color-scheme:\s*(dark|light)\)/g, (_, t) => (t === host.theme ? '(min-width: 0px)' : '(max-width: 0px)'));
+      // One brought in from elsewhere is made for a white page, unless its own styles say otherwise.
+      if (host.theme && c.kind === 'part') html = html.replace('<html ', `<html style="color-scheme:${host.theme === 'dark' ? 'dark' : 'light'}" `);
+      state = first.state ?? null;
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.referrerPolicy = 'no-referrer'; f.title = c.name;
+      if (c.kind !== 'part') f.className = 'white';
+      f.name = JSON.stringify(state); f.srcdoc = html; frame = f; holder.replaceChildren(f);
+    } catch (e) { tell(String(e.message || e)); }
+  }
+  function connect(port) {
+    wire = port;
+    port.onmessage = ({ data }) => { if (data && typeof data === 'object') take(data); };
+    port.postMessage({ start: state });
+    // Clear of the button, or in line with what's above the bar when there is none.
+    port.postMessage({ room: sends() ? '2.5rem' : '.5rem' });
+    for (const p of shown.inlets) {
+      const v = shown.inputs?.[p.name];
+      if (v === undefined) continue;
+      port.postMessage(p.type === 'number' ? { in: p.name, number: v } : p.type === 'trigger' ? { in: p.name, trigger: true } : { in: p.name, text: v, parts: [{ title: 'Chat', text: v }] });
+    }
+  }
+  const sends = () => shown.outlets.some((p) => p.type === 'text' || p.type === 'number');
+  /** Where the button goes: in the card's bar, this high, or below the card (0). */
+  function place(bar) {
+    const b = $('send'), h = Math.min(bar, 72);
+    b.classList.toggle('in', h >= 28); b.style.bottom = h >= 28 ? `${Math.max(0, (h - 1 - 28) / 2)}px` : '';   // in the middle, under the 1px line on top of a .card-bar
+    b.hidden = !sends(); fit();
+  }
+  /** Something from the card's code, which could be anything. */
+  function take(m) {
+    if (Number.isFinite(m.bar)) return place(m.bar);
+    if (typeof m.problem === 'string') { problem = m.problem.slice(0, 500); warn(problem); return later(); }
+    if (m.pictures && typeof m.pictures === 'object') return wire.postMessage({ reply: { n: m.pictures.n, error: 'Pictures come only on Fran’s desk, not in a chat.' } });
+    if (m.store && typeof m.store === 'object') return wire.postMessage({ reply: { n: m.store.n, ...(m.store.do === 'set' ? { error: 'A card gets room of its own only on Fran’s desk, not in a chat.' } : { value: { ask: false, get: null, delete: true }[m.store.do] ?? { used: 0, most: 0, pieces: [] } }) } });
+    if (m.ask && typeof m.ask === 'object') return wire.postMessage({ reply: { n: m.ask.n, error: 'A card can use an API key only on Fran’s desk, not in a chat.' } });
+    if (typeof m.save === 'string') { if (m.save.length <= MAX) { saving = m.save; clearTimeout(keeping); keeping = setTimeout(keepNow, 1000); } return; }
+    if (typeof m.out !== 'string') return;
+    const port = shown.outlets.find((p) => p.name === m.out);
+    if (m.picture) { m.picture.close?.(); wire.postMessage({ sent: true }); return; }
+    if (port?.type === 'text' && m.value !== undefined) { const t = String(m.value).slice(0, MAX); if (t) outs.set(port.name, t); else outs.delete(port.name); }
+    else if (port?.type === 'number' && Number.isFinite(m.value)) outs.set(port.name, String(Math.round(Math.max(0, Math.min(1, m.value)) * 1000) / 1000));
+    else return;
+    $('send').disabled = !outs.size;
+    later();
+  }
+  let saving = null, keeping = 0;
+  async function keepNow() { clearTimeout(keeping); const s = saving; saving = null; if (s !== null) await tool('artifact_keep', { view: shown.view, state: s }).catch(() => {}); }
+
+  // ---------- what the card gives out ----------
+  const said = () => [...outs].map(([k, v]) => `${k}: ${v}`).join('\n');
+  // Claude refuses long messages, invisible characters, and long runs of blanks.
+  const tidy = (t) => t.replace(/[\u00ad\u200b\u2060\ufeff]/g, '').replace(/\n{4,}/g, '\n\n\n').replace(/[ \t]{65,}/g, ' ').slice(0, MAX_SENT);
+  let soon = 0, told = '';
+  /** What the card gives out goes along with the person's next message, at most every second and a half. */
+  function later() {
+    soon ||= setTimeout(() => {
+      soon = 0;
+      const text = tidy(`The Hetu card “${shown.name}” in this chat ${outs.size ? `gives out:\n${said()}` : 'gives out nothing.'}${problem ? `\nIts code had a problem: ${problem}` : ''}`);
+      if (text !== told) { told = text; ask('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {}); }
+    }, 1500);
+  }
+  // Only a press sends a message: a card's code can't speak for the person.
+  const warn = (text) => { $('problem').textContent = text; $('problem').hidden = !text; fit(); };
+  const look = (name, path) => { const b = $('send'); b.ariaLabel = b.title = name; b.querySelector('path').setAttribute('d', path); };
+  const SEND = ['Send to Claude', 'M4 4h16v12h-9l-5 4v-4H4zM12 13V7.5M9.5 10 12 7.5l2.5 2.5'], SENT = ['Sent to Claude', 'M5 12l5 5L20 7'];
+  look(...SEND);
+  let sent = 0;
+  $('send').onclick = async () => {
+    const b = $('send');
+    if (b.ariaBusy === 'true') return;   // a chat may ask the person first, so an answer can take a while
+    b.ariaBusy = 'true';
+    try {
+      const r = await ask('ui/message', { role: 'user', content: [{ type: 'text', text: tidy(`From the Hetu card “${shown.name}”:\n${said()}`) }] });
+      if (r.isError) throw new Error();
+      warn(problem); look(...SENT); clearTimeout(sent); sent = setTimeout(() => look(...SEND), 2000);
+    } catch { warn('The chat didn’t take it. Try again, or ask Claude about the card: it gets what the card gives out with your next message.'); }
+    b.ariaBusy = 'false';
+  };
+
+  (async () => {
+    const r = await ask('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'Hetu', version: '1.0.0' }, clientInfo: { name: 'Hetu', version: '1.0.0' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } });
+    host = r.hostContext || {}; post({ method: 'ui/notifications/initialized', params: {} }); fit();
+  })().catch((e) => tell(String(e.message || e)));
+})();
+</script>
+</body></html>

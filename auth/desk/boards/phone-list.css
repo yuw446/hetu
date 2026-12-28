@@ -1,0 +1,167 @@
+/* A board with many cards on a phone (phone-list.js): a list of names, each a row. An open card is a card, as on a small board. */
+.deck.listed {
+  --row: 2.75rem;
+}
+.deck-head {
+  grid-row: 1;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-bottom: var(--s-2);
+}
+.deck-head[hidden],
+.deck.finding > :not(.deck-head) {
+  display: none;
+}
+.deck-find {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.deck-find > svg {
+  position: absolute;
+  left: calc(var(--stand) - 0.5625rem);
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--dim);
+  pointer-events: none;
+}
+.deck-find-field {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 var(--s-3) 0 calc(var(--stand) + 0.5625rem + var(--s-2));
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem; /* Safari zooms the page in on a field with smaller text */
+  appearance: none;
+}
+.deck-all {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.deck-found {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.deck-found li + li {
+  border-top: var(--hair) solid var(--rule);
+}
+.deck-hit {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--s-3) 0 calc(var(--stand) - 0.5625rem);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.deck-found .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.deck-found .in {
+  flex: none;
+  max-width: 45%;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.deck-found .none {
+  padding: var(--s-3);
+  color: var(--dim);
+  text-align: center;
+}
+
+/* A folded card is a row: no box, colour or shadow of its own, only its icon, its name, what's going on in it, and the arrow. */
+body.phone .deck.listed > .pane.collapsed:not(.filled) {
+  margin-block: 0;
+  margin-inline: calc(var(--deep, 0) * 1.25rem) 0;
+  border-color: transparent;
+  border-width: 0 0 var(--hair);
+  border-bottom-color: var(--rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+body.phone .deck.listed > .pane.collapsed:not(.filled) > .pane-bar {
+  height: var(--row);
+  flex: none;
+  padding-right: 0;
+  border-radius: 0;
+  background: none;
+}
+body.phone .deck.listed > .pane.collapsed .title {
+  font-weight: 500;
+}
+body.phone .deck.listed > .pane.collapsed .tools > [data-act="more"],
+body.phone .deck.listed > .pane.collapsed > :is(.pane-from, .step-no, .agent-point) {
+  display: none;
+} /* resting on the row opens the same menu; the rest is there once it's open */
+body.phone .deck.listed > .pane.collapsed .tools > [data-act="fold"] {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+/* A stack says how many cards are in it. */
+body.phone .deck.listed > .pane.folder.collapsed > .pane-bar > .host {
+  display: block;
+  margin-left: auto;
+}
+body.phone .deck.listed > .pane.folder.collapsed .tools {
+  margin-left: 0;
+}
+/* An open card stands apart from the rows, with where its cords come from above it. Its bar stays in sight while they scroll through it. */
+body.phone .deck.listed > .pane:not(.collapsed, .filled, .viewed) {
+  margin-block: var(--s-2);
+}
+body.phone .deck.listed > .pane:not(.collapsed, .filled, .viewed):has(> .pane-from:not([hidden])) {
+  margin-top: 1.75rem;
+}
+body.phone .deck.listed > .pane.folder.windowed:not(.filled) {
+  margin-bottom: 0;
+}
+body.phone .deck.listed > .pane:not(.collapsed, .filled, .viewed) > .pane-bar {
+  position: sticky;
+  top: calc(-1 * var(--s-3)); /* the column's own padding */
+  z-index: 3;
+}
+/* In a stack that's laid out. */
+body.phone .deck.listed > .pane:not(.collapsed, .filled, .viewed) {
+  margin-left: calc(var(--deep, 0) * 1.25rem + var(--in, 0px));
+}
+body.phone .deck.listed > .pane.joined {
+  --in: var(--s-2);
+}
+/* The last one of a group ends inside the group's edge, and leaves the gap after it. */
+body.phone .deck.listed > .pane.joined.last.collapsed:not(.filled) {
+  margin-bottom: var(--s-3);
+  border-bottom-color: transparent;
+}
+body.phone .deck.listed > .pane.joined.last:not(.collapsed, .filled, .viewed, .windowed) {
+  margin-bottom: calc(var(--s-3) + var(--s-2));
+}
+/* What's in a card fades in as it opens. The cards themselves don't arrive again each time the found ones go. */
+body.phone .deck.listed > .pane {
+  animation: none;
+}
+body.phone .deck.listed > .pane:not(.collapsed) > .pane-body {
+  animation: card-come var(--fade) ease;
+}

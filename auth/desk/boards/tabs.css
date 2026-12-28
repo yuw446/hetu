@@ -1,0 +1,388 @@
+/* ---------- the boards in a column: down the side, or on a phone in a list (tabs.js) ---------- */
+/* Every icon has its middle on one line, 26px from the edge, and each row keeps its place when the bar goes narrow. */
+:is(body.side, body.phone) .tab-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+:is(body.side, body.phone) .tab-list :is(.tab, .tab-head),
+body.side .bar > .tabs > .tab,
+body.side :is(.bar-narrow, .bar-docs, .spent-total, .trusted:not([hidden])) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  height: var(--row);
+  margin: 0;
+  padding: 0 var(--s-2) 0 0;
+  font-size: var(--t-row);
+  text-align: left;
+}
+:is(body.side, body.phone) {
+  --row: var(--row-one);
+}
+:is(body.side, body.phone) .tab-list .tab-mark,
+body.side .tabs .tab-mark,
+body.side .tab-caret {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  margin: 0;
+}
+:is(body.side .tabs, .tab-list) .tab-mark svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+body.phone .tab-list .tab-caret {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+}
+:is(body.side .bar .tab, body.side .spent-total, body.side .trusted, body.phone .tab-list .tab-add) > svg {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  margin: 0 calc((2.25rem - var(--row-icon)) / 2);
+}
+.tab-list .tab-name,
+body.side .bar .tab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-list :is(.tab, .tab-head):hover {
+  color: var(--fg);
+  background: var(--tint);
+}
+:is(body.side, body.phone) .tab-list .tab-group {
+  flex: none;
+  width: 100%;
+  height: var(--row);
+}
+:is(body.side, body.phone) .tab-list .tab-group .tab {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.tab-list .tab-group .tab:hover {
+  background: none;
+}
+.tab-set {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--s-2);
+  border-radius: var(--radius);
+}
+.tab-rows {
+  display: flex;
+  flex-direction: column;
+}
+/* A group lies on its own colour (--set): its name and its boards are two halves, so that the second can be covered and uncovered. */
+:is(.tab-set .tab-head, .tab-rows, .tab-drop) {
+  background: color-mix(in oklab, var(--set) 13%, transparent);
+}
+.tab-set .tab-head[aria-expanded="true"] {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.tab-rows {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+:is(.tab-set .tab-head, .tab-drop):not([aria-current="page"]) {
+  color: color-mix(in oklab, var(--set) 55%, var(--fg));
+}
+:is(.tab-head, .tab-drop) .tab-caret {
+  color: var(--set);
+}
+:is(.tab-head, .tab-drop) :is(.tab-in, .tab-count) {
+  color: color-mix(in oklab, var(--fg) 72%, transparent);
+}
+.tab-set .tab-head:hover,
+.tabs .tab-drop:hover {
+  background: color-mix(in oklab, var(--set) 20%, transparent);
+}
+:is(.tab-set .tab-head, .tab-drop)[aria-current="page"],
+.tab-rows .tab-group {
+  background: color-mix(in oklab, var(--set) 28%, transparent);
+}
+.tab-rows > .tab:not([aria-current="page"], .chosen) {
+  color: color-mix(in oklab, var(--fg) 78%, transparent);
+}
+.tab-rows > .tab:hover {
+  background: color-mix(in oklab, var(--set) 14%, transparent);
+}
+.tab-rows > .tab[aria-current="page"] {
+  background: color-mix(in oklab, var(--set) 28%, transparent);
+}
+.tab-set + :not(.tab-set) {
+  margin-top: calc(var(--s-3) - 2px);
+}
+.tab-head {
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--dim);
+}
+:is(body.side, body.phone) .tab-list .tab-head {
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+:is(body.side, body.phone) .tab-list .tab-input {
+  flex: none;
+  width: 100%;
+  height: var(--row);
+  padding: 0 var(--s-2) 0 calc(2.25rem - 1px);
+}
+.tab-list :is(.waits, .tab-new, .tab-runs) {
+  flex: none;
+}
+.tab-count {
+  flex: none;
+  margin-left: var(--s-2);
+}
+
+body.side {
+  --bar: 0px;
+}
+body.side:not(.narrow) .menu-name {
+  display: none;
+} /* it's just above */
+.side .bar {
+  inset: 0 auto 0 0;
+  width: var(--beside);
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-bottom: 0;
+  border-right: var(--hair) solid var(--rule);
+  backdrop-filter: none;
+  background: color-mix(in oklab, var(--bg) 97%, var(--fg));
+}
+.side .bar-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 3.25rem;
+  padding: 0 var(--s-2);
+}
+/* The logo's middle is that of the boards' icons, 26px in. Narrow, the menu's dots go under it. */
+.side .bar .mark {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--s-2) 0 3px;
+  gap: var(--s-2);
+  overflow: hidden;
+}
+.side .bar .mark {
+  transition: height 220ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.side .mark > svg {
+  transition: translate 220ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.side .bar-name {
+  display: block;
+  flex: 1;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bar-name span {
+  font-weight: 400;
+  color: var(--dim);
+}
+.side .tabs {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+}
+.side .tab-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.tab-list > .tab-gone {
+  position: absolute;
+  left: var(--s-2);
+  right: var(--s-2);
+  width: auto !important;
+  margin: 0;
+  pointer-events: none;
+}
+body.side .bar > .tabs > .tab {
+  width: auto;
+  margin: 0 var(--s-2);
+}
+.side .bar > .tabs::after {
+  content: "";
+  order: 1;
+  flex: none;
+  height: 1px;
+  margin-bottom: var(--s-2);
+  background: var(--rule);
+}
+.side .bar > .tabs > :is(.tab-add, .tab-picked) {
+  order: 2;
+}
+/* Several boards chosen. What to do with them stands where New group was, so nothing moves. */
+.tab.chosen {
+  color: var(--fg);
+  background: color-mix(in oklab, var(--accent) 16%, var(--bg)) !important;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.tab-picked {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--row, var(--target));
+  padding-left: calc(0.5625rem + 1px);
+  border-radius: var(--radius);
+  font-size: var(--t--1);
+}
+.side .bar > .tabs > .tab-picked {
+  margin: 0 var(--s-2);
+}
+.tab-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 1.75rem;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--tint);
+  color: var(--fg);
+}
+.tab-go:hover {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+.tab-go:disabled {
+  opacity: 0.5;
+}
+.tab-go svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.narrow .tab-picked {
+  padding: 0;
+  justify-content: center;
+}
+.narrow .tab-go > span {
+  display: none;
+}
+body.phone .tab-list .tab-picked {
+  position: sticky;
+  bottom: 0;
+  height: var(--row);
+  background: var(--surface);
+}
+body.phone .tab-picked .tab-go {
+  height: 2.25rem;
+  padding: 0 var(--s-3);
+}
+body.phone .tab-picked .tab-delete {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+body.side .bar :is(.bar-narrow, .bar-docs, .spent-total, .trusted) {
+  width: auto;
+  margin: 0 var(--s-2);
+}
+body.side .bar :is(.spent-total, .trusted) {
+  font-size: var(--t--1);
+}
+body.side .bar :is(.spent-total, .trusted) {
+  margin-left: var(--s-2) !important;
+}
+body.side:not(.narrow) .bar .trusted::after {
+  content: "Trusted agents";
+}
+body.side:not(.narrow) .bar .safe-on::after {
+  content: "Safe mode";
+}
+body.side:not(.narrow) .bar .trusted::after {
+  text-box: trim-both cap alphabetic;
+  translate: 0 0.045em;
+}
+body.side:not(.narrow) .bar .unlocked::after {
+  content: attr(data-left);
+  font-variant-numeric: tabular-nums;
+}
+.side .bar .spent-cost {
+  margin-left: var(--s-1);
+}
+body:not(.side) .spent-name {
+  display: none;
+}
+body.side .bar .spent-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dim);
+  font-weight: 400;
+}
+body.side:not(.narrow) .bar .spent-total {
+  padding-right: 0.6875rem;
+}
+body.side .bar :is(.bar-docs, .bar-narrow) {
+  order: 3;
+}
+body.side .bar .bar-narrow {
+  margin-bottom: var(--s-2);
+}
+.bar-system > svg {
+  color: var(--theme);
+}
+/* Who is trusted and the tokens used are icon buttons at the right end of the System row. They lie on it, taking no height of their own. The marks that must be read (safe mode, unlocked, runs used up) stay
+   rows, and so do these two in the narrow bar, also while it's open by itself, and where there's no System board. */
+body.side:not(.narrow, .peeking)
+  .bar:not(.few):has(> .bar-system:not([hidden]), > .tab-input)
+  > :is(.trusted:not(.safe-on, .unlocked), .spent-total:not(.used-up)) {
+  --off: 0px;
+  position: relative;
+  z-index: 1;
+  order: 3;
+  align-self: flex-end;
+  justify-content: center;
+  width: 2.25rem;
+  margin: var(--off) var(--s-2) calc(-1 * var(--row) - var(--off)) 0 !important;
+  padding: 0;
+}
+body.side:not(.narrow, .peeking)
+  .bar:not(.few):has(> .bar-system:not([hidden]), > .tab-input)
+  > .outs:not([hidden])
+  ~ :is(.trusted:not(.safe-on, .unlocked), .spent-total:not(.used-up)) {
+  --off: var(--s-1);
+}
+body.side:not(.narrow, .peeking)
+  .bar:not(.few):has(> .bar-system:not([hidden]), > .tab-input):has(> .spent-total:not([hidden], .used-up))
+  > .trusted:not(.safe-on, .unlocked) {
+  margin-right: calc(var(--s-2) + 2.25rem) !important;
+}
+body.side:not(.narrow, .peeking)
+  .bar:not(.few):has(> .bar-system:not([hidden]), > .tab-input)
+  > .spent-total:not(.used-up)
+  > :is(.spent-name, .spent-sum, .spent-cost) {
+  display: none;
+}
+body.side:not(.narrow, .peeking)
+  .bar:not(.few):has(> .bar-system:not([hidden]), > .tab-input)
+  > .trusted:not(.safe-on, .unlocked)::after {
+  content: none;
+}

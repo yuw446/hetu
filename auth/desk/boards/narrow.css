@@ -1,0 +1,47 @@
+/* What stands for a board or a group in the narrow side bar. A group is two letters on its colour, open or folded, so it's the same tile
+   either way; so is a board that has no icon of its own, on no colour (letters.js). How many boards are in a group is in its hint. */
+.tab-letters {
+  display: none;
+}
+body.side.narrow .tab-letters {
+  flex: none;
+  display: block;
+  width: 2.25rem;
+  text-align: center;
+  font-size: var(--t--1);
+  font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+.narrow .tab:has(> .tab-letters) > .tab-mark {
+  display: none;
+}
+/* An open group's own tile stands out from its boards' under it. */
+.narrow .tab-set > .tab-head[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--set) 28%, var(--under));
+}
+/* Boards after a group stand off it, as groups do off each other. */
+:is(body.side, body.phone) .tab-list > .tab-set + :not(.tab-set) {
+  margin-top: var(--s-2);
+}
+/* A dot at the icon's top right corner, so that the icons keep their line: a new board, one that runs in the background, or in gold a yes it waits for.
+   The AIs that are there stand at the row's right (who.js). */
+.narrow :is(.tab, .tab-head):has(.waits, .tab-new, .tab-runs) {
+  position: relative;
+}
+.narrow :is(.tab, .tab-head):has(.waits, .tab-new, .tab-runs)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.6875rem); /* a finger's rows are higher */
+  left: calc(50% + 0.5625rem);
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.narrow :is(.tab, .tab-head):has(.tab-runs):not(:has(.tab-new))::after {
+  background: var(--go);
+}
+.narrow :is(.tab, .tab-head):has(.waits)::after {
+  background: #b98a1d;
+}

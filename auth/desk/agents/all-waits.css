@@ -1,0 +1,132 @@
+/* All that waits for their yes (all-waits.js): its row in the boards' bar, and the window (all-waits-window.js). */
+.bar-waits .waits {
+  margin-left: auto;
+}
+/* The boards along the top: only its icon, with a dot. A phone has a dot beside the open board's name. */
+body:not(.side, .phone) .bar-waits {
+  position: relative;
+}
+body:not(.side, .phone) .bar-waits .waits {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.25rem;
+  min-width: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  padding: 0;
+  overflow: hidden;
+  color: transparent;
+}
+.now-waits {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: var(--s-2);
+  border-radius: 50%;
+  background: #b98a1d;
+}
+.now-waits[hidden] {
+  display: none;
+}
+/* On a phone's list of boards it stands with System, in the words' colour as that does. */
+.tab-foot[aria-haspopup] .tab-mark {
+  color: inherit;
+}
+.phone .bar .tab-list .tab-foot[aria-haspopup] + .tab-foot {
+  margin-top: 0;
+}
+.waiting .win-item > .waits-into {
+  display: none;
+}
+.waiting .waits-into > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.waiting .win-body {
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+}
+.waiting .win-list h3 {
+  padding: var(--s-2) var(--s-2) var(--s-1);
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 550;
+}
+.waiting .win-list h3:first-child {
+  padding-top: var(--s-1);
+}
+.waiting .win-rows {
+  padding: var(--s-3);
+}
+.waits-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.waits-head b {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.waits-head small {
+  flex: none;
+}
+.waiting .win-rows > .bad {
+  margin: 0;
+}
+.waiting .win-foot {
+  gap: var(--s-2);
+}
+.waiting .win-foot [hidden],
+.waits-none,
+.waiting .waits-back {
+  display: none;
+}
+.waits-left > .plain {
+  margin-left: calc(-1 * var(--s-2));
+}
+.waiting.none .win-body > :is(.win-list, .win-page) {
+  display: none;
+}
+.waiting.none .waits-none {
+  grid-column: 1 / -1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-2);
+  color: var(--dim);
+}
+.waits-none p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .waiting .win-body {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .waiting .win-list {
+    flex-direction: column;
+    overflow: hidden auto;
+    border-bottom: 0;
+  }
+  .waiting .win-list :is(b, small) {
+    max-width: none;
+  }
+  .waiting .win-list > .win-item {
+    min-height: 3rem;
+  }
+  .waiting .win-item[aria-current]:not(:hover) {
+    background: none;
+  }
+  .waiting .win-item > .waits-into {
+    display: grid;
+    color: var(--dim);
+  }
+  .waiting:not(.one) .win-page,
+  .waiting.one .win-list {
+    display: none;
+  }
+  .waiting.one .waits-back {
+    display: grid;
+    margin-left: calc(-1 * var(--s-2));
+  }
+}

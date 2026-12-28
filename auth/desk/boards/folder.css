@@ -1,0 +1,405 @@
+/* ---------- folders (folder.js): several cards folded into one ---------- */
+.folder .pane-bar .host {
+  flex: none;
+  overflow: visible;
+}
+.card-name-field {
+  width: 100%;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 var(--s-1);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+.pane-bar .title:has(.card-name-field) {
+  flex: 1;
+}
+.folder-list {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  height: 100%;
+  margin: 0;
+  padding: var(--s-3);
+  overflow: auto;
+  list-style: none;
+}
+.folder-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.folder-list .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+/* Starts and stops what's inside (switches.js). On, it's filled in, with a red dot while a camera, a screen or a mic is. */
+.icon.turn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  width: auto;
+  min-width: var(--target);
+  padding: 0 0.4375rem;
+}
+.icon.turn[hidden],
+.pane:not(.folder, .collapsed) > .pane-bar .icon.turn {
+  display: none !important;
+}
+.turn.on {
+  color: var(--fg);
+}
+.turn.on::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem 0.0625rem;
+  z-index: -1;
+  border-radius: calc(var(--radius) - 2px);
+  background: color-mix(in oklab, var(--accent) 24%, var(--surface));
+}
+.turn.live::after {
+  content: "";
+  position: absolute;
+  top: 0.125rem;
+  right: -0.0625rem;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border: 1.5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--bad);
+}
+.turn > span {
+  font-size: var(--t--1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.turn[aria-busy="true"] > svg {
+  animation: working 1.4s ease-in-out infinite;
+}
+.pane-bar:has(.turn) {
+  isolation: isolate;
+}
+:is(.pane.slim .pane-bar, .pane.snug .pane-bar:has(.turn:not([hidden]))) .host {
+  display: none;
+}
+/* Folded, it's a window on the card it shows, which lies right under it: the bar, ports and corner are the folder's. */
+.pane.windowed {
+  background: transparent;
+  pointer-events: none;
+}
+.pane.windowed > .side-sockets > .slim,
+.pane.windowed > :is(.pane-bar, .port, .air:not(.gone), .grip) {
+  pointer-events: auto;
+}
+.pane.windowed > .pane-body {
+  visibility: hidden;
+}
+.pane.viewed {
+  border-color: transparent;
+  box-shadow: none;
+}
+.pane.viewed > :is(.pane-bar, .side-sockets, .port, .port-row, .air, .grip) {
+  visibility: hidden;
+}
+/* With more on its front (front.js) each piece lies in a place of its own under the bar, with a hairline to the one before it. */
+.pane.viewed.part {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+.pane.viewed.part > .pane-bar {
+  display: none;
+}
+.pane.viewed.part.line-top::before,
+.front-box.line-top::before,
+.pane.viewed.part.line-left::after,
+.front-box.line-left::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  background: var(--rule);
+  pointer-events: none;
+}
+.pane.viewed.part.line-top::before,
+.front-box.line-top::before {
+  right: 0;
+  height: var(--hair);
+}
+.pane.viewed.part.line-left::after,
+.front-box.line-left::after {
+  bottom: 0;
+  width: var(--hair);
+}
+/* A card over another (sheets.js): see-through, over what that one draws, and it feels a hand only on its spots. */
+.pane.viewed.part.sheet-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.pane.sheet-off :is(iframe, button) {
+  pointer-events: none;
+}
+.pane.viewed.part.sheet-on,
+.pane.sheet-on :is(.pane-body, .made-card, .made-frame) {
+  background: transparent;
+  pointer-events: none;
+}
+.pane.sheet-on .made-card > :not(.made-frame, .sheet-spots) {
+  display: none;
+}
+.pane.sheet-on :is(.made-frame, .sheet-spots) {
+  position: absolute;
+  flex: none;
+  left: var(--sheet-x);
+  top: var(--sheet-y);
+  width: var(--sheet-w);
+  height: var(--sheet-h);
+}
+.pane.sheet-on .made-frame iframe {
+  background: transparent;
+  pointer-events: none;
+}
+.sheet-spots {
+  overflow: hidden;
+  pointer-events: none;
+}
+.sheet-spots > i {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(body.dragging, .stage.turning, [data-steady]) .sheet-spots > i {
+  pointer-events: none;
+}
+.pane.only-look :is(.card-bar, .card-tab, .card-page) {
+  display: none;
+}
+.pane.only-look .card-page:not([hidden]) ~ .card-look {
+  display: flex;
+  border: 0;
+}
+.pane.windowed > .front-box {
+  visibility: visible;
+  position: absolute;
+  pointer-events: auto;
+  background: var(--surface);
+  border-radius: 0;
+}
+.pane:not(.windowed) > .front-box {
+  display: none;
+}
+/* A frame (folder.js): one card of the stack goes round the others in its own colour, with only its bar showing. */
+.pane.viewed.part.only-bar {
+  background: color-mix(in oklab, var(--of-folder) 12%, var(--surface));
+}
+.only-bar .card-root {
+  flex-direction: row;
+  align-items: center;
+  margin-top: auto;
+  height: 42px;
+  background: none;
+}
+.only-bar .card-look {
+  display: none;
+}
+.only-bar :is(.card-bar, .card-more) {
+  border: 0;
+  background: none;
+}
+.only-bar .card-bar {
+  flex: 1;
+}
+.only-bar .card-more {
+  flex: 1 0 60%;
+}
+.only-bar :is(.card-more, .card-said.bad):not([hidden]) ~ .card-bar .card-said {
+  display: none;
+}
+body:not(.phone) .only-bar .card-root > .card-said {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+body:not(.phone) .only-bar .card-root > .card-said:not(.bad) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:not(.phone) .only-bar .card-bar {
+  min-width: min(17rem, 100%);
+}
+body.phone .pane.only-bar:not(.filled) .card-root {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+}
+body.phone .only-bar :is(.card-bar, .card-more) {
+  flex: none;
+}
+/* Words that must be read in full stand over the lower edge of what's inside. The frame comes to the front for that, with a hole where the rest of it shows. */
+body:not(.phone) .pane.only-bar:has(.home-light.tells) {
+  z-index: 2000000 !important;
+  background: none;
+  pointer-events: none;
+  overflow: hidden;
+  overflow: clip;
+}
+body:not(.phone) .pane.only-bar:has(.home-light.tells)::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px 42px;
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: 0 0 0 60px color-mix(in oklab, var(--of-folder) 12%, var(--surface));
+}
+body:not(.phone) .only-bar .home-light.tells {
+  overflow: visible;
+  contain: none;
+  container-type: normal;
+  pointer-events: auto;
+}
+body:not(.phone) .only-bar .home-light.tells > .card-said:not(.bad) {
+  position: absolute;
+  bottom: 100%;
+  left: 8px;
+  right: 8px;
+  box-sizing: border-box;
+  max-height: calc(var(--full-h) - 50px);
+  overflow: hidden auto;
+  padding: var(--s-2) var(--s-3);
+  white-space: normal;
+  background: var(--surface);
+  border-top: var(--hair) solid var(--rule);
+  color: var(--fg);
+}
+body:not(.phone) .pane.viewed.part.framed {
+  border-radius: calc(var(--radius) - 2px);
+  overflow: hidden;
+  box-shadow: 0 0 0 var(--hair) color-mix(in oklab, var(--of-folder) 45%, var(--rule));
+}
+.pane.frame.windowed > .pane-bar {
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  border-bottom-color: transparent;
+}
+:is(.pane.viewed.part, .front-box).end-left {
+  border-bottom-left-radius: calc(var(--radius) - 1px);
+}
+:is(.pane.viewed.part, .front-box).end-right {
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+}
+.pane.viewed.part > .pane-body {
+  border-radius: inherit;
+}
+.front-strip > .card-root {
+  height: 100%;
+  border-radius: inherit;
+}
+.front-piece {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  padding: var(--s-2) var(--s-3);
+}
+.front-piece.number > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--s-2);
+  font-size: var(--t--1);
+  line-height: 1.25rem;
+  color: var(--dim);
+}
+.front-piece.number span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.front-piece.number output {
+  font-variant-numeric: tabular-nums;
+}
+.front-piece.number output {
+  grid-area: 1 / 2;
+}
+.front-piece.number input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+.front-piece.trigger > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--button);
+}
+.front-piece.trigger small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.front-piece.text > label {
+  min-height: 0;
+}
+.front-piece.text textarea {
+  min-height: 0;
+  resize: none;
+}
+.front-piece.fed {
+  opacity: 0.7;
+}
+.needs {
+  flex: none;
+  height: 1.5rem;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: 1rem;
+  background: var(--bad);
+  color: #fff;
+  font-size: var(--t--1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.needs[hidden] {
+  display: none;
+}
+/* The mark of a stack that follows another one, or is followed (linking.js). */
+.link-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: none;
+  color: var(--accent);
+}
+.link-mark:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.link-mark.behind::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  inset-inline-end: 0.15rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}

@@ -1,0 +1,12 @@
+{
+  "name": "hetu-client",
+  "version": "0.1.1",
+  "description": "Lets your Hetu boards use what is on your own computer, such as a local AI model.",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.13"
+  }
+}

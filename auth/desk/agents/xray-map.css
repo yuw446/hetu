@@ -1,0 +1,326 @@
+/* The map of the board, over it (xray-map.js). What feeds the card that's pointed at is in --up, and what it feeds in --down, as cords are on the board. */
+.xmap {
+  position: fixed;
+  inset: var(--bar) var(--at-right) var(--at-foot) var(--beside);
+  z-index: 45;
+  background: var(--bg);
+  outline: none;
+  animation: came var(--fade);
+}
+body.xray-mapped
+  > :is(.stage, .deck, .trail, .board-set, .goes, .zoom, .hold-keys, .add, .picked, .empty, .starts-bar, .load-chip) {
+  visibility: hidden;
+}
+.xmap-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip; /* nothing scrolls it, a card that gets the keyboard neither */
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+body .xmap > .zoom.zoom {
+  bottom: var(--s-3);
+}
+.xmap-stage.roaming,
+.xmap-stage.roaming * {
+  cursor: grabbing;
+}
+.xmap-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* A button or a key moved it, not a hand. */
+.xmap.gliding .xmap-world {
+  transition: transform var(--fade) ease;
+}
+.xmap.gliding .xmap-stage {
+  transition:
+    background-size var(--fade) ease,
+    background-position var(--fade) ease;
+}
+.xmap:not(.measuring) .xmap-card {
+  transition:
+    left var(--fade) ease,
+    top var(--fade) ease,
+    width var(--fade) ease,
+    height var(--fade) ease;
+}
+/* How the card of the tour's stop looks on the board. */
+.xmap-shot {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0.375rem 0;
+  border-radius: calc(var(--radius) / 2);
+  outline: var(--hair) solid var(--rule);
+  animation: came var(--fade);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmap .xmap-card,
+  .xmap-card > *,
+  .xmap:not(.measuring) .xmap-card,
+  .xmap.gliding :is(.xmap-world, .xmap-stage),
+  .xmap.gliding .xmap-stage {
+    transition: none;
+  }
+}
+.xmap-world > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.xmap-world > svg path {
+  fill: none;
+  stroke: var(--cord);
+  stroke-width: 1.5;
+}
+.xmap-world > svg path.into {
+  stroke: var(--up);
+  stroke-width: 2.5;
+}
+.xmap-world > svg path.from {
+  stroke: var(--down);
+  stroke-width: 2.5;
+}
+.xmap-world > svg path.told {
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+.xmap.on .xmap-world > svg path:not(.into, .from, .told, .near) {
+  opacity: 0.3;
+}
+.xmap-world > h3 {
+  position: absolute;
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.xmap-whose {
+  position: absolute;
+  left: 1.5rem;
+  top: 0.625rem;
+  margin: 0;
+  color: var(--calm);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.xmap-none {
+  padding: 4rem var(--s-3);
+  color: var(--dim);
+}
+.xmap-card {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden; /* its words come out as it grows, and never past its edge */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  overflow-wrap: anywhere;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.875rem;
+  --lines: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.xmap-card:hover {
+  border-color: var(--dim);
+}
+.xmap-card.loose {
+  border-style: dashed;
+}
+.xmap-card > b {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.xmap-card > b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.xmap-card, .xmap-side) svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xmap-card > b > svg {
+  color: var(--of);
+}
+.xmap-says {
+  color: var(--dim);
+}
+.xmap-card > small {
+  overflow: hidden;
+  color: var(--calm);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* What fades back stays solid, so that no cord or dot shows through its words. */
+.xmap-card > * {
+  transition: opacity var(--fade) ease;
+}
+.xmap.on .xmap-card:not(.me, .into, .from, .told, .near) > * {
+  opacity: 0.45;
+}
+.xmap-card.into {
+  border-color: var(--up);
+}
+.xmap-card.from {
+  border-color: var(--down);
+}
+.xmap-card.told {
+  border-color: var(--fg);
+}
+.xmap-card.me {
+  border-color: var(--go);
+  outline: var(--hair) solid var(--go);
+  background: color-mix(in oklab, var(--go) 9%, var(--surface));
+}
+/* One card in full, in the panel's other tab. */
+.xray-beside {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.xray-beside[hidden] {
+  display: none;
+}
+.xmap-side {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: var(--s-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.xmap-side:has(> .talk-none) {
+  display: grid;
+}
+.xmap-side > .talk-none > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.xmap-side p {
+  margin: 0;
+}
+.xmap-side small {
+  display: block;
+  color: var(--calm);
+  font-size: 0.75rem;
+}
+.xmap-side .none {
+  color: var(--dim);
+}
+.xmap-side h3 {
+  margin: 1.25rem 0 var(--s-1);
+  font-size: 0.875rem;
+}
+.xmap-side h3.into {
+  color: var(--up);
+}
+.xmap-side h3.from {
+  color: var(--down);
+}
+.xmap-side h3.xmap-name {
+  margin: 0 0 var(--s-1);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.xmap-side h4 {
+  margin: var(--s-3) 0 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.xmap-side > ul,
+.xmap-side > div > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xmap-side > ul > li,
+.xmap-side > div > ul > li {
+  padding: 0.375rem 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.xmap-side > div > ul > li {
+  display: flex;
+  gap: var(--s-2);
+}
+.xmap-side > div > ul > li > svg {
+  margin-top: 0.125rem;
+  color: var(--dim);
+}
+.xmap-side li > div {
+  min-width: 0;
+}
+.xmap-go {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 28%, transparent);
+  text-underline-offset: 0.2em;
+}
+.xmap-go:hover {
+  text-decoration-color: currentColor;
+}
+.xmap-side li span {
+  display: block;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.xmap-side li b {
+  font-weight: 600;
+}
+.xmap-side > :is(details, .none) {
+  margin-top: var(--s-2);
+}
+.xmap-side summary {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.xmap-side summary::-webkit-details-marker {
+  display: none;
+}
+.xmap-side .notes-view {
+  padding: var(--s-1) 0;
+}
+/* No room for a whole bar beside the cards, and two fingers zoom: only the button that shows everything stays. */
+@media (max-width: 720px) {
+  .xmap > .zoom > :not(:last-child) {
+    display: none;
+  }
+}

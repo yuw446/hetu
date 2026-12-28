@@ -1,0 +1,89 @@
+/* What "Update all" lists in the window of all that waits (updates.js): a row for each card, two lines at most as a rule. */
+.updates-list {
+  margin: 0 calc(-1 * var(--s-2));
+}
+.updates-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.updates-list li {
+  display: flex;
+  align-items: center;
+}
+.updates-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: var(--row-two);
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--t-row);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--fg);
+}
+label.updates-row:hover {
+  background: var(--tint);
+}
+:is(.updates-list, .updates-all) input[type="checkbox"] {
+  --box: var(--go);
+  flex: none;
+  margin: 0;
+}
+.updates-none {
+  flex: none;
+  width: 1.5rem;
+}
+.updates-badge {
+  flex: none;
+  display: grid;
+}
+.updates-badge svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.updates-what {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.updates-what b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.updates-what small {
+  color: var(--dim);
+  font-size: var(--t--1);
+  overflow-wrap: anywhere;
+}
+.updates-what .updates-mind {
+  color: var(--fg);
+}
+.updates-what .bad {
+  color: var(--bad);
+}
+.updates-list .icon {
+  flex: none;
+  color: var(--dim);
+}
+.updates-all {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--fg);
+}
+/* On a phone its bar stays one line. */
+body.phone .updates-bar:not([hidden]) {
+  flex-wrap: nowrap;
+  width: auto;
+}
+body.phone .updates-bar > span {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t--1);
+}

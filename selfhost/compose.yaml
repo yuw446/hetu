@@ -1,0 +1,96 @@
+# A whole Hetu on a server of one's own: docker compose up -d --build   (README.md here)
+name: hetu
+services:
+  hetu:
+    build:
+      context: ..
+      dockerfile: selfhost/Dockerfile
+    image: hetu-selfhost:${HETU_VERSION:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APPS_SOCKET: /run/apps/apps.sock
+    # An update waits this long at most for what's under way (start.js). Most of the time it's over at once.
+    stop_grace_period: 75s
+    # Never add ports here. Hetu believes the visitor's address that a private address tells it, and Docker can make an outside visitor look
+    # like one. Only what answers https in front may reach port 8080
+    # (behind-nginx.yaml, for a server that already has an nginx).
+    volumes:
+      - hetu-data:/data
+      - apps-socket:/run/apps
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  # Holds the sign-ins of the apps the owner connects (apps.js), away from everything else: it has its own data, no port, a network of its own and
+  # none of the secrets in .env. No backup takes its data, so after a loss those apps are connected again.
+  apps:
+    image: hetu-selfhost:${HETU_VERSION:-latest}
+    pull_policy: never
+    depends_on: [hetu]
+    restart: unless-stopped
+    command: ["node", "--disable-warning=ExperimentalWarning", "apps.js"]
+    environment:
+      HETU_DOMAIN: ${HETU_DOMAIN:?Set HETU_DOMAIN in .env}
+      HETU_OWNER_NAME: ${HETU_OWNER_NAME:?Set HETU_OWNER_NAME in .env}
+      APPS_SOCKET: /run/apps/apps.sock
+    volumes:
+      - apps-data:/data
+      - apps-socket:/run/apps
+    networks: [apps]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:net').connect('/run/apps/apps.sock').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # Answers https, and gets the certificate by itself. Leave it out where something else already does that.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${HETU_DOMAIN:?Set HETU_DOMAIN in .env} --to hetu:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    read_only: true
+    tmpfs:
+      - /config
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    logging: *logging
+
+networks:
+  apps:
+
+volumes:
+  hetu-data:
+  apps-data:
+  apps-socket:
+  caddy-data:

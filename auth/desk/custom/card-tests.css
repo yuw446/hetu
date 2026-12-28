@@ -1,0 +1,158 @@
+/* The tests that stay with a custom card (card-tests.js), in the parts of Versions. It keeps its size, whatever is in it. */
+.versions.card-tests {
+  width: min(30rem, calc(100vw - 2 * var(--s-3)));
+  height: min(31rem, calc(100dvh - 2 * var(--s-3)));
+}
+.card-tests .v-top > .icon:first-child {
+  margin: 0 0 0 calc(-1 * var(--s-2));
+}
+.card-tests h2 {
+  flex: none;
+}
+.t-again {
+  justify-self: start;
+}
+.t-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  padding: var(--s-2) var(--s-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.connect .t-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.connect .t-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+}
+.t-sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 1.5em;
+  color: var(--dim);
+}
+.t-sign svg {
+  width: 1rem;
+  height: 1rem;
+}
+.t-row:is(.passed, .unsteady) .t-sign {
+  color: light-dark(#4a8236, #8abb6c);
+}
+.t-row.failed .t-sign,
+.offer-fails > svg {
+  color: var(--bad);
+}
+.t-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.t-what > p,
+.t-acts > span {
+  font-size: var(--t--1);
+}
+.t-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+}
+.t-name svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.25rem;
+  vertical-align: -0.125rem;
+}
+.t-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+:is(.t-acts, .t-out) .v-plain {
+  min-height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.t-acts .v-plain.bad {
+  border-color: currentcolor;
+}
+.t-none {
+  margin: auto;
+  max-width: 20rem;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  color: var(--dim);
+  text-align: center;
+}
+.t-none svg {
+  width: 2rem;
+  height: 2rem;
+}
+.t-said {
+  flex: 1;
+  min-width: 0;
+}
+.t-form input:not([type="checkbox"]) {
+  color: var(--fg);
+  font-size: var(--t-row);
+}
+.t-form,
+.t-out {
+  display: grid;
+  gap: var(--s-2);
+}
+.t-out {
+  transition: opacity var(--fade);
+}
+.t-out.asking {
+  opacity: 0.5;
+}
+.t-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: var(--s-2);
+}
+
+/* A version that fails them, under its card (made-offer.js). */
+.made-asks .offer-fails {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.offer-fails > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.offer-why {
+  color: var(--dim);
+}
+@media (pointer: coarse) {
+  .t-form input:not([type="checkbox"]) {
+    font-size: var(--t-0);
+  }
+}
+@media (max-width: 480px) {
+  .card-tests .v-foot {
+    flex-wrap: wrap;
+  }
+  .t-said:not(:empty) {
+    flex-basis: 100%;
+  }
+}

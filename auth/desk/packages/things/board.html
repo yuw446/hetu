@@ -1,0 +1,59 @@
+<style>
+/* card.css */
+#facts.wrong { color: var(--bad); }
+svg text { font: 600 7px var(--font-body); } svg .cpu { font-size: 9px; fill: #e9f3ec; }
+.pin { cursor: pointer; outline: none; } .pin text { fill: var(--dim); } .pin .ring { fill: #d8b45a; } .pin rect { fill: transparent; }
+.pin[aria-pressed="true"] text, .pin[aria-pressed="true"] .ring { fill: var(--accent); }
+.pin:focus-visible rect { stroke: var(--accent); }
+.without svg { opacity: 0.45; }
+</style>
+<main class="card-root">
+  <div class="pic"><svg viewBox="0 0 288 150" role="group" aria-label="A controller board. Press a pin to mark it as in use" id="art"></svg><div class="photo" id="photo"></div></div>
+  <div class="about"><p class="none dim" id="none" hidden></p>
+    <p class="card-figure fact"><b id="now"></b> <span id="most"></span></p><p class="dim fact" id="used"></p><p class="dim fact" id="facts"></p></div>
+  <div class="card-bar"><button class="icon" type="button" data-icon="clear" aria-label="Mark no pin as in use" id="clear" disabled></button><span class="card-said" id="where"></span></div>
+</main>
+<script>
+/* card.js */
+  const MOST = 48, SVG = 'http://www.w3.org/2000/svg';
+  let from, mine = {}, about = '';
+  /** The facts, or that the volts don't match. */
+  function suits() {
+    const wrong = from?.volts !== undefined && mine.volts !== undefined && Math.abs(from.volts - mine.volts) > mine.volts * 0.1;
+    say('facts', wrong ? `Needs ${num(mine.volts)} V, gets ${num(from.volts)} V` : about); $('facts').classList.toggle('wrong', wrong);
+  }
+  hetu.on('power', (all) => { [from] = all; suits(); });
+  let pins = [], on = new Set(), shown = false;
+  const add = (parent, tag, attrs, text = '') => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.textContent = text; parent.append(n); return n; };
+  const BOARD = '<rect x="36" y="36" width="216" height="78" rx="7" fill="#1d5a43"/><rect x="28" y="62" width="24" height="26" rx="4" fill="#c4c8cc"/><rect x="112" y="55" width="42" height="40" rx="2" fill="#222428"/><text class="cpu" x="133" y="78" text-anchor="middle">CPU</text><rect x="184" y="52" width="46" height="46" rx="2" fill="#c4c8cc"/><path d="M196 80a15 15 0 0 1 22 0M200 85a9.5 9.5 0 0 1 14 0M207 90h.01" fill="none" stroke="#5c6167" stroke-width="2.6" stroke-linecap="round"/>';
+  function draw() {
+    $('art').innerHTML = BOARD;
+    const top = Math.ceil(pins.length / 2);
+    pins.forEach((name, i) => {
+      const up = i < top, row = up ? top : pins.length - top, gap = Math.min(19, 196 / row), x = 144 + ((up ? i : i - top) - (row - 1) / 2) * gap, y = up ? 43 : 107, r = Math.min(4.4, gap * 0.42);
+      const g = add($('art'), 'g', { class: 'pin', role: 'button', tabindex: 0, 'aria-label': `Pin ${name}`, 'aria-pressed': on.has(name) });
+      add(g, 'rect', { x: x - gap / 2, y: up ? 8 : 94, width: gap, height: 48, rx: 2 }); add(g, 'circle', { class: 'ring', cx: x, cy: y, r }); add(g, 'circle', { cx: x, cy: y, r: r * 0.38, fill: '#15241d' });
+      add(g, 'text', { x, y: up ? 29 : 127, 'text-anchor': 'middle', style: gap < 12 ? 'font-size: 5px' : '' }, name);
+      const flip = () => { if (on.has(name)) on.delete(name); else on.add(name); g.setAttribute('aria-pressed', on.has(name)); hetu.save({ on: [...on] }); count(); };
+      g.addEventListener('click', flip); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    });
+    count();
+  }
+  function count() {
+    const used = pins.filter((p) => on.has(p));
+    say('now', String(used.length)); say('most', pins.length ? `of ${pins.length} pins in use` : 'pins filled in'); say('used', used.length ? `In use: ${used.join(', ')}` : pins.length ? 'Press a pin to mark it as in use' : ''); $('clear').disabled = !used.length;
+  }
+  $('clear').addEventListener('click', () => { on.clear(); hetu.save({ on: [] }); draw(); });
+  hetu.ready.then((kept) => {
+    if (Array.isArray(kept?.on)) on = new Set(kept.on.map(String));
+    thing((it, f) => {
+      const names = [...new Set(String(f.names || '').split(/[\s,]+/).filter(Boolean).map((n) => n.slice(0, 6)))];
+      const now = (names.length ? names : Array.from({ length: Math.max(0, Math.round(f.pins || 0)) }, (_, i) => String(i + 1))).slice(0, MOST);
+      if (!shown || now.join() !== pins.join()) { pins = now; draw(); shown = true; }
+      $('art').style.visibility = it.photo && f.photo ? 'hidden' : '';
+      const volts = Number(/^\s*([\d.]+)\s*V\b/i.exec(f.power || '')?.[1]);
+      mine = { ...(volts > 0 && volts <= 1000 ? { volts } : {}), ...(f.watts > 0 && f.watts <= 1e5 ? { watts: f.watts } : {}) }; hetu.send('power', mine);
+      about = list(f.chip, f.power && `runs on ${f.power}`, with_(f.watts, 'W'), f.signals !== undefined && `${with_(f.signals, 'V')} signals`) || oneLine(it.notes); suits();
+    }, () => { mine = {}; hetu.send('power', mine); pins = []; shown = false; draw(); $('art').style.visibility = ''; }, (f) => f.photo);
+  });
+</script>

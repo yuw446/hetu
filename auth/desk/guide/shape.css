@@ -1,0 +1,27 @@
+/* In a custom card's page: a setting with a value of its own for the shape of screen on show (makeOwn in shared/driven.js). A slider's thumb stands upright, as that screen does, and a
+   dot marks where Wide has it. --wide: that place, from 0 to 1. */
+:is(.pane-body, .card-root) input[type="range"][data-own]:not([data-driven]) {
+  background: radial-gradient(
+    circle at calc(0.3125rem + (100% - 0.625rem) * var(--wide, -1)) 50%,
+    var(--surface) 2.5px,
+    var(--dim) 3px 4px,
+    transparent 4.5px
+  );
+}
+:is(.pane-body, .card-root) input[type="range"][data-own]:not([data-driven])::-webkit-slider-thumb {
+  width: 0.625rem;
+  height: 1.125rem;
+  margin-top: calc(2px - 0.5625rem);
+  border-radius: 3px;
+}
+:is(.pane-body, .card-root) input[type="range"][data-own]:not([data-driven])::-moz-range-thumb {
+  width: 0.625rem;
+  height: 1.125rem;
+  border-radius: 3px;
+}
+:is(.pane-body, .card-root) select[data-own] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+:is(.pane-body, .card-root) :is(label, .card-row, .card-field):has([data-own]:not([data-driven])) {
+  cursor: pointer;
+}

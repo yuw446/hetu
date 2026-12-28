@@ -1,0 +1,14 @@
+<style>
+/* card.css */
+.pic > svg { padding: var(--s-3); fill: none; stroke: var(--dim); stroke-width: 1; stroke-linejoin: round; opacity: 0.6; }
+</style>
+<main class="card-root">
+  <div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><div class="photo" id="photo"></div></div>
+  <div class="about"><p class="none dim" id="none" hidden></p>
+    <p class="card-figure fact"><b id="now"></b> <span id="unit"></span></p><p class="dim fact" id="tags"></p><p class="dim fact" id="notes"></p></div>
+  <div class="card-bar"><span class="card-said" id="where"></span></div>
+</main>
+<script>
+/* card.js */
+  thing((it) => { say('now', num(it.qty)); say('unit', it.qty === 1 ? 'of it' : 'of them'); say('tags', it.tags.join(', ')); say('notes', oneLine(it.notes)); }, () => {});
+</script>

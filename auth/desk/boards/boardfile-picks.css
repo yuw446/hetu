@@ -1,0 +1,199 @@
+/* In these a tick has the board's colour, as the button that uses them does. */
+:is(.share-list, .share-tick, .front-row, .tool-may) input[type="checkbox"] {
+  --box: var(--go);
+}
+.share-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.share-two ul,
+.share-set ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.share-two li {
+  display: flex;
+  gap: var(--s-2);
+  color: var(--fg);
+}
+.share-two svg {
+  margin-top: 0.2rem;
+  color: var(--dim);
+}
+.share-set li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-one);
+}
+.share-set li:has(small) {
+  min-height: var(--row-two);
+}
+/* The types of a package, two to a row where there's room (cards/packages.js). */
+.share-set .share-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 var(--s-3);
+}
+.share-set .plain {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 0 var(--s-2);
+}
+.share-set .share-name > * {
+  white-space: normal;
+}
+.share svg:not(.board-map, .board-map svg) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.share .share-body > footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+}
+.share footer .said {
+  flex: 1;
+  margin: 0;
+}
+.share footer .save {
+  flex: none;
+  min-width: 9rem;
+}
+.share footer .plain {
+  flex: none;
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+}
+.share footer .plain:hover {
+  background: var(--tint);
+}
+@media (max-width: 700px) {
+  .share {
+    height: calc(100dvh - 2 * var(--s-3));
+  }
+  .share-main {
+    display: block;
+    overflow-y: auto;
+  }
+  .share-side {
+    border-right: 0;
+  }
+  .share-map {
+    height: 8rem;
+  }
+  .share .share-list {
+    max-height: 13rem;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .share-page {
+    overflow: visible;
+  }
+  .share-two {
+    grid-template-columns: 1fr;
+  }
+}
+.gone.made-held {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+}
+.made-held .made-code {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--s-3);
+  overflow: auto;
+  background: var(--surface);
+  font-size: var(--t--1);
+  -webkit-user-select: text;
+  user-select: text;
+  text-align: left;
+  color: var(--fg);
+}
+.made-held > div:first-child {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: var(--s-3);
+}
+.made-choose {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+.made-choose > * {
+  margin: 0 !important;
+}
+.gone .made-choose .plain {
+  border: var(--hair) solid var(--rule);
+  background: transparent;
+  color: var(--fg);
+}
+.gone .made-choose .plain:hover {
+  background: var(--tint);
+}
+.gone.made-held > div:first-child {
+  align-content: safe center;
+  overflow: auto;
+}
+/* The way to Access beside a card's yes. A question that can't be read whole is asked only there. */
+.to-access {
+  flex: none;
+  width: var(--button);
+  height: var(--button);
+}
+.made-held.no-room > div:first-child,
+.no-room :is(.card-start, .video-start),
+.made-asks.no-room :is(p, .video-start) {
+  visibility: hidden;
+}
+.made-held.no-room .made-choose {
+  position: absolute;
+  inset: 0;
+}
+.made-held.no-room .card-start {
+  display: none;
+}
+.made-trust {
+  font-size: var(--t--1);
+  text-align: left;
+}
+.made-trust strong {
+  color: var(--fg);
+  font-size: var(--t-0);
+}
+.made-trust p {
+  margin: var(--s-2) 0 0;
+}
+/* Several prompts under one heading, and what went to Work once it's there (work-copy.js). */
+.share-text pre + pre {
+  margin-top: var(--s-2);
+}
+.share-done .share-main {
+  opacity: 0.6;
+}

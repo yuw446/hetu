@@ -1,0 +1,115 @@
+/* Other people's pointers (pointers.js), on the board and on a friend's page. The colours are those a card can have (cards/dress.js). */
+.pointers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 100000;
+  pointer-events: none;
+}
+.pointer {
+  --by: var(--theme);
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+  transition:
+    transform 0.12s linear,
+    opacity 0.2s;
+}
+.pointer.here {
+  opacity: 1;
+}
+.pointer.jumps {
+  transition: opacity 0.2s;
+}
+/* The owner's own, in Hetu's orange: violet is the agents', here as on the desk. */
+:is(.pointer, .holds, .holds-tags > span)[data-look="owner"] {
+  --by: light-dark(#bc5513, #ef9450);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="0"] {
+  --by: light-dark(#3a70bd, #7fabeb);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="1"] {
+  --by: light-dark(#b34782, #e58bba);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="2"] {
+  --by: light-dark(#4a8236, #8abb6c);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="3"] {
+  --by: light-dark(#95700e, #d6aa42);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="4"] {
+  --by: light-dark(#1d7f79, #50b9b0);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="5"] {
+  --by: light-dark(#c23f38, #ef8177);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="6"] {
+  --by: light-dark(#7a6248, #ba9e80);
+}
+:is(.pointer, #mine, .holds, .holds-tags > span, .caret-of)[data-look="7"] {
+  --by: light-dark(#6b6a62, #a5a398);
+}
+/* A friend who switched pointers off sees the owner's alone. */
+.pointers.alone .pointer:not([data-look="owner"]) {
+  display: none;
+}
+/* The arrow's tip is the place: it's at 5, 4 of its 24 by 24. */
+.pointer svg {
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  fill: var(--by);
+  stroke: var(--surface);
+  stroke-width: 3;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.pointer span {
+  position: absolute;
+  left: 13px;
+  top: 16px;
+  max-width: 180px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--by);
+  color: var(--surface);
+  font: 600 12px / 18px var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The card it's on has that name already. */
+.pointer.told span {
+  display: none;
+}
+/* Pressed: a ring round the place. A finger is that ring alone. */
+.pointer::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--by);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--by) 20%, transparent);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.pointer:is(.down, .touch)::before {
+  opacity: 1;
+}
+.pointer.touch svg {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pointer,
+  .pointer::before {
+    transition: none;
+  }
+}

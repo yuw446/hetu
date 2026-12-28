@@ -1,0 +1,373 @@
+{
+  "name": "Real things",
+  "release": 3,
+  "about": "Cards that stand for one thing you own, from Invento, each made for its kind.",
+  "types": [
+    {
+      "id": "light-bar",
+      "name": "Light bar",
+      "about": "A bar of light you can play: press and drag along it",
+      "howto": [
+        "Press and drag along the bar, with several fingers if you like. It lights up there, and fades once you let go.",
+        "It’s a simulation: nothing real is switched.",
+        "",
+        "Touch gives out every finger, with where and how hard. Plug a card that answers with light into Light, and it plays the bar: your hand still shows, and what comes in decides what stays. Without a cord there, the bar fades by itself.",
+        "Place gives out where you touch as a number, Tap each press, and Brightness how bright it is now. Level lights the whole bar.",
+        "Power takes a cord from a Power supply card. The bar says when its volts don’t match.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it."
+      ],
+      "icon": "bulb",
+      "colour": "orange",
+      "size": [
+        576,
+        312
+      ],
+      "inlets": [
+        {
+          "name": "level",
+          "type": "number",
+          "label": "Level"
+        },
+        {
+          "name": "light",
+          "type": "light",
+          "label": "Light"
+        },
+        {
+          "name": "power",
+          "type": "power",
+          "label": "Power"
+        }
+      ],
+      "outlets": [
+        {
+          "name": "touch",
+          "type": "touch",
+          "label": "Touch"
+        },
+        {
+          "name": "place",
+          "type": "number",
+          "label": "Place"
+        },
+        {
+          "name": "tap",
+          "type": "trigger",
+          "label": "Tap"
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "label": "Brightness"
+        }
+      ],
+      "item": true,
+      "facts": [
+        {
+          "name": "length",
+          "label": "Length",
+          "kind": "number",
+          "unit": "m"
+        },
+        {
+          "name": "volts",
+          "label": "Voltage",
+          "kind": "number",
+          "unit": "V"
+        },
+        {
+          "name": "watts",
+          "label": "Power",
+          "kind": "number",
+          "unit": "W"
+        },
+        {
+          "name": "lumens",
+          "label": "Brightness",
+          "kind": "number",
+          "unit": "lm"
+        },
+        {
+          "name": "points",
+          "label": "Lights along it",
+          "kind": "number"
+        }
+      ],
+      "fits": [
+        "light bars",
+        "lighting",
+        "led",
+        "LEDs",
+        "lights"
+      ]
+    },
+    {
+      "id": "supply",
+      "name": "Power supply",
+      "about": "What it gives: watts, volts and amps",
+      "howto": [
+        "Shows how much power a supply gives. Without watts, it works them out from volts and amps.",
+        "Plug what it feeds into Power. The card adds up their watts, and says when it’s too much or when the volts don’t match.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it."
+      ],
+      "icon": "bolt",
+      "colour": "gold",
+      "size": [
+        312,
+        312
+      ],
+      "inlets": [],
+      "outlets": [
+        {
+          "name": "feeds",
+          "type": "power",
+          "label": "Power"
+        }
+      ],
+      "item": true,
+      "facts": [
+        {
+          "name": "volts",
+          "label": "Voltage",
+          "kind": "number",
+          "unit": "V"
+        },
+        {
+          "name": "amps",
+          "label": "Current",
+          "kind": "number",
+          "unit": "A"
+        },
+        {
+          "name": "watts",
+          "label": "Power",
+          "kind": "number",
+          "unit": "W"
+        },
+        {
+          "name": "plug",
+          "label": "Plug",
+          "kind": "text"
+        },
+        {
+          "name": "photo",
+          "label": "Show its photo, not a drawing",
+          "kind": "yes"
+        }
+      ],
+      "fits": [
+        "power supply",
+        "power supplies",
+        "psu",
+        "power"
+      ]
+    },
+    {
+      "id": "board",
+      "name": "Controller board",
+      "about": "Its pins, and which of them you’ve used",
+      "howto": [
+        "Press a pin to mark it as in use, and again to free it. The card keeps that.",
+        "Power takes a cord from a Power supply card. The volts come from what it runs on, like “5 V”.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it.",
+        "Fill in how many pins it has, or their names with commas between."
+      ],
+      "icon": "pads",
+      "colour": "blue",
+      "size": [
+        312,
+        312
+      ],
+      "inlets": [
+        {
+          "name": "power",
+          "type": "power",
+          "label": "Power"
+        }
+      ],
+      "outlets": [],
+      "item": true,
+      "facts": [
+        {
+          "name": "pins",
+          "label": "Pins",
+          "kind": "number"
+        },
+        {
+          "name": "names",
+          "label": "Pin names",
+          "kind": "text"
+        },
+        {
+          "name": "chip",
+          "label": "Chip",
+          "kind": "text"
+        },
+        {
+          "name": "power",
+          "label": "Runs on",
+          "kind": "text"
+        },
+        {
+          "name": "watts",
+          "label": "Uses",
+          "kind": "number",
+          "unit": "W"
+        },
+        {
+          "name": "signals",
+          "label": "Signals",
+          "kind": "number",
+          "unit": "V"
+        },
+        {
+          "name": "photo",
+          "label": "Show its photo, not a drawing",
+          "kind": "yes"
+        }
+      ],
+      "fits": [
+        "microcontroller",
+        "microcontrollers",
+        "esp32",
+        "arduino",
+        "electronics",
+        "dev board"
+      ]
+    },
+    {
+      "id": "material",
+      "name": "Material",
+      "about": "Filament, wire or tape, and how much is left",
+      "howto": [
+        "The spool is wound as full as what’s left.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it.",
+        "When you’ve used some, change what’s left in the same place."
+      ],
+      "icon": "button",
+      "colour": "violet",
+      "size": [
+        312,
+        312
+      ],
+      "inlets": [],
+      "outlets": [],
+      "item": true,
+      "facts": [
+        {
+          "name": "full",
+          "label": "When full",
+          "kind": "number"
+        },
+        {
+          "name": "left",
+          "label": "Left now",
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Counted in",
+          "kind": "text"
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "kind": "text"
+        },
+        {
+          "name": "colour",
+          "label": "Colour",
+          "kind": "text"
+        },
+        {
+          "name": "thick",
+          "label": "Thickness",
+          "kind": "number",
+          "unit": "mm"
+        },
+        {
+          "name": "heat",
+          "label": "Temperature",
+          "kind": "number",
+          "unit": "°C"
+        },
+        {
+          "name": "photo",
+          "label": "Show its photo, not a drawing",
+          "kind": "yes"
+        }
+      ],
+      "fits": [
+        "filament",
+        "wire",
+        "tape",
+        "material",
+        "materials"
+      ]
+    },
+    {
+      "id": "tool",
+      "name": "Tool",
+      "about": "Whether it’s here or lent, and where it belongs",
+      "howto": [
+        "Shows whether a tool is here, or who has it.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it."
+      ],
+      "icon": "clip",
+      "colour": "pink",
+      "size": [
+        312,
+        312
+      ],
+      "inlets": [],
+      "outlets": [],
+      "item": true,
+      "facts": [
+        {
+          "name": "lent",
+          "label": "Lent to",
+          "kind": "text"
+        },
+        {
+          "name": "since",
+          "label": "Since",
+          "kind": "text"
+        },
+        {
+          "name": "home",
+          "label": "Belongs in",
+          "kind": "text"
+        },
+        {
+          "name": "size",
+          "label": "Size",
+          "kind": "text"
+        }
+      ],
+      "fits": [
+        "tool",
+        "tools"
+      ]
+    },
+    {
+      "id": "anything",
+      "name": "Anything",
+      "about": "Any item, with its photo, count, tags and notes",
+      "howto": [
+        "Shows one item from Invento as it is there.",
+        "Press the box on the title bar to choose which item it is, and to fill in what the card should know about it."
+      ],
+      "icon": "cube",
+      "colour": "teal",
+      "size": [
+        312,
+        312
+      ],
+      "inlets": [],
+      "outlets": [],
+      "item": true,
+      "facts": [],
+      "fits": []
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+/* The Repo card and the parts on its boards (repo.js). */
+.repo-ask {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-3) 0;
+}
+.repo-ask input {
+  flex: 1;
+}
+.repo-found {
+  min-height: 0;
+  overflow: auto;
+  justify-content: safe center;
+  padding: 0 var(--s-3);
+}
+/* Narrow, the buttons take two lines rather than hide one, and what the status says is left out. */
+.repo-bar {
+  flex-wrap: wrap;
+}
+@container card (max-width: 460px) {
+  .repo-bar > .card-said {
+    display: none;
+  }
+}
+@container card (max-width: 300px) {
+  .repo-found {
+    gap: 0;
+  }
+  .repo-found > .card-big {
+    font-size: 1.25rem;
+  }
+}
+.part-facts {
+  margin: 0;
+  font-size: var(--t--1);
+  line-height: 1.45;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.part-facts dt {
+  color: var(--dim);
+}
+.part-facts dd {
+  margin: 0 0 var(--s-2);
+  overflow-wrap: anywhere;
+}
+.part-by {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--button);
+  height: var(--button);
+  color: var(--dim);
+}
+.part-news {
+  margin-right: var(--s-2);
+  font-weight: 600;
+  color: var(--fg);
+}
+.part-by svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* On a narrow card the state goes under the words. */
+@container card (max-width: 340px) {
+  .tickets > li {
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .ticket {
+    width: 100%;
+  }
+}
+.ticket {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ticket summary {
+  list-style: none;
+  cursor: pointer;
+}
+.ticket summary::-webkit-details-marker {
+  display: none;
+}
+.ticket-start {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ticket[open] .ticket-start {
+  display: block;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ticket small {
+  display: block;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.ticket-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.ticket-brief {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ticket-offer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.ticket-offer[hidden] {
+  display: none;
+}
+.ticket-offer p {
+  flex: 1;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.ticket-offer button {
+  flex: none;
+}
+.ticket-tools {
+  flex: none;
+  display: flex;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+.ticket-tools .ticket-delete:not(.icon) {
+  color: var(--bad);
+}
+.ticket-state {
+  flex: none;
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.5rem;
+}
+.ticket-state[data-state="doing"],
+.ticket-state[data-state="yes"] {
+  color: var(--accent);
+}

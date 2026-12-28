@@ -1,0 +1,483 @@
+/* A computer's work (work.js): what it's on, what waits, and how the last ones went. */
+.who-card:has(.work) {
+  width: min(23rem, calc(100vw - 2 * var(--s-3)));
+}
+.work h3 {
+  margin: var(--s-3) 0 var(--s-1);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.spend .work-list {
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+}
+.spend .work-list li {
+  grid-template-columns: minmax(0, 1fr) auto var(--button, 28px);
+  align-items: baseline;
+  gap: 0 var(--s-2);
+}
+.spend .work-list.late li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.work-name {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.work-name:hover {
+  text-decoration: underline;
+}
+.work-time {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.work-list .on .work-time {
+  color: var(--machine);
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.spend .work-list li > small {
+  grid-column: 1 / 3;
+  font-variant-numeric: tabular-nums;
+}
+.work-list li > .icon {
+  grid-area: 1 / 3 / span 2;
+  align-self: center;
+}
+.work-list .failed .went {
+  color: var(--bad);
+}
+.spend .work > .bad {
+  color: var(--bad);
+}
+.spend .work-sum {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.work [hidden] {
+  display: none;
+}
+.who-foot {
+  gap: var(--s-2);
+}
+.who-foot:empty {
+  display: none;
+}
+/* On the tab of the board an AI is at. It lies over the tab's corner, so that no tab moves; down the side there's room for it in the line. */
+:is(.tab, .tab-head):has(> .who-at) {
+  position: relative;
+  overflow: visible;
+}
+.who-at {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.who-at > .who-face {
+  width: 0.875rem;
+  height: 0.875rem;
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+:is(body.side, body.phone) .who-at {
+  position: static;
+  flex: none;
+  flex-direction: row;
+  translate: none;
+  margin-left: var(--s-1);
+}
+body.side.narrow .who-at {
+  position: absolute;
+  right: -7px;
+  flex-direction: column;
+  translate: 0 -50%;
+  margin: 0;
+}
+/* On the card a computer is answering, over its row of inlets so that none is covered. */
+.machine-tag {
+  position: absolute;
+  z-index: 3;
+  top: -31px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  max-width: calc(100% - 4.5rem);
+  height: 1.25rem;
+  padding: 0 0.4375rem 0 0.125rem;
+  border-radius: 0.375rem;
+  background: var(--machine);
+  color: light-dark(#fff, #16150f);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  pointer-events: none;
+  animation: came var(--fade);
+}
+.machine-tag > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pane:is(.tucked, .opened, .focused, .asking, :has(> .agent-ring)) > .machine-tag,
+body.phone .pane.filled > .machine-tag {
+  display: none;
+}
+:is(.agent-tag, .machine-tag) > .who-face {
+  border: 0;
+  background: light-dark(#fff, #16150f);
+}
+:is(.ai-row, .ai-calls > li) > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  align-self: center;
+}
+:is(.ai-row, .ai-calls > li).on > i {
+  background: light-dark(#1d7f79, #50b9b0);
+}
+:is(.ai-row, .ai-calls > li).ask > i {
+  background: #b98a1d;
+}
+.spend .ai-rows {
+  margin-block: var(--s-2) 0;
+}
+.ai-list {
+  flex: 1;
+  min-width: 0;
+}
+.ai-rows {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Its columns have names, since the window of one AI has no dot (wrong.css): what's in a row says where it goes by name, never by number. */
+.ai-list .ai-row {
+  display: grid;
+  grid-template-columns: 8px [words] minmax(0, 1fr) [tools] auto [end];
+  gap: 0 var(--s-2);
+  align-items: center;
+  color: var(--fg);
+}
+.ai-row b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-list .ai-row > small {
+  grid-column: words / tools;
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ai-list .ai-row > small.bad {
+  grid-column: words / end;
+  color: var(--bad);
+}
+.ai-list .ai-row > small:empty {
+  display: none;
+}
+.ai-row.off b {
+  color: var(--dim);
+}
+.ai-tools {
+  display: flex;
+  grid-column: tools / end;
+  grid-row: 1 / 3;
+}
+.ai-lets {
+  grid-column: words / end;
+  min-width: 0;
+  padding: var(--s-2) 0 var(--s-1);
+}
+.ai-lets b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+} /* all of an address is there to read */
+.ai-more {
+  grid-column: words / end;
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.ai-more[hidden] {
+  display: none;
+}
+.ai-more label {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 9rem);
+  align-items: center;
+  gap: var(--s-2);
+}
+/* In a window the fields end where the buttons above them do. */
+.spend .ai-more label {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+.spend .ai-more input {
+  height: var(--target);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--fg);
+  font: inherit;
+}
+.ai-more input[type]:where(:not([type="checkbox"])) {
+  width: 100%;
+}
+.ai-apart {
+  margin: var(--s-3) 0 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.ai-apart[hidden] {
+  display: none;
+}
+/* The cards that agents are changing now (at-work.js). */
+.spend .at-work li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+.spend .at-work small {
+  grid-column: 2;
+}
+.at-work .name {
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+/* What they did lately, and undoing it (done-lately.js). */
+.spend .done-lately li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.spend .done-lately li[hidden],
+.done-lately > .allowed-head[hidden] {
+  display: none;
+}
+.spend .done-lately li > small {
+  grid-column: 2 / -1;
+}
+.done-lately .undone {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.undo-cards {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.spend .undo-cards ul {
+  gap: var(--s-2);
+  margin: 0;
+}
+.undo-cards label {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--s-2);
+  align-items: center;
+}
+.spend .undo-cards label small {
+  grid-column: 2;
+}
+/* What's allowed, and taking it back (allowed.js). */
+.allowed-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--target);
+  margin-top: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+}
+.allowed-head span {
+  margin-inline-start: auto;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.allowed h4 {
+  display: grid;
+  margin: var(--s-3) 0 var(--s-2);
+  font-size: var(--t--1);
+  overflow-wrap: anywhere;
+}
+.allowed h4 small {
+  font-weight: 400;
+}
+.spend .allowed ul {
+  margin: 0;
+}
+.allowed li {
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.allowed li.over > span {
+  color: var(--dim);
+}
+.allowed .bad {
+  color: var(--bad);
+}
+.allowed-not {
+  margin-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.spend .allowed-not p {
+  margin-top: var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.allowed-not a {
+  color: inherit;
+}
+.allowed-to {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+.ai-foot {
+  flex-wrap: wrap;
+}
+.ai-foot p {
+  flex-basis: 100%;
+}
+.ai-each {
+  max-height: 60%;
+  overflow-y: auto;
+}
+.spend-foot a {
+  color: inherit;
+}
+.ai-calls {
+  flex: 1;
+}
+.ai-calls > li {
+  align-items: baseline;
+  padding-block: calc((var(--target) - 1.45em) / 2);
+}
+.ai-calls > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-calls em {
+  font-style: normal;
+  color: var(--dim);
+}
+/* The middle of the letters and figures themselves, not of the font's line, which sits higher or lower with each font.
+   Browsers round the trimmed line up, which leaves them half a pixel high: the nudge takes that back. */
+:is(.spent, .spent-total) > span,
+.folder .pane-bar .host,
+.pane-bar .title {
+  text-box: trim-both cap alphabetic;
+  translate: 0 0.045em;
+}
+.pane.collapsed .pane-bar :is(.title, .spent > span, .host) {
+  translate: 0 -0.025em;
+} /* without the rule below, its bar rounds the other way */
+.pane-bar .title {
+  padding-block: 0.4em;
+} /* room for a g or a y, which the title's own overflow would cut */
+/* The total and the average take the same room, so a press moves nothing. */
+.spent {
+  min-width: 3.75rem;
+  margin-left: calc(-1 * var(--s-1));
+  justify-content: flex-end;
+  height: 1.75rem;
+  padding: 0 var(--s-1);
+  border-radius: calc(var(--radius) - 2px);
+}
+.spent-total {
+  height: var(--target);
+  margin-left: auto;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius);
+}
+:is(.spent, .spent-total):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--fg);
+  background: var(--tint);
+}
+.spent svg,
+.spent-total svg {
+  width: 1rem;
+  height: 1rem;
+}
+.offline-note + .home-note[hidden] ~ .spent-total {
+  margin-left: auto;
+}
+body.offline .offline-note + .home-note ~ :is(.trusted, .spent-total),
+.home-note ~ .who:not([hidden]) + .spent-total {
+  margin-left: 0;
+}
+/* The shield while an agent is trusted (trust.js), left of the AIs and the total, so nothing moves when it comes. In the side bar it's a row like theirs. */
+.trusted {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--dim);
+}
+.trusted[hidden] {
+  display: none;
+}
+.trusted:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--fg);
+  background: var(--tint);
+}
+.trusted svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.offline-note ~ .trusted:not([hidden]) ~ :is(.who, .spent-total) {
+  margin-left: 0;
+}

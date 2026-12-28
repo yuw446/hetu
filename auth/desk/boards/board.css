@@ -1,0 +1,128 @@
+/* ---------- the board ---------- */
+/* What's pressed, dragged or drawn on doesn't select words; what there is to read or type in does (cards: guide/card.css). */
+.stage,
+.deck {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(.stage, .deck)
+  :where(input, textarea, [contenteditable], pre, code, .notes-view, .notes-in, .ai-out, .chat-list, .trouble p) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+:where(.stage, .deck)
+  :where(button, label, select, summary, input:is([type="range"], [type="checkbox"], [type="radio"])) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage {
+  position: fixed;
+  inset: var(--bar) var(--at-right) var(--at-foot) var(--beside);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+.stage.panning,
+.stage.hand * {
+  cursor: grabbing;
+}
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.empty {
+  position: fixed;
+  inset: 45% var(--at-right) auto var(--beside);
+  margin: 0 auto;
+  max-width: 26rem;
+  padding: 0 var(--s-3);
+  text-align: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.pane {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--rule));
+  box-shadow: var(--shadow);
+  cursor: default;
+  animation: arrive var(--card-comes);
+}
+/* Zoomed out, a line of 1px is less than a pixel of the screen: it fades, on some sides more than on others. So lines get wider on the board
+   as it gets smaller (lineAt in camera.js), and nothing in a card moves for it: the card's own edge stays 1px, with a wider one over it that
+   grows outward. Only what draws a line is told how wide, not all that's in a card, or each step would work every card out anew. */
+.world[data-line="1.25"] :is(.port, .side-tab, .edge),
+.world[data-line="1.25"] .pane::before {
+  --line: 1.25px;
+}
+.world[data-line="1.6"] .edge,
+.world:is([data-line="1.6"], [data-line="2"], [data-line="2.5"], [data-line="3"]) :is(.port, .side-tab) {
+  --line: 1.6px;
+} /* no wider on a socket: it's full of colour as it is, and close to the next */
+.world[data-line="1.6"] .pane::before {
+  --line: 1.6px;
+}
+.world[data-line="2"] .edge,
+.world[data-line="2"] .pane::before {
+  --line: 2px;
+}
+.world[data-line="2.5"] .edge,
+.world[data-line="2.5"] .pane::before {
+  --line: 2.5px;
+}
+.world[data-line="3"] .edge,
+.world[data-line="3"] .pane::before {
+  --line: 3px;
+}
+.world:not([data-line="1"]) .pane:not(.asking, .tool-asked, .viewed)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--line));
+  border: var(--line) solid;
+  border-color: inherit;
+  border-style: inherit;
+  border-radius: calc(var(--radius) - 1px + var(--line));
+  pointer-events: none;
+}
+.pane.lifted {
+  box-shadow: var(--lift);
+}
+.pane.settling {
+  transition:
+    opacity var(--fade),
+    left 240ms var(--settle),
+    top 240ms var(--settle),
+    width 240ms var(--settle),
+    height 240ms var(--settle);
+}
+/* Tidying up: every card glides to its place, and the view with them. Fading in place of that when less motion is asked for. */
+.stage.gliding .pane {
+  transition:
+    opacity var(--fade),
+    left 480ms ease-in-out,
+    top 480ms ease-in-out;
+}
+.stage.gliding .world {
+  transition: transform 480ms ease-in-out;
+}
+.stage.gliding {
+  transition:
+    background-size 480ms ease-in-out,
+    background-position 480ms ease-in-out;
+}
+.world {
+  transition: opacity 200ms ease;
+}
+.world.hush {
+  opacity: 0;
+}

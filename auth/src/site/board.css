@@ -1,0 +1,253 @@
+/* A board on its website (board.html), and as a friend sees it (../friends/page.html). Colours and sizes come from the desk's guide/card.css. */
+:root {
+  --theme: #7659c9;
+  --head: 3.25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --theme: #ab99f2;
+  }
+}
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button {
+  cursor: pointer;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--t-0)/1.5 var(--font-body);
+}
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--head);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: 0 var(--s-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+h1 {
+  margin: 0;
+  font-size: var(--t-0);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.by,
+header p {
+  color: var(--dim);
+  white-space: nowrap;
+}
+header p {
+  flex: 1;
+  margin: 0;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+header button,
+.zoom button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+header button {
+  min-height: var(--target);
+  background: var(--tint);
+}
+@media (hover: hover) {
+  .zoom button:hover {
+    background: var(--tint);
+  }
+  header button:hover {
+    background: color-mix(in oklab, var(--fg) 13%, transparent);
+  }
+}
+.zoom {
+  position: fixed;
+  right: var(--s-3);
+  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  padding: var(--s-1);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) + 4px);
+}
+.zoom [data-by] {
+  min-width: 2.75rem;
+  padding: 0;
+  font-size: var(--t-1);
+}
+main {
+  position: fixed;
+  inset: var(--head) 0 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1.5px);
+}
+main:active {
+  cursor: grabbing;
+}
+main:focus-visible {
+  outline-offset: -2px;
+}
+#world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+#world > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+path {
+  stroke-width: 2.5;
+}
+path.live {
+  stroke-width: 6;
+}
+section {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--line) 55%, var(--rule));
+  border-radius: var(--radius);
+  box-shadow:
+    0 1px 2px #0001,
+    0 8px 24px #0002;
+}
+h2 {
+  flex: none;
+  margin: 0;
+  height: 2.5rem;
+  padding: 0 var(--s-3);
+  font-size: var(--t-0);
+  line-height: 2.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--rule);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: color-mix(in oklab, var(--line) 10%, var(--surface));
+  cursor: grab;
+  touch-action: none;
+}
+iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+textarea {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: none;
+  color: inherit;
+  font: var(--t-1)/1.5 var(--font-body);
+  resize: none;
+}
+.came {
+  -webkit-user-select: text;
+  user-select: text;
+  flex: 0 1 auto;
+  overflow: auto;
+  margin: 0;
+  padding: var(--s-3);
+  border-top: 1px solid var(--rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--t-0)/1.5 var(--font-body);
+  color: var(--dim);
+}
+.press {
+  margin: auto;
+  min-height: 3rem;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-fg);
+  font: inherit;
+  font-weight: 600;
+}
+.press:active {
+  transform: scale(0.97);
+}
+input[type="range"] {
+  margin: auto var(--s-3);
+  accent-color: var(--line);
+  height: 2.75rem;
+}
+.socket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--line);
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  :root {
+    --head: 4.5rem;
+  }
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-content: center;
+    gap: 0 var(--s-2);
+  }
+  header p {
+    grid-area: 2 / 1 / auto / 3;
+    text-align: left;
+    white-space: normal;
+    font-size: var(--t--1);
+    line-height: 1.3;
+  }
+  header button {
+    grid-area: 1 / 3 / span 2;
+  }
+}

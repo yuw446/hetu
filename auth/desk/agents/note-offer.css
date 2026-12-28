@@ -1,0 +1,28 @@
+/* A passage of a note that a chat suggests to change (note-offer.js): what goes is struck, what comes is lit. The frame and the rows are .talk-board's. */
+.note-text {
+  max-height: 24rem;
+  margin: 0;
+  overflow: auto;
+  color: inherit;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-text del {
+  color: var(--dim);
+  text-decoration-color: var(--bad);
+}
+.note-text ins {
+  border-radius: 3px;
+  background: color-mix(in oklab, light-dark(#4a8236, #8abb6c) 24%, transparent);
+  text-decoration: none;
+}
+.note-text del + ins:not(.apart) {
+  margin-left: 0.25em;
+}
+.note-text .apart {
+  display: block;
+}
+.note-text .apart + .apart {
+  margin-top: var(--s-1);
+}

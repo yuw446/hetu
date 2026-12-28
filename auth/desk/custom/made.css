@@ -1,0 +1,356 @@
+/* ---------- inlets, outlets and cords (patch.js) ---------- */
+/* The buttons over a card, beside its own parts: for a finger they reach as far as those do (guide/card.css). */
+@media (pointer: coarse) {
+  :where(.trouble, .made-asks, .made-frame, .pane-wait, .notes) button:where(:not(.link, .card-tab, .card-start)) {
+    position: relative;
+  }
+  :where(.trouble, .made-asks, .made-frame, .pane-wait, .notes)
+    button:where(:not(.link, .card-tab, .card-start))::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+  .notes .icon + .icon {
+    margin-left: var(--s-2);
+  }
+  .notes .icon::after {
+    inset: -0.5rem -0.375rem;
+  }
+}
+
+/* ---------- custom cards (made.js) ---------- */
+.made-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+/* Held inside: the card's code says where a photo goes, and it mustn't cover what Hetu asks under the card. (hidden is for browsers without clip.) */
+.made-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+.made-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.made-frame iframe.white {
+  background: #fff;
+}
+:is(.made-frame, .safe-held) button:where(:not(.icon)) {
+  height: var(--button);
+  padding: 0 var(--button-side);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-fg);
+  font-weight: 600;
+}
+/* A card that another computer draws for this screen (drawn.js). */
+.made-frame .made-there {
+  transition: opacity var(--fade, 200ms);
+}
+.made-frame .made-there.dim {
+  opacity: 0.4;
+}
+.made-there-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: calc(var(--target) + var(--s-2));
+  padding: var(--s-1) 1.5rem var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.made-there-row > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--dim);
+}
+.made-there-row > .made-there-rate {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.made-there-row > button {
+  flex: none;
+  min-height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.made-photo {
+  position: absolute;
+  object-fit: cover;
+  pointer-events: none;
+}
+.made-photo.whole {
+  object-fit: contain;
+}
+.made-asks {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  max-height: 60%;
+  overflow: auto;
+  padding: var(--s-2) 1.5rem 1rem var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.made-asks:empty {
+  display: none;
+}
+body.phone .made-asks {
+  scroll-margin-block: 5rem;
+} /* clear of the + button and the bars */
+/* The row that puts a card to use as a mod (mods.js), and what a mod draws: over the board and its cards, under all else of Hetu's, and in nothing's way. */
+.made-mod {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 1.5rem 0 var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.made-mod[hidden],
+.made-looks[hidden] {
+  display: none;
+}
+.made-looks {
+  flex: none;
+  padding: var(--s-1) 1.5rem var(--s-1) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--t--1);
+}
+.made-look {
+  position: static;
+  container: none;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+.look-says {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--button);
+}
+.look-spot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 25%, transparent);
+}
+.look-does {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.look-does .look-use {
+  font-weight: 600;
+}
+.look-more {
+  flex: 1 1 100%;
+  color: var(--dim);
+}
+.look-more p {
+  margin: 0 0 var(--s-1);
+}
+.look-more .bad {
+  color: var(--bad);
+}
+.made-mod .switch {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.made-mod .switch:disabled {
+  color: var(--dim);
+}
+.mod-new {
+  flex: none;
+  order: -1;
+  height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+}
+.mod-marks {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.mod-says {
+  flex: 1 1 100%;
+  padding-bottom: var(--s-2);
+  color: var(--dim);
+}
+.mod-stuck {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.mod-marks[hidden] {
+  display: none;
+}
+/* The row under a card with a sound socket (made-sound.js), which is Hetu's own: its microphone or speaker, and whether the microphone is on. */
+.made-sound {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: calc(var(--target) + var(--s-2));
+  padding: 0 1.5rem var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.made-sound[hidden] {
+  display: none;
+}
+.made-sound .sound-which {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  text-align: left;
+}
+.sound-which > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.made-sound.on .sound-which {
+  color: inherit;
+}
+.sound-on {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--bad);
+  font-weight: 600;
+}
+.sound-on::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.made-asks p {
+  flex: 1 1 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.made-asks p:empty {
+  display: none;
+}
+:is(.made-asks, .made-said) button {
+  height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  background: transparent;
+  color: inherit;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.made-asks .video-start {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--go-fg);
+}
+.made-said {
+  flex: none;
+  margin: 0;
+  padding: var(--s-1) 1.5rem 0.75rem var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  color: var(--bad);
+  max-height: 5.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.made-said:empty {
+  display: none;
+}
+/* A problem in the card's code, with the button that copies what to tell an agent. */
+.made-said:has(> button) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: inherit;
+}
+.made-said > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg);
+  max-height: 4.5rem;
+  overflow: auto;
+}
+/* With what in its data changed under it there are two buttons, which stand below all the words. */
+.made-said:has(> .before) {
+  flex-wrap: wrap;
+  max-height: 10rem;
+}
+.made-said:has(> .before) > .called {
+  flex: 1 0 calc(100% - 2rem);
+  max-height: none;
+}
+/* With how a call to a Claude stands under it, the problem's words scroll and that line stays. */
+.made-said > .called {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.called > span {
+  min-height: 0;
+  overflow: auto;
+}
+.called > small {
+  flex: none;
+  color: var(--dim);
+  font-size: inherit;
+}
+.called > small:empty {
+  display: none;
+}

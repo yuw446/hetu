@@ -1,0 +1,55 @@
+/* The Job card (job.js): what it's for behind a tab, what came of it with all the room, and the change that waits held to the bottom. */
+.job-card .card-page > textarea {
+  min-height: 4rem;
+  resize: none;
+}
+.job-near {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.job-near > span {
+  min-width: 0;
+}
+.job-look {
+  justify-content: flex-start;
+  padding-block: var(--s-3);
+}
+.job-aim {
+  flex: none;
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.job-by {
+  flex: none;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.job-look > .job-out {
+  flex: 1 1 0;
+  min-height: 0;
+  overscroll-behavior: none;
+}
+.job-out .ai-text > :first-child {
+  margin-top: 0;
+}
+.job-no {
+  color: var(--bad);
+}
+.job-yes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* On a phone a card is as high as what's in it, so the answer keeps its own height, up to about half a screen. */
+body.phone .job-look > .job-out {
+  flex: none;
+  max-height: 50dvh;
+}

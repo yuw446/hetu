@@ -1,0 +1,154 @@
+/* ---------- feedback (feedback.js): the popup, and the tickets in it and on Fran's card ---------- */
+.feedback-form {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.feedback-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+}
+.feedback-kinds label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  cursor: pointer;
+}
+.feedback-kinds input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.feedback-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 8.5rem;
+  padding: var(--s-2);
+  resize: vertical;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: inherit;
+  font: inherit;
+}
+/* Sent: it fades in over the text box, and away again when pressed. */
+.feedback-box {
+  position: relative;
+}
+.feedback-thanks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms ease,
+    visibility 0s 300ms;
+}
+.feedback-thanks.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 300ms ease;
+}
+.feedback-thanks svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--accent);
+}
+.feedback-thanks small {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+/* What Hetu says for them, sent along with what they write. */
+.feedback-noted {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.feedback-noted p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.feedback-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.feedback-row .said {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t--1);
+}
+.feedback-row .save {
+  margin-left: auto;
+}
+.feedback-about {
+  position: relative;
+  display: flex;
+}
+.feedback-about [role="tooltip"] {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--s-1));
+  z-index: 1;
+  width: 15rem;
+  padding: var(--s-2);
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--t--1);
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    visibility 0s 150ms;
+}
+.feedback-about [aria-expanded="true"] + [role="tooltip"],
+.feedback-about :focus-visible + [role="tooltip"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms ease;
+}
+@media (hover: hover) {
+  .feedback-about :hover + [role="tooltip"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 150ms ease;
+  }
+}
+.tickets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tickets > li,
+.connect .tickets > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+}
+.tickets > li + li {
+  border-top: var(--hair) solid var(--rule);
+}
+.tickets > li > select {
+  flex: none;
+}

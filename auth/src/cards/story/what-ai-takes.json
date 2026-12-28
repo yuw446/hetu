@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-28T00:12Z",
+  "cards": {
+    "ai": "new: Says before a run what the chosen AI can’t take of what’s plugged in.",
+    "paint": "new: Says before a run what the chosen maker can’t take.",
+    "style": "fix: Its pictures reach Claude Code on your computer."
+  }
+}

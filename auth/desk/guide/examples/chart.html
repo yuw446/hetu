@@ -1,0 +1,51 @@
+<!-- {"for":"A picture or chart","width":480,"height":288,"inlets":[{"name":"level","type":"number","label":"Level"}],"outlets":[{"name":"average","type":"number","label":"Average"}]} -->
+<main class="card-root">
+  <div class="card-look full">
+    <div class="card-chart" id="chart" role="img" aria-label="The level over the last while"></div>
+    <p class="card-off card-fade" id="empty">Plug a number into the inlet on top.</p>
+  </div>
+  <div class="card-bar">
+    <p class="card-figure"><b id="now"></b> <span id="unit"></span> <small id="range"></small></p>
+    <button class="icon" type="button" data-icon="freeze" aria-label="Freeze" aria-pressed="false" id="freeze" disabled></button>
+    <button class="icon" type="button" data-icon="clear" aria-label="Clear the chart" id="clear" disabled></button>
+  </div>
+</main>
+
+<script>
+  // A level over time, and its average.
+  // In:  level    a number, 0 to 1
+  // Out: average  of what's on the chart, 0 to 1
+  const MOST = 600;   // how many levels the chart holds: 10 seconds of 60 a second
+
+  const $ = (id) => document.getElementById(id);
+  let seen = [], frozen = false, asked = 0;   // asked: the frame it will draw in, 0 for none
+
+  function draw() {
+    asked = 0;
+    const has = seen.length > 0;
+    hetu.chart($('chart'), seen, { from: 0, to: 1, marks: has ? [0, 0.5, 1] : [], dot: true });
+    $('empty').hidden = has;
+    $('now').textContent = has ? seen.at(-1).toFixed(2) : '';
+    $('unit').textContent = has ? 'now' : '';
+    $('range').textContent = has ? `${Math.min(...seen).toFixed(2)} to ${Math.max(...seen).toFixed(2)}` : '';
+    $('freeze').disabled = $('clear').disabled = !has;
+  }
+  const soon = () => { asked ||= requestAnimationFrame(draw); };
+
+  hetu.on('level', (level) => {
+    if (frozen) return;
+    seen.push(level);
+    if (seen.length > MOST) seen.shift();
+    hetu.send('average', seen.reduce((a, b) => a + b, 0) / seen.length);
+    soon();
+  });
+  function freeze(on) {
+    frozen = on;
+    $('freeze').classList.toggle('held', on);
+    $('freeze').setAttribute('aria-pressed', on);
+    hetu.icon($('freeze'), on ? 'play' : 'freeze', on ? 'Go on' : 'Freeze');
+  }
+  hetu.display('line', { label: 'Level line', el: '#chart' });
+  $('freeze').addEventListener('click', () => freeze(!frozen));
+  $('clear').addEventListener('click', () => { seen = []; freeze(false); soon(); });
+</script>

@@ -1,0 +1,14 @@
+# Other people's code, and what programs write
+**/libs/**
+**/data/**
+auth/desk/pd/**
+package-lock.json
+# Texts and pages, whose spaces and lines are chosen by hand
+*.md
+*.html
+*.json
+*.yml
+*.yaml
+# Sent to boards as they are: another layout would be another release of the package
+auth/desk/packages/**
+pieces/kit/**

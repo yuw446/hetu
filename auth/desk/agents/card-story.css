@@ -1,0 +1,185 @@
+/* The story of a custom card (agents/card-story.js), in the parts of the Versions window (desk.css): its versions on a line, each with a dot in the colour of its kind. */
+.of-story {
+  width: min(66rem, calc(100vw - 2 * var(--s-3)));
+  height: min(44rem, calc(100dvh - 2 * var(--s-3)));
+}
+.of-story .v-body {
+  grid-template-columns: 22rem minmax(0, 1fr);
+}
+.s-kind {
+  color: var(--k);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.s-dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--k);
+}
+.s-item {
+  align-items: flex-start;
+  padding-left: var(--s-3);
+  gap: var(--s-3);
+}
+.s-item .s-dot {
+  position: relative;
+  margin-top: 0.25rem;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.of-story .s-item + .s-item::before {
+  content: none;
+}
+.s-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--s-3) + 0.375rem);
+  top: 1.5rem;
+  bottom: -0.75rem;
+  border-left: var(--hair) solid var(--rule);
+}
+.s-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.s-line small {
+  margin-left: auto;
+}
+.s-item .v-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.s-room {
+  flex: 1 0 14rem;
+}
+.s-none {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  text-align: center;
+}
+/* One height, so the card above doesn't change its size from one version to the next. */
+.s-note {
+  flex: none;
+  height: 9.5rem;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+.s-what {
+  font-weight: 600;
+}
+.s-what .s-kind {
+  margin-right: var(--s-2);
+  font-size: inherit;
+}
+.s-note .talk-asked {
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  white-space: pre-wrap;
+}
+.s-sockets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.s-socket {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.s-socket svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.s-foot[hidden] {
+  display: none;
+}
+.s-dots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1);
+  height: 2rem;
+  padding: 0 var(--s-2);
+  overflow: hidden;
+  background: linear-gradient(var(--rule), var(--rule)) center / calc(100% - 2 * var(--s-3)) var(--hair) no-repeat;
+}
+.s-dots .s-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  min-width: 0.25rem;
+  flex-shrink: 1;
+  cursor: pointer;
+}
+.s-dots .s-dot.on {
+  flex-shrink: 0;
+  outline: 2px solid var(--k);
+  outline-offset: 3px;
+}
+/* Where the part of an earlier card begins, with a ring on the line, which goes on through it. A copy with nothing of its own is only that. */
+.s-before {
+  position: relative;
+  display: grid;
+  padding: var(--s-2) var(--s-3) var(--s-2) calc(2 * var(--s-3) + 0.75rem);
+}
+.s-before b {
+  overflow-wrap: anywhere;
+}
+.s-before.bare b {
+  font-weight: inherit;
+}
+.s-before small {
+  color: var(--dim);
+}
+.s-before::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: var(--s-3);
+  top: calc(var(--s-2) + 0.375rem);
+  width: 0.75rem;
+  height: 0.75rem;
+  box-sizing: border-box;
+  border: 2px solid var(--dim);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.s-before:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--s-3) + 0.375rem);
+  top: 1.5rem;
+  bottom: -0.75rem;
+  border-left: var(--hair) solid var(--rule);
+}
+/* On the line that Play goes along, a gap where another card begins. */
+.s-dots .s-dot.first {
+  margin-left: var(--s-3);
+}
+/* Under the list: what Hetu's own version gained since this card was made yours (story-hetu.js). */
+.s-hetu span {
+  display: grid;
+}
+.s-hetu b {
+  color: var(--fg);
+  font-weight: 500;
+}
+.s-since > .v-plain {
+  align-self: flex-start;
+  margin-top: var(--s-2);
+  border: var(--hair) solid var(--rule); /* its edge stands where the words above begin */
+}

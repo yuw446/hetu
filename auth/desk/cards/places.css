@@ -1,0 +1,226 @@
+/* The Picture boxes card (places.js): the picture with its boxes, and beside it what the chosen one says. */
+.places-card > .card-look {
+  justify-content: stretch;
+  gap: 0;
+}
+.places-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 7.5rem;
+  overflow: hidden;
+  background: var(--well);
+}
+.places-paper {
+  position: absolute;
+  container-type: size; /* a name is about as wide as its box */
+  background: var(--surface);
+  outline: var(--hair) solid var(--rule);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.places-back > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.places-paper > .card-off {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.places-box,
+.places-was,
+.places-tag {
+  --line: var(--accent);
+}
+.places-box,
+.places-was {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.places-box {
+  border: 1.5px solid var(--line);
+  outline: var(--hair) solid color-mix(in oklab, var(--surface) 70%, transparent);
+}
+/* On a picture the thin line round a box is light in dark mode too: a picture is as bright as it is. */
+.places-back:not(:empty) ~ div > .places-box {
+  outline-color: rgb(255 255 255 / 0.7);
+}
+.places-paper .places-out {
+  --line: var(--bad);
+}
+.places-box.places-out {
+  border-style: dashed;
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+}
+.places-box.on {
+  z-index: 1;
+  border-width: 2px;
+  background: color-mix(in oklab, var(--line) 16%, transparent);
+}
+.places-was {
+  border: 1.5px dashed var(--line);
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+}
+.places-was[hidden] {
+  display: none;
+}
+.places-paper .places-tag {
+  position: absolute;
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  height: 1.125rem;
+  padding: 0 0.3125rem;
+  border: var(--hair) solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--t--1);
+  line-height: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: move;
+}
+.places-paper .places-tag.on {
+  z-index: 3;
+  background: var(--line);
+  color: var(--surface);
+}
+.places-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -6px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+}
+.places-box:not(.on) > .places-corner {
+  display: none;
+}
+.places-corner.top {
+  top: 0;
+}
+.places-corner.bottom {
+  bottom: 0;
+}
+.places-corner.left {
+  left: 0;
+}
+.places-corner.right {
+  right: 0;
+}
+.places-side {
+  flex: none;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+/* On a narrow card the list and the chosen box have one place: the list while nothing is chosen. */
+.places-side > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+.places-side:not(.places-idle) > .places-list,
+.places-side.places-idle > .places-form {
+  visibility: hidden;
+  opacity: 0;
+}
+.places-list {
+  position: relative;
+  contain: size;
+  overflow: auto;
+}
+.places-list > button {
+  flex: none;
+}
+.places-list small {
+  flex: 0 1 auto;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.places-side > [hidden] {
+  display: none;
+}
+.places-none {
+  place-self: center;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.places-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--s-2);
+}
+.places-form > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.places-form > textarea {
+  grid-column: 1 / -1;
+  height: 3.5rem;
+  resize: none;
+}
+@container card (min-width: 460px) {
+  .places-card > .card-look {
+    flex-direction: row;
+  }
+  .places-side {
+    flex: 0 0 38%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-top: 0;
+    border-left: var(--hair) solid var(--rule);
+  }
+  .places-side:not(.places-idle) > .places-list {
+    visibility: visible;
+    opacity: 1;
+  }
+  .places-list {
+    contain: none;
+    flex: 1;
+    min-height: 0;
+  }
+  .places-side > .places-none {
+    margin: auto;
+  }
+  /* The rows hold still when a box is chosen: what it says comes in under them. */
+  .places-side.places-idle > .places-form {
+    display: none;
+  }
+  .places-form {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .places-form > textarea {
+    height: 4.5rem;
+  }
+}
+/* On a phone a card is as high as what's in it, so the picture says how high. */
+@media (max-width: 720px) {
+  .places-stage {
+    min-height: min(68cqi, 20rem);
+  }
+}

@@ -1,0 +1,2067 @@
+{
+ "base_url": "https://erb.example.test",
+ "generated_at": "2026-12-20T00:00:00.000Z",
+ "herbs": [
+  {
+   "id": "ban-xia",
+   "simplified": "半夏",
+   "traditional": "半夏",
+   "pinyin": "bàn xià",
+   "en": "Pinellia",
+   "latin": "Pinellia ternata (Thunb.) Breit.",
+   "category": "Phlegm-Cough Resolving",
+   "nature": "warm",
+   "flavours": [
+    "acrid"
+   ],
+   "channels": [
+    "SP",
+    "ST",
+    "LU"
+   ],
+   "actions": "Dries dampness and transforms phlegm in cough with copious white sputum, especially of cold-damp character. Descends rebellious qi and stops vomiting — the most",
+   "tags": [
+    "ke-sou",
+    "ke-sou-symptom",
+    "ou-tu",
+    "tan-yin",
+    "luo-li",
+    "tan-zhuo-zheng"
+   ]
+  },
+  {
+   "id": "chai-hu",
+   "simplified": "柴胡",
+   "traditional": "柴胡",
+   "pinyin": "chái hú",
+   "en": "Bupleurum",
+   "latin": "Bupleurum chinense DC.",
+   "category": "Exterior-Releasing",
+   "nature": "cool",
+   "flavours": [
+    "bitter",
+    "acrid"
+   ],
+   "channels": [
+    "GB",
+    "LV",
+    "PC",
+    "SJ"
+   ],
+   "actions": "Releases the exterior and disperses heat in shaoyang disorders presenting with alternating chills and fever, bitter taste, and chest fullness — the indication o",
+   "tags": [
+    "shao-yang-zheng",
+    "yue-jing-bu-tiao",
+    "han-re-wang-lai",
+    "kou-ku",
+    "xie-tong",
+    "gan-mao",
+    "fa-re",
+    "e-han",
+    "gan-yu-qi-zhi-zheng",
+    "shi-zhi-zheng",
+    "yin-xu-zheng",
+    "zheng-jia",
+    "ji-ju",
+    "xiong-men"
+   ]
+  },
+  {
+   "id": "da-zao",
+   "simplified": "大枣",
+   "traditional": "大棗",
+   "pinyin": "dà zǎo",
+   "en": "Jujube",
+   "latin": "Ziziphus jujuba Mill.",
+   "category": "Qi Tonic",
+   "nature": "warm",
+   "flavours": [
+    "sweet"
+   ],
+   "channels": [
+    "SP",
+    "ST"
+   ],
+   "actions": "Tonifies the spleen qi in patterns of fatigue and poor appetite. Nourishes the blood and calms the spirit — used in 甘麦大枣汤 for restless womb (脏躁) presenting with",
+   "tags": [
+    "qi-xu-zheng",
+    "pi-qi-xu-zheng",
+    "shen-pi",
+    "shi-shao"
+   ]
+  },
+  {
+   "id": "gan-cao",
+   "simplified": "甘草",
+   "traditional": "甘草",
+   "pinyin": "gān cǎo",
+   "en": "Licorice",
+   "latin": "Glycyrrhiza uralensis Fisch.",
+   "category": "Qi Tonic",
+   "nature": "neutral",
+   "flavours": [
+    "sweet"
+   ],
+   "channels": [
+    "HT",
+    "LU",
+    "SP",
+    "ST"
+   ],
+   "actions": "Tonifies the spleen qi and replenishes the heart qi — anchors 炙甘草汤 for heart-qi deficiency with palpitation. Clears heat and resolves toxicity in fire-toxin sor",
+   "tags": [
+    "xin-ji",
+    "qi-xu-zheng",
+    "shen-pi",
+    "shi-shao",
+    "chuang-yang",
+    "yan-tong",
+    "xin-qi-xu-zheng"
+   ]
+  },
+  {
+   "id": "gui-zhi",
+   "simplified": "桂枝",
+   "traditional": "桂枝",
+   "pinyin": "guì zhī",
+   "en": "Cinnamon Twig",
+   "latin": "Cinnamomum cassia Presl",
+   "category": "Exterior-Releasing",
+   "nature": "warm",
+   "flavours": [
+    "acrid",
+    "sweet"
+   ],
+   "channels": [
+    "HT",
+    "LU",
+    "BL"
+   ],
+   "actions": "Releases the exterior and assists yang in wind-cold with sweating — the indication of 桂枝汤. Warms the channels and disperses cold in cold-bi syndrome and cold-in",
+   "tags": [
+    "shui-zhong",
+    "tan-yin",
+    "gan-mao",
+    "fa-re",
+    "e-han",
+    "ying-fen-zheng",
+    "wai-gan-feng-han-biao-xu-zheng",
+    "wai-gan-feng-han-biao-shi-zheng",
+    "xue-yu-zheng",
+    "tou-tong",
+    "xiong-bi",
+    "qi-ni-zheng"
+   ]
+  },
+  {
+   "id": "huang-qin",
+   "simplified": "黄芩",
+   "traditional": "黃芩",
+   "pinyin": "huáng qín",
+   "en": "Scutellaria",
+   "latin": "Scutellaria baicalensis Georgi",
+   "category": "Heat-Clearing",
+   "nature": "cold",
+   "flavours": [
+    "bitter"
+   ],
+   "channels": [
+    "LU",
+    "GB",
+    "ST",
+    "LI"
+   ],
+   "actions": "Clears heat and drains fire, especially in the upper burner — lung-heat cough with yellow sputum, shaoyang gallbladder fire (bitter taste, alternating chills an",
+   "tags": [
+    "ke-sou",
+    "li-ji",
+    "han-re-wang-lai",
+    "ke-sou-symptom",
+    "kou-ku",
+    "shi-re-zheng",
+    "fa-re",
+    "kou-ke",
+    "huang-dan",
+    "fei-re-zheng",
+    "xue-zheng",
+    "xue-re-zheng"
+   ]
+  },
+  {
+   "id": "ku-xing-ren",
+   "simplified": "苦杏仁",
+   "traditional": "苦杏仁",
+   "pinyin": "kǔ xìng rén",
+   "en": "Apricot Kernel",
+   "latin": "Prunus armeniaca L.",
+   "aliases": [
+    "杏仁",
+    "杏核仁"
+   ],
+   "category": "Phlegm-Cough Resolving",
+   "nature": "warm",
+   "flavours": [
+    "bitter"
+   ],
+   "channels": [
+    "LU",
+    "LI"
+   ],
+   "actions": "Stops cough and arrests wheezing in cough patterns of various etiology — the workhorse cough herb. With 麻黄 in 麻黄汤 for cold-pattern cough; with 桑叶 in",
+   "tags": [
+    "bian-mi",
+    "chuan",
+    "ke-sou",
+    "tan-yin",
+    "xue-xu-zheng",
+    "ke-sou-symptom",
+    "fei-zao-zheng",
+    "tan-zhuo-zheng",
+    "fa-re",
+    "e-han",
+    "bi-sai",
+    "shi-wen-zheng",
+    "xiong-men",
+    "kou-gan"
+   ]
+  },
+  {
+   "id": "ma-huang",
+   "simplified": "麻黄",
+   "traditional": "麻黃",
+   "pinyin": "má huáng",
+   "en": "Ephedra",
+   "latin": "Ephedra sinica Stapf",
+   "category": "Exterior-Releasing",
+   "nature": "warm",
+   "flavours": [
+    "acrid",
+    "bitter"
+   ],
+   "channels": [
+    "LU",
+    "BL"
+   ],
+   "actions": "Releases the exterior and induces sweating in wind-cold tightness with absent sweat, body aches, and floating-tight pulse — the canonical 麻黄汤. Diffuses the lung",
+   "tags": [
+    "shui-zhong",
+    "chuan",
+    "wu-han",
+    "gan-mao",
+    "fa-re",
+    "e-han",
+    "zhong-feng",
+    "fei-re-zheng",
+    "wai-gan-feng-han-biao-shi-zheng",
+    "zheng-jia",
+    "tou-tong",
+    "ji-ju"
+   ]
+  },
+  {
+   "id": "ren-shen",
+   "simplified": "人参",
+   "traditional": "人參",
+   "pinyin": "rén shēn",
+   "en": "Ginseng",
+   "latin": "Panax ginseng C.A. Mey.",
+   "category": "Qi Tonic",
+   "nature": "warm",
+   "flavours": [
+    "sweet",
+    "bitter"
+   ],
+   "channels": [
+    "SP",
+    "LU",
+    "HT",
+    "KI"
+   ],
+   "actions": "Powerfully tonifies the original qi, especially in collapse from severe deficiency — the cardinal indication of 独参汤 (singly used) and 参附汤 (with 附子 for yang coll",
+   "tags": [
+    "kou-ke",
+    "shi-mian",
+    "xin-ji",
+    "qi-xu-zheng",
+    "shen-pi",
+    "shi-shao",
+    "fei-qi-xu-zheng",
+    "yin-xu-zheng",
+    "qi-yin-liang-xu-zheng",
+    "xin-qi-xu-zheng"
+   ]
+  },
+  {
+   "id": "sheng-jiang",
+   "simplified": "生姜",
+   "traditional": "生薑",
+   "pinyin": "shēng jiāng",
+   "en": "Fresh Ginger",
+   "latin": "Zingiber officinale Rosc.",
+   "category": "Exterior-Releasing",
+   "nature": "warm",
+   "flavours": [
+    "acrid"
+   ],
+   "channels": [
+    "LU",
+    "SP",
+    "ST"
+   ],
+   "actions": "Releases the exterior and disperses cold in mild wind-cold colds with chills, headache, and stuffy nose. Warms the middle and stops vomiting — anchors 小半夏汤, the",
+   "tags": [
+    "gan-mao",
+    "e-han",
+    "ou-tu",
+    "tou-tong",
+    "fa-re",
+    "bi-sai"
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "ma-huang-tang",
+   "simplified": "麻黄汤",
+   "traditional": "麻黃湯",
+   "pinyin": "má huáng tāng",
+   "en": "Ephedra Decoction",
+   "source": "《伤寒论》",
+   "actions": "Releases the exterior, induces sweating, and diffuses lung qi to arrest wheezing. The pattern is wind-cold lodged tightly at the surface in a constitution where",
+   "indications": "Wind-cold exterior-excess pattern. The patient feels strong aversion to cold (more than aversion to wind), with fever and no sweating despite the fever — the su",
+   "tags": [
+    "wai-gan-feng-han-biao-shi-zheng",
+    "chuan",
+    "e-han",
+    "fa-re",
+    "mai-fu",
+    "mai-fu-jin",
+    "shen-tong",
+    "tai-bo-bai",
+    "tou-tong",
+    "wu-han",
+    "gan-mao",
+    "mai-huan",
+    "shu-shi-zheng",
+    "tai-yang-bing",
+    "yao-tong-disease"
+   ],
+   "ingredients": [
+    {
+     "herb": "ma-huang",
+     "role": "monarch",
+     "dose_g": 9
+    },
+    {
+     "herb": "gui-zhi",
+     "role": "minister",
+     "dose_g": 6
+    },
+    {
+     "herb": "ku-xing-ren",
+     "role": "assistant",
+     "dose_g": 9
+    },
+    {
+     "herb": "gan-cao",
+     "role": "envoy",
+     "dose_g": 3
+    }
+   ]
+  },
+  {
+   "id": "xiao-chai-hu-tang",
+   "simplified": "小柴胡汤",
+   "traditional": "小柴胡湯",
+   "pinyin": "xiǎo chái hú tāng",
+   "en": "Minor Bupleurum Decoction",
+   "source": "《伤寒论》",
+   "actions": "Harmonizes and releases shaoyang. The shaoyang occupies the pivot between exterior and interior; pathogens lodged here cannot be sweated out from the surface no",
+   "indications": "The classical shaoyang pattern. The hallmark is alternating chills and fever (寒热往来) — the pathogen contests with the upright qi at the pivot, surfacing as fever",
+   "tags": [
+    "shao-yang-zheng",
+    "e-han",
+    "fa-re",
+    "han-re-wang-lai",
+    "kou-ku",
+    "mai-xian",
+    "mu-xuan",
+    "tai-bo-bai",
+    "xue-fen-zheng",
+    "shi-zhen",
+    "zhong-feng",
+    "huang-dan",
+    "nüe-ji",
+    "xin-fan",
+    "zhang-man"
+   ],
+   "ingredients": [
+    {
+     "herb": "chai-hu",
+     "role": "monarch",
+     "dose_g": 12
+    },
+    {
+     "herb": "huang-qin",
+     "role": "minister",
+     "dose_g": 9
+    },
+    {
+     "herb": "ren-shen",
+     "role": "assistant",
+     "dose_g": 9
+    },
+    {
+     "herb": "ban-xia",
+     "role": "assistant",
+     "dose_g": 9
+    },
+    {
+     "herb": "sheng-jiang",
+     "role": "assistant",
+     "dose_g": 9
+    },
+    {
+     "herb": "da-zao",
+     "role": "assistant",
+     "dose_g": 6
+    },
+    {
+     "herb": "gan-cao",
+     "role": "envoy",
+     "dose_g": 6
+    }
+   ]
+  }
+ ],
+ "tags": [
+  {
+   "id": "ai-jia-bu-rong",
+   "kind": "symptom",
+   "simplified": "爪甲不荣",
+   "traditional": "爪甲不榮",
+   "pinyin": "zhǎo jiǎ bù róng",
+   "en": "Dry, dull, brittle nails (malnourished nails)"
+  },
+  {
+   "id": "ai-jia-qing-zi",
+   "kind": "symptom",
+   "simplified": "爪甲青紫",
+   "traditional": "爪甲青紫",
+   "pinyin": "ǎi jiǎ qīng zǐ",
+   "en": "Cyanotic nails"
+  },
+  {
+   "id": "ai-qi",
+   "kind": "symptom",
+   "simplified": "嗳气",
+   "traditional": "噯氣",
+   "pinyin": "ǎi qì",
+   "en": "Belching"
+  },
+  {
+   "id": "ban-zhen-xian-lu-zi-hei",
+   "kind": "symptom",
+   "simplified": "斑疹显露色紫黑",
+   "traditional": "斑疹顯露色紫黑",
+   "pinyin": "bān zhěn xiǎn lù sè zǐ hēi",
+   "en": "Openly visible purplish-black macules and papules"
+  },
+  {
+   "id": "ban-zhen-yin-yin",
+   "kind": "symptom",
+   "simplified": "斑疹隐隐",
+   "traditional": "斑疹隱隱",
+   "pinyin": "bān zhěn yǐn yǐn",
+   "en": "Faintly visible macules and papules"
+  },
+  {
+   "id": "beng-lou",
+   "kind": "symptom",
+   "simplified": "崩漏",
+   "traditional": "崩漏",
+   "pinyin": "bēng lòu",
+   "en": "Uterine bleeding (flooding and spotting)"
+  },
+  {
+   "id": "bi-jing",
+   "kind": "symptom",
+   "simplified": "闭经",
+   "traditional": "閉經",
+   "pinyin": "bì jīng",
+   "en": "Amenorrhea"
+  },
+  {
+   "id": "bi-sai",
+   "kind": "symptom",
+   "simplified": "鼻塞",
+   "traditional": "鼻塞",
+   "pinyin": "bí sāi",
+   "en": "Nasal congestion"
+  },
+  {
+   "id": "bian-mi",
+   "kind": "symptom",
+   "simplified": "便秘",
+   "traditional": "便秘",
+   "pinyin": "biàn mì",
+   "en": "Constipation"
+  },
+  {
+   "id": "bian-tang",
+   "kind": "symptom",
+   "simplified": "便溏",
+   "traditional": "便溏",
+   "pinyin": "biàn táng",
+   "en": "Loose stools"
+  },
+  {
+   "id": "bian-xue",
+   "kind": "symptom",
+   "simplified": "便血",
+   "traditional": "便血",
+   "pinyin": "biàn xuè",
+   "en": "Bloody stool"
+  },
+  {
+   "id": "chao-re",
+   "kind": "symptom",
+   "simplified": "潮热",
+   "traditional": "潮熱",
+   "pinyin": "cháo rè",
+   "en": "Tidal fever"
+  },
+  {
+   "id": "chi-xu-di-re",
+   "kind": "symptom",
+   "simplified": "持续低热",
+   "traditional": "持續低熱",
+   "pinyin": "chí xù dī rè",
+   "en": "Persistent low-grade fever"
+  },
+  {
+   "id": "chi-zong",
+   "kind": "symptom",
+   "simplified": "瘛疭",
+   "traditional": "瘛瘲",
+   "pinyin": "chì zòng",
+   "en": "Clonic-tonic convulsion (alternating contraction and relaxation)"
+  },
+  {
+   "id": "chu-xue-fan-fu-bu-zhi",
+   "kind": "symptom",
+   "simplified": "出血反复不止",
+   "traditional": "出血反復不止",
+   "pinyin": "chū xuè fǎn fù bù zhǐ",
+   "en": "Recurrent unceasing bleeding"
+  },
+  {
+   "id": "chuan",
+   "kind": "symptom",
+   "simplified": "喘",
+   "traditional": "喘",
+   "pinyin": "chuǎn",
+   "en": "Wheezing / panting"
+  },
+  {
+   "id": "chuang-yang",
+   "kind": "disease",
+   "simplified": "疮疡",
+   "traditional": "瘡瘍",
+   "pinyin": "chuāng yáng",
+   "en": "Sores and ulcers (skin lesions, generic)"
+  },
+  {
+   "id": "chun-she-qing-zi",
+   "kind": "symptom",
+   "simplified": "唇舌青紫",
+   "traditional": "脣舌青紫",
+   "pinyin": "chún shé qīng zǐ",
+   "en": "Cyanotic lips and tongue"
+  },
+  {
+   "id": "chun-she-se-dan",
+   "kind": "symptom",
+   "simplified": "唇舌色淡",
+   "traditional": "脣舌色淡",
+   "pinyin": "chún shé sè dàn",
+   "en": "Pale lips and tongue"
+  },
+  {
+   "id": "ci-tong",
+   "kind": "symptom",
+   "simplified": "刺痛",
+   "traditional": "刺痛",
+   "pinyin": "cì tòng",
+   "en": "Stabbing pain"
+  },
+  {
+   "id": "da-bian-gan-jie",
+   "kind": "symptom",
+   "simplified": "大便干结",
+   "traditional": "大便乾結",
+   "pinyin": "dà biàn gān jié",
+   "en": "Dry constipated stools"
+  },
+  {
+   "id": "dao-han",
+   "kind": "symptom",
+   "simplified": "盗汗",
+   "traditional": "盜汗",
+   "pinyin": "dào hàn",
+   "en": "Night sweats"
+  },
+  {
+   "id": "dong-ze-jia-ju",
+   "kind": "symptom",
+   "simplified": "动则加剧",
+   "traditional": "動則加劇",
+   "pinyin": "dòng zé jiā jù",
+   "en": "Aggravation on exertion"
+  },
+  {
+   "id": "duo-meng",
+   "kind": "symptom",
+   "simplified": "多梦",
+   "traditional": "多夢",
+   "pinyin": "duō mèng",
+   "en": "Dream-disturbed sleep"
+  },
+  {
+   "id": "e-feng",
+   "kind": "symptom",
+   "simplified": "恶风",
+   "traditional": "惡風",
+   "pinyin": "è fēng",
+   "en": "Aversion to wind"
+  },
+  {
+   "id": "e-han",
+   "kind": "symptom",
+   "simplified": "恶寒",
+   "traditional": "惡寒",
+   "pinyin": "è hán",
+   "en": "Aversion to cold"
+  },
+  {
+   "id": "e-ni",
+   "kind": "disease",
+   "simplified": "呃逆",
+   "traditional": "呃逆",
+   "pinyin": "è nì",
+   "en": "Hiccup"
+  },
+  {
+   "id": "e-xin-yu-ou",
+   "kind": "symptom",
+   "simplified": "恶心欲呕",
+   "traditional": "惡心欲嘔",
+   "pinyin": "ě xīn yù ǒu",
+   "en": "Nausea with urge to vomit"
+  },
+  {
+   "id": "er-long",
+   "kind": "symptom",
+   "simplified": "耳聋",
+   "traditional": "耳聾",
+   "pinyin": "ěr lóng",
+   "en": "Deafness / hearing loss"
+  },
+  {
+   "id": "fa-re",
+   "kind": "symptom",
+   "simplified": "发热",
+   "traditional": "發熱",
+   "pinyin": "fā rè",
+   "en": "Fever"
+  },
+  {
+   "id": "fei-qi-xu-zheng",
+   "kind": "pattern",
+   "simplified": "肺气虚证",
+   "traditional": "肺氣虛證",
+   "pinyin": "fèi qì xū zhèng",
+   "en": "Lung qi deficiency pattern",
+   "definition": "Lung-qi deficiency pattern. Lung qi is weak, impairing the functions of diffusing, descending, and defending the exterior. Hallmark presentation: cough, panting",
+   "manifestations": [
+    "ke-sou",
+    "chuan",
+    "ke-tan-qing-xi",
+    "shao-qi-lan-yan",
+    "yu-sheng-di-qie",
+    "dong-ze-jia-ju",
+    "shen-pi",
+    "mian-se-dan-bai",
+    "zi-han",
+    "e-feng",
+    "yi-yu-gan-mao",
+    "she-dan",
+    "tai-bai",
+    "mai-ruo"
+   ]
+  },
+  {
+   "id": "fei-re-zheng",
+   "kind": "pattern",
+   "simplified": "肺热证",
+   "traditional": "肺熱證",
+   "pinyin": "fèi rè zhèng",
+   "en": "Lung heat pattern"
+  },
+  {
+   "id": "fei-zao-zheng",
+   "kind": "pattern",
+   "simplified": "肺燥证",
+   "traditional": "肺燥證",
+   "pinyin": "fèi zào zhèng",
+   "en": "Lung dryness pattern"
+  },
+  {
+   "id": "fu-lu-qing-jin",
+   "kind": "symptom",
+   "simplified": "腹露青筋",
+   "traditional": "腹露青筋",
+   "pinyin": "fù lù qīng jīn",
+   "en": "Visible blue veins on the abdomen"
+  },
+  {
+   "id": "fu-zhang",
+   "kind": "symptom",
+   "simplified": "腹胀",
+   "traditional": "腹脹",
+   "pinyin": "fù zhàng",
+   "en": "Abdominal distension"
+  },
+  {
+   "id": "fu-zhong",
+   "kind": "symptom",
+   "simplified": "浮肿",
+   "traditional": "浮腫",
+   "pinyin": "fú zhǒng",
+   "en": "Edema"
+  },
+  {
+   "id": "gan-mao",
+   "kind": "disease",
+   "simplified": "感冒",
+   "traditional": "感冒",
+   "pinyin": "gǎn mào",
+   "en": "Common cold (gan-mao)"
+  },
+  {
+   "id": "gan-yu-qi-zhi-zheng",
+   "kind": "pattern",
+   "simplified": "肝郁气滞证",
+   "traditional": "肝鬱氣滯證",
+   "pinyin": "gān yù qì zhì zhèng",
+   "en": "Liver-qi stagnation pattern",
+   "definition": "Liver-qi stagnation pattern (also known as liver-qi constraint pattern). Liver loses its free-coursing function; qi-dynamic becomes obstructed. Hallmark present",
+   "manifestations": [
+    "jing-shen-yi-yu",
+    "xiong-xie-zhang-tong",
+    "shao-fu-zhang-tong",
+    "xi-tai-xi",
+    "ru-fang-zhang-tong",
+    "yue-jing-bu-tiao",
+    "tong-jing",
+    "bi-jing",
+    "tai-bo-bai",
+    "mai-xian"
+   ]
+  },
+  {
+   "id": "han-re-wang-lai",
+   "kind": "symptom",
+   "simplified": "寒热往来",
+   "traditional": "寒熱往來",
+   "pinyin": "hán rè wǎng lái",
+   "en": "Alternating chills and fever"
+  },
+  {
+   "id": "huang-dan",
+   "kind": "disease",
+   "simplified": "黄疸",
+   "traditional": "黃疸",
+   "pinyin": "huáng dǎn",
+   "en": "Jaundice"
+  },
+  {
+   "id": "hun-jue",
+   "kind": "symptom",
+   "simplified": "昏厥",
+   "traditional": "昏厥",
+   "pinyin": "hūn jué",
+   "en": "Syncope (sudden loss of consciousness)"
+  },
+  {
+   "id": "ji-ju",
+   "kind": "disease",
+   "simplified": "积聚",
+   "traditional": "積聚",
+   "pinyin": "jī jù",
+   "en": "Accumulations and gatherings (abdominal masses)"
+  },
+  {
+   "id": "jia-xue-kuai",
+   "kind": "symptom",
+   "simplified": "夹有血块",
+   "traditional": "夾有血塊",
+   "pinyin": "jiā yǒu xuè kuài",
+   "en": "Blood containing clots"
+  },
+  {
+   "id": "jian-wang",
+   "kind": "symptom",
+   "simplified": "健忘",
+   "traditional": "健忘",
+   "pinyin": "jiàn wàng",
+   "en": "Forgetfulness"
+  },
+  {
+   "id": "jiao-gong-fan-zhang",
+   "kind": "symptom",
+   "simplified": "角弓反张",
+   "traditional": "角弓反張",
+   "pinyin": "jiǎo gōng fǎn zhāng",
+   "en": "Opisthotonos (severe backward arching of the spine)"
+  },
+  {
+   "id": "jing-liang-shao-se-dan",
+   "kind": "symptom",
+   "simplified": "月经量少色淡",
+   "traditional": "月經量少色淡",
+   "pinyin": "yuè jīng liàng shǎo sè dàn",
+   "en": "Scanty, pale-colored menstrual flow"
+  },
+  {
+   "id": "jing-shen-yi-yu",
+   "kind": "symptom",
+   "simplified": "精神抑郁",
+   "traditional": "精神抑鬱",
+   "pinyin": "jīng shén yì yù",
+   "en": "Depressed mood"
+  },
+  {
+   "id": "jing-xiang-qiang-zhi",
+   "kind": "symptom",
+   "simplified": "颈项强直",
+   "traditional": "頸項強直",
+   "pinyin": "jǐng xiàng qiáng zhí",
+   "en": "Neck rigidity"
+  },
+  {
+   "id": "ju-an",
+   "kind": "symptom",
+   "simplified": "拒按",
+   "traditional": "拒按",
+   "pinyin": "jù àn",
+   "en": "Rejection of pressure"
+  },
+  {
+   "id": "juan-dai",
+   "kind": "symptom",
+   "simplified": "倦怠",
+   "traditional": "倦怠",
+   "pinyin": "juàn dài",
+   "en": "Lassitude"
+  },
+  {
+   "id": "ke-sou",
+   "kind": "disease",
+   "simplified": "咳嗽",
+   "traditional": "咳嗽",
+   "pinyin": "ké sòu",
+   "en": "Cough syndrome"
+  },
+  {
+   "id": "ke-sou-symptom",
+   "kind": "symptom",
+   "simplified": "咳嗽",
+   "traditional": "咳嗽",
+   "pinyin": "ké sòu",
+   "en": "Cough (as a symptom)"
+  },
+  {
+   "id": "ke-tan-qing-xi",
+   "kind": "symptom",
+   "simplified": "咳痰清稀",
+   "traditional": "咳痰清稀",
+   "pinyin": "ké tán qīng xī",
+   "en": "Cough with thin clear sputum"
+  },
+  {
+   "id": "ke-xue",
+   "kind": "symptom",
+   "simplified": "咳血",
+   "traditional": "咳血",
+   "pinyin": "ké xuè",
+   "en": "Hemoptysis (blood-streaked cough)"
+  },
+  {
+   "id": "kou-bu-shen-ke",
+   "kind": "symptom",
+   "simplified": "口不甚渴",
+   "traditional": "口不甚渴",
+   "pinyin": "kǒu bù shèn kě",
+   "en": "Mouth not very thirsty"
+  },
+  {
+   "id": "kou-gan",
+   "kind": "symptom",
+   "simplified": "口干",
+   "traditional": "口乾",
+   "pinyin": "kǒu gān",
+   "en": "Dry mouth"
+  },
+  {
+   "id": "kou-gan-yan-zao",
+   "kind": "symptom",
+   "simplified": "口干咽燥",
+   "traditional": "口乾咽燥",
+   "pinyin": "kǒu gān yān zào",
+   "en": "Dry mouth and parched throat"
+  },
+  {
+   "id": "kou-ke",
+   "kind": "symptom",
+   "simplified": "口渴",
+   "traditional": "口渴",
+   "pinyin": "kǒu kě",
+   "en": "Thirst"
+  },
+  {
+   "id": "kou-ku",
+   "kind": "symptom",
+   "simplified": "口苦",
+   "traditional": "口苦",
+   "pinyin": "kǒu kǔ",
+   "en": "Bitter taste in mouth"
+  },
+  {
+   "id": "kou-zao-yan-gan",
+   "kind": "symptom",
+   "simplified": "口燥咽干",
+   "traditional": "口燥咽乾",
+   "pinyin": "kǒu zào yān gān",
+   "en": "Dry mouth and throat"
+  },
+  {
+   "id": "li-ji",
+   "kind": "disease",
+   "simplified": "痢疾",
+   "traditional": "痢疾",
+   "pinyin": "lì jí",
+   "en": "Dysentery"
+  },
+  {
+   "id": "liang-quan-chao-hong",
+   "kind": "symptom",
+   "simplified": "两颧潮红",
+   "traditional": "兩顴潮紅",
+   "pinyin": "liǎng quán cháo hóng",
+   "en": "Tidal flushing of both cheekbones"
+  },
+  {
+   "id": "luo-li",
+   "kind": "disease",
+   "simplified": "瘰疬",
+   "traditional": "瘰癧",
+   "pinyin": "luǒ lì",
+   "en": "Scrofula (cervical lymphadenitis)"
+  },
+  {
+   "id": "mai-fu",
+   "kind": "symptom",
+   "simplified": "脉浮",
+   "traditional": "脈浮",
+   "pinyin": "mài fú",
+   "en": "Floating pulse"
+  },
+  {
+   "id": "mai-fu-jin",
+   "kind": "symptom",
+   "simplified": "脉浮紧",
+   "traditional": "脈浮緊",
+   "pinyin": "mài fú jǐn",
+   "en": "Floating-tight pulse"
+  },
+  {
+   "id": "mai-huan",
+   "kind": "symptom",
+   "simplified": "脉缓",
+   "traditional": "脈緩",
+   "pinyin": "mài huǎn",
+   "en": "Moderate (slack) pulse"
+  },
+  {
+   "id": "mai-jie-dai",
+   "kind": "symptom",
+   "simplified": "脉结代",
+   "traditional": "脈結代",
+   "pinyin": "mài jié dài",
+   "en": "Knotted-intermittent pulse"
+  },
+  {
+   "id": "mai-ruo",
+   "kind": "symptom",
+   "simplified": "脉弱",
+   "traditional": "脈弱",
+   "pinyin": "mài ruò",
+   "en": "Weak pulse"
+  },
+  {
+   "id": "mai-se",
+   "kind": "symptom",
+   "simplified": "脉涩",
+   "traditional": "脈澀",
+   "pinyin": "mài sè",
+   "en": "Choppy pulse"
+  },
+  {
+   "id": "mai-xi",
+   "kind": "symptom",
+   "simplified": "脉细",
+   "traditional": "脈細",
+   "pinyin": "mài xì",
+   "en": "Thin pulse"
+  },
+  {
+   "id": "mai-xi-shu",
+   "kind": "symptom",
+   "simplified": "脉细数",
+   "traditional": "脈細數",
+   "pinyin": "mài xì shuò",
+   "en": "Thin-rapid pulse"
+  },
+  {
+   "id": "mai-xian",
+   "kind": "symptom",
+   "simplified": "脉弦",
+   "traditional": "脈弦",
+   "pinyin": "mài xián",
+   "en": "Wiry pulse"
+  },
+  {
+   "id": "mai-xian-shu",
+   "kind": "symptom",
+   "simplified": "脉弦数",
+   "traditional": "脈弦數",
+   "pinyin": "mài xián shuò",
+   "en": "Wiry-rapid pulse"
+  },
+  {
+   "id": "mai-xu",
+   "kind": "symptom",
+   "simplified": "脉虚",
+   "traditional": "脈虛",
+   "pinyin": "mài xū",
+   "en": "Deficient pulse"
+  },
+  {
+   "id": "mai-xu-xi",
+   "kind": "symptom",
+   "simplified": "脉虚细",
+   "traditional": "脈虛細",
+   "pinyin": "mài xū xì",
+   "en": "Deficient thready pulse"
+  },
+  {
+   "id": "mian-se-dan-bai",
+   "kind": "symptom",
+   "simplified": "面色淡白",
+   "traditional": "面色淡白",
+   "pinyin": "miàn sè dàn bái",
+   "en": "Pale complexion"
+  },
+  {
+   "id": "mian-se-li-hei",
+   "kind": "symptom",
+   "simplified": "面色黧黑",
+   "traditional": "面色黧黑",
+   "pinyin": "miàn sè lí hēi",
+   "en": "Swarthy dark complexion"
+  },
+  {
+   "id": "mian-se-wei-huang",
+   "kind": "symptom",
+   "simplified": "面色萎黄",
+   "traditional": "面色萎黃",
+   "pinyin": "miàn sè wēi huáng",
+   "en": "Sallow-yellow complexion"
+  },
+  {
+   "id": "mu-jing-shang-shi",
+   "kind": "symptom",
+   "simplified": "目睛上视",
+   "traditional": "目睛上視",
+   "pinyin": "mù jīng shàng shì",
+   "en": "Eyes rolled upward"
+  },
+  {
+   "id": "mu-re-zao-liang",
+   "kind": "symptom",
+   "simplified": "暮热早凉",
+   "traditional": "暮熱早涼",
+   "pinyin": "mù rè zǎo liáng",
+   "en": "Heat at dusk that cools by dawn"
+  },
+  {
+   "id": "mu-xuan",
+   "kind": "symptom",
+   "simplified": "目眩",
+   "traditional": "目眩",
+   "pinyin": "mù xuàn",
+   "en": "Visual blurring"
+  },
+  {
+   "id": "niao-xue",
+   "kind": "symptom",
+   "simplified": "尿血",
+   "traditional": "尿血",
+   "pinyin": "niào xuè",
+   "en": "Hematuria (blood in urine)"
+  },
+  {
+   "id": "niu-xue",
+   "kind": "symptom",
+   "simplified": "衄血",
+   "traditional": "衄血",
+   "pinyin": "nǜ xuè",
+   "en": "Epistaxis (nosebleed)"
+  },
+  {
+   "id": "nüe-ji",
+   "kind": "disease",
+   "simplified": "疟疾",
+   "traditional": "瘧疾",
+   "pinyin": "nüè jí",
+   "en": "Malaria (intermittent fever syndrome)"
+  },
+  {
+   "id": "ou-tu",
+   "kind": "symptom",
+   "simplified": "呕吐",
+   "traditional": "嘔吐",
+   "pinyin": "ǒu tǔ",
+   "en": "Vomiting"
+  },
+  {
+   "id": "ou-xue",
+   "kind": "symptom",
+   "simplified": "呕血",
+   "traditional": "嘔血",
+   "pinyin": "ǒu xuè",
+   "en": "Hematemesis"
+  },
+  {
+   "id": "pi-fu-jia-cuo",
+   "kind": "symptom",
+   "simplified": "肌肤甲错",
+   "traditional": "肌膚甲錯",
+   "pinyin": "jī fū jiǎ cuò",
+   "en": "Scaly dry rough skin (squama-like)"
+  },
+  {
+   "id": "pi-qi-xu-zheng",
+   "kind": "pattern",
+   "simplified": "脾气虚证",
+   "traditional": "脾氣虛證",
+   "pinyin": "pí qì xū zhèng",
+   "en": "Spleen qi deficiency pattern",
+   "definition": "Spleen-qi deficiency pattern. Insufficient spleen-qi impairs the spleen's transforming and transporting function. Hallmark presentation: reduced appetite, abdom",
+   "manifestations": [
+    "shi-shao",
+    "fu-zhang",
+    "shi-hou-zhang-shen",
+    "bian-tang",
+    "shen-pi",
+    "shao-qi-lan-yan",
+    "juan-dai",
+    "fu-zhong",
+    "xing-ti-xiao-shou",
+    "xing-ti-pang-pang",
+    "mian-se-wei-huang",
+    "she-dan",
+    "tai-bai",
+    "mai-huan",
+    "mai-ruo"
+   ]
+  },
+  {
+   "id": "pi-xia-zi-ban",
+   "kind": "symptom",
+   "simplified": "皮下紫斑",
+   "traditional": "皮下紫斑",
+   "pinyin": "pí xià zǐ bān",
+   "en": "Subcutaneous purple patches (purpura)"
+  },
+  {
+   "id": "qi-duan",
+   "kind": "symptom",
+   "simplified": "气短",
+   "traditional": "氣短",
+   "pinyin": "qì duǎn",
+   "en": "Shortness of breath"
+  },
+  {
+   "id": "qi-ni-zheng",
+   "kind": "pattern",
+   "simplified": "气逆证",
+   "traditional": "氣逆證",
+   "pinyin": "qì nì zhèng",
+   "en": "Qi counterflow pattern",
+   "definition": "Qi-counterflow pattern. Qi-dynamic loses its normal ascent-descent balance and rebels upward. Hallmark presentation: cough and wheezing, nausea and vomiting, or",
+   "manifestations": [
+    "ke-sou-symptom",
+    "chuan",
+    "e-ni",
+    "ai-qi",
+    "e-xin-yu-ou",
+    "ou-tu",
+    "tou-tong",
+    "xuan-yun-yu-pu",
+    "hun-jue",
+    "ou-xue",
+    "mai-xian"
+   ]
+  },
+  {
+   "id": "qi-xu-zheng",
+   "kind": "pattern",
+   "simplified": "气虚证",
+   "traditional": "氣虛證",
+   "pinyin": "qì xū zhèng",
+   "en": "Qi deficiency pattern",
+   "definition": "Qi-deficiency pattern. Insufficient source-qi (元气) causes generalized decline in visceral and tissue function. Hallmark presentation: mental fatigue, low energy",
+   "manifestations": [
+    "shen-pi",
+    "shao-qi-lan-yan",
+    "sheng-yin-di-qie",
+    "tou-yun",
+    "mu-xuan",
+    "zi-han",
+    "dong-ze-jia-ju",
+    "she-dan-nen",
+    "mai-xu"
+   ]
+  },
+  {
+   "id": "qi-yin-liang-xu-zheng",
+   "kind": "pattern",
+   "simplified": "气阴两虚证",
+   "traditional": "氣陰兩虛證",
+   "pinyin": "qì yīn liǎng xū zhèng",
+   "en": "Qi and yin dual deficiency pattern"
+  },
+  {
+   "id": "ru-fang-zhang-tong",
+   "kind": "symptom",
+   "simplified": "乳房胀痛",
+   "traditional": "乳房脹痛",
+   "pinyin": "rǔ fáng zhàng tòng",
+   "en": "Distending breast pain"
+  },
+  {
+   "id": "shao-fu-zhang-tong",
+   "kind": "symptom",
+   "simplified": "小腹胀痛",
+   "traditional": "小腹脹痛",
+   "pinyin": "xiǎo fù zhàng tòng",
+   "en": "Lower abdominal distension and pain"
+  },
+  {
+   "id": "shao-qi-lan-yan",
+   "kind": "symptom",
+   "simplified": "少气懒言",
+   "traditional": "少氣懶言",
+   "pinyin": "shǎo qì lǎn yán",
+   "en": "Low voice with disinclination to speak"
+  },
+  {
+   "id": "shao-tai",
+   "kind": "symptom",
+   "simplified": "少苔",
+   "traditional": "少苔",
+   "pinyin": "shǎo tāi",
+   "en": "Scant coat"
+  },
+  {
+   "id": "shao-yang-zheng",
+   "kind": "pattern",
+   "simplified": "少阳证",
+   "traditional": "少陽證",
+   "pinyin": "shǎo yáng zhèng",
+   "en": "Shaoyang pattern"
+  },
+  {
+   "id": "she-dan",
+   "kind": "symptom",
+   "simplified": "舌淡",
+   "traditional": "舌淡",
+   "pinyin": "shé dàn",
+   "en": "Pale tongue"
+  },
+  {
+   "id": "she-dan-nen",
+   "kind": "symptom",
+   "simplified": "舌淡嫩",
+   "traditional": "舌淡嫩",
+   "pinyin": "shé dàn nèn",
+   "en": "Pale tender tongue"
+  },
+  {
+   "id": "she-gan-shao-tai",
+   "kind": "symptom",
+   "simplified": "舌干少苔",
+   "traditional": "舌乾少苔",
+   "pinyin": "shé gān shǎo tāi",
+   "en": "Dry tongue with scanty coat"
+  },
+  {
+   "id": "she-hong-shao-jin",
+   "kind": "symptom",
+   "simplified": "舌红少津",
+   "traditional": "舌紅少津",
+   "pinyin": "shé hóng shǎo jīn",
+   "en": "Red tongue with scant fluid"
+  },
+  {
+   "id": "she-hong-shao-tai",
+   "kind": "symptom",
+   "simplified": "舌红少苔",
+   "traditional": "舌紅少苔",
+   "pinyin": "shé hóng shǎo tāi",
+   "en": "Red tongue with scant coat"
+  },
+  {
+   "id": "she-jiang-wu-tai",
+   "kind": "symptom",
+   "simplified": "舌绛无苔",
+   "traditional": "舌絳無苔",
+   "pinyin": "shé jiàng wú tāi",
+   "en": "Crimson tongue without coat"
+  },
+  {
+   "id": "she-xia-luo-mai-qu-zhang",
+   "kind": "symptom",
+   "simplified": "舌下络脉曲张",
+   "traditional": "舌下絡脈曲張",
+   "pinyin": "shé xià luò mài qū zhāng",
+   "en": "Sublingual vein varicosities"
+  },
+  {
+   "id": "she-zhi-hong-jiang",
+   "kind": "symptom",
+   "simplified": "舌质红绛",
+   "traditional": "舌質紅絳",
+   "pinyin": "shé zhì hóng jiàng",
+   "en": "Crimson tongue"
+  },
+  {
+   "id": "she-zhi-shen-jiang",
+   "kind": "symptom",
+   "simplified": "舌质深绛",
+   "traditional": "舌質深絳",
+   "pinyin": "shé zhì shēn jiàng",
+   "en": "Deep-crimson tongue"
+  },
+  {
+   "id": "she-zhi-zi-an",
+   "kind": "symptom",
+   "simplified": "舌质紫暗",
+   "traditional": "舌質紫暗",
+   "pinyin": "shé zhì zǐ àn",
+   "en": "Dark-purple tongue"
+  },
+  {
+   "id": "shen-hun-zhan-yu",
+   "kind": "symptom",
+   "simplified": "神昏谵语",
+   "traditional": "神昏譫語",
+   "pinyin": "shén hūn zhān yǔ",
+   "en": "Clouded consciousness with delirious speech"
+  },
+  {
+   "id": "shen-pi",
+   "kind": "symptom",
+   "simplified": "神疲",
+   "traditional": "神疲",
+   "pinyin": "shén pí",
+   "en": "Mental fatigue"
+  },
+  {
+   "id": "shen-re-ye-shen",
+   "kind": "symptom",
+   "simplified": "身热夜甚",
+   "traditional": "身熱夜甚",
+   "pinyin": "shēn rè yè shèn",
+   "en": "Body heat that worsens at night"
+  },
+  {
+   "id": "shen-tong",
+   "kind": "symptom",
+   "simplified": "身痛",
+   "traditional": "身痛",
+   "pinyin": "shēn tòng",
+   "en": "Generalized body aches"
+  },
+  {
+   "id": "sheng-yin-di-qie",
+   "kind": "symptom",
+   "simplified": "声音低怯",
+   "traditional": "聲音低怯",
+   "pinyin": "shēng yīn dī qiè",
+   "en": "Low timid voice"
+  },
+  {
+   "id": "shi-hou-zhang-shen",
+   "kind": "symptom",
+   "simplified": "食后胀甚",
+   "traditional": "食後脹甚",
+   "pinyin": "shí hòu zhàng shèn",
+   "en": "Distension worsening after eating"
+  },
+  {
+   "id": "shi-mian",
+   "kind": "symptom",
+   "simplified": "失眠",
+   "traditional": "失眠",
+   "pinyin": "shī mián",
+   "en": "Insomnia"
+  },
+  {
+   "id": "shi-re-zheng",
+   "kind": "pattern",
+   "simplified": "湿热证",
+   "traditional": "濕熱證",
+   "pinyin": "shī rè zhèng",
+   "en": "Damp-heat pattern"
+  },
+  {
+   "id": "shi-shao",
+   "kind": "symptom",
+   "simplified": "食少",
+   "traditional": "食少",
+   "pinyin": "shí shǎo",
+   "en": "Reduced appetite"
+  },
+  {
+   "id": "shi-wen-zheng",
+   "kind": "pattern",
+   "simplified": "湿温证",
+   "traditional": "濕溫證",
+   "pinyin": "shī wēn zhèng",
+   "en": "Damp-warm pattern (warm-disease 湿温)"
+  },
+  {
+   "id": "shi-zhen",
+   "kind": "disease",
+   "simplified": "湿疹",
+   "traditional": "濕疹",
+   "pinyin": "shī zhěn",
+   "en": "Eczema"
+  },
+  {
+   "id": "shi-zhi-zheng",
+   "kind": "pattern",
+   "simplified": "食滞证",
+   "traditional": "食滯證",
+   "pinyin": "shí zhì zhèng",
+   "en": "Food-stagnation pattern"
+  },
+  {
+   "id": "shou-zu-ru-dong",
+   "kind": "symptom",
+   "simplified": "手足蠕动",
+   "traditional": "手足蠕動",
+   "pinyin": "shǒu zú rú dòng",
+   "en": "Vermicular (worm-like) movement of the hands and feet"
+  },
+  {
+   "id": "shu-shi-zheng",
+   "kind": "pattern",
+   "simplified": "暑湿证",
+   "traditional": "暑濕證",
+   "pinyin": "shǔ shī zhèng",
+   "en": "Summerheat-damp pattern"
+  },
+  {
+   "id": "shui-zhong",
+   "kind": "disease",
+   "simplified": "水肿",
+   "traditional": "水腫",
+   "pinyin": "shuǐ zhǒng",
+   "en": "Edema"
+  },
+  {
+   "id": "si-zhi-chou-chu",
+   "kind": "symptom",
+   "simplified": "四肢抽搐",
+   "traditional": "四肢抽搐",
+   "pinyin": "sì zhī chōu chù",
+   "en": "Four-limb convulsions"
+  },
+  {
+   "id": "tai-bai",
+   "kind": "symptom",
+   "simplified": "苔白",
+   "traditional": "苔白",
+   "pinyin": "tāi bái",
+   "en": "White coat"
+  },
+  {
+   "id": "tai-bo-bai",
+   "kind": "symptom",
+   "simplified": "苔薄白",
+   "traditional": "苔薄白",
+   "pinyin": "tāi báo bái",
+   "en": "Thin white coat"
+  },
+  {
+   "id": "tai-yang-bing",
+   "kind": "pattern",
+   "simplified": "太阳病",
+   "traditional": "太陽病",
+   "pinyin": "tài yáng bìng",
+   "en": "Taiyang stage (six-channel)"
+  },
+  {
+   "id": "tan-yin",
+   "kind": "disease",
+   "simplified": "痰饮",
+   "traditional": "痰飲",
+   "pinyin": "tán yǐn",
+   "en": "Phlegm-fluid retention"
+  },
+  {
+   "id": "tan-zhuo-zheng",
+   "kind": "pattern",
+   "simplified": "痰浊证",
+   "traditional": "痰濁證",
+   "pinyin": "tán zhuó zhèng",
+   "en": "Phlegm-turbid pattern"
+  },
+  {
+   "id": "tong-chu-gu-ding",
+   "kind": "symptom",
+   "simplified": "痛处固定",
+   "traditional": "痛處固定",
+   "pinyin": "tòng chù gù dìng",
+   "en": "Pain fixed in location"
+  },
+  {
+   "id": "tong-jing",
+   "kind": "symptom",
+   "simplified": "痛经",
+   "traditional": "痛經",
+   "pinyin": "tòng jīng",
+   "en": "Dysmenorrhea"
+  },
+  {
+   "id": "tou-tong",
+   "kind": "symptom",
+   "simplified": "头痛",
+   "traditional": "頭痛",
+   "pinyin": "tóu tòng",
+   "en": "Headache"
+  },
+  {
+   "id": "tou-yun",
+   "kind": "symptom",
+   "simplified": "头晕",
+   "traditional": "頭暈",
+   "pinyin": "tóu yūn",
+   "en": "Dizziness"
+  },
+  {
+   "id": "tu-xue",
+   "kind": "symptom",
+   "simplified": "吐血",
+   "traditional": "吐血",
+   "pinyin": "tù xuè",
+   "en": "Hematemesis"
+  },
+  {
+   "id": "wai-gan-feng-han-biao-shi-zheng",
+   "kind": "pattern",
+   "simplified": "外感风寒表实证",
+   "traditional": "外感風寒表實證",
+   "pinyin": "wài gǎn fēng hán biǎo shí zhèng",
+   "en": "Wind-cold exterior-excess pattern"
+  },
+  {
+   "id": "wai-gan-feng-han-biao-xu-zheng",
+   "kind": "pattern",
+   "simplified": "外感风寒表虚证",
+   "traditional": "外感風寒表虛證",
+   "pinyin": "wài gǎn fēng hán biǎo xū zhèng",
+   "en": "Wind-cold exterior-deficiency pattern"
+  },
+  {
+   "id": "wu-han",
+   "kind": "symptom",
+   "simplified": "无汗",
+   "traditional": "無汗",
+   "pinyin": "wú hàn",
+   "en": "Absence of sweating"
+  },
+  {
+   "id": "wu-xin-fan-re",
+   "kind": "symptom",
+   "simplified": "五心烦热",
+   "traditional": "五心煩熱",
+   "pinyin": "wǔ xīn fán rè",
+   "en": "Heat in the five centers (palms/soles/sternum)"
+  },
+  {
+   "id": "xi-tai-xi",
+   "kind": "symptom",
+   "simplified": "喜太息",
+   "traditional": "喜太息",
+   "pinyin": "xǐ tài xī",
+   "en": "Frequent sighing"
+  },
+  {
+   "id": "xiao-bian-duan-huang",
+   "kind": "symptom",
+   "simplified": "小便短黄",
+   "traditional": "小便短黃",
+   "pinyin": "xiǎo biàn duǎn huáng",
+   "en": "Short dark-yellow urine"
+  },
+  {
+   "id": "xie-tong",
+   "kind": "symptom",
+   "simplified": "胁痛",
+   "traditional": "脅痛",
+   "pinyin": "xié tòng",
+   "en": "Hypochondriac pain"
+  },
+  {
+   "id": "xin-fan",
+   "kind": "symptom",
+   "simplified": "心烦",
+   "traditional": "心煩",
+   "pinyin": "xīn fán",
+   "en": "Heart vexation / agitation"
+  },
+  {
+   "id": "xin-fan-bu-mei",
+   "kind": "symptom",
+   "simplified": "心烦不寐",
+   "traditional": "心煩不寐",
+   "pinyin": "xīn fán bù mèi",
+   "en": "Vexation with inability to sleep"
+  },
+  {
+   "id": "xin-ji",
+   "kind": "symptom",
+   "simplified": "心悸",
+   "traditional": "心悸",
+   "pinyin": "xīn jì",
+   "en": "Palpitations"
+  },
+  {
+   "id": "xin-qi-xu-zheng",
+   "kind": "pattern",
+   "simplified": "心气虚证",
+   "traditional": "心氣虛證",
+   "pinyin": "xīn qì xū zhèng",
+   "en": "Heart qi deficiency pattern",
+   "definition": "Heart-qi deficiency pattern. Insufficient heart-qi cannot stir and propel forcefully. Hallmark presentation: palpitations with throbbing, plus the broader qi-de",
+   "manifestations": [
+    "xin-ji",
+    "zheng-chong",
+    "qi-duan",
+    "xiong-men",
+    "shen-pi",
+    "zi-han",
+    "dong-ze-jia-ju",
+    "mian-se-dan-bai",
+    "she-dan",
+    "mai-xu"
+   ]
+  },
+  {
+   "id": "xing-ti-gan-shou",
+   "kind": "symptom",
+   "simplified": "形体干瘦",
+   "traditional": "形體乾瘦",
+   "pinyin": "xíng tǐ gān shòu",
+   "en": "Gaunt, emaciated body"
+  },
+  {
+   "id": "xing-ti-pang-pang",
+   "kind": "symptom",
+   "simplified": "形体肥胖",
+   "traditional": "形體肥胖",
+   "pinyin": "xíng tǐ féi pàng",
+   "en": "Obesity"
+  },
+  {
+   "id": "xing-ti-xiao-shou",
+   "kind": "symptom",
+   "simplified": "形体消瘦",
+   "traditional": "形體消瘦",
+   "pinyin": "xíng tǐ xiāo shòu",
+   "en": "Emaciation"
+  },
+  {
+   "id": "xiong-bi",
+   "kind": "disease",
+   "simplified": "胸痹",
+   "traditional": "胸痹",
+   "pinyin": "xiōng bì",
+   "en": "Chest-bi (coronary heart disease / angina pectoris)"
+  },
+  {
+   "id": "xiong-men",
+   "kind": "symptom",
+   "simplified": "胸闷",
+   "traditional": "胸悶",
+   "pinyin": "xiōng mèn",
+   "en": "Chest oppression / stuffy chest"
+  },
+  {
+   "id": "xiong-xie-zhang-tong",
+   "kind": "symptom",
+   "simplified": "胸胁胀痛",
+   "traditional": "胸脅脹痛",
+   "pinyin": "xiōng xié zhàng tòng",
+   "en": "Distending pain in the chest and flanks"
+  },
+  {
+   "id": "xuan-yun-yu-pu",
+   "kind": "symptom",
+   "simplified": "眩晕欲仆",
+   "traditional": "眩暈欲仆",
+   "pinyin": "xuàn yūn yù pū",
+   "en": "Severe dizziness on the verge of collapse"
+  },
+  {
+   "id": "xue-fen-zheng",
+   "kind": "pattern",
+   "simplified": "血分证",
+   "traditional": "血分證",
+   "pinyin": "xuè fēn zhèng",
+   "en": "Xue-level (blood-aspect) pattern",
+   "definition": "Xue-aspect (blood-level) pattern. Warm-disease heat-evil has penetrated deeply into yin-blood, producing stirring of blood, stirring of wind, and consumption of",
+   "manifestations": [
+    "shen-re-ye-shen",
+    "zao-rao-bu-ning",
+    "shen-hun-zhan-yu",
+    "she-zhi-shen-jiang",
+    "mai-xian-shu",
+    "ban-zhen-xian-lu-zi-hei",
+    "tu-xue",
+    "niu-xue",
+    "bian-xue",
+    "niao-xue",
+    "si-zhi-chou-chu",
+    "jing-xiang-qiang-zhi",
+    "jiao-gong-fan-zhang",
+    "mu-jing-shang-shi",
+    "ya-guan-jin-bi",
+    "chi-xu-di-re",
+    "mu-re-zao-liang",
+    "wu-xin-fan-re",
+    "kou-gan-yan-zao",
+    "xing-ti-gan-shou",
+    "shen-pi",
+    "er-long",
+    "she-gan-shao-tai",
+    "mai-xu-xi",
+    "shou-zu-ru-dong",
+    "chi-zong"
+   ]
+  },
+  {
+   "id": "xue-re-zheng",
+   "kind": "pattern",
+   "simplified": "血热证",
+   "traditional": "血熱證",
+   "pinyin": "xuè rè zhèng",
+   "en": "Blood-heat pattern",
+   "definition": "Blood-heat pattern. Exuberant fire-heat presses into the blood aspect. Hallmark presentation: bleeding co-occurring with excess-heat manifestations.",
+   "manifestations": [
+    "ke-xue",
+    "tu-xue",
+    "niu-xue",
+    "niao-xue",
+    "bian-xue",
+    "beng-lou",
+    "yue-jing-guo-duo",
+    "yue-jing-xian-qi",
+    "xue-se-xian-hong",
+    "xue-zhi-nian-chou",
+    "she-zhi-hong-jiang",
+    "mai-xian-shu"
+   ]
+  },
+  {
+   "id": "xue-se-xian-hong",
+   "kind": "symptom",
+   "simplified": "血色鲜红",
+   "traditional": "血色鮮紅",
+   "pinyin": "xuè sè xiān hóng",
+   "en": "Bright-red blood"
+  },
+  {
+   "id": "xue-se-zi-an",
+   "kind": "symptom",
+   "simplified": "血色紫暗",
+   "traditional": "血色紫暗",
+   "pinyin": "xuè sè zǐ àn",
+   "en": "Dark-purple blood"
+  },
+  {
+   "id": "xue-xu-zheng",
+   "kind": "pattern",
+   "simplified": "血虚证",
+   "traditional": "血虛證",
+   "pinyin": "xuè xū zhèng",
+   "en": "Blood deficiency pattern",
+   "definition": "Blood-deficiency pattern. Insufficient blood fails to nourish the viscera, channels, and tissues. Hallmark presentation: pallor of face, eyelids, lips, nails, a",
+   "manifestations": [
+    "mian-se-dan-bai",
+    "mian-se-wei-huang",
+    "chun-she-se-dan",
+    "ai-jia-bu-rong",
+    "tou-yun",
+    "mu-xuan",
+    "xin-ji",
+    "shi-mian",
+    "duo-meng",
+    "jian-wang",
+    "zhi-ti-ma-mu",
+    "jing-liang-shao-se-dan",
+    "bi-jing",
+    "she-dan",
+    "tai-bai",
+    "mai-xi"
+   ]
+  },
+  {
+   "id": "xue-yu-zheng",
+   "kind": "pattern",
+   "simplified": "血瘀证",
+   "traditional": "血瘀證",
+   "pinyin": "xuè yū zhèng",
+   "en": "Blood stasis pattern",
+   "definition": "Blood-stasis pattern. Static blood obstructs internally. Hallmark presentation: pain, palpable masses, bleeding, and the stasis color-and-pulse signature.",
+   "manifestations": [
+    "ci-tong",
+    "tong-chu-gu-ding",
+    "ju-an",
+    "zhong-kuai",
+    "chu-xue-fan-fu-bu-zhi",
+    "xue-se-zi-an",
+    "jia-xue-kuai",
+    "mian-se-li-hei",
+    "chun-she-qing-zi",
+    "ai-jia-qing-zi",
+    "pi-fu-jia-cuo",
+    "pi-xia-zi-ban",
+    "fu-lu-qing-jin",
+    "she-zhi-zi-an",
+    "zi-ban-zi-dian",
+    "she-xia-luo-mai-qu-zhang",
+    "mai-se",
+    "mai-jie-dai"
+   ]
+  },
+  {
+   "id": "xue-zheng",
+   "kind": "disease",
+   "simplified": "血证",
+   "traditional": "血證",
+   "pinyin": "xuè zhèng",
+   "en": "Bleeding disorder"
+  },
+  {
+   "id": "xue-zhi-nian-chou",
+   "kind": "symptom",
+   "simplified": "血质黏稠",
+   "traditional": "血質黏稠",
+   "pinyin": "xuè zhì nián chóu",
+   "en": "Viscous-thick blood quality"
+  },
+  {
+   "id": "ya-guan-jin-bi",
+   "kind": "symptom",
+   "simplified": "牙关紧闭",
+   "traditional": "牙關緊閉",
+   "pinyin": "yá guān jǐn bì",
+   "en": "Locked jaw / trismus"
+  },
+  {
+   "id": "yan-tong",
+   "kind": "symptom",
+   "simplified": "咽痛",
+   "traditional": "咽痛",
+   "pinyin": "yàn tòng",
+   "en": "Sore throat"
+  },
+  {
+   "id": "yao-tong-disease",
+   "kind": "disease",
+   "simplified": "腰痛",
+   "traditional": "腰痛",
+   "pinyin": "yāo tòng",
+   "en": "Lumbago (low back pain syndrome)"
+  },
+  {
+   "id": "yi-yu-gan-mao",
+   "kind": "symptom",
+   "simplified": "易于感冒",
+   "traditional": "易於感冒",
+   "pinyin": "yì yú gǎn mào",
+   "en": "Susceptibility to common cold"
+  },
+  {
+   "id": "yin-xu-zheng",
+   "kind": "pattern",
+   "simplified": "阴虚证",
+   "traditional": "陰虛證",
+   "pinyin": "yīn xū zhèng",
+   "en": "Yin deficiency pattern",
+   "definition": "Yin deficiency pattern. The body's yin-fluids are depleted; their moistening and nourishing functions decline, or yin fails to restrain yang and yang becomes hy",
+   "manifestations": [
+    "xing-ti-xiao-shou",
+    "kou-zao-yan-gan",
+    "liang-quan-chao-hong",
+    "wu-xin-fan-re",
+    "chao-re",
+    "dao-han",
+    "xiao-bian-duan-huang",
+    "da-bian-gan-jie",
+    "she-hong-shao-jin",
+    "shao-tai",
+    "she-hong-shao-tai",
+    "mai-xi-shu"
+   ]
+  },
+  {
+   "id": "ying-fen-zheng",
+   "kind": "pattern",
+   "simplified": "营分证",
+   "traditional": "營分證",
+   "pinyin": "yíng fēn zhèng",
+   "en": "Ying-level (nutritive-aspect) pattern",
+   "definition": "Ying-aspect (nutritive-level) pattern. Warm-disease heat-evil has retreated inward — nutritive yin is injured and the heart-spirit is harassed. A relatively gra",
+   "manifestations": [
+    "shen-re-ye-shen",
+    "kou-bu-shen-ke",
+    "xin-fan-bu-mei",
+    "shen-hun-zhan-yu",
+    "ban-zhen-yin-yin",
+    "she-jiang-wu-tai",
+    "mai-xi-shu"
+   ]
+  },
+  {
+   "id": "yu-sheng-di-qie",
+   "kind": "symptom",
+   "simplified": "语声低怯",
+   "traditional": "語聲低怯",
+   "pinyin": "yǔ shēng dī qiè",
+   "en": "Low timid voice"
+  },
+  {
+   "id": "yue-jing-bu-tiao",
+   "kind": "disease",
+   "simplified": "月经不调",
+   "traditional": "月經不調",
+   "pinyin": "yuè jīng bù diào",
+   "en": "Menstrual irregularity"
+  },
+  {
+   "id": "yue-jing-guo-duo",
+   "kind": "symptom",
+   "simplified": "月经过多",
+   "traditional": "月經過多",
+   "pinyin": "yuè jīng guò duō",
+   "en": "Heavy menstrual bleeding"
+  },
+  {
+   "id": "yue-jing-xian-qi",
+   "kind": "symptom",
+   "simplified": "月经先期",
+   "traditional": "月經先期",
+   "pinyin": "yuè jīng xiān qī",
+   "en": "Early menstruation (cycle shortened)"
+  },
+  {
+   "id": "zao-rao-bu-ning",
+   "kind": "symptom",
+   "simplified": "躁扰不宁",
+   "traditional": "躁擾不寧",
+   "pinyin": "zào rǎo bù níng",
+   "en": "Restless agitation"
+  },
+  {
+   "id": "zhang-man",
+   "kind": "symptom",
+   "simplified": "胀满",
+   "traditional": "脹滿",
+   "pinyin": "zhàng mǎn",
+   "en": "Distention and fullness"
+  },
+  {
+   "id": "zheng-chong",
+   "kind": "symptom",
+   "simplified": "怔忡",
+   "traditional": "怔忡",
+   "pinyin": "zhēng chōng",
+   "en": "Throbbing (severe palpitations)"
+  },
+  {
+   "id": "zheng-jia",
+   "kind": "symptom",
+   "simplified": "癥瘕",
+   "traditional": "癥瘕",
+   "pinyin": "zhēng jiǎ",
+   "en": "Abdominal masses / tumors"
+  },
+  {
+   "id": "zhi-ti-ma-mu",
+   "kind": "symptom",
+   "simplified": "肢体麻木",
+   "traditional": "肢體麻木",
+   "pinyin": "zhī tǐ má mù",
+   "en": "Numbness of extremities"
+  },
+  {
+   "id": "zhong-feng",
+   "kind": "disease",
+   "simplified": "中风",
+   "traditional": "中風",
+   "pinyin": "zhòng fēng",
+   "en": "Wind-stroke (CVA / Bell's palsy / hemiplegia)"
+  },
+  {
+   "id": "zhong-kuai",
+   "kind": "symptom",
+   "simplified": "肿块",
+   "traditional": "腫塊",
+   "pinyin": "zhǒng kuài",
+   "en": "Mass / palpable lump"
+  },
+  {
+   "id": "zi-ban-zi-dian",
+   "kind": "symptom",
+   "simplified": "紫斑紫点",
+   "traditional": "紫斑紫點",
+   "pinyin": "zǐ bān zǐ diǎn",
+   "en": "Purple patches or points on tongue"
+  },
+  {
+   "id": "zi-han",
+   "kind": "symptom",
+   "simplified": "自汗",
+   "traditional": "自汗",
+   "pinyin": "zì hàn",
+   "en": "Spontaneous sweating"
+  }
+ ]
+}

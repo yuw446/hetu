@@ -1,0 +1,153 @@
+<!-- {"name":"Slider","about":"A number you set by hand, between two ends of your own","outlets":[{"name":"level","type":"number","label":"Level"}],"icon":"slider","colour":"pink","width":288,"height":168} -->
+<main class="card-root">
+  <div class="card-look">
+    <div class="card-row" data-row></div>
+    <div class="card-ends">
+      <label><span>Min</span><input type="text" data-end="low" aria-label="Min" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
+      <label><span>Max</span><input type="text" data-end="high" aria-label="Max" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Gives out a number that's set by hand, between two ends that are typed.
+  // Out:   level  a number, from Min to Max
+  // Saved: value, low (Min) and high (Max)
+
+  // Settings
+  const LOW = 0;              // Min and Max, until they're typed
+  const HIGH = 1;
+  const FARTHEST = 1e6;       // no end lies further out, either way
+  const QUARTERS = [0.25, 0.5, 0.75]; // where a line stands under the slider, beside its ends
+  const STEPS_BY_ARROW = 10;  // steps that an arrow key moves an end
+
+  // What it knows now
+  let low = LOW;
+  let high = HIGH;
+  let value = null;           // null until it's known what was saved
+  let slider = null;
+
+  const row = document.querySelector('[data-row]');
+  const fields = [...document.querySelectorAll('[data-end]')];
+
+  const held = (n, from, to) => Math.max(from, Math.min(to, n));
+  const tidy = (n) => +n.toFixed(6) || 0;                    // never -0
+  const words = (n) => String(tidy(n)).replace('-', '−');
+  /** The place a double press goes back to: 0 when it lies between the ends, or else the middle. */
+  const middle = () => (low < 0 && high > 0 ? 0 : tidy((low + high) / 2));
+  /** One step: a hundredth of the next smaller power of ten. 0.01 from 0 to 1, 1 from 0 to 100. */
+  const step = () => +(10 ** (Math.floor(Math.log10(high - low) + 1e-9) - 2)).toPrecision(1);
+
+  /** A number with as many digits as a step has, and one more when it was set finer. */
+  function precise(n) {
+    const by = step();
+    const digits = Math.max(0, -Math.floor(Math.log10(by) + 1e-9));
+    const finer = Math.abs(n / by - Math.round(n / by)) > 0.01;
+    const text = n.toFixed(digits + (finer ? 1 : 0));
+    return (Number(text) === 0 ? text.replace('-', '') : text).replace('-', '−');
+  }
+
+  /** The number in what somebody typed, like "−6", "3,5 dB" or "1.2k", or null. */
+  function typed(text) {
+    const found = /([+\-−–]?)\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(k(?![a-z]*g))?/i.exec(text);
+    if (!found) return null;
+    const [, sign, digits, thousands] = found;
+    return (/[-−–]/.test(sign) ? -1 : 1) * Number(digits.replace(',', '.')) * (thousands ? 1000 : 1);
+  }
+
+  function give() {
+    hetu.ends('level', { from: low, to: high });
+    hetu.send('level', value);
+  }
+
+  function keep() {
+    hetu.save({ value, low, high });
+  }
+
+  /** A slider over the ends there are now. Other ends need a new one. */
+  function drawSlider() {
+    const start = middle();
+    const lines = QUARTERS.map((q) => [low + (high - low) * q, '']);
+    const marks = [[low, words(low)], ...lines, [high, words(high)]].filter(([n]) => n !== start);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.setAttribute('aria-label', 'Slider');
+    const out = document.createElement('output');
+    row.replaceChildren(input, out);
+    slider = hetu.slider(input, {
+      from: low,
+      to: high,
+      step: step(),
+      start,
+      marks: [...marks, [start, words(start)]].sort((a, b) => a[0] - b[0]),
+      words: precise,
+      out,
+      on: (n) => {
+        value = n;
+        give();
+        keep();
+      },
+    });
+    slider.value = value;
+  }
+
+  function showEnds() {
+    for (const field of fields) field.value = words(field.dataset.end === 'low' ? low : high);
+  }
+
+  /** Move an end. Pushed past the other, it takes that one along, and the slider keeps its length. */
+  function setEnd(which, n) {
+    const long = high - low;
+    const to = tidy(held(n, -FARTHEST, FARTHEST));
+    if (to === (which === 'low' ? low : high)) return;
+    if (which === 'low') {
+      low = to;
+      if (low >= high) high = tidy(low + long);
+    } else {
+      high = to;
+      if (low >= high) low = tidy(high - long);
+    }
+    value = held(value, low, high);
+    drawSlider();
+    showEnds();
+    give();
+    keep();
+  }
+
+  function listen(field) {
+    const which = field.dataset.end;
+    const now = () => (which === 'low' ? low : high);
+    const take = () => {
+      const n = field.value.trim() === words(now()) ? null : typed(field.value);
+      if (n !== null) setEnd(which, n);
+      field.value = words(now());
+    };
+    field.addEventListener('focus', () => field.select());
+    field.addEventListener('blur', take);
+    field.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      const way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (way) {
+        e.preventDefault();
+        setEnd(which, now() + way * step() * STEPS_BY_ARROW);
+      } else if (e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        if (e.key === 'Escape') field.value = words(now());
+        take();
+        field.select();
+      }
+    });
+  }
+
+  hetu.ready.then((saved) => {
+    if (saved && saved.low < saved.high) {
+      low = saved.low;
+      high = saved.high;
+    }
+    value = held(Number.isFinite(saved?.value) ? saved.value : middle(), low, high);
+    drawSlider();
+    showEnds();
+    give();
+    fields.forEach(listen);
+  });
+</script>

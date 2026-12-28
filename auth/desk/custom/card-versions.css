@@ -1,0 +1,254 @@
+/* The versions of a custom card (card-versions.js), in the same parts. The card itself is drawn at its own size and made smaller to fit. */
+.of-card .v-day > h3 small {
+  font-weight: 400;
+}
+.of-card .v-foot button {
+  white-space: nowrap;
+}
+.of-card .v-when {
+  padding: 0 var(--s-2);
+  border-radius: 1rem;
+  background: var(--tint);
+}
+.v-look {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.v-look iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.v-look iframe.white {
+  background: #fff;
+}
+
+/* What in the chosen data may not fit the code (fits.js). */
+.v-fit {
+  flex: none;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--bad) 9%, var(--surface));
+}
+
+/* Which version of its code draws it. */
+.v-drawn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--dim);
+}
+
+/* "This board" (board-cards.js), in the window's parts above: its tabs, and how many wait for a yes. */
+.v-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.v-tabs + .icon {
+  margin-left: 0;
+}
+.v-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: calc(var(--target) - 4px);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+}
+.v-tab:hover {
+  color: var(--fg);
+}
+/* The version a card has now. */
+.v-tab > b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.v-tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+:is(.v-tabs, .board-access) .count {
+  min-width: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: light-dark(#9a4a00, #ffb870);
+  color: light-dark(#fff, #2a1500);
+  font: 600 0.75rem/1.125rem var(--font-body);
+  text-align: center;
+}
+/* What only just came takes no press yet (pressing.js), and looks it: it comes up as the time runs out. */
+.board-cards button.a-soon {
+  animation: card-soon 600ms ease-in;
+}
+@keyframes card-soon {
+  from {
+    opacity: 0.35;
+  }
+}
+/* What a card asks for (access.js): a row each, with its sign. Orange: something can leave by it, or it costs money. The words say so too. */
+.a-part {
+  display: grid;
+  gap: var(--s-2);
+}
+.a-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.a-row > div:not(.a-acts) {
+  flex: 1 1 14rem;
+  min-width: 0;
+  display: grid;
+}
+.a-sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--dim);
+}
+.a-sign svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.a-row.out .a-sign {
+  border-color: currentColor;
+}
+.a-row.out .a-sign,
+.versions .a-out {
+  color: light-dark(#9a4a00, #ffb870);
+}
+.a-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.a-acts .v-plain {
+  border: var(--hair) solid var(--rule);
+}
+.v-foot:has(.a-covers) {
+  flex-wrap: wrap;
+}
+.a-covers {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+.a-runs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.a-runs li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.a-runs li > span:last-child {
+  min-width: 0;
+  display: grid;
+}
+/* What a card's maker says, in two lines at most; the card's own page has it whole. */
+.versions .a-why,
+.made-held .made-why,
+.made-why {
+  color: var(--fg);
+  unicode-bidi: isolate;
+}
+.versions .a-why.none,
+.made-held .made-why.none,
+.made-why.none {
+  color: var(--dim);
+}
+.a-runs small.a-why {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.a-code {
+  max-height: 16rem;
+  margin: 0;
+  padding: var(--s-3);
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--tint);
+  font-size: var(--t--1);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.a-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: light-dark(#9a4a00, #ffb870);
+}
+@media (max-width: 720px) {
+  .board-cards .v-top {
+    flex-wrap: wrap;
+  }
+  .board-cards .v-top .v-board {
+    display: none;
+  }
+  .board-cards .v-top > .icon {
+    order: 1;
+    margin-left: auto;
+  }
+  .v-tabs {
+    order: 2;
+    width: 100%;
+    margin: 0;
+  }
+  .v-tab {
+    flex: 1;
+    justify-content: center;
+  }
+}
+/* The closed cards of a board (closed.js). */
+.versions .v-top > .card-info {
+  margin-left: 0;
+}
+.c-map {
+  flex: none;
+  width: 100%;
+  height: 11rem;
+  padding: var(--s-2);
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.c-map rect {
+  fill: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+.c-map .c-spot {
+  fill: var(--go);
+}
+.c-forget {
+  margin-right: auto;
+}

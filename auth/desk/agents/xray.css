@@ -1,0 +1,191 @@
+/* ---------- X-ray (xray.js): the talk at the right, and the cards that are pointed at or named in the answer ---------- */
+/* The board's own room ends where the panel begins (boards/room.css), and its left edge stays, so no card moves. */
+body.xraying {
+  --xray-wide: clamp(min(18rem, 42vw), var(--xray-w, min(24rem, 42vw)), max(42vw, 100vw - 34rem));
+  --xray-high: clamp(15rem, var(--xray-h, 48dvh), 72dvh);
+}
+.xray {
+  position: fixed;
+  z-index: 47;
+  top: var(--bar);
+  right: 0;
+  bottom: 0;
+  width: var(--xray-wide);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-left: var(--hair) solid var(--rule);
+  background: var(--surface);
+}
+body.xraying .add {
+  display: none;
+}
+/* Its edge resizes it (edge-grip, boards/bar-edge.css). */
+.xray-grip {
+  left: -0.375rem;
+}
+.xray-grip.is-low,
+body.phone .xray-grip:not(.is-low) {
+  display: none;
+}
+@media (pointer: coarse) {
+  .xray-grip {
+    left: -1rem;
+  }
+}
+.xray-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 3rem;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.xray-bar h2 {
+  flex: none;
+  margin: 0;
+  font-size: 1rem;
+}
+.xray-bar .talk-tabs {
+  margin-left: var(--s-2);
+}
+.xray-bar > .talk-tabs:first-child {
+  margin-left: 0;
+}
+.xray-bar > .icon[aria-pressed="true"] {
+  border-inline: 2px solid transparent; /* two that are on stay apart */
+  background: var(--tint) padding-box;
+  color: var(--accent);
+}
+.xray-bar .badge svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xray :is(.talk-card, .xray-n, .xray-name, .xray-open) svg,
+.xray-marks svg,
+.pane-from .xray-n svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* It reads from the top, so the first question stands under the name, and what's written stays where it is as more comes. */
+.xray-log {
+  gap: var(--s-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.xray-log > :first-child {
+  margin-top: 0;
+}
+.xray-log > .talk-you:not(:first-child) {
+  margin-top: 1.25rem;
+}
+.xray-log > .chat-answer {
+  margin-top: var(--s-1);
+}
+:is(.xray-log, .xmap-side) > .talk-none {
+  margin-block: auto;
+}
+:is(.xray-log, .xmap-side) .talk-none > * {
+  margin: 0;
+}
+.xray .talk-none > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xray-log .talk-you > p {
+  margin: 0;
+}
+.xray-wait {
+  color: var(--dim);
+}
+.xray-log .chat-answer.chat-answer {
+  padding-top: 0;
+  border-top: 0;
+}
+.xray-log .chat-note {
+  margin-top: var(--s-1);
+  font-size: 0.75rem;
+}
+.xray-about {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-1);
+  max-width: 88%;
+  margin-top: var(--s-1);
+  font-size: var(--t--1);
+}
+/* A name in an answer reads on with the words round it. Its number is the one on the board. */
+.xray-name {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.xray-name > span {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 28%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.xray-name:hover > span {
+  text-decoration-color: currentColor;
+}
+.xray-n,
+.xray-name > b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 0.375rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.xray-name > b {
+  height: 1.125rem;
+  margin-right: 0.25rem;
+  padding: 0 0.25rem 0 0.1875rem;
+  font-size: 0.6875rem;
+  vertical-align: middle;
+  position: relative;
+  top: -0.09375rem;
+}
+.xray-name > b svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.pane-from .xray-n {
+  margin-right: 0.375rem;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}

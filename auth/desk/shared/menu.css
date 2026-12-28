@@ -1,0 +1,144 @@
+/* ---------- right-click menu (menu.js) ---------- */
+.ctx {
+  position: fixed;
+  z-index: 70;
+  transform-origin: 0 0;
+  min-width: 13rem;
+  max-width: min(20rem, calc(100vw - 12px));
+  overflow-y: auto;
+  padding: var(--s-1);
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  font-size: var(--t--1);
+  outline: none;
+  animation: ctx-in 120ms ease-out;
+}
+@keyframes ctx-in {
+  from {
+    opacity: 0;
+  }
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--row-one);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+}
+.ctx-item > span:not(.ctx-gap, .ctx-more, .ctx-key) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ctx-item svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--dim);
+}
+.ctx-item:hover,
+.ctx-item:focus-visible,
+.ctx-item.ctx-on,
+.ctx-chip:hover,
+.ctx-chip:focus-visible {
+  background: color-mix(in oklab, var(--fg) 7%, transparent);
+  outline: none;
+}
+.ctx-item.ctx-danger,
+.ctx-item.ctx-danger svg {
+  color: var(--bad);
+}
+.ctx-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ctx-gap {
+  width: 1rem;
+  flex: none;
+}
+.ctx-more,
+.ctx-key {
+  color: var(--dim);
+}
+.ctx-key {
+  margin-left: var(--s-2);
+}
+.ctx-hint {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  color: var(--dim);
+}
+.ctx-hint.strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.ctx-hint.strong + .ctx-hint {
+  padding-top: 0;
+}
+.ctx-switch {
+  flex: none;
+  position: relative;
+  width: 1.75rem;
+  height: 1rem;
+  margin-left: var(--s-2);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--fg) 28%, var(--surface));
+  transition: background var(--fade);
+}
+.ctx-switch::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--surface);
+}
+[aria-checked="true"] > .ctx-switch {
+  background: var(--go);
+}
+[aria-checked="true"] > .ctx-switch::after {
+  left: auto;
+  right: 2px;
+}
+.ctx-switch.busy {
+  animation: working 1.4s ease-in-out infinite;
+}
+.ctx-sep {
+  height: 1px;
+  background: var(--rule);
+  margin: var(--s-1) var(--s-2);
+}
+.ctx-row {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-1) var(--s-2);
+}
+.ctx-row-label {
+  color: var(--dim);
+}
+.ctx-row-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.ctx-chip {
+  min-height: 1.75rem;
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+}
+.ctx-chip.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}

@@ -1,0 +1,345 @@
+/* ---------- how much the board asks of this device (boardload.js) ---------- */
+.load-chip {
+  --load-line: var(--target); /* how high its first line is, and its button */
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background var(--fade),
+    border-color var(--fade),
+    box-shadow var(--fade);
+}
+.load-chip > :is(.load-see, .load-turn) {
+  opacity: 1;
+  transition: opacity var(--fade);
+}
+/* Nobody is at it: its figures are faint and it has no edge, but on a heavy board it keeps its colour. What's under it shows through only a little, or they couldn't be read over a card. */
+.load-chip:not(.lit, .carried, :has(:focus-visible, [aria-expanded="true"])) {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  box-shadow: none;
+}
+.load-chip:not(.lit, .carried, :has(:focus-visible, [aria-expanded="true"])) > :is(.load-see, .load-turn) {
+  opacity: 0.45;
+}
+/* No mouse to find it with: a little stronger, as the zoom is. A finger brings it back whole. */
+@media (hover: none) {
+  .load-chip:not(.lit, .carried, :has(:focus-visible, [aria-expanded="true"])) > :is(.load-see, .load-turn) {
+    opacity: 0.6;
+  }
+}
+.load-chip.glides {
+  transition:
+    background var(--fade),
+    border-color var(--fade),
+    box-shadow var(--fade),
+    translate var(--fade) ease-out;
+}
+.load-chip.carried {
+  box-shadow: var(--lift);
+  cursor: grabbing;
+}
+.load-chip[hidden],
+.stage:is(.focusing, .all-boards) ~ .load-chip,
+body.phone:is(.editing, .probing) .load-chip {
+  display: none;
+}
+.load-see {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--load-line);
+  padding: 0 0 0 var(--s-2);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: inherit;
+}
+.load-chip > .load-turn {
+  width: var(--load-line);
+  height: var(--load-line);
+  cursor: pointer;
+}
+.load-chip.carried > .load-turn {
+  cursor: inherit;
+}
+.load-chip svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.load-chip b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.load-chip i {
+  margin-left: 0.25rem;
+  font-style: normal;
+}
+/* Each figure keeps its width, so the others stay where they are. */
+.load-see span {
+  text-align: right;
+}
+.load-see span:nth-of-type(1) {
+  min-width: 3rem;
+}
+.load-see span:nth-of-type(2) {
+  min-width: 4.25rem;
+}
+.load-see span:nth-of-type(3) {
+  min-width: 4.5rem;
+}
+.load-chip:not(.tall) .load-tall {
+  display: none;
+}
+/* Under each other: the figures end on one line and their names begin on one. */
+.load-chip.tall .load-see {
+  display: grid;
+  grid-template-columns: minmax(4.25rem, auto) auto;
+  gap: 0 0.375rem;
+  height: auto;
+  padding: calc((var(--load-line) - 1.5rem) / 2) var(--s-2) 0.375rem;
+}
+.load-chip.tall .load-see > svg {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.load-chip.tall .load-see > span {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-width: 0;
+  line-height: 1.5rem;
+}
+.load-chip.tall .load-see > span:nth-of-type(1) {
+  grid-row: 1;
+}
+.load-chip.tall .load-see > span:nth-of-type(2) {
+  grid-row: 2;
+}
+.load-chip.tall .load-see > span:nth-of-type(3) {
+  grid-row: 3;
+}
+.load-chip.tall i {
+  margin: 0;
+  text-align: left;
+}
+.load-chip.tall > .load-turn {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.load-chip.high,
+.load-note {
+  --told: var(--calm);
+  border-color: color-mix(in oklab, var(--told) 45%, var(--surface));
+  background: color-mix(in oklab, var(--told) 11%, var(--surface));
+}
+.load-chip.high .load-see > svg,
+.load-note > svg {
+  color: var(--told);
+}
+.spend.load-panel {
+  top: auto;
+  right: auto;
+  left: calc(var(--beside, 0px) + var(--s-3));
+  bottom: calc(var(--s-3) + var(--dock) + var(--target) + 2 * var(--s-2));
+  max-height: calc(100dvh - var(--bar) - var(--dock) - var(--target) - 5 * var(--s-3));
+}
+.load-row {
+  position: relative;
+  margin-top: var(--s-2);
+}
+.load-row > div:first-child {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) 5.25rem;
+  align-items: center;
+  gap: var(--s-2);
+}
+.load-row b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.load-name {
+  display: flex;
+  align-items: center;
+}
+.load-name .card-info {
+  position: static;
+}
+.load-row .card-chart {
+  height: 2.25rem;
+}
+.load-most {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: var(--t--1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.load-panel h3 {
+  margin: var(--s-3) 0 var(--s-2);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.load-slow h3 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--target);
+}
+.load-slow .card-tip {
+  font-weight: 400;
+}
+.spend .load-cards {
+  gap: var(--s-2);
+  margin: 0;
+}
+.load-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+body.phone .load-panel {
+  bottom: calc(2 * var(--s-3) + var(--dock));
+}
+.load-cards li {
+  align-items: center;
+}
+.load-cards .off {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.load-card svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent);
+}
+.load-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.load-card:hover span {
+  text-decoration: underline;
+}
+.spend .load-rest {
+  margin-top: var(--s-3);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.load-note {
+  position: fixed;
+  z-index: 64;
+  top: calc(env(safe-area-inset-top) + 4rem);
+  left: var(--board-mid);
+  translate: -50%;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  width: min(30rem, calc(var(--board-wide) - 2 * var(--s-3)));
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border: var(--hair) solid;
+  border-color: color-mix(in oklab, var(--told) 45%, var(--surface));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.load-note[hidden] {
+  display: none;
+}
+.load-note > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.3rem;
+}
+.load-note > div {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding-block: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.load-note b {
+  font-weight: 600;
+}
+.load-note p {
+  margin: 0;
+}
+.load-note .load-faster {
+  margin-top: var(--s-2);
+}
+.load-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.load-mode {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.load-mode p {
+  margin: 0;
+}
+.load-mode .dev-words {
+  margin-top: var(--s-2);
+}
+:is(.load-note, .load-mode) .dev-words {
+  height: var(--button, 28px);
+}
+.load-note .dev-words {
+  border-color: color-mix(in oklab, var(--told) 45%, var(--surface));
+}
+.load-note > .icon {
+  width: var(--button, 28px);
+  height: var(--button, 28px);
+}
+@media (pointer: coarse) {
+  .load-chip {
+    --load-line: 2.75rem;
+  }
+  .load-note :is(.icon, .dev-words),
+  .load-mode .dev-words {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  .load-card {
+    min-height: 2.75rem;
+  }
+}

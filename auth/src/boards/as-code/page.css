@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f3f0, #161616);
+  --card: light-dark(#fff, #202020);
+  --fg: light-dark(#222, #eee);
+  --dim: light-dark(#666, #a0a0a0);
+  --rule: light-dark(#0002, #fff2);
+  --theme: light-dark(#4a6a8a, #9db8d2);
+  --accent: var(--theme);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+.world {
+  position: relative;
+  width: 0;
+  height: var(--high);
+  transform-origin: 0 0;
+  transform: scale(var(--k));
+}
+section {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+}
+section > h2 {
+  flex: none;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 39px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+iframe,
+textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+textarea {
+  padding: 4px 12px 12px;
+  resize: none;
+}
+.came {
+  max-height: 50%;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--dim);
+  white-space: pre-wrap;
+  overflow: auto;
+}
+.press,
+input[type="range"] {
+  margin: auto 16px;
+}
+#error {
+  color: light-dark(#a3271b, #ff9d8f);
+}
+/* On a phone the cards stand under each other. */
+@media (max-width: 719px) {
+  .world {
+    display: grid;
+    gap: 12px;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+  section {
+    position: static;
+    width: auto;
+    height: min(var(--h), 80vh);
+  }
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 6px 16px 6px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}

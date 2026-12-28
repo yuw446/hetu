@@ -1,0 +1,19 @@
+<style>
+/* card.css */
+.pic > svg { padding: var(--s-3); fill: none; stroke: var(--dim); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
+.lent #state { color: var(--accent); }
+</style>
+<main class="card-root">
+  <div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.9 8.9a2.1 2.1 0 0 1-3-3l8.9-8.9a4 4 0 0 0-5-5l2.6 2.6-.6 2.4-2.4.6-2.6-2.6"/></svg><div class="photo" id="photo"></div></div>
+  <div class="about"><p class="none dim" id="none" hidden></p>
+    <p class="card-figure fact"><b id="state"></b> <small id="since"></small></p><p class="dim fact" id="home"></p><p class="dim fact" id="facts"></p></div>
+  <div class="card-bar"><span class="card-said" id="where"></span></div>
+</main>
+<script>
+/* card.js */
+  thing((it, f) => {
+    document.body.classList.toggle('lent', !!f.lent);
+    say('state', f.lent ? 'Lent' : 'Here'); say('since', f.lent ? list(`to ${f.lent}`, f.since && `since ${f.since}`) : it.qty === 1 ? '' : `${num(it.qty)} of them`);
+    say('home', f.home ? `Belongs in ${f.home}` : ''); say('facts', list(f.size, oneLine(it.notes)));
+  }, () => document.body.classList.remove('lent'));
+</script>

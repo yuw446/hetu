@@ -1,0 +1,50 @@
+/* A group in a group (tab-tree.js). Its panel is a little narrower than the one it lies on, so both show, while icons and names stay on the lines
+   they have in every other row: --in is how far the panel starts from the first one's edge. Each panel is opaque, or colours on colours would turn to mud. */
+.tab-list {
+  --in: 0px;
+  --under: color-mix(in oklab, var(--bg) 97%, var(--fg));
+}
+body.phone .tab-list,
+.tab-list.tab-spill {
+  --under: var(--surface);
+}
+.tab-rows > .tab-set {
+  --in: 3px;
+  margin: 2px 3px;
+}
+.tab-rows .tab-rows > .tab-set {
+  --in: 6px;
+}
+.tab-rows > .tab-set:last-child {
+  margin-bottom: 3px;
+}
+.tab-rows > .tab-set :is(.tab-mark, .tab-caret) {
+  margin-left: calc(-1 * var(--in)) !important;
+}
+body:not(.narrow) .tab-rows > .tab-set .tab-count {
+  margin-right: calc(-1 * var(--in));
+}
+.tab-rows > .tab-set .tab-delete.icon {
+  margin-right: calc(var(--s-1) - var(--in));
+}
+.tab-rows > .tab-set > :is(.tab-head, .tab-rows) {
+  background: color-mix(in oklab, var(--set) 13%, var(--under));
+}
+.tab-rows > .tab-set > .tab-head:hover {
+  background: color-mix(in oklab, var(--set) 20%, var(--under));
+}
+.tab-rows > .tab-set > .tab-head[aria-current="page"] {
+  background: color-mix(in oklab, var(--set) 28%, var(--under));
+}
+/* The one that would take what's carried: its own line, not one round each group it's in, and a folded one stays as clear as the others. */
+.tab-rows > .tab-set.taking {
+  --set: var(--accent);
+}
+.tab-set.taking:has(.onto) {
+  box-shadow: none;
+}
+.tabs .tab-rows > .tab-set > .tab-head.onto {
+  background:
+    linear-gradient(color-mix(in oklab, var(--set) 34%, transparent) 0 0) no-repeat 0 0 / 0 100%,
+    color-mix(in oklab, var(--set) 16%, var(--under)) !important;
+}

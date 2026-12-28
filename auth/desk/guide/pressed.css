@@ -1,0 +1,67 @@
+/* A button under a press, and one whose press is still being carried out (aria-busy="true"): it stays as if held down, and a short line runs to and fro at
+   its foot. Nothing about its size or words changes. For every button of the desk, and of the cards written for Hetu, which get this after card.css. */
+:where(button:active:not(:disabled)),
+button[aria-busy="true"] {
+  /* Over its own colour, also under the mouse: an empty one stands out, in light and in dark. */
+  --held: light-dark(rgb(22 21 15 / 0.14), rgb(120 118 108 / 0.32));
+  box-shadow: inset 0 0 0 100vmax var(--held);
+}
+/* A filled one gets darker. */
+:is(.v-go, .card-go:not(.icon), .icon.card-start, .save, .tour-main):is(:active, [aria-busy="true"]),
+.icon.card-go:not(.card-bar > *):is(:active, [aria-busy="true"]) {
+  --held: rgb(0 0 0 / 0.18);
+}
+/* Words alone have no edge of their own, so the ground reaches a little past them. */
+.talk-word[aria-busy="true"] {
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 100vmax var(--held),
+    0 0 0 0.25rem var(--held);
+}
+:where(button[aria-busy="true"]) {
+  position: relative;
+}
+button[aria-busy="true"] {
+  cursor: progress;
+}
+button[aria-busy="true"]:disabled {
+  opacity: 1 !important; /* it can't be pressed again meanwhile, but dimmed it looks as if it were off */
+}
+/* Moved by transform alone, so it goes on while the page itself is held up by cards that start. It comes when the wait can be felt.
+   --busy-for: how long it has been at it, for a button that's drawn anew meanwhile. */
+button[aria-busy="true"]:not([role="switch"])::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 1px 18%;
+  width: 28%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+  animation:
+    card-come var(--fade) calc(150ms - var(--busy-for, 0ms)) backwards,
+    busy-run 700ms calc(0ms - var(--busy-for, 0ms)) ease-in-out infinite alternate;
+}
+button.card-start.icon[aria-busy="true"]::before {
+  /* It's round. */
+  bottom: 5px;
+  left: 25%;
+  width: 22%;
+}
+@keyframes busy-run {
+  to {
+    transform: translateX(128%);
+  }
+}
+@keyframes card-busy {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]:not([role="switch"])::before {
+    left: 25%;
+    width: 50%;
+    animation: none;
+  }
+}

@@ -1,0 +1,5 @@
+# Who may sign an update of the Mac app: public keys (P-256, SPKI in base64), one to a line. The first is the everyday one, whose private half is
+# the repository secret HETU_UPDATE_KEY. The second's is kept offline, for the day the first is lost or stolen: see "Updates" in ../client-files/README.md.
+# With no key here, the app offers no updates.
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgTy/wjfslcIiEpOHpfRnjST3tfTA7eorwMQH0DgqKMA0FLyB7V1vdptet3XkIQOMhh+/MBSJpM7ASrQ4+va3IQ==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBvpMDAzfjikD+A25s8wqaXwo1Asgah8Sg5OaQgwBlcpTlCchJfkKuCJCo6BYEL5zU03TuG+BRvWXdHCdzfHc4w==

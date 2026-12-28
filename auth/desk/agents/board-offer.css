@@ -1,0 +1,244 @@
+/* Changes to the board that wait in a card's Work chat (board-offer.js). The frame and the buttons are .talk-next and .talk-yes. */
+.talk-board {
+  gap: var(--s-2);
+}
+.talk-board ol {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A plan for the board, under the answer it belongs to, and once more in the board's chat (plans-view.js, handed.js). */
+.talk-plan {
+  gap: var(--s-2);
+}
+:is(.talk-plan, .talk-agreed) .notes-view > :first-child {
+  margin-top: 0;
+}
+:is(.talk-plan, .talk-agreed) .notes-view > :last-child {
+  margin-bottom: 0;
+}
+/* Rows stand further apart than the lines of one. The heading of what was applied and the rows under it stand on the same two lines: the icons, and the words. */
+.talk-board li,
+.talk-done > details > summary {
+  display: grid;
+  grid-template-columns: 0.875rem minmax(0, 1fr);
+  gap: 0 var(--s-2);
+  --lines: 1.6;
+  overflow-wrap: anywhere;
+}
+.talk-board li > svg,
+.talk-done > details > summary > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc((1.6em - 0.875rem) / 2);
+  color: var(--dim);
+}
+.talk-board li > div {
+  min-width: 0;
+}
+.talk-end {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3125rem;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.talk-board li b {
+  font-weight: 600;
+}
+:is(.talk-port, .talk-which) {
+  color: var(--dim);
+}
+/* Settings that move: names in one column, values in the other, so old and new stand under each other. */
+.talk-gives {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: 0 var(--s-3);
+  margin: 0.125rem 0 0;
+}
+.talk-gives dt {
+  color: var(--dim);
+}
+.talk-gives dd {
+  margin: 0;
+}
+.talk-gives small {
+  color: var(--dim);
+  font-size: inherit;
+}
+/* A card's new code: what it does under its name, and a way to look at it. */
+.talk-code {
+  display: grid;
+  justify-items: start;
+}
+.talk-code > p {
+  margin: 0;
+}
+/* A value that a few words can't tell opens on a press. */
+.talk-whole {
+  display: inline;
+}
+.talk-whole > summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.talk-whole > summary::-webkit-details-marker {
+  display: none;
+}
+.talk-board li .talk-reach {
+  margin: var(--s-1) 0 0;
+}
+/* A step's own text can be long, so it scrolls by itself, and all of it is there. */
+.talk-given {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: var(--s-1);
+}
+.talk-given > span {
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk-given.short {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.talk-given.short > pre {
+  padding-block: 0;
+}
+:is(.talk-given, .talk-whole) > pre {
+  max-height: 9rem;
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  overflow: auto;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--fg) 5%, transparent);
+  font: inherit;
+  white-space: pre-wrap;
+}
+.talk-done {
+  border-color: var(--rule);
+}
+.talk-done details[open] > ol {
+  margin-top: var(--s-2);
+}
+/* Undo and the cross are at the end of the heading's line, folded or not. */
+.talk-ends {
+  position: absolute;
+  top: calc(var(--s-3) + 0.8em);
+  right: var(--s-2);
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  translate: 0 -50%;
+}
+.talk-done:has(> .talk-ends) > details > summary {
+  padding-right: 7rem;
+}
+/* Put away: a line in the conversation, as that of the steps (.chat-steps), and what it did under it when it's opened. */
+.talk-past {
+  position: relative;
+  scroll-margin-bottom: 1.5rem;
+  color: var(--dim);
+}
+.talk-past > details > summary {
+  display: grid;
+  grid-template-columns: 0.875rem minmax(0, 1fr) 0.875rem;
+  align-items: center;
+  gap: 0 0.625rem;
+  min-height: 1.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.talk-past > details > summary::-webkit-details-marker {
+  display: none;
+}
+.talk-past > details > summary > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-past > details[open] > summary > svg:last-child {
+  rotate: 180deg;
+}
+.talk-past:has(> button) > details > summary > .past-says {
+  padding-right: 3.5rem;
+}
+.talk-past > button {
+  position: absolute;
+  top: 0.875rem;
+  right: calc(0.875rem + var(--s-3));
+  translate: 0 -50%;
+}
+.talk-past > details[open] > ol {
+  margin: var(--s-1) 0 0 1.5rem;
+  color: var(--fg);
+}
+.talk-done > small {
+  color: var(--dim);
+}
+.talk-done > details > summary {
+  color: var(--dim);
+  cursor: pointer;
+  list-style: none;
+}
+.talk-done > details > summary::-webkit-details-marker {
+  display: none;
+}
+.talk-done > details:not([open]) > summary > svg {
+  rotate: -90deg;
+}
+/* Whether it may change the board without asking: a tab across the text box's left edge, as a control's socket is on a card's. It says that with an
+   icon and has no name in it, so it doesn't look like a place for a cord. The press reaches a little further than the tab. */
+.talk-auto {
+  position: absolute;
+  bottom: 0.625rem;
+  left: -0.5625rem;
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--line, 1px) solid color-mix(in oklab, var(--dim) 55%, var(--rule));
+  border-radius: 0.3125rem;
+  background: var(--surface);
+  color: var(--dim);
+}
+.talk-auto::before {
+  content: "";
+  position: absolute;
+  inset: -0.625rem 0 -0.625rem -0.1875rem;
+}
+.talk-auto svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  stroke-width: 2.5;
+}
+.talk-auto:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.talk-auto[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+.talk-auto[aria-checked="true"] svg {
+  fill: currentColor;
+}
+/* The board has a level of its own, which counts instead (board-users.js). */
+.talk-auto[aria-disabled="true"] {
+  opacity: 0.55;
+}
+/* Only where Claude Code answers. */
+.talk:not(:has(.talk-set.answers:not([hidden]))) .talk-auto {
+  display: none;
+}
+/* Work for several cards (shares-view.js). */

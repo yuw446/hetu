@@ -1,0 +1,100 @@
+/* ---------- the board's panel (board-panel.js): X-ray's, with the chat of the board in it (.talk in talks.css) ---------- */
+.board-panel > .leaf.talk.of-board {
+  position: static;
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+.board-panel > .leaf.talk[hidden],
+.of-board > .leaf-bar,
+.leaf.talk.of-board::before,
+.leaf.talk.of-board > .leaf-grip {
+  display: none;
+}
+.board-panel > .xray-beside:not([hidden]) {
+  flex: 1 1 0;
+}
+.board-said {
+  flex: none;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  color: var(--bad);
+  font-size: 0.875rem;
+}
+.board-said[hidden] {
+  display: none;
+}
+.board-into {
+  flex: none;
+  align-self: flex-start;
+  margin: var(--s-2) var(--s-3) var(--s-3);
+}
+.board-panel .talk-card > .xray-n {
+  position: static;
+}
+/* Its bar has much on it. */
+.board-panel {
+  container-type: inline-size;
+}
+@container (max-width: 24rem) {
+  .board-panel .xray-bar {
+    gap: 0;
+  }
+}
+/* Over the field: the linked cards at the left, and what can be done with them at the right. */
+.talk-top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+}
+/* A long name in the message is cut, and leaves room for what's beside it. */
+.talk-top > .talk-links {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.talk-beside {
+  flex: none;
+  display: flex;
+  margin-left: auto;
+  padding-right: var(--s-3);
+  font-size: var(--t--1);
+}
+.talk-beside:empty {
+  display: none;
+}
+.of-board > .xray-along {
+  flex: none;
+  margin: 0 var(--s-3) var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--well);
+}
+.talk-along {
+  max-width: 100%;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.talk-along > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  cursor: pointer;
+}
+.talk-along > summary svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-along > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

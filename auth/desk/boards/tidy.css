@@ -1,0 +1,200 @@
+/* Tidy up (tidy.js): the board as it is and as it would be, side by side. */
+.connect.tidy {
+  width: min(56rem, calc(100vw - 2 * var(--s-3)));
+}
+.tidy-maps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  margin: var(--s-2) 0 var(--s-3);
+}
+.tidy-maps figure {
+  min-width: 0;
+  margin: 0;
+}
+.tidy-maps figure > svg {
+  display: block;
+  width: 100%;
+  height: min(20rem, 46dvh);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+/* Only some cards are tidied: the rest stays where it is, and steps back. */
+.tidy-maps .still {
+  opacity: 0.3;
+}
+.tidy-maps figcaption {
+  margin-top: var(--s-1);
+  text-align: center;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.news {
+  width: min(60rem, calc(100vw - 2 * var(--s-4)));
+}
+.news-map {
+  display: grid;
+  height: min(18rem, 32dvh);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.news-map > svg {
+  min-height: 0;
+  padding: var(--s-1);
+}
+.news-wait {
+  place-self: center;
+  width: 40%;
+  height: 1px;
+  background: var(--dim);
+  animation: card-busy 1s ease-in-out infinite alternate;
+}
+.news {
+  --is-new: light-dark(#2b7a45, #7fcf98);
+  --is-changed: light-dark(#1f62c9, #7db0ff);
+}
+.news-map .card rect {
+  stroke: var(--dim);
+  fill: var(--surface);
+}
+.news-map .card svg {
+  stroke: var(--dim);
+}
+.news-map .is-new,
+.news-list .is-new {
+  --is: var(--is-new);
+}
+.news-map .is-changed,
+.news-list .is-changed {
+  --is: var(--is-changed);
+}
+.news-map .is-gone,
+.news-list .is-gone {
+  --is: var(--bad);
+}
+.news-map .card:is(.is-new, .is-changed, .is-gone) rect {
+  stroke: var(--is);
+  stroke-width: 2;
+  fill: color-mix(in oklab, var(--is) 16%, var(--surface));
+}
+.news-map .card:is(.is-new, .is-changed, .is-gone) svg {
+  stroke: var(--is);
+}
+.news-map .card.is-gone rect {
+  stroke-dasharray: 4 3;
+}
+.news-list {
+  max-height: min(15rem, 28dvh);
+  overflow: auto;
+  overscroll-behavior: none;
+  margin: 0 0 var(--s-3);
+  padding: 0 var(--s-1);
+}
+.news[aria-busy] .news-list {
+  height: 15rem;
+}
+.news-list h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.news-list section:first-child h3 {
+  margin-top: 0;
+}
+.news-list h3::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 3px;
+  background: var(--is);
+}
+.news-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  column-gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.news-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s-2);
+  align-items: baseline;
+  padding: var(--s-1) 0;
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+}
+.news-list b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.news-list :is(li span, small) {
+  color: var(--dim);
+  font-size: inherit;
+}
+.news-list small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tidy-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.connect .tidy-end p {
+  margin: 0;
+  min-height: 3em;
+  align-content: center;
+}
+.tidy-end .key-actions {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .tidy-maps {
+    gap: var(--s-2);
+  }
+  .tidy-end {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tidy-end .key-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* A name in a bar or a menu is pressed, never picked to copy: a finger that holds it gets its menu, not Safari's highlight or link preview. Fields take typing. */
+:is(.bar, .trail, .goes, .zoom, .hold-keys, .add, .panel, .menu, .ctx) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:is(.bar, .trail, .panel) :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Two fingers, or a double tap, never magnify the whole page (still.js), but on a phone, or when it's magnified already: then they're the way back.
+   It's said of everything, since in Safari whatever scrolls begins afresh: a double tap on a card's text zoomed the page. What says its own wins. */
+body,
+:where(body:not(.phone, .magnified) *) {
+  touch-action: pan-x pan-y;
+}
+body.phone,
+body.magnified {
+  touch-action: auto;
+}
+body.magnified :is(.stage, .stage .pane-bar, .stage .grip) {
+  touch-action: pinch-zoom;
+}

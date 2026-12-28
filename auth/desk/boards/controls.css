@@ -1,0 +1,295 @@
+/* A card whose part is on its way (parts.js), or an app's page that hasn't opened yet: blocked out in the card's colour. */
+.pane-wait {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-3);
+  height: 100%;
+  padding: var(--s-3);
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  color: var(--dim);
+  text-align: center;
+}
+.pane-wait > svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--accent);
+  animation: waiting 2.4s ease-in-out infinite;
+}
+.pane-wait.over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.pane-wait.done {
+  opacity: 0;
+}
+.pane-wait p {
+  margin: 0;
+}
+.pane-wait button {
+  min-height: var(--button);
+  padding: 0 var(--button-side);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+.pane-came {
+  animation: came 160ms ease;
+}
+@keyframes waiting {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 0.8;
+  }
+}
+@keyframes came {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane-wait > svg {
+    animation: none;
+    opacity: 0.5;
+  }
+  .pane-wait.over {
+    transition: none;
+  }
+  .pane-came {
+    animation: none;
+  }
+}
+.gone {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--s-3);
+  color: var(--dim);
+  text-align: center;
+}
+
+.zoom {
+  position: fixed;
+  bottom: calc(var(--s-3) + (var(--dock) - var(--target) - 6px) / 2);
+  left: var(--s-3);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 40;
+  opacity: 0.25;
+  transition: opacity 180ms ease;
+}
+/* No mouse to find it with: a little stronger. */
+@media (any-pointer: coarse) {
+  .zoom {
+    opacity: 0.6;
+  }
+}
+.zoom.open,
+.zoom:has(:focus-visible) {
+  opacity: 1;
+}
+/* Collapsed to the percentage until you point at it, tap it or tab into it (foldsAway in desk.js); then the buttons slide out.
+   Not by :hover, which a tap leaves on in Safari. */
+.zoom .icon {
+  width: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  transition:
+    width 180ms ease,
+    opacity 120ms ease,
+    visibility 0s linear 180ms;
+}
+.zoom.open .icon,
+.zoom:has(:focus-visible) .zoom-do {
+  width: var(--target);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    width 180ms ease,
+    opacity 180ms ease 60ms,
+    visibility 0s;
+}
+/* Undo and redo are always there, in one place, whatever the rest does. */
+.zoom-steps {
+  display: flex;
+  margin-right: 2px;
+  padding-right: 2px;
+  border-right: var(--hair) solid var(--rule);
+}
+.zoom .zoom-steps .icon {
+  width: var(--target);
+  opacity: 1;
+  visibility: visible;
+}
+.zoom .zoom-steps .icon:disabled {
+  opacity: 0.35;
+}
+.zoom:has(.zoom-steps .icon:enabled) {
+  opacity: 1;
+}
+.zoom-text {
+  min-width: 3.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  min-height: var(--target);
+}
+/* A card that fills the window has all of it, its own bar at the bottom too. What's for the board comes back with the board. */
+:is(.add, .zoom, .load-chip) {
+  transition:
+    opacity var(--fade),
+    visibility var(--fade);
+}
+body:has(.stage.focusing .focused) :is(.add, .zoom, .load-chip, .hold-keys) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Shift and Command for fingers (holdkeys.js), at the edge a thumb reaches. Folded, only its head is left, in the same place. A key that's on is
+   filled in; the light at its corner says it stays on without the finger. */
+.hold-keys {
+  position: fixed;
+  z-index: 43;
+  left: var(--s-3);
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  touch-action: none;
+}
+.side .hold-keys:not(.right) {
+  left: calc(var(--beside) + var(--s-3));
+}
+.hold-keys.right {
+  left: auto;
+  right: calc(var(--at-right) + var(--s-3));
+}
+.hold-keys.carried {
+  box-shadow: var(--lift);
+}
+.hold-keys[hidden],
+.hold-keys.shut > .hold-key {
+  display: none;
+}
+.hold-keys > .hold-head {
+  width: 100%;
+  min-width: 2.75rem;
+  height: 2.75rem;
+}
+.hold-key {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 4.25rem;
+  height: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--tint);
+  color: var(--fg);
+}
+.hold-sign {
+  font-size: 1.375rem;
+  line-height: 1.625rem;
+}
+.hold-word {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.hold-key[aria-pressed="true"] {
+  background: var(--go);
+  color: var(--go-fg);
+}
+.hold-key.kept::after {
+  content: "";
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* What an agent put on this board waits for Start. */
+.starts-bar {
+  position: fixed;
+  bottom: calc(var(--s-3) + (var(--dock) - var(--target) - 2 * var(--s-2) - 2px) / 2);
+  left: var(--board-mid);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: max-content;
+  max-width: min(36rem, calc(var(--board-wide) - 2 * var(--s-3)));
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  z-index: 44;
+  font-size: var(--t--1);
+}
+.starts-bar[hidden] {
+  display: none;
+}
+body:has(> .starts-bar:not([hidden])) > .picked:not(.undo) {
+  bottom: calc(var(--starts) + 2 * var(--s-3));
+}
+body:has(> .starts-bar:not([hidden])) .picked.undo {
+  bottom: calc(var(--starts) + var(--target) + 4 * var(--s-3));
+}
+body:has(> .starts-bar.above:not([hidden])) > .picked:not(.undo) {
+  bottom: calc(var(--over) + var(--starts) + var(--s-2));
+}
+body:has(> .starts-bar.above:not([hidden])) .picked.undo {
+  bottom: calc(var(--over) + var(--starts) + var(--target) + 2 * var(--s-3));
+}
+.pane.awaits .card-said {
+  display: none;
+}
+.card-waits {
+  flex: none;
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.starts-bar button {
+  flex: none;
+  height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-fg);
+  font: inherit;
+  font-weight: 600;
+}
+body.phone .starts-bar {
+  left: var(--s-3);
+  translate: none;
+  width: auto;
+  max-width: none;
+  right: calc(3.25rem + 2 * var(--s-3));
+}

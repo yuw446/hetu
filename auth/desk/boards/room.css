@@ -1,0 +1,58 @@
+/* ---------- the board's own room, for everything that floats over it ---------- */
+/* What's free of the window between the side bar (--beside), the open chat or X-ray's panel (--at-right), and what lies under the board (--at-foot). Everything put
+   straight on the page has these, a new part too. In the middle of the board is `left: var(--board-mid)`, and as wide as it is `var(--board-wide)`: never 50% and 100vw, which
+   go by the window. A script asks the stage for its box (shared/floats.js, bars.js). They aren't inherited: a change would have every card on the board styled
+   anew, a second in Safari on a big one. */
+@property --bar-wide {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 240px;
+}
+@property --beside {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --at-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --at-foot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --board-wide {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --board-mid {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+:is(body, .bar) > * {
+  --board-wide: calc(100vw - var(--beside) - var(--at-right));
+  --board-mid: calc(var(--beside) + var(--board-wide) / 2);
+}
+:is(body.side, .side .bar) > * {
+  --bar-wide: 15rem; /* bar-edge.js changes it, here */
+  --beside: var(--bar-wide);
+}
+:is(body.narrow, body.folding, .narrow .bar, .folding .bar) > * {
+  --beside: 3.25rem;
+}
+body.xraying:not(.phone) > *,
+body.xraying:not(.phone) .bar > * {
+  --at-right: var(--xray-wide);
+  --at-foot: var(--tour-high, 0px);
+}
+body.phone.xraying > * {
+  --at-foot: calc(var(--xray-high) + env(safe-area-inset-bottom));
+}
+/* What stands at the bottom of the board stands over what lies under it. */
+:is(.zoom, .picked, .starts-bar, .tour, .gate, .judge, .load-panel) {
+  margin-bottom: var(--at-foot);
+}

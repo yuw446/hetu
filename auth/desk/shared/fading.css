@@ -1,0 +1,92 @@
+/* Whatever comes fades in and whatever goes fades out, at one pace (--fade in guide/card.css; none on a device that asks for less motion).
+   A panel over the page that's shown with `hidden` has a place in the first list. What's taken from the page goes with fadeAway (fading.js). A style of its
+   own is stronger than these. */
+:where(
+  .who,
+  .judge,
+  .xray-way,
+  .tryout,
+  .hold-keys,
+  .starts-bar,
+  .halt-pill,
+  .doing-bar,
+  .wrong-pill,
+  .confirm,
+  .card-root.gate,
+  .spend
+) {
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+:where(
+  .who,
+  .judge,
+  .xray-way,
+  .tryout,
+  .hold-keys,
+  .starts-bar,
+  .halt-pill,
+  .doing-bar,
+  .wrong-pill,
+  .confirm,
+  .card-root.gate,
+  .spend
+)[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  :where(
+    .who,
+    .judge,
+    .xray-way,
+    .tryout,
+    .hold-keys,
+    .starts-bar,
+    .halt-pill,
+    .doing-bar,
+    .wrong-pill,
+    .card-root.gate,
+    .spend
+  ) {
+    opacity: 0;
+  }
+}
+/* These are made anew each time, so they only have to come in. */
+:where(
+  .dress,
+  .past-ways,
+  .code-add,
+  .file-versions,
+  .load-note,
+  .front-panel,
+  .front-edit,
+  .trouble,
+  .toast,
+  .leaf.talk.of-board,
+  .show-pill
+) {
+  animation: came var(--fade);
+}
+/* A window closes with a fade, and so does the shade behind it. */
+dialog,
+dialog::backdrop {
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete,
+    overlay var(--fade) allow-discrete;
+}
+dialog:not([open]),
+dialog:not([open])::backdrop {
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.fading {
+  pointer-events: none;
+}

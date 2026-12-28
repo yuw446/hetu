@@ -1,0 +1,413 @@
+/* Not the board's own .empty message, which is fixed to the middle of the window. */
+/* Files in a note (note-files.js). What isn't a picture or a video is one line, whatever it is. */
+.note-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0 var(--s-1) 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--dim);
+  line-height: 1.4;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+p > .note-file + .note-file {
+  margin-top: var(--s-2);
+}
+.note-file svg,
+.note-large svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note-file .icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: inherit;
+}
+body.phone .note-file .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.note-file .note-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.note-file > small,
+.note-row > small {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.note-file small.bad {
+  flex: 1 1 60%;
+  margin: 0;
+  padding: var(--s-1) 0;
+  color: var(--bad);
+}
+.note-file.audio {
+  padding-left: var(--s-1);
+}
+.note-file.audio > .icon {
+  color: var(--accent);
+}
+.note-file.audio > .note-name {
+  flex: 0 1 auto;
+}
+.note-file.audio > input {
+  flex: 1 1 3rem;
+  min-width: 2rem;
+  margin: 0;
+}
+.note-file.audio > small {
+  min-width: 2.2rem;
+  margin: 0 var(--s-2) 0 0;
+  text-align: right;
+}
+/* As wide as the note, so every edge lines up. One that's narrower than the note, or tall, sits in the middle of that width, and is
+   never drawn larger than it is. Its room is there before it comes. */
+.note-file:is(.image, .video) {
+  --tall: min(48rem, 85svh);
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--fg) 7%, transparent);
+}
+:is(td, th, li) .note-file:is(.image, .video) {
+  --tall: 22rem;
+  width: fit-content;
+  max-width: 100%;
+}
+.note-file.shaped:is(.small, :is(td, th, li) *) {
+  width: min(var(--w), var(--tall) * var(--shape));
+  max-width: 100%;
+}
+.note-file > :is(img, video, canvas) {
+  display: block;
+  border-radius: inherit;
+  min-width: 0;
+  max-width: 100%;
+  max-height: var(--tall);
+}
+.note-file.shaped > :is(img, video, canvas) {
+  flex: none;
+  width: min(100%, var(--w), 110% * var(--shape), var(--tall) * var(--shape));
+  height: auto;
+  max-height: none;
+  aspect-ratio: var(--shape);
+  object-fit: contain;
+}
+.note-file.shaped:is(.small, :is(td, th, li) *) > :is(img, video, canvas) {
+  width: 100%;
+}
+.note-file.video.shaped > video {
+  width: min(100%, max(var(--w), 14rem), 110% * var(--shape), var(--tall) * var(--shape));
+}
+body.phone :is(td, th) .note-file {
+  --tall: 10rem;
+}
+/* What's written under a picture stays close to it, and the next picture keeps its distance. */
+.notes-view
+  p:has(> .note-file:is(.image, .video))
+  + p:not(:has(> .note-file))
+  + p:has(> .note-file:is(.image, .video)) {
+  margin-top: 1.5rem;
+}
+.notes-view:not(.writer-text) .note-file + br {
+  display: none;
+}
+.note-file.image {
+  cursor: zoom-in;
+}
+.writer-text .note-file.image {
+  cursor: default;
+}
+.note-file.image > .icon {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+.note-file.image:hover > .icon,
+.note-file.image > .icon:focus-visible,
+.writer-text .ProseMirror-selectednode.image > .icon {
+  opacity: 1;
+}
+.note-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.note-play:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+.note-file > .note-long {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.75rem;
+}
+:is(.note-play, .note-long)[hidden],
+.note-long:empty {
+  display: none;
+}
+.note-row {
+  display: contents;
+}
+.note-row > i {
+  --far: 0%;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--far);
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+}
+.note-file.coming {
+  margin: 0 0 var(--s-2);
+  overflow: hidden;
+}
+.note-file.coming.image {
+  min-width: min(100%, 14rem);
+  min-height: 2.5rem;
+}
+.coming.image > .note-row {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2);
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.coming.image .note-name {
+  color: inherit;
+}
+.coming.image small.bad {
+  color: #ffb4a8;
+}
+.writer-text .note-file.ProseMirror-selectednode {
+  background-color: color-mix(in oklab, var(--accent) 16%, transparent);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.writer-text
+  :is(
+    .ProseMirror-separator:has(+ .note-file),
+    .note-file + .ProseMirror-separator,
+    .note-file + .ProseMirror-separator + .ProseMirror-trailingBreak,
+    .note-file + .ProseMirror-trailingBreak
+  ) {
+  display: none !important;
+}
+.notes-view.drop {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: calc(var(--radius) - 2px);
+}
+.note-large {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.92);
+  color: #fff;
+  cursor: zoom-out;
+  touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.note-large.near {
+  touch-action: auto;
+}
+.note-large[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  animation: editor-in 200ms ease-out;
+}
+.note-large-look {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  padding: 0 var(--s-3) calc(env(safe-area-inset-bottom) + var(--s-3));
+}
+.note-large-look > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: calc(var(--radius) - 2px);
+  animation: editor-in 200ms ease-out;
+}
+.note-large-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--s-2) var(--s-2) var(--s-3);
+}
+.note-large-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-large-count {
+  flex: none;
+  margin: 0 var(--s-2);
+  color: rgb(255 255 255 / 0.7);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.note-large .icon {
+  color: #fff;
+}
+.note-large .note-step {
+  position: absolute;
+  top: 50%;
+  left: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: opacity var(--fade);
+}
+.note-large .note-step.next {
+  left: auto;
+  right: var(--s-2);
+}
+.note-large .note-step:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 50rem) {
+  .note-large-look {
+    padding-inline: 4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-large[open],
+  .note-large-look > img {
+    animation: none;
+  }
+}
+/* A narrow card keeps one row of buttons: italic is also _so_, or its key. */
+@container foot (max-width: 16.5rem) {
+  .writer-tools > [data-icon="italic"] {
+    display: none;
+  }
+}
+@container foot (max-width: 23rem) {
+  body.phone .writer-tools > [data-icon="italic"] {
+    display: none;
+  }
+}
+.notes-view .empty {
+  position: static;
+  max-width: none;
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  text-align: left;
+  pointer-events: auto;
+  color: var(--dim);
+}
+
+/* What cords bring in, under the card's own text. */
+.notes-in > section {
+  margin-top: var(--s-2);
+  padding-left: var(--s-2);
+  border-left: 2px solid color-mix(in oklab, var(--accent) 50%, var(--rule));
+}
+.notes-from {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--button);
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.notes-from > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-from > :last-child:not(:first-child) {
+  flex: none;
+}
+p.notes-in {
+  margin: 0;
+}
+
+/* Find a note, inside the + panel. */
+.find-slot:empty {
+  display: none;
+}
+.notes-find {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-1) 0;
+}
+.notes-find .notes-search {
+  width: 100%;
+  height: var(--target);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
+}
+.notes-find .card-pick {
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+}

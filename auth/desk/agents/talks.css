@@ -1,0 +1,456 @@
+/* ---------- the chat of a card (talks.js): a button on its bar, and the messages beside it ---------- */
+/* A button like the others on the bar, right beside them. A dot says how it stands: a ring while it waits, full when there's something new. */
+.talk-sign {
+  position: relative;
+}
+.talk-sign[hidden] {
+  display: none;
+}
+.talk-sign.taken {
+  color: var(--agent);
+}
+.talk-sign:is(.waiting, .unseen, .not-sent)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.6875rem);
+  left: calc(50% + 0.25rem);
+  box-sizing: border-box;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border: 2px solid var(--agent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.talk-sign.unseen::after {
+  background: var(--agent);
+}
+.talk-sign.not-sent::after {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+/* It looks like Hetu's other chat (.chat): what they wrote in a bubble at the right, an AI's words plain at the left, under its mark. --accent is the card's. */
+.talk {
+  height: min(28rem, var(--room, 28rem));
+  font-size: 0.875rem;
+} /* one height, so nothing moves as messages come */
+.talk .leaf-bar h2 {
+  flex: 0 1 auto;
+  min-width: 2rem;
+}
+/* Its two sides: the Story, which stays, and the Work chat. The one that shows has a line under it, as wide as its name. */
+.talk-tabs {
+  flex: none;
+  display: flex;
+  gap: var(--s-3);
+  margin: 0 auto 0 var(--s-1);
+}
+.talk-tabs > button {
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 0.75rem;
+  --lines: 1.5;
+  white-space: nowrap;
+}
+.talk-tabs > button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+.talk-tabs.by-press > button:focus-visible {
+  outline: 0;
+}
+.talk-tabs > button:hover {
+  color: var(--fg);
+}
+.talk-log[hidden],
+.talk.story :is(.talk-write, .talk-tray) {
+  display: none;
+}
+.talk-story > :first-child:not(.talk-none) {
+  margin-top: 0;
+}
+.talk-story {
+  gap: var(--s-4);
+}
+.talk-entry .notes-view {
+  flex: none;
+  cursor: auto;
+  line-height: 1.5;
+}
+.talk-entry .notes-view > :last-child {
+  margin-bottom: 0;
+}
+.talk-entry:is(:hover, :focus-within) .talk-by .icon {
+  opacity: 1;
+}
+.talk-entry .talk-by .s-kind {
+  color: var(--k);
+}
+.talk-entry .talk-by > span {
+  margin-right: auto;
+}
+.talk-entry > p {
+  margin: var(--s-1) 0 0;
+}
+.talk .talk-why {
+  color: var(--dim);
+}
+.talk-entry.editing {
+  position: relative;
+  inset: auto;
+  display: grid;
+  gap: var(--s-2);
+  height: auto;
+  overflow: visible;
+}
+.talk-entry.editing > textarea {
+  field-sizing: content;
+  max-height: 14rem;
+}
+/* A change that waits for a yes, at the end of the chat. */
+.talk-next {
+  position: relative;
+  inset: auto;
+  height: auto;
+  overflow: visible;
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: var(--hair) solid color-mix(in oklab, var(--accent) 45%, var(--rule));
+  border-radius: 0.75rem;
+}
+.talk-next > p {
+  margin: 0;
+}
+/* .talk-step: the button that says yes to what an answer offers (next-step.js), at the right, where the message it sends will stand. */
+:is(.talk-wrong, .talk-whole, .talk-step) {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  background: none;
+}
+.talk-wrong > .card-said.bad {
+  max-height: none;
+  margin: var(--s-1) 0 0;
+  font-size: var(--t--1);
+  text-align: left;
+}
+.talk-do {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+.talk-do > p {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 0 var(--s-1) 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+}
+.talk-line > code {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-1) 0;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.talk-line > .icon {
+  flex: none;
+}
+.talk-reach {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-1);
+  font-size: 0.75rem;
+}
+.talk-reach > svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: 0.125rem;
+}
+/* Words in a line that show more on a press, on the card too, where buttons look like buttons. */
+:is(.read-for, .talk-reach) .talk-word.talk-word {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+.talk-yes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.talk-older {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 1.75rem;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk-older:hover {
+  color: var(--fg);
+}
+.talk-older > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+@media (pointer: coarse) {
+  .talk-older {
+    min-height: 2.5rem;
+  }
+}
+.talk-used {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 0.125rem var(--s-2);
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk-used > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk > .talk-log {
+  flex: 1 1 0;
+  min-height: 4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--s-2) var(--s-3);
+  line-height: 1.5;
+  -webkit-user-select: text;
+  user-select: text;
+  --mask: linear-gradient(transparent, #000 var(--talk-up, 0px), #000 calc(100% - var(--talk-down, 0px)), transparent);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+.talk-log.up {
+  --talk-up: 1.5rem;
+}
+.talk-log.down {
+  --talk-down: 1.5rem;
+}
+.talk-log > * {
+  flex: none;
+}
+.talk-log > :first-child {
+  margin-top: auto;
+}
+.talk-log:focus-visible {
+  outline-offset: -2px;
+}
+.talk-log > div > p {
+  margin: 0;
+}
+.talk-by {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.375rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.talk-by b {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--t--1);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-by > :is(span, time) {
+  flex: none;
+}
+.talk-by .icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  opacity: 0;
+}
+.talk-by .icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-by .who-face {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.talk-by .who-face > svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+:is(.talk-you, .talk-ai):is(:hover, :focus-within) .talk-by .icon,
+.talk-by .icon.held {
+  opacity: 1;
+}
+@media (hover: none) {
+  .talk-by .icon {
+    opacity: 0.6;
+  }
+}
+.talk button.held {
+  color: var(--bad);
+}
+.talk-you {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.talk-you > .talk-by {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--s-2);
+  max-width: 100%;
+}
+.talk-by > .talk-stands {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.talk-you > p {
+  width: fit-content;
+  max-width: 88%;
+  padding: 0.375rem 0.75rem;
+  border-radius: 1rem 1rem 0.25rem;
+  background: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  white-space: pre-wrap;
+}
+.talk-you > .talk-words.notes-view {
+  flex: none;
+  width: fit-content;
+  max-width: 88%;
+  padding: 0.375rem 0.75rem;
+  border-radius: 1rem 1rem 0.25rem;
+  background: color-mix(in oklab, var(--accent) 13%, var(--surface));
+}
+.talk-you > .talk-words.notes-view > :last-child {
+  margin-bottom: 0;
+}
+.talk .talk-cut {
+  max-height: 9.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+}
+.talk .talk-more-of {
+  min-height: 1.75rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.talk .talk-more-of:hover {
+  color: var(--fg);
+}
+/* What was sent to a card or an agent: a short note, and the whole of it under "Details" (talk-long.js). */
+.talk .brief-note {
+  margin: 0.125rem 0 0;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.talk .brief-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: auto;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.75rem;
+}
+.talk .brief-more:hover {
+  color: var(--fg);
+}
+.brief-more > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.talk .brief-whole {
+  margin: 0 0 0.25rem;
+  color: var(--dim);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.talk .brief-whole[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .talk .brief-more {
+    min-height: 2.5rem;
+  }
+}
+.talk-stands {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.talk-stands > svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-you.taken .talk-stands {
+  color: var(--agent);
+}
+.talk-you.taken .talk-stands > svg {
+  animation: card-busy 1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-you.taken .talk-stands > svg {
+    animation: none;
+  }
+}
+.talk-word {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+.talk-word.talk-word:hover {
+  background: transparent;
+  text-decoration-color: currentColor;
+}
+.talk-word.talk-word:disabled {
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.6;
+  cursor: default;
+}

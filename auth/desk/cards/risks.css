@@ -1,0 +1,135 @@
+/* What a card may do, in symbols (risk-marks.js). Each kind has its own colour, set there; its symbol and its word tell it without. */
+:is(.risks, .risk-list, .risk-words, .risk-line) svg {
+  flex: none;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.risks {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  margin: 0 calc(-1 * var(--s-1));
+  padding: 0 var(--s-1);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.risks:is(:hover, :focus-visible) {
+  color: var(--fg);
+  background: var(--tint);
+}
+/* In a question each is one line, as in the bar with Start. Beside a card, where there's room, its reason is under its word. */
+.risk-list {
+  margin: var(--s-2) 0;
+}
+.risk-list ul {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.risk-list ul > li {
+  display: grid;
+  align-items: start;
+  justify-content: normal;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2);
+}
+:is(.risk-list, .risk-line) small {
+  color: var(--dim);
+}
+.risk-list b {
+  margin-right: 0.25rem;
+  font-weight: 600;
+}
+.risk-list svg {
+  margin-top: 0.125rem;
+}
+.risk-list small + small {
+  display: block;
+}
+.risk-list small {
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.risk-list p {
+  margin: 0;
+}
+.risk-list .risk-mix {
+  margin-top: var(--s-2);
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+  font-weight: 600;
+}
+.risk-pop .risk-list {
+  margin: 0;
+}
+.risk-pop .risk-list ul {
+  gap: var(--s-2);
+}
+.risk-pop .risk-list :is(b, small) {
+  display: block;
+}
+.risk-pop .risk-list small {
+  font-size: var(--t--1);
+}
+.risk-pop .dress-about {
+  margin: var(--s-2) 0 0;
+}
+.risk-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.risk-words > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.risk-line > span {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.risk-line svg {
+  margin-top: 0.1875rem;
+}
+.risk-words svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.risk-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+.risk-line b {
+  font-weight: 600;
+}
+.risk-line small {
+  font-size: inherit;
+}
+/* A finger needs more room than the symbol takes: over it and under it, and not beside it, where the name is. */
+@media (pointer: coarse) {
+  .risks {
+    position: relative;
+  }
+  .risks::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}

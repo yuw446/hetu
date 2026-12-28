@@ -1,0 +1,81 @@
+/* Whose hands are on a card: one line round it and a name on that line, the same for everybody. Only the colour says who it is.
+   Friends' and the owner's are drawn by holds.js, on the board and on a friend's page, in the colours of the pointers (pointers.css). An agent's on the desk is .agent-ring (agents/working.js). */
+.holds,
+.holds-tags > span {
+  --by: var(--theme);
+}
+.agent-ring,
+:is(.holds, .holds-tags > span)[data-look="ai"] {
+  --by: var(--agent, light-dark(#7659c9, #ab99f2));
+}
+.holds,
+.agent-ring {
+  position: absolute;
+  z-index: 3;
+  inset: -7px;
+  border: 2px solid var(--by);
+  border-radius: calc(var(--radius) + 6px);
+  pointer-events: none;
+}
+.holds {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.holds.here {
+  opacity: 1;
+}
+/* On the line, at the right: a card's inlets are at the left. */
+.holds-tags,
+.agent-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 100%;
+  max-width: calc(100% - 4.5rem);
+  margin-bottom: 2px;
+}
+.holds-tags {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.holds-tags > span,
+.agent-tag {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--by);
+  color: var(--surface);
+  font: 600 12px / 18px var(--font-body);
+}
+.holds-tags > span {
+  min-width: 1.5rem;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On the desk: past the border a card was given. */
+.pane.edged > :is(.holds, .agent-ring) {
+  inset: -15px;
+  border-radius: calc(var(--radius) + 14px);
+}
+/* A friend and an agent at one card: one line, a person's before an agent's, and the friend's name at the foot. */
+.pane:has(> .holds.here) > .agent-ring {
+  border-color: transparent;
+}
+.pane:has(> .agent-ring) > .holds > .holds-tags {
+  top: 100%;
+  bottom: auto;
+  margin: 2px 0 0;
+}
+.pane:is(.tucked, .opened, .focused, .viewed) > .holds {
+  display: none;
+}
+body.phone :is(.holds, .agent-ring) {
+  inset: -4px;
+  border-radius: calc(var(--radius) + 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .holds {
+    transition: none;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "sources": "c90c8e480cf52416c0e98089f01d64f33854dc9a8f8767b22fca0614562f1242",
+  "words": "cf5fd198dd600851773bd3ad250bfd78b645a13258b6afb56aa120516acd4b76",
+  "files": {
+    "Hetu-Client.dmg": "2fe42e5a10e07aeae704a1ed90b50c5743a520e0a34f44d18e030f23e7ff5fe1",
+    "Hetu-Client-App.exe": "b04375a952a38f6a0a2d5bbd8bb0430a3ad52bc53696ac26aff9bb73d32e6caa",
+    "hetu-client.exe": "b96e743e500ec0a42857d96de4fbb25ba059243053287a30711a409632df06c4",
+    "hetu-client-linux-x64": "6f4d46cf3256a7440a49b1d7b2297cb4955ebe69d90ca6e4402a7e49530258b7",
+    "hetu-client-linux-arm64": "24693be6b9eb78680112b71d480c01bdee88152243918711096b167f6713548a"
+  }
+}

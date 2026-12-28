@@ -1,0 +1,63 @@
+/* A frozen card (frozen.js): how it was, blurred and faded, with a sharp notice over it. */
+.frozen-card {
+  overflow: hidden;
+  background: var(--well);
+}
+.frozen-still {
+  --blur: 6px;
+  --past: var(--blur); /* it reaches past the card’s edges, where a blur lets the ground through */
+  display: block;
+  width: calc(100% + 2 * var(--past));
+  height: calc(100% + 2 * var(--past));
+  max-width: none;
+  margin: calc(-1 * var(--past));
+  object-fit: cover;
+  object-position: top left;
+  filter: blur(var(--blur)) saturate(0.3);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.frozen-plain {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-bottom: 6rem;
+  box-sizing: border-box;
+  color: var(--dim);
+  opacity: 0.5;
+}
+.frozen-plain svg {
+  width: 3rem;
+  height: 3rem;
+}
+.frozen-note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: calc(100% - 2 * var(--s-2));
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--t--1);
+  white-space: nowrap;
+}
+.frozen-note > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--accent);
+}
+.pane.is-frozen > .pane-bar > :is(.badge, .title, .host) {
+  opacity: 0.55;
+}
+.pane.is-frozen > .pane-bar [data-act="thaw"] {
+  color: var(--accent);
+}
+body.phone .pane.is-frozen:not(.filled) .frozen-card {
+  height: min(var(--full-h), 18rem);
+}

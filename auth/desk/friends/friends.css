@@ -1,0 +1,379 @@
+/* "Show to friends live" (friends-window.js), in the look of the window for websites (../settings/site.css), and its pill in the bar (friends.js). */
+.show-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 2rem;
+  margin-left: auto;
+  padding: 0 0.75rem 0 0.5rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t--1);
+  line-height: 1;
+  white-space: nowrap;
+}
+.show-pill svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* Its letters stand a little high in their line. */
+/* A board's name in it is cut when it's long. */
+.show-pill > span {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+  position: relative;
+  top: 1px;
+}
+.show-pill.on {
+  border-color: transparent;
+  background: var(--go);
+  color: var(--go-fg);
+}
+.show-pill ~ .who {
+  margin-left: 0;
+}
+body.side .show-pill {
+  position: fixed;
+  top: calc(var(--s-2) + (var(--target) - 2rem) / 2);
+  right: calc(var(--at-right) + var(--s-3) + var(--who, 0px)); /* beside who's here (keepClear in boards/bars.js) */
+  z-index: 1;
+}
+body.side .show-pill.over-card {
+  top: calc(var(--s-2) + 2px + (var(--target) - 2rem) / 2);
+}
+/* No room for it between the board's buttons and who's here: a row lower, with what's wrong beside it. */
+@media (max-width: 900px) {
+  body.side .show-pill:not(.over-card) {
+    top: calc(2 * var(--s-2) + var(--target));
+    right: calc(var(--at-right) + var(--s-3));
+  }
+  body.side .wrong-pill:not(.over-card) {
+    right: calc(var(--at-right) + var(--s-3) + var(--live, 0px));
+  }
+}
+body.phone .show-pill.on {
+  padding: 0 0.5rem;
+}
+body.phone .show-pill.on > span {
+  display: none;
+}
+body.offline .show-pill {
+  display: none;
+}
+/* The window: one height for a row and one text size (../shared/rows.css), as in Settings. */
+.show-look.site-look {
+  width: min(58rem, calc(100vw - 2 * var(--s-3)));
+  height: min(44rem, calc(100dvh - 2 * var(--s-3)));
+  font-size: var(--t-row);
+}
+.show-look .site-main {
+  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+}
+.show-look :is(.site-side, .site-goes) {
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+.show-look .site-goes > .site-out {
+  flex: 1 0 auto;
+}
+.show-look .site-out > p:last-child {
+  margin-top: auto;
+}
+.show-look h3 {
+  min-height: var(--row-one);
+  align-items: center;
+  font-size: var(--t-row);
+}
+.show-look :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  height: var(--row-one);
+  min-height: 0;
+  padding: 0 var(--s-2);
+  border-radius: calc(var(--radius) - 2px);
+  font: inherit;
+}
+#show-ends {
+  border: var(--hair) solid var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+}
+.show-look input[type="checkbox"] {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  margin: 0;
+}
+.show-look .icon {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  width: var(--row-one);
+  height: var(--row-one);
+}
+.show-look .icon svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.show-look .share-body :is(.plain, .save) {
+  min-height: var(--row-one);
+  padding: 0 var(--s-2);
+}
+.show-look .share-body > header {
+  padding-block: var(--s-1);
+}
+.show-look .share-body > footer {
+  min-height: 0;
+  gap: var(--s-2);
+}
+.show-look .site-side > * {
+  flex: none;
+}
+.show-look footer .save {
+  min-width: 7rem;
+}
+.show-look h2 {
+  flex: none;
+}
+.show-look .v-board {
+  position: relative;
+  top: 1px;
+  flex: 1;
+  color: var(--fg);
+}
+/* Which board is live, when it isn't the one that's open. */
+.show-which:not([hidden]) {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--tint);
+}
+.show-which > p {
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.show-which > button {
+  flex: none;
+}
+.show-add,
+.show-at {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.show-people {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.show-look .show-people li {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-one);
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.show-people li > span {
+  flex: 1;
+  min-width: 0;
+}
+/* Anyone with the link: a row like those of the friends under it. */
+.show-open {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-one);
+}
+.show-look .show-open .site-pick {
+  flex: 1;
+  gap: var(--s-2);
+  min-height: var(--row-one);
+}
+.show-open .share-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+:is(.show-people, .show-open) [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.show-look .site-at .show-people .u-pick {
+  flex: none;
+  width: 6rem;
+}
+.show-look .show-people .show-did {
+  display: block;
+  min-height: 0;
+}
+.show-did summary {
+  padding: var(--s-1) 0;
+  color: var(--dim);
+  cursor: pointer;
+}
+.show-look .show-did .plain {
+  padding-inline: 0;
+}
+.show-did ul {
+  max-height: 12rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.show-link {
+  display: grid;
+  gap: var(--s-1);
+}
+.show-code {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: 12.5rem;
+}
+.show-qr {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius) - 2px);
+  image-rendering: pixelated;
+}
+.show-qr.none {
+  display: grid;
+  place-content: center;
+  border: var(--hair) dashed var(--rule);
+  color: var(--dim);
+}
+.show-code > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.show-look .show-code p {
+  font-size: var(--t--1);
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.show-words b {
+  display: block;
+  color: var(--fg);
+}
+.show-look .show-key {
+  font-family: ui-monospace, monospace;
+  font-size: var(--t-row);
+  white-space: nowrap;
+}
+.show-look .show-save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-left: calc(-1 * var(--s-2));
+  text-decoration: none;
+  white-space: nowrap;
+}
+.show-save svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+/* Two ways to share, one beside the other. */
+.show-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.show-way {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface);
+}
+.show-way:has(:checked) {
+  border-color: var(--go);
+  box-shadow: inset 0 0 0 1px var(--go);
+}
+.show-look .show-way input[type="radio"] {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  min-height: 0;
+  margin: 0.15rem 0 0;
+  accent-color: var(--go);
+}
+.show-way :is(b, small) {
+  display: block;
+}
+.show-way small {
+  color: var(--dim);
+}
+.show-look .site-out > .show-lacks {
+  margin: 0;
+  color: var(--fg);
+}
+.show-look .show-all {
+  justify-self: start;
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--s-2));
+}
+.show-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.show-line {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.show-look .site-row,
+.show-look .site-pick.spread {
+  border-top: 0;
+}
+.show-look :is(.site-row > details > summary, .site-flat) {
+  min-height: var(--row-two);
+  padding: 0;
+}
+.show-look .site-pick {
+  min-width: calc(var(--row-icon) + var(--s-2));
+  min-height: var(--row-two);
+}
+.show-look .site-pick.spread {
+  align-self: stretch;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-height: 0;
+}
+.show-copy input[type="checkbox"] {
+  margin-top: 0.15rem;
+}
+.show-look .show-copy small {
+  white-space: normal;
+}
+.show-look .site-fold > summary {
+  min-height: var(--row-one);
+}
+@media (pointer: coarse) {
+  .show-look.site-look {
+    height: min(50rem, calc(100dvh - 2 * var(--s-3)));
+  }
+}
+@media (max-width: 700px) {
+  .show-code {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--s-2);
+    min-height: 11rem;
+  }
+}

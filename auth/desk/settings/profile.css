@@ -1,0 +1,54 @@
+/* Personal and Work in the Hetu menu, one beside the other, and how the bar shows Work. */
+.profile-pick {
+  --profile: light-dark(#3a70bd, #7fabeb); /* the blue of dress.js */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2px;
+}
+.profile-pick::after {
+  content: "";
+  grid-column: 1 / -1;
+  margin: var(--s-1) var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+}
+.profile-pick [aria-checked="true"] {
+  background: var(--tint);
+  font-weight: 600;
+}
+.profile-pick [data-profile="work"][aria-checked="true"],
+.profile-pick .profile-go {
+  background: var(--profile);
+  color: var(--surface);
+}
+.profile-pick :is([data-profile="work"][aria-checked="true"], .profile-go) > svg {
+  color: inherit;
+}
+.profile-pick > :is(p, .profile-keep) {
+  grid-column: 1 / -1;
+}
+.profile-pick > .profile-keep {
+  background: none;
+  font-weight: inherit;
+}
+.profile-keep > span {
+  flex: 1;
+}
+.mark.in-work {
+  --profile: light-dark(#3a70bd, #7fabeb);
+  background: var(--profile);
+  border-color: var(--profile);
+  color: var(--surface);
+}
+.mark.in-work:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in oklab, var(--fg) 14%, var(--profile));
+}
+.mark.in-work .mark-more,
+.side.narrow .bar .mark.in-work .mark-more {
+  color: inherit;
+  background: none;
+}
+/* With the boards along the top the bar has no name otherwise. On a phone the colour says it. */
+body:not(.side, .phone) .mark.in-work .bar-name {
+  display: block;
+  font-weight: 600;
+}

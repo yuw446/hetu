@@ -1,0 +1,328 @@
+/* The desk. Tokens follow home.test's (src/styles/global.css); the board, grid and motion follow mor's (settle, not
+   celebrate). The colours, sizes and everything a card is made of are in guide/card.css, which loads first. Each pane keeps its app's own look: the desk only frames it, with the app's accent on the rim. */
+:root {
+  --bar: 3.25rem;
+  --dock: 3.25rem; /* --dock: the + and what stands beside it at the bottom, their middles on one line */
+  --dot: light-dark(color-mix(in oklab, var(--fg) 14%, transparent), color-mix(in oklab, var(--fg) 12%, transparent));
+  --shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)),
+    0 8px 24px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35));
+  --lift:
+    0 2px 4px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5)),
+    0 18px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.55));
+  --settle: cubic-bezier(0.2, 0.9, 0.3, 1.12);
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--t-0)/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+html {
+  font-size: 100%;
+} /* so 1rem stays what the browser says, also when a look changes --t-0 (looks.js) */
+:is(button, input):where(:not(.card-root *)) {
+  font: inherit;
+  color: inherit;
+} /* in a card, they're the kit's (guide/card.css) */
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* ---------- bar: the mark (menu) and the boards ---------- */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: var(--hair) solid var(--rule);
+  z-index: 50;
+}
+/* Hetu's own menu: the logo, its name where the bar is at the side, and the dots that say there's a menu. The margin makes up for the
+   bar's bottom line, so the logo's dots stay on whole pixels. */
+.mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--target);
+  margin-bottom: 1px;
+  padding: 0 var(--s-1) 0 3px;
+  color: var(--fg);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.mark:hover,
+.mark[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--fg) 7%, var(--surface));
+}
+.mark > svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  stroke-width: 1;
+}
+/* Bold and set apart, so these dots aren't taken for the logo's. */
+.mark-more {
+  flex: none;
+  display: grid;
+  margin-left: var(--s-1);
+  color: color-mix(in oklab, var(--fg) 70%, var(--surface));
+}
+.mark-more svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 3.5;
+}
+.mark:hover .mark-more,
+.mark[aria-expanded="true"] .mark-more {
+  color: var(--fg);
+}
+@media (pointer: coarse) {
+  .mark {
+    height: 2.75rem;
+    padding-left: 6px;
+  }
+}
+.bar-top {
+  display: contents;
+}
+.bar-name,
+.bar-narrow,
+.tab-mark.plain {
+  display: none;
+}
+/* The System board and the docs, at the foot of the side bar. With the boards along the top, only their icons, at the bar's far end; on a phone System is in the boards' list and the docs in the Hetu menu. */
+.bar-docs[hidden],
+body.phone .bar-docs {
+  display: none !important;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.tab-list {
+  display: contents;
+}
+.tab {
+  height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--dim);
+  white-space: nowrap;
+}
+:is(.tab, .tab-head)[aria-current="page"] {
+  color: var(--fg);
+  background: color-mix(in oklab, var(--fg) 8%, transparent);
+  font-weight: 600;
+}
+.tab-in {
+  font-weight: 400;
+  color: var(--dim);
+}
+.tab-count {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.tab-caret {
+  display: inline-grid;
+  color: var(--dim);
+}
+.tab-caret svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  rotate: -90deg;
+}
+.tab-caret.on svg {
+  rotate: none;
+}
+.tab-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.tabs .tab-drop .tab-mark {
+  display: inline-grid;
+  margin: 0;
+}
+.ctx .ctx-item > .tab-mark.tab-mark {
+  flex: none;
+  display: inline-grid;
+  margin: 0;
+}
+.ctx-item > .tab-mark svg {
+  color: var(--theme);
+}
+.ctx-item[aria-checked="true"]:has(.tab-mark) {
+  font-weight: 600;
+  background: var(--tint);
+}
+.tab-group {
+  display: inline-flex;
+  align-items: center;
+  height: var(--target);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+.tab-group .tab[aria-current="page"] {
+  background: transparent;
+  padding-right: var(--s-1);
+}
+.tab-delete.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: var(--s-1);
+  border-radius: calc(var(--radius) - 2px);
+}
+.tab-delete.icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.confirm {
+  position: fixed;
+  width: min(18rem, calc(100vw - 1rem));
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  z-index: 60;
+  font-size: var(--t-row);
+  line-height: 1.25rem;
+  animation: arrive var(--comes);
+  transform-origin: 0 0;
+}
+.confirm p {
+  margin: 0 0 var(--s-2);
+  overflow-wrap: anywhere;
+}
+.confirm .bad {
+  color: var(--bad);
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.confirm-actions button {
+  height: var(--target);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius);
+  border: var(--hair) solid var(--rule);
+  background: transparent;
+}
+.confirm-actions .danger {
+  border: 0;
+  background: #c23a2b;
+  color: #fff;
+  font-weight: 600;
+}
+.tab-mark:not(.plain) {
+  display: inline-grid;
+  margin-right: var(--s-2);
+  vertical-align: -0.1875rem;
+  color: var(--theme);
+}
+.tab-mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* A board an agent made, until it's opened. */
+.tab-new {
+  display: inline-grid;
+  margin-left: var(--s-1);
+  vertical-align: -0.125rem;
+  color: var(--accent);
+}
+.tab-new svg {
+  width: 1rem;
+  height: 1rem;
+}
+.tab-input {
+  width: 10rem;
+  padding: var(--s-1) var(--s-2);
+  border: var(--hair) solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.offline-note {
+  margin-left: auto;
+  font-size: var(--t--1);
+  color: var(--dim);
+  display: none;
+}
+body.offline .offline-note {
+  display: block;
+}
+/* A bar with little room has it just below, so it's whole and nothing in the bar moves for it. */
+@media (max-width: 60rem), (pointer: coarse) and (max-height: 500px) and (max-width: 1000px) {
+  body:not(.side) .offline-note {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    right: calc(var(--at-right) + var(--s-3));
+    max-width: min(24rem, calc(var(--board-wide) - 2 * var(--s-3)));
+    padding: var(--s-2) var(--s-3);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  body.offline:not(.side) .who:not([hidden]) {
+    display: flex;
+    visibility: hidden;
+  }
+}
+.home-note {
+  height: var(--target);
+  margin-left: auto;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: var(--t--1);
+  color: var(--dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.home-note:is(:hover, :focus-visible) {
+  color: var(--fg);
+  background: var(--tint);
+}
+/* On a phone, or in a window as narrow, it takes two lines before any of it is cut. */
+.phone .home-note {
+  min-width: 0;
+  line-height: 1.2;
+  text-align: left;
+  text-wrap: balance;
+  white-space: normal;
+}
+body.offline .offline-note + .home-note,
+.home-note:not([hidden]) ~ .spent-total {
+  margin-left: 0;
+}

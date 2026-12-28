@@ -1,0 +1,26 @@
+{
+  "name": "intranet-graph",
+  "version": "0.1.0",
+  "description": "Hetu (河图): one knowledge graph over Fran's intranet apps (Invento, thought garden, ...). Each app stays the source of truth; this service pulls their records and links them.",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test 'test/*.test.js' 'auth/test/**/*.test.js'",
+    "lint": "eslint . && prettier --check --log-level warn .",
+    "test:desk": "node --disable-warning=ExperimentalWarning --test 'auth/test-browser/*.test.js'",
+    "format": "prettier --write ."
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "playwright": "1.63.0",
+    "prettier": "^3.10.3"
+  }
+}

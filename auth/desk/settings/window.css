@@ -1,0 +1,416 @@
+/* Settings and API keys (window.js): a list at the left, beside it the page of what's chosen, and under that a row of controls.
+   They keep one size, so nothing moves when something else is chosen. --win-w and --win-h: what they made it, by its corner. */
+.connect.win {
+  width: min(max(38rem, var(--win-w, 54rem)), calc(100vw - 2 * var(--s-3)));
+  height: min(max(20rem, var(--win-h, 34rem)), calc(100dvh - 2 * var(--s-3)));
+  overflow: clip; /* not hidden, which a button at the edge that is reached could still scroll by the corner’s few pixels */
+}
+.win > .win-grip {
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.win.typing > .win-grip {
+  display: none;
+}
+@media (pointer: coarse) {
+  .win > .win-grip,
+  .leaf > .leaf-grip {
+    width: 2rem;
+    height: 2rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    background-size: 1.25rem 1.25rem;
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+  }
+}
+:is(.win > .win-grip, .leaf > .leaf-grip):focus-visible {
+  clip-path: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.win[open] {
+  display: flex;
+  flex-direction: column;
+}
+.win.over {
+  animation: none;
+}
+.win.over::backdrop {
+  background: none;
+}
+.connect.win.typing {
+  inset: calc(var(--from) + var(--s-2)) 0 auto;
+  margin: 0 auto;
+  height: min(max(20rem, var(--win-h, 34rem)), calc(var(--seen) - 2 * var(--s-2)));
+}
+.win .win-head {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  justify-content: flex-start;
+  height: 2.75rem;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.win-head h2 {
+  font-size: var(--t-0);
+}
+.win-head > .icon {
+  flex: none;
+  margin-left: auto;
+}
+.connect .win-said {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.3;
+  text-align: right;
+}
+.win-strip:not(:empty) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 2.75rem;
+  padding: 0 var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--tint);
+  font-size: var(--t--1);
+}
+.win-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  font-size: var(--t-row);
+}
+.win-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--s-2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-right: var(--hair) solid var(--rule);
+  background: var(--well);
+}
+.win-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-one);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+}
+.win-item:has(small:not(.win-now)) {
+  min-height: var(--row-two);
+}
+.win-item:hover {
+  background: var(--tint);
+}
+.win-list > [aria-current] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.win-item > span:not(.key-mark) {
+  flex: 1;
+  min-width: 0;
+}
+.win-body:has(> .win-seek) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.win-seek ~ .win-page {
+  grid-area: 1 / 2 / -1;
+}
+/* The search over the list (setting-search.js). */
+.win-seek {
+  display: flex;
+  align-items: center;
+  height: calc(var(--row-one) + var(--s-2) + var(--s-1));
+  border-right: var(--hair) solid var(--rule);
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--well);
+}
+.win-seek > .search-box {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 var(--s-3);
+  border: 0;
+}
+.win-seek :is(label, button) > svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+  color: var(--dim);
+}
+.win-seek > .search-box input {
+  font-size: var(--t-row);
+}
+.win-seek input::-webkit-search-cancel-button {
+  display: none;
+}
+.win-seek:has(input:focus-visible) {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.win-list .win-none {
+  margin: var(--s-1) var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.45;
+}
+.win-list b {
+  display: block;
+  font-weight: 550;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.win-list small {
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.win svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.win-item > svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+  color: var(--dim);
+}
+/* What there is on it now, beside a page's name (list-says.js). */
+.win-item:has(.win-now) {
+  white-space: nowrap;
+}
+.win-list .win-now {
+  flex: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+/* The last one stays at the bottom, also over a long list, and covers what goes by under it. */
+.win-list > .win-last {
+  position: sticky;
+  bottom: calc(-1 * var(--s-2));
+  margin-top: auto;
+  background: var(--well);
+  box-shadow: 0 var(--s-2) 0 var(--well);
+}
+.win-list > .win-last:hover {
+  background: color-mix(in oklab, var(--fg) 7%, var(--well));
+}
+.win-list > .win-last[aria-current] {
+  background: color-mix(in oklab, var(--accent) 14%, var(--well));
+}
+.win-page,
+.win-form.set-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.win-form {
+  flex: 1;
+}
+.win-rows,
+.set-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 0;
+  padding: var(--s-2) var(--s-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.win-rows > * {
+  flex: none;
+}
+.win h3 {
+  margin: 0;
+  line-height: 1.3;
+}
+.win-foot {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--s-3);
+  border-top: var(--hair) solid var(--rule);
+}
+.win-gap {
+  flex: 1;
+}
+.win-foot > label {
+  padding-left: 0.625rem;
+}
+.win .win-note {
+  margin: 0;
+  line-height: 1.45;
+}
+.win-foot .card-go {
+  margin-left: var(--s-2);
+}
+.win-foot a.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: calc(-1 * var(--s-2));
+  text-decoration: none;
+}
+.win-foot a.plain svg {
+  width: 1rem;
+  height: 1rem;
+}
+.win .card-go:not(.icon) {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid transparent;
+  border-radius: var(--radius);
+  font-weight: 550;
+}
+.win-ask {
+  flex: 1;
+  min-width: 0;
+}
+.win .plain.key-place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-right: var(--s-1);
+  border: var(--hair) solid var(--rule);
+}
+.key-place > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.win-foot .bad {
+  margin-left: var(--s-2);
+}
+:is(.prefs, .system-look) small {
+  display: block;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+:is(.prefs, .system-look) .bad {
+  color: var(--bad);
+}
+:is(.prefs, .system-look) .switch {
+  flex: none;
+  display: grid;
+  place-items: center end;
+  min-width: var(--target);
+  min-height: var(--row-one);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+:is(.prefs, .system-look) .plain {
+  min-height: var(--target);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+}
+:is(.prefs, .system-look) .plain:hover {
+  background: var(--tint);
+}
+:is(.prefs, .system-look) .plain.danger {
+  color: var(--bad);
+  font-weight: 600;
+}
+:is(.prefs, .system-look) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:is(.prefs, .system-look) .quiet {
+  margin: 0;
+}
+/* What an info icon says: under a row, or over the controls at the bottom. */
+:is(.prefs, .system-look) .card-tip {
+  inset: calc(100% - var(--s-1)) 0 auto;
+  z-index: 3;
+  max-width: min(22rem, 100%);
+}
+.win-head .card-tip {
+  inset: calc(100% - var(--s-1)) var(--s-3) auto;
+}
+.win-foot .card-tip {
+  inset: auto var(--s-3) calc(100% - var(--s-1));
+}
+
+/* Confirm it's you (check.js), over whatever asked. */
+.connect.sure {
+  width: min(24rem, calc(100vw - 2 * var(--s-3)));
+}
+.private-list {
+  max-height: 12rem;
+  margin: var(--s-2) 0;
+  padding-left: 1.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.private-list small {
+  color: var(--dim);
+}
+.sure.steps .connect-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: var(--steps);
+}
+.sure.steps .sure-go {
+  margin-top: auto;
+  padding-top: var(--s-3);
+}
+.sure .bad:empty {
+  display: none;
+}
+.linked .plain {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+}
+.linked .plain:hover {
+  background: var(--tint);
+}
+.sure-go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+:is(.sure, .linked) .card-go {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: var(--hair) solid transparent;
+  border-radius: var(--radius);
+  font-weight: 550;
+}

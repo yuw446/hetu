@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-28T00:12Z",
+  "cards": {
+    "style": "new: Gives its pictures to other cards, as pictures.",
+    "paint": "new: Works from the pictures of a Style card.",
+    "ai": "new: Looks at the pictures of a Style card.",
+    "shot": "new: Offers the pictures of a Style card to start from."
+  }
+}

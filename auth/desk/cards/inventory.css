@@ -1,0 +1,287 @@
+/* ---------- The inventory (inventory.js): boxes, items, one item and a new one ---------- */
+.inv-look {
+  gap: var(--s-2);
+}
+.card-look.inv-look {
+  overflow: hidden;
+}
+.inv-look > input {
+  flex: none;
+  width: 100%;
+}
+.inv-boxes {
+  flex: 1;
+}
+.inv-boxes > button {
+  min-height: 3rem;
+}
+.inv-boxes > button > .inv-inside {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.inv-thumb {
+  flex: none;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--well);
+}
+.inv-thumb > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inv-inside > .inv-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 4px;
+}
+.inv-edit {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  margin-inline: calc(-1 * var(--s-3));
+  padding: var(--s-2) var(--s-3) 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.inv-edit > input {
+  width: 100%;
+  min-width: 0;
+}
+.inv-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  align-content: start;
+  gap: var(--s-2);
+  margin: 0 -4px;
+  padding: 4px;
+  list-style: none;
+}
+.inv-grid > li {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 8.5rem;
+}
+.card-root .inv-grid button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.inv-tile[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.inv-grid .inv-thumb {
+  aspect-ratio: 1;
+}
+.inv-name {
+  display: block;
+  overflow: hidden;
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--t--1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inv-grid small {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.card-look.inv-item {
+  gap: var(--s-3);
+}
+.inv-pic {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-3)) 0;
+  overflow: hidden;
+  background: var(--well);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.inv-pic > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.card-root .inv-strip .card-thumb > button {
+  border-style: solid;
+}
+.card-root .inv-strip .card-thumb > button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.inv-form {
+  flex: none;
+  display: grid;
+  gap: var(--s-3);
+}
+.inv-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.inv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.inv-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-left: var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: 1rem;
+  background: var(--tint);
+  font-size: var(--t--1);
+}
+.inv-tag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inv-form .inv-tags > input {
+  flex: 1 1 7rem;
+  width: auto;
+}
+.inv-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.inv-form .inv-steps > input {
+  width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.inv-same {
+  justify-self: start;
+}
+.inv-new {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: var(--s-2);
+}
+.inv-new > * {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.card-root .inv-new > button {
+  height: auto;
+  border-style: dashed;
+}
+.card-root .inv-new > button:only-child {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  height: 7.5rem;
+}
+.inv-new img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inv-new > [aria-busy="true"] img {
+  opacity: 0.5;
+}
+.card-root .inv-new .icon {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--surface);
+}
+/* Their things from Invento, over the boxes (inventory-bring.js) */
+.inv-bring {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.inv-bring > p {
+  margin: 0 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.inv-bring > p.inv-bring-title {
+  color: var(--fg);
+  font-size: var(--t-0);
+}
+.inv-bring > p.bad {
+  color: var(--bad);
+}
+.inv-bring > ul {
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.inv-bring li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 2.5rem;
+  border-top: var(--hair) solid var(--rule);
+}
+.inv-bring li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inv-bring li small {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+}
+.inv-bring li > span > small {
+  margin-left: var(--s-2);
+}
+/* While there are no boxes, the list is as high as its one line, and the button is right under it. */
+.inv-boxes:has(~ .inv-first:not([hidden])) {
+  flex: none;
+}
+.inv-first {
+  align-self: flex-start;
+}
+.inv-bring-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.inv-bring-bar[hidden],
+.inv-bring[hidden] {
+  display: none;
+}
+.inv-bring-bar > .card-go {
+  margin-left: auto;
+}

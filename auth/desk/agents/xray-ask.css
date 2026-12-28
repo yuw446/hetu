@@ -1,0 +1,270 @@
+/* The numbers on cords lie over the board, and keep their size at any zoom. */
+.xray-marks {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.stage.gliding .xray-marks {
+  transition: transform 480ms ease-in-out;
+}
+.xray-marks > .xray-n {
+  position: absolute;
+  white-space: nowrap;
+  translate: -50% -50%;
+  scale: var(--back);
+  height: 1.375rem;
+  padding: 0 0.3125rem;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.xray-ring {
+  position: absolute;
+  box-sizing: border-box;
+  outline: calc(2px * var(--back)) solid var(--fg);
+}
+.xray-ring.is-display {
+  outline-offset: calc(-3px * var(--back));
+}
+/* What's pointed at and what's asked are one box. */
+.xray-write {
+  flex: none;
+  margin: 0 var(--s-3) var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--well);
+}
+.xray-write:focus-within {
+  border-color: var(--accent);
+}
+.xray-points {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  max-height: 6.5rem;
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-2) 0;
+  font-size: var(--t--1);
+}
+.xray-points[hidden] {
+  display: none;
+}
+.xray-along {
+  max-height: 11rem;
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.xray-along[hidden] {
+  display: none;
+}
+.xray-along > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.xray-along :is(p, h4, ul) {
+  margin: 0;
+}
+.xray-along p {
+  color: var(--dim);
+}
+.xray-along h4 {
+  margin-top: var(--s-1);
+  font-size: inherit;
+}
+.xray-along ul {
+  padding: 0;
+  list-style: none;
+}
+.xray-points > .xray-chip {
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 0.375rem;
+}
+.xray-chip > svg:last-child {
+  color: var(--dim);
+}
+.xray-chip:hover > svg:last-child {
+  color: var(--fg);
+}
+.xray-in {
+  padding: 0 var(--s-1);
+  font-weight: 600;
+}
+.xray .talk-card:has(> .xray-n) {
+  align-items: center;
+}
+.xray-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  margin-left: auto;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+}
+.xray-open ~ .xray-open {
+  margin-left: 0;
+}
+/* What can be done with the cards in the message, side by side at the right, also when a narrow panel puts one under the other. */
+.xray-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--s-1);
+  margin-left: auto;
+}
+.xray-open:hover {
+  background: var(--tint);
+}
+.xray-line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-1);
+  padding: 0.25rem;
+}
+.xray-line > .chat-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 2rem;
+  max-height: 8rem;
+  padding: 0.375rem var(--s-2);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+.xray-line > .icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0.125rem;
+  border-radius: 50%;
+}
+.xray-line > .card-go:disabled {
+  background: transparent;
+  color: var(--dim);
+  opacity: 1;
+}
+.xray-wish {
+  margin: var(--s-1) 0 0 -0.375rem;
+  font-size: var(--t--1);
+}
+@media (pointer: coarse) {
+  .xray-wish {
+    min-height: var(--target);
+  }
+}
+/* What has to be known about who answers, over the field, so that stays where it is. */
+.xray-note {
+  flex: none;
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  animation: came var(--fade);
+}
+.xray-note.bad {
+  color: var(--bad);
+}
+.xray-note:empty {
+  display: none;
+}
+@media (pointer: coarse) {
+  .xray-points > .xray-chip,
+  .xray-open {
+    min-height: 2.25rem;
+  }
+  .xray-line > .chat-field {
+    min-height: var(--target);
+    padding-block: 0.625rem;
+    font-size: 1rem;
+  }
+  .xray-line > .icon {
+    width: var(--target);
+    height: var(--target);
+  }
+}
+/* A press goes to the card, never to what's in it, so it points and works nothing. What waits for a yes still takes one. */
+.xray-holds :is(.stage, .deck) .pane {
+  cursor: help;
+}
+.xray-holds :is(.stage, .deck) .pane *:not([data-asks], [data-asks] *, :has([data-asks])) {
+  pointer-events: none;
+}
+/* What's on a website's page is pressed by itself (xray-page.js). Its picture has no pointer of its own there, so nothing goes along its cords. */
+.xray-holds :is(.stage, .deck) .pane .site-card [data-part] {
+  pointer-events: auto;
+}
+.xray-holds .site-card span[data-part]:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+.xray-holds .site-card .video-screen[data-part]:hover {
+  outline: 3px solid var(--go);
+  outline-offset: -3px;
+}
+/* In a board that is looked into (inside.js). On the board itself it’s a ring of its own: .xray-at. */
+.inside-world .pane.xray-on {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+/* On a phone it's the lower part of the screen, and the cards scroll above it. */
+body.phone .xray {
+  top: auto;
+  left: 0;
+  width: auto;
+  height: var(--xray-high);
+  border-left: 0;
+  border-top: var(--hair) solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* The code of an opened card lies over its parts there, above the talk. */
+body.phone.xraying .inside-code {
+  position: absolute;
+  grid-area: auto;
+  inset: 0;
+  height: auto;
+  padding-bottom: 0;
+  box-shadow: none;
+  border-top: 0;
+}
+body.phone.xraying .inside-code .code-file,
+body.phone.xraying .inside.reading > .trail {
+  display: none;
+}
+body.phone .xray-bar {
+  min-height: var(--target);
+}
+body.phone .xray-grip.is-low {
+  display: block;
+  top: -1.75rem; /* over the panel: what's lower takes the press from the buttons in its bar */
+  bottom: auto;
+  left: calc(50% - 3.5rem);
+  width: 7rem;
+  height: 2rem;
+  cursor: row-resize;
+}
+body.phone .xray-grip.is-low::before {
+  top: 1.75rem;
+  width: 2.5rem;
+  height: 0.25rem;
+}

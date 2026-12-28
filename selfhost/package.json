@@ -1,0 +1,6 @@
+{
+  "name": "hetu-selfhost",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only"
+}

@@ -1,0 +1,96 @@
+/* The note for the next agent, under an answer (talk-note.js): a quiet line, and its parts behind it. */
+.talk-note {
+  margin-top: var(--s-1);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  scroll-margin-block: 2rem; /* opened, it stands clear of where the chat fades out */
+}
+.talk-note .talk-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.talk-note .talk-word:hover {
+  color: var(--fg);
+}
+.talk-note .talk-word svg {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-note dl {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1) 0.4375rem;
+  padding-left: var(--s-3);
+  border-left: var(--hair) solid var(--rule);
+}
+.talk-note dl[hidden] {
+  display: none;
+}
+.talk-note dt {
+  font-weight: 600;
+}
+.talk-note :is(dd, ul, p) {
+  margin: 0;
+  padding: 0;
+}
+.talk-note dd {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.talk-note ul {
+  display: grid;
+  gap: var(--s-1);
+  list-style: none;
+}
+.talk-note small {
+  color: var(--dim);
+  font-size: inherit;
+}
+/* What the answer passed on to Hetu's feedback (talk-passed.js): the same quiet line. */
+.talk-passed {
+  display: grid;
+  grid-template-columns: 0.875rem minmax(0, 1fr);
+  gap: 0 0.25rem;
+  margin-top: var(--s-1);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.talk-passed > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: 0.125rem;
+}
+.talk-passed p {
+  margin: 0;
+}
+.talk-passed q {
+  color: var(--fg);
+}
+.talk-passed .talk-word {
+  min-height: 0;
+  color: inherit;
+}
+.talk-passed .talk-word:hover {
+  color: var(--fg);
+}
+.talk-unsent {
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.talk-unsent .talk-goes {
+  color: var(--dim);
+  font-size: var(--t--1);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.talk-unsent .talk-goes::first-line {
+  color: var(--fg);
+}

@@ -1,0 +1,137 @@
+/* ---------- choosing a card's icon and colour (dress.js) ---------- */
+.dress {
+  position: fixed;
+  z-index: 70;
+  width: 19rem;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: var(--s-1) var(--s-3) var(--s-3);
+  font-size: var(--t-row);
+  line-height: 1.25rem;
+  background: var(--surface);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+.dress header {
+  display: flex;
+  align-items: center;
+  margin-right: calc(-1 * var(--s-2));
+}
+.dress h2 {
+  flex: 1;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+.dress-colours {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--s-2) 0;
+}
+.dress-colours button {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+}
+.dress-colours button[aria-checked="true"] {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.dress-find {
+  display: grid;
+  gap: var(--s-2);
+}
+.dress-find .search-box {
+  height: var(--target);
+  padding: 0 var(--s-2);
+}
+.dress-find .search-box svg {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dress-find .search-box input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* The list keeps its height while they look for one, so nothing under their finger moves. */
+.dress-find .dress-icons {
+  height: min(19rem, 45dvh);
+  margin: 0 calc(-1 * var(--s-3));
+  padding: 0 var(--s-3) var(--s-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.dress-find h3 {
+  margin: var(--s-2) 0 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 500;
+}
+.dress-find .dress-icons > div:first-child h3 {
+  margin-top: 0;
+}
+.dress-find .dress-icons,
+.dress-find .dress-icons > div {
+  display: block;
+}
+.dress-icons,
+.dress-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.dress-icons button {
+  display: grid;
+  place-items: center;
+  height: max(2rem, var(--target));
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--fg);
+}
+.dress-find [hidden] {
+  display: none !important;
+}
+.dress-icons button:hover {
+  background: var(--tint);
+}
+.dress-none {
+  margin: var(--s-2) 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.dress-none:empty {
+  display: none;
+}
+.dress-about {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.dress-icons button[aria-checked="true"] {
+  background: var(--go);
+  color: var(--go-fg);
+}
+.dress-icons svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (pointer: coarse) {
+  .ctx-key:not(.ctx-says) {
+    display: none;
+  }
+}

@@ -1,0 +1,142 @@
+{
+ "react": {
+  "file": "react.js.gz",
+  "uses": [],
+  "size": 8687
+ },
+ "react-dom": {
+  "file": "react-dom.js.gz",
+  "uses": [
+   "react"
+  ],
+  "size": 135418
+ },
+ "react-dom/client": {
+  "file": "react-dom-client.js.gz",
+  "uses": [
+   "react",
+   "react-dom"
+  ],
+  "size": 135537
+ },
+ "recharts": {
+  "file": "recharts.js.gz",
+  "uses": [
+   "react",
+   "react-dom"
+  ],
+  "size": 545579
+ },
+ "lucide-react": {
+  "file": "lucide-react.js.gz",
+  "uses": [
+   "react"
+  ],
+  "size": 930455
+ },
+ "framer-motion": {
+  "file": "framer-motion.js.gz",
+  "uses": [
+   "react",
+   "react-dom"
+  ],
+  "size": 269906
+ },
+ "zustand": {
+  "file": "zustand.js.gz",
+  "uses": [
+   "react"
+  ],
+  "size": 11820
+ },
+ "d3": {
+  "file": "d3.js.gz",
+  "uses": [],
+  "size": 295130
+ },
+ "three": {
+  "file": "three.js.gz",
+  "uses": [],
+  "size": 631032
+ },
+ "three/orbit": {
+  "file": "three-orbit.js.gz",
+  "uses": [
+   "three"
+  ],
+  "size": 11889
+ },
+ "chart.js": {
+  "file": "chart.js.js.gz",
+  "uses": [],
+  "size": 219873
+ },
+ "lodash": {
+  "file": "lodash.js.gz",
+  "uses": [],
+  "size": 74188
+ },
+ "mathjs": {
+  "file": "mathjs.js.gz",
+  "uses": [],
+  "size": 786006
+ },
+ "papaparse": {
+  "file": "papaparse.js.gz",
+  "uses": [],
+  "size": 20066
+ },
+ "tone": {
+  "file": "tone.js.gz",
+  "uses": [],
+  "size": 355914
+ },
+ "plotly": {
+  "file": "plotly.js.gz",
+  "uses": [],
+  "size": 4699190
+ },
+ "clsx": {
+  "file": "clsx.js.gz",
+  "uses": [],
+  "size": 955
+ },
+ "tailwind-merge": {
+  "file": "tailwind-merge.js.gz",
+  "uses": [],
+  "size": 21505
+ },
+ "class-variance-authority": {
+  "file": "class-variance-authority.js.gz",
+  "uses": [],
+  "size": 1645
+ },
+ "date-fns": {
+  "file": "date-fns.js.gz",
+  "uses": [],
+  "size": 78665
+ },
+ "ui": {
+  "file": "ui.js.gz",
+  "uses": [
+   "react",
+   "react-dom"
+  ],
+  "size": 49206
+ },
+ "tailwind": {
+  "file": "tailwind.js.gz",
+  "uses": [],
+  "size": 419299
+ },
+ "run": {
+  "file": "run.js.gz",
+  "uses": [],
+  "size": 208958
+ },
+ "apart": {
+  "file": "apart.js.gz",
+  "uses": [],
+  "size": 209655
+ }
+}

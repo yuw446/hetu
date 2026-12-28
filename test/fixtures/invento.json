@@ -1,0 +1,15 @@
+{
+  "app": "invento",
+  "base_url": "https://invento.example.test",
+  "inventories": [{ "id": 2, "name": "Parts", "prefix": "P", "role": "owner" }],
+  "boxes": [
+    { "id": 10, "code": "P-001", "name": "LED strips", "location": "Closet shelf", "inventory_id": 2, "created_at": "2026-12-20 20:00:00" },
+    { "id": 11, "code": "P-002", "name": "Controllers", "location": "closet  shelf", "inventory_id": 2, "created_at": "2026-12-20 20:01:00" }
+  ],
+  "items": [
+    { "id": 1, "name": "Matrix Portal S3", "qty": 1, "notes": "For [[Lamplight]] touch tests", "box_id": 11, "box_code": "P-002", "inventory_id": 2, "tags": ["light bars", "microcontroller"], "photo_count": 1, "photo": "a1b2.jpg", "created_at": "2026-12-20", "updated_at": "2026-12-20" },
+    { "id": 2, "name": "COB strip 24V", "qty": 2, "notes": "", "box_id": 10, "box_code": "P-001", "inventory_id": 2, "tags": ["Light Bars"], "photo_count": 0, "created_at": "2026-12-20", "updated_at": "2026-12-20" },
+    { "id": 3, "name": "", "qty": 5, "notes": "", "box_id": null, "box_code": null, "inventory_id": 2, "tags": ["jumpers"], "photo_count": 0, "created_at": "2026-12-20", "updated_at": "2026-12-20" },
+    { "id": 4, "name": "Multimeter", "qty": 1, "notes": "", "box_id": 99, "box_code": "X-001", "inventory_id": 7, "tags": [], "photo_count": 0, "created_at": "2026-12-20", "updated_at": "2026-12-20" }
+  ]
+}

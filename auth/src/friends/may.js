@@ -1,0 +1,43 @@
+// What somebody who works together on a board (together.js) gets of it, and what they may do there: all of it is in this file, and what isn't named here doesn't go and can't be done.
+// To let them do more, add it here. doing.js holds each step to it, and test/friends/together.test.js what goes out.
+
+/** What each kind of card takes along to their page: these fields, for every kind, and those it has besides. */
+export const EVERY = ['x', 'y', 'w', 'h', 'collapsed', 'colour', 'icon'],
+  SHOWS = {
+    note: [],
+    made: ['sockets'],
+    slider: ['value', 'low', 'high'],
+    button: [],
+  };
+/** Of a socket. What its maker wrote about it stays. */
+export const SOCKET = ['name', 'type', 'label', 'single', 'side', 'from', 'to', 'kind', 'forms'];
+/** What a cord between two cards they see may carry. */
+export const CORDS = new Set(['text', 'number', 'trigger', 'video', 'touch', 'light']);
+
+/** What they may change on any card they see. Its owner's card stays: only what they added themselves can be closed by them. No card gets its name from them: agents read
+ *  names on the board, and a stranger's words would look like the owner's there. */
+export const PLACE = ['x', 'y', 'w', 'h', 'collapsed'],
+  /** What only changes how a card lies there and looks. Any other field can change what it gives on, so it counts only where all it leads to is harmless. */
+  LOOKS = new Set(['x', 'y', 'w', 'h', 'collapsed', 'colour', 'icon']),
+  /** The value a card is set to, where all it leads to is harmless. */
+  SETS = { slider: ['value'] },
+  /** On a card they added themselves. */
+  OWN = {
+    note: ['colour', 'icon'],
+    slider: ['colour', 'icon', 'low', 'high'],
+    button: ['colour', 'icon'],
+  },
+  /** What they may add. */
+  ADDS = new Set(['note', 'slider', 'button']);
+/** Kinds of card that cost nothing, send nothing, keep nothing of others and reach nothing outside: a value or a cord of a friend's may lead to these only, however far.
+ *  A kind that isn't named counts as a risk. (A custom card also has to ask no site and use no key: doing.js.) */
+export const HARMLESS = new Set(['made', 'slider', 'button', 'note', 'range', 'wave', 'filter', 'scope', 'spectrum']);
+
+export const LIMITS = {
+  steps: 60, // in one go
+  often: 240, // goes a minute, for one person
+  adds: 20, // cards one person may add during one show
+};
+
+/** The same for their page (desk/friends/steps.js), so that it sends only what can pass. */
+export const CAN = { every: EVERY, shows: SHOWS, place: PLACE, sets: SETS, own: OWN, adds: [...ADDS] };

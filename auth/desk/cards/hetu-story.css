@@ -1,0 +1,90 @@
+/* The story of Hetu's own cards (hetu-story.js), in the parts of the Versions window (boards/history.css). */
+.versions.hetu-story {
+  width: min(34rem, calc(100vw - 2 * var(--s-3)));
+  height: min(40rem, calc(100dvh - 2 * var(--s-3)));
+}
+.h-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--s-3) var(--s-3);
+  outline: 0;
+  font-size: var(--t-row);
+}
+.hetu-story h3 {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: var(--s-3) 0 var(--s-1);
+  background: var(--surface);
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.h-days > .v-quiet {
+  padding-top: var(--s-3);
+}
+.connect .h-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--s-3);
+  min-height: var(--row-one);
+  padding: 0.25rem 0;
+  line-height: 1.25rem;
+}
+.h-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.25rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--k);
+}
+/* Not live yet: a ring, not yet filled. */
+.h-next .h-dot {
+  border: 2px solid var(--k);
+  background: none;
+}
+.h-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 1.5rem;
+  bottom: -0.25rem;
+  border-left: var(--hair) solid var(--rule);
+}
+.h-kind {
+  margin-right: var(--s-2);
+  color: var(--k);
+  font-weight: 600;
+}
+.versions .h-asked {
+  margin: 0.25rem 0;
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.h-asked > span {
+  display: block;
+  font-size: 0.75rem;
+}
+.hetu-story .h-link {
+  margin: calc((1.25rem - var(--target)) / 2) 0; /* beside the first line */
+  color: var(--dim);
+}
+.hetu-story .h-link:is(:hover, :focus-visible) {
+  color: var(--fg);
+}
+.h-link svg {
+  width: 1rem;
+  height: 1rem;
+}

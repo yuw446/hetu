@@ -1,0 +1,329 @@
+/* What feeds it and what it feeds: an arrow in the bar, and the same colour on the edge and the cords. */
+:root {
+  --up: light-dark(#1f62c9, #7db0ff);
+  --down: light-dark(#a8480a, #ffa35c);
+}
+.pane:is(.up, .down):not(.traced, .viewed, .opened) {
+  outline: 2px solid var(--up);
+  outline-offset: 2px;
+}
+.pane.down:not(.up, .traced, .viewed, .opened) {
+  outline-color: var(--down);
+}
+.pane.up.down:not(.traced, .viewed, .opened) {
+  outline: 2px dashed var(--fg);
+}
+.way {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--up);
+  color: var(--surface);
+}
+.way.down {
+  background: var(--down);
+}
+.way svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.5;
+}
+.pane-bar .way {
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+@starting-style {
+  .pane-bar .way {
+    opacity: 0;
+  }
+}
+.pane:not(.up) > .pane-bar .way.up,
+.pane:not(.down) > .pane-bar .way.down {
+  display: none;
+  opacity: 0;
+}
+.pane:is(.up, .down) > .pane-bar > .badge {
+  display: none;
+} /* the arrow takes its place, so the name keeps its room */
+.pane:is(.working, .recording) > .pane-bar .way {
+  animation: working 1.4s ease-in-out infinite;
+}
+.picked-way {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--tint);
+  color: var(--fg);
+  font-weight: 600;
+}
+.picked-way:enabled:hover {
+  background: color-mix(in oklab, var(--fg) 14%, var(--surface));
+}
+.picked-way:disabled {
+  background: transparent;
+  color: var(--dim);
+}
+.picked-way:disabled .way {
+  opacity: 0.5;
+}
+.picked:has(> .sr-only + .picked-way) {
+  padding-left: var(--s-1);
+}
+.cord.up {
+  --side: var(--up);
+}
+.cord.down {
+  --side: var(--down);
+}
+.cord.both {
+  --side: var(--fg);
+}
+.select-box {
+  position: absolute;
+  z-index: 100002;
+  border: var(--hair) solid var(--fg);
+  background: color-mix(in oklab, var(--fg) 6%, transparent);
+  pointer-events: none;
+}
+.picked {
+  position: fixed;
+  z-index: 45;
+  left: var(--board-mid);
+  bottom: calc(var(--s-3) + (var(--dock) - var(--target) - 2 * var(--s-1) - 2px) / 2);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(var(--board-wide) - 2 * var(--s-3));
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  white-space: nowrap;
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete;
+}
+@starting-style {
+  .picked {
+    opacity: 0;
+  }
+}
+.picked[hidden] {
+  display: none;
+  opacity: 0;
+}
+.picked-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 16rem;
+}
+.picked.undo {
+  z-index: 44;
+}
+/* Its place on the row, between the zoom buttons when they're open and the +, is settled in desk.js (standBars). One too wide for that stands above them. */
+/* (Not --up: that's the colour of what's upstream, which this bar shows too.) */
+.picked,
+.starts-bar {
+  --over: calc(var(--dock) + var(--s-3) + var(--s-2));
+}
+.picked.above,
+.starts-bar.above {
+  bottom: var(--over);
+}
+/* Cords an agent, or another device, changed (cords/lately.js), with the cord in the colour those have now. */
+.rewired > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--agent);
+}
+/* A repo board whose code has moved on (repo-news.js): after what they're doing. */
+.news-bar {
+  max-width: calc(var(--board-wide) - 2 * var(--s-3));
+}
+.picked:not([hidden], .undo) ~ :is(.rewired, .news-bar) {
+  display: none;
+}
+/* What was undone stands above another bar. */
+.picked:not([hidden], .undo) ~ .picked.undo,
+.picked.undo:has(~ .picked:not([hidden])) {
+  bottom: var(--over);
+}
+.picked.above:not([hidden], .undo) ~ .picked.undo,
+.picked.undo:has(~ .picked.above:not([hidden])) {
+  bottom: calc(var(--over) + var(--target) + 2 * var(--s-1) + 2px + var(--s-2));
+}
+/* ---------- the quick search (search.js): the same size whatever it finds ---------- */
+.search {
+  width: min(26rem, calc(100vw - 2 * var(--s-3)));
+  margin: min(18vh, 9rem) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift);
+  opacity: 0;
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete,
+    overlay var(--fade) allow-discrete;
+}
+.search[open] {
+  opacity: 1;
+}
+@starting-style {
+  .search[open] {
+    opacity: 0;
+  }
+}
+.search::backdrop {
+  background: transparent;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 3rem;
+  padding: 0 var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.search-box svg {
+  color: var(--dim);
+}
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  outline: none;
+}
+.search-found {
+  position: relative;
+  height: min(26rem, 60dvh);
+}
+.search-list {
+  height: 100%;
+  margin: 0;
+  padding: var(--s-1);
+  overflow-y: auto;
+  list-style: none;
+  box-sizing: border-box;
+  scroll-padding: var(--s-1);
+}
+.search-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--row-one);
+  padding: 0 var(--s-2);
+  border-radius: calc(var(--radius) - 2px);
+  font-size: var(--t-row);
+  cursor: pointer;
+}
+.search-list li[aria-selected="true"] {
+  background: var(--tint);
+}
+.search-list .name {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-list li svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.search-list .name {
+  font-weight: 500;
+}
+.search-list .host {
+  margin-left: auto;
+}
+/* When a board last changed, one under the other. */
+.search-when {
+  flex: none;
+  width: 4.5rem;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.search-list .host + .search-when {
+  margin-left: 0;
+}
+.search-list .name + .search-when {
+  margin-left: auto;
+}
+.search-list .search-prompt .host {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--s-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+/* What's below it is only close in meaning. It isn't a row to choose. */
+.search-list .search-near {
+  height: auto;
+  padding: var(--s-2) var(--s-2) var(--s-1);
+  color: var(--dim);
+  font-size: var(--t--1);
+  cursor: default;
+}
+.search-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 var(--s-3);
+  text-align: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+.panel-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: max(var(--row-one), 2rem);
+  margin-bottom: var(--s-2);
+  padding: 0 var(--s-2);
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--dim);
+  text-align: left;
+}
+.panel-search svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+.panel-search kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: var(--t--1);
+}
+.panel-search:hover {
+  border-color: var(--accent);
+}

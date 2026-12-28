@@ -1,0 +1,483 @@
+/* Far away the cards are shapes (far.js). Their layer lies over the board and moves with it; the names on it keep their size.
+   Only that layer fades, over the cards: were both see-through at once, the board would flash between them. So the cards go
+   once the shapes cover them, and are back whole before the shapes leave. */
+.stage.far-off .world {
+  opacity: 0;
+  transition: opacity 120ms ease 140ms;
+}
+/* Once it has faded, nothing on it takes a press: clipped away, not by pointer-events, which all that's on the cards takes over, so that the browser
+   works out the styles of the whole board again. The open board's chart stays, so there it has to be that way. */
+.stage.far-off:not(.with-chart) .world {
+  animation: far-away 1ms 260ms both;
+}
+@keyframes far-away {
+  to {
+    clip-path: inset(100%);
+  }
+}
+.stage.with-chart.far-off .world {
+  pointer-events: none;
+}
+.stage.gliding.far-off .world {
+  transition:
+    transform 480ms ease-in-out,
+    opacity 120ms ease 140ms;
+}
+.stage.far-leaves:not(.gliding) .world {
+  transition: none;
+}
+.stage.with-chart.far-off .world {
+  opacity: 1;
+}
+.stage.with-chart.far-off .world > :is(.pane, .cords) {
+  opacity: 0;
+} /* the open board's chart stays */
+.stage.with-chart.far-off:not(.gliding) .world > :is(.pane, .cords) {
+  transition: opacity 120ms ease 140ms;
+}
+.far {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage.far-off .far {
+  opacity: 1;
+}
+.stage.gliding .far {
+  transition:
+    opacity 200ms ease,
+    transform 480ms ease-in-out;
+}
+.stage.gliding .far :is(.far-lines, .far-card, .far-frame) {
+  transition:
+    left 480ms ease-in-out,
+    top 480ms ease-in-out,
+    width 480ms ease-in-out,
+    height 480ms ease-in-out;
+}
+.far.at-once,
+.far.at-once * {
+  transition: none !important;
+}
+.far-lines,
+.far-card,
+.far-frame,
+.far-tag {
+  position: absolute;
+}
+.far-lines {
+  overflow: visible;
+  stroke-width: 0;
+  pointer-events: none;
+}
+.far-shapes,
+.far-names,
+.far-links,
+.far-blobs {
+  transition: opacity 200ms ease;
+}
+.far[data-level="1"] :is(.far-names, .far-blobs, .ties),
+.far[data-level="2"] :is(.far-shapes, .far-links:not(.ties)) {
+  opacity: 0;
+}
+.far-links path {
+  fill: none;
+  stroke: var(--cord);
+  vector-effect: non-scaling-stroke;
+}
+/* Just plugged in (cords/lately.js), in the colours it has near by. */
+.far-links .news {
+  stroke: var(--agent);
+}
+.far-links .news.mine {
+  stroke: var(--theme, var(--accent));
+}
+.far-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 60%, var(--surface));
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+  color: var(--fg);
+  text-align: center;
+  cursor: pointer;
+}
+.stage.far-off .far[data-level="1"] :is(.far-card, .far-frame),
+.stage.far-off .far[data-level="2"] :is(.far-tag:not(.no-room), .far-group) {
+  pointer-events: auto;
+}
+.far-group {
+  cursor: pointer;
+}
+.stage.panning :is(.far-card, .far-frame, .far-tag, .far-group) {
+  cursor: grabbing;
+}
+.far-card:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 24%, var(--surface));
+}
+.far-icon {
+  display: grid;
+  color: var(--accent);
+}
+.far-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.far-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.far-count {
+  color: var(--dim);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.far-card.small {
+  gap: 0;
+}
+.far-card.small .far-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+.far-card.small .far-name {
+  font-size: 0.6875rem;
+}
+.far-card.small .far-count {
+  display: none;
+}
+.far-card.row {
+  flex-direction: row;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.far-card.row .far-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.far-card.row .far-name {
+  font-size: 0.6875rem;
+  text-align: left;
+}
+.far-card.thin .far-name {
+  -webkit-line-clamp: 1;
+}
+.far-card.row .far-count {
+  display: none;
+}
+.far-card.bare .far-name {
+  display: none;
+}
+/* A folded folder: more than one card, one on the other. */
+.far-card.many {
+  box-shadow:
+    3px 3px 0 -1px var(--bg),
+    3px 3px 0 0.5px color-mix(in oklab, var(--accent) 60%, var(--surface));
+}
+.far-frame {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 0;
+  padding: 0;
+  border: 1.5px dashed color-mix(in oklab, var(--accent) 55%, var(--rule));
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--accent) 6%, transparent);
+  align-items: flex-start;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.far-frame .far-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.far-frame .far-name {
+  font-size: 0.6875rem;
+  -webkit-line-clamp: 1;
+}
+.far-whole {
+  opacity: 0.3;
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity var(--fade);
+}
+.far-whole path {
+  fill: none;
+}
+.far-group:hover .far-whole {
+  opacity: 0.45;
+}
+.far-cards {
+  opacity: 0.16;
+}
+.far-cards rect {
+  fill: var(--accent);
+}
+/* A group's name stands on its shape as a place's does on a map: no box, only the board's colour round the letters. */
+.far-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 11rem;
+  padding: 2px 4px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 5px var(--bg),
+    0 0 5px var(--bg),
+    0 0 8px var(--bg);
+}
+.far-tag .far-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 2px var(--bg));
+}
+.far-tag .far-name {
+  overflow: visible;
+  overflow-wrap: break-word;
+  font-size: 0.875rem;
+}
+.far-tag .far-count {
+  color: color-mix(in oklab, var(--fg) 75%, var(--bg));
+}
+.far-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.far-tag.one {
+  max-width: 7rem;
+}
+.far-tag.one .far-name {
+  font-size: 0.6875rem;
+}
+.far-tag.one .far-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.far-tag .far-says {
+  position: absolute;
+  left: calc(50% + 10px);
+  top: -2px;
+  text-shadow: none;
+}
+.far-tag.no-room {
+  opacity: 0;
+}
+/* What a card says by its look, said by its shape, and by its group's name. */
+.far-says {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+}
+.far-says svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+.far-card .far-says {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+}
+.far-card.small .far-says {
+  width: 1rem;
+  height: 1rem;
+}
+.far-card.row .far-says {
+  position: static;
+  margin-left: auto;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.far-says:is(.trouble, .recording) {
+  background: var(--bad);
+}
+.far-says:is(.asking, .awaits) {
+  background: var(--fg);
+}
+.far-says:is(.queued, .next) {
+  background: var(--surface);
+  color: var(--accent);
+}
+.far-says.stuck {
+  background: var(--surface);
+  color: var(--fg);
+}
+.far-says:is(.working, .agent) {
+  animation: working 1.4s ease-in-out infinite;
+}
+.far-card:is(.asking, .trouble) {
+  border-width: 2.5px;
+  border-color: var(--fg);
+}
+.far-card.trouble {
+  border-color: var(--bad);
+}
+@media (prefers-reduced-motion: reduce) {
+  .far-says {
+    animation: none !important;
+  }
+}
+/* The chosen cards: as near by, and among groups a box for each on its group's shape. */
+.far :is(.far-card, .far-frame).chosen {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  cursor: grab;
+}
+body.dragging .far :is(.far-card, .far-frame).chosen {
+  cursor: grabbing;
+}
+/* What a dragged card would go into, let go of here. */
+.far :is(.far-card, .far-frame).taking {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  background: color-mix(in oklab, var(--accent) 24%, var(--surface));
+}
+.far-group.taking .far-whole {
+  opacity: 0.45;
+}
+.far-picks rect {
+  fill: color-mix(in oklab, var(--fg) 20%, transparent);
+  stroke: var(--fg);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.far-picks .frame {
+  fill: none;
+}
+.far[data-level="1"] .far-picks {
+  opacity: 0;
+}
+/* A card is looked at alone: its shape and those it's joined to stay, marked as the cards are near by, and the rest fades back. Among groups
+   its cards show on the group's shape. */
+.far :is(.far-card, .far-frame, .far-tag, .far-group) {
+  transition: opacity var(--fade);
+}
+.stage.gliding .far :is(.far-card, .far-frame) {
+  transition:
+    opacity var(--fade),
+    left 480ms ease-in-out,
+    top 480ms ease-in-out,
+    width 480ms ease-in-out,
+    height 480ms ease-in-out;
+}
+.far.tracing .far-links:not(.lit) path {
+  opacity: 0.4;
+}
+.far .away {
+  opacity: 0.25;
+}
+.far .away:is(.asking, .trouble, .working, .agent, .recording, .said) {
+  opacity: 0.7;
+}
+.far .away:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.far .far-tag.no-room {
+  opacity: 0;
+}
+.far :is(.far-card, .far-frame):is(.up, .down, .both) {
+  outline: 2px solid var(--side);
+  outline-offset: 1px;
+}
+.far :is(.far-card, .far-frame).both {
+  outline-style: dashed;
+}
+.far :is(.far-card, .far-frame).traced {
+  outline: 3px solid var(--fg);
+  outline-offset: 1px;
+}
+.far .up {
+  --side: var(--up);
+}
+.far .down {
+  --side: var(--down);
+}
+.far :is(.both, .self) {
+  --side: var(--fg);
+}
+.far-links.lit path {
+  stroke: var(--side);
+}
+.far-card .way {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+}
+.far-card .way + .way {
+  left: calc(3px + 1.25rem);
+}
+.far-card.small .way {
+  width: 1rem;
+  height: 1rem;
+}
+.far-card.small .way + .way {
+  left: calc(3px + 1rem);
+}
+.far-card.row .way {
+  position: static;
+  order: -1;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.far-card.row .way svg {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+.far-marks rect {
+  fill: color-mix(in oklab, var(--side) 35%, var(--surface));
+  stroke: var(--side);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.far-marks .both {
+  stroke-dasharray: 4 3;
+}
+.far-marks .traced {
+  fill: var(--surface);
+  stroke: var(--fg);
+  stroke-width: 3px;
+}
+.far-marks .frame {
+  fill: none;
+}
+.far[data-level="1"] .far-marks {
+  opacity: 0;
+}
+.far[data-level="2"] .far-links.lit {
+  opacity: 1;
+}

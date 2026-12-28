@@ -1,0 +1,179 @@
+/* ---------- what the AIs used (usage.js): on each card's bar, in the top bar for the board, and the list behind that ---------- */
+.spent,
+.spent-total {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Who's here (who.js): round for people and AIs, square for computers. In a bar down the side (body.side) they stand over the board. */
+:root {
+  --calm: light-dark(#95700e, #d6aa42);
+  --machine: light-dark(#1d7f79, #50b9b0);
+  --waits: light-dark(#b98a1d, #d6aa42);
+}
+.who {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: var(--target);
+  margin-left: auto;
+}
+.who[hidden],
+body.offline .who {
+  display: none;
+}
+body.side .who {
+  position: fixed;
+  top: var(--s-2);
+  right: calc(var(--at-right) + var(--s-3));
+  margin: 0;
+  z-index: 1;
+}
+/* Round the board while someone else is on it (rim.js). It lies over the cards and what a mod draws, and under every bar. Only its opacity
+   changes, so nothing is painted again. The line is a border, since Firefox rounds a shadow's edges. */
+.rim {
+  --c: var(--agent);
+  position: fixed;
+  z-index: 2;
+  inset: var(--bar) var(--at-right) var(--at-foot) var(--beside);
+  container-type: inline-size;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms ease-out,
+    visibility 0s 600ms;
+}
+.rim.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 600ms ease-out;
+}
+.rim::before,
+.rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--c);
+}
+.rim::before {
+  opacity: 0.6;
+}
+.rim::after {
+  border-width: 3px;
+  box-shadow: inset 0 0 28px color-mix(in oklab, var(--c) 45%, transparent);
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.rim.busy::after {
+  opacity: 1;
+}
+.rim > span {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  max-width: calc(100% - 33rem);
+  padding: 0 0.625rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--c);
+  color: var(--agent-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On a narrow board, as beside its open chat, the name stands in the middle of what's free between the buttons at the left and the icons at the right. With no room there, the icons say who. */
+@container (max-width: 50rem) {
+  .rim > span {
+    --buttons: 16.25rem;
+    --icons: 11rem;
+    left: calc((100% + var(--buttons) - var(--icons)) / 2);
+    max-width: calc(100% - var(--buttons) - var(--icons));
+  }
+}
+@media (pointer: coarse) {
+  @container (max-width: 50rem) {
+    .rim > span {
+      --buttons: 19.25rem;
+    }
+  }
+}
+@container (max-width: 38rem) {
+  .rim > span {
+    clip-path: inset(50%);
+  }
+}
+/* The icons in the bar say who on a phone, and over a card that fills the board. An agent that guides the view has a frame of its own, and beside other boards the line would go round them all. */
+body.phone .rim > span,
+.stage.focusing ~ .rim > span {
+  clip-path: inset(50%);
+}
+body.guided .rim,
+body.offline .rim,
+.stage.all-boards ~ .rim {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms ease-out,
+    visibility 0s 600ms;
+}
+/* Stops all that runs on the board. First in its row, so that nothing beside it moves when it comes. */
+.halt-pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  margin-left: auto;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--go);
+  color: var(--go-fg);
+  font: inherit;
+  font-size: var(--t--1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.halt-pill[hidden] {
+  display: none;
+}
+.halt-pill:disabled {
+  opacity: 0.6;
+}
+.halt-pill svg {
+  width: 1rem;
+  height: 1rem;
+}
+.halt-pill b {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.halt-pill:not([hidden]) ~ :is(.wrong-pill, .who, .spent-total) {
+  margin-left: 0;
+}
+body.side .halt-pill {
+  position: fixed;
+  top: calc(var(--s-3) + 2 * (var(--target) + var(--s-2)));
+  right: calc(var(--at-right) + var(--s-3));
+  z-index: 1;
+} /* under what's wrong, whose place it leaves free */
+body.phone .halt-pill {
+  padding: 0 0.5rem;
+}
+body.phone .halt-pill > span {
+  display: none;
+} /* leaves room for the board’s name */

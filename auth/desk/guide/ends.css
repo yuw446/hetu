@@ -1,0 +1,60 @@
+/* The ends of a slider, each typed at its own side under it. */
+.card-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.card-ends label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.card-ends input,
+.card-rows > .card-row > .card-number {
+  width: 4.5rem;
+  min-width: 0;
+  padding-inline: var(--s-1);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Rows whose names are short words leave the room to the slider. */
+.card-rows.short > .card-row > span:first-child {
+  min-width: 2rem;
+}
+/* A word beside a control that can go when the card is narrow. The control has it as its aria-label too. */
+@container card (max-width: 280px) {
+  .card-spare {
+    display: none;
+  }
+}
+/* The one thing a card is for, as large as the card. */
+.card-root .card-press {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: auto;
+  min-height: var(--target);
+  border: 0;
+  background: var(--accent);
+  color: var(--surface);
+}
+.card-root .card-press svg {
+  width: 2rem;
+  height: 2rem;
+}
+/* How many of something wait, last in the bar. */
+.card-count {
+  flex: none;
+  font-size: var(--t--1);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.card-count:empty {
+  display: none;
+}
+.card-said + .card-count {
+  margin-left: var(--s-2);
+}

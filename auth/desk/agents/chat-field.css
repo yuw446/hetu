@@ -1,0 +1,95 @@
+/* The field of every chat (chat-field.js): a box to write in that shows bold, lists and code as they're written. Where it stands and how high it gets is said
+   by the chat it's in. */
+.chat-field {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.chat-field > p {
+  margin: 0;
+}
+.chat-field.no-words::before {
+  content: attr(data-placeholder);
+  float: left;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  color: var(--dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* The signs that make it so stay, since they're sent, and step back. */
+.chat-field .m-sign {
+  color: color-mix(in oklab, var(--dim) 70%, transparent);
+  font-weight: 400;
+  font-style: normal;
+}
+.chat-field :is(.m-item, .m-quote) {
+  padding-left: var(--hang, 0);
+  text-indent: calc(-1 * var(--hang, 0px));
+}
+.chat-field .m-item .m-sign {
+  color: var(--dim);
+}
+.chat-field .m-quote {
+  color: var(--dim);
+}
+.chat-field :is(.m-head, .m-strong) {
+  font-weight: 650;
+}
+.chat-field .m-em {
+  font-style: italic;
+}
+.chat-field .m-s {
+  text-decoration: line-through;
+}
+.chat-field :is(.m-code, .m-pre) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+}
+.chat-field .m-code {
+  padding: 0.0625rem 0.1875rem;
+  border-radius: 0.25rem;
+  background: var(--tint);
+}
+.chat-field .m-pre {
+  padding: 0 0.375rem;
+  background: var(--tint);
+}
+.chat-field .m-pre:not(.m-pre + .m-pre) {
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+.chat-field .m-pre:not(:has(+ .m-pre)) {
+  border-radius: 0 0 0.25rem 0.25rem;
+}
+.chat-field .m-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+/* A card or board in it, as the sent message shows it. */
+.chat-field .talk-card,
+.chat-field .talk-card:hover {
+  background: color-mix(in oklab, var(--of, var(--accent)) 13%, var(--surface));
+}
+.chat-field .talk-card {
+  text-indent: 0;
+  line-height: 1.25; /* a line with one is as high as any other */
+  cursor: default;
+}
+.chat-field .talk-card ::selection {
+  background: transparent;
+}
+.chat-field:focus .talk-card.chosen {
+  background: color-mix(in oklab, var(--of, var(--accent)) 36%, var(--surface));
+}
+.chat-field :is(.m-place, .m-wiki) {
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  font-weight: 500;
+}

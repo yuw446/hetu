@@ -1,0 +1,127 @@
+<!-- {"name":"Wave","about":"A number that goes up and down by itself, from 0 to 1","inlets":[{"name":"speed","type":"number","label":"Speed","about":"From 0, 30 seconds a wave, to 1, a quarter of one. It takes over from the slider","single":true}],"outlets":[{"name":"level","type":"number","label":"Level"}],"icon":"wave","colour":"pink","width":288,"height":216} -->
+<main class="card-root">
+  <div class="card-look">
+    <div class="card-chart" role="img" aria-label="The wave, and where it is now">
+      <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path class="card-line" data-line></path></svg>
+      <span class="card-dot" data-dot></span>
+    </div>
+  </div>
+  <div class="card-bar">
+    <button class="icon" type="button" data-icon="invert" data-set aria-label="Invert"></button>
+    <select data-shape aria-label="Shape"></select>
+    <label><span>Speed</span><input type="range" min="0" max="1" step="0.01" data-inlet="speed" aria-label="Speed"></label>
+  </div>
+</main>
+
+<script>
+  // Gives out a number that goes up and down by itself.
+  // In:    speed  a number from 0 to 1, in place of the slider
+  // Out:   level  a number from 0 to 1
+  // Saved: value (the slider), shape and flip (upside down)
+
+  // Settings
+  const SPEED = 0.5;          // where the slider is at first
+  const SLOWEST = 30;         // seconds a wave takes
+  const FASTEST = 0.25;
+  const CYCLES = 3;           // drawn next to each other, so that it can move past
+  const POINTS = 48;          // of one cycle in the drawing
+  const NEARLY = 1e-5;        // just before a step, so that its edge stands straight up
+  const SHAPES = {            // each goes from 0 to 1, by where in the cycle it is, 0 to 1
+    sine: { label: 'Sine', at: (t) => 0.5 - 0.5 * Math.cos(2 * Math.PI * t) },
+    triangle: { label: 'Triangle', at: (t) => 1 - Math.abs(2 * t - 1) },
+    saw: { label: 'Saw', at: (t) => t },
+    square: { label: 'Square', at: (t) => (t < 0.5 ? 0 : 1) },
+  };
+
+  // What it knows now
+  let speed = SPEED;          // the slider's
+  let driven = null;          // the speed that comes in, or null
+  let shape = 'sine';
+  let flip = false;
+  let phase = 0;              // where in its cycle it is, 0 to 1
+  let last = null;            // when it was there
+
+  const line = document.querySelector('[data-line]');
+  const dot = document.querySelector('[data-dot]');
+  const slider = document.querySelector('[data-inlet]');
+  const picker = document.querySelector('[data-shape]');
+  const invert = document.querySelector('[data-set]');
+
+  const held = (n) => Math.max(0, Math.min(1, n));
+  const seconds = (pace) => SLOWEST * (FASTEST / SLOWEST) ** pace;
+  const level = (t) => (flip ? 1 - SHAPES[shape].at(t) : SHAPES[shape].at(t));
+
+  function drawShape() {
+    const points = [];
+    const put = (x, t) => points.push(`${+(x * 100).toFixed(2)} ${+(100 - 100 * level(t)).toFixed(2)}`);
+    for (let cycle = 0; cycle < CYCLES; cycle++) {
+      for (let i = 0; i <= POINTS; i++) {
+        const t = i / POINTS;
+        if (t === 0.5) put(cycle + t, t - NEARLY);
+        put(cycle + t, Math.min(t, 1 - NEARLY));
+      }
+    }
+    line.setAttribute('d', `M${points.join('L')}`);
+  }
+
+  function showSettings() {
+    picker.value = shape;
+    if (driven === null) slider.value = String(speed);
+    invert.setAttribute('aria-pressed', String(flip));
+    invert.classList.toggle('held', flip);
+    drawShape();
+  }
+
+  function keep() {
+    hetu.save({ value: speed, shape, flip });
+    showSettings();
+  }
+
+  /** On from where it was, so that another speed never makes it jump. */
+  function run(now) {
+    const passed = last === null ? 0 : Math.max(0, now - last) / 1000;
+    phase = (phase + passed / seconds(driven ?? speed)) % 1;
+    last = now;
+    const n = level(phase);
+    hetu.send('level', n);
+    line.setAttribute('transform', `translate(${-100 * phase} 0)`);
+    dot.style.top = `${100 - 100 * n}%`;
+    requestAnimationFrame(run);
+  }
+
+  function take(saved) {
+    speed = Number.isFinite(saved?.value) ? held(saved.value) : SPEED;
+    shape = Object.hasOwn(SHAPES, saved?.shape) ? saved.shape : 'sine';
+    flip = saved?.flip === true;
+    showSettings();
+  }
+
+  for (const [name, { label }] of Object.entries(SHAPES)) {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = label;
+    picker.append(option);
+  }
+
+  hetu.ready.then((saved) => {
+    take(saved);
+    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+    hetu.on('speed', (n) => {
+      driven = Number.isFinite(n) ? held(n) : null;
+      slider.value = String(driven ?? speed);
+    }, { none: true });
+    slider.addEventListener('input', () => {
+      speed = Number(slider.value);
+      keep();
+    });
+    picker.addEventListener('change', () => {
+      shape = picker.value;
+      keep();
+    });
+    invert.addEventListener('click', () => {
+      flip = !flip;
+      keep();
+    });
+    requestAnimationFrame(run);
+  });
+</script>

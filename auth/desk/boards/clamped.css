@@ -1,0 +1,51 @@
+/* A board whose controls are locked (clamping.js): what's pressed on its cards takes no press. The same list as PRESSED and FREE_STILL in fixed.js. */
+.clamped
+  .pane[data-id]
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    canvas,
+    [role="button"],
+    [role="slider"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="tab"],
+    [contenteditable],
+    .pads,
+    .piano,
+    .env-chart,
+    .web-page:not(:has(> iframe))
+  ):not(
+    a[href],
+    a[href] *,
+    [data-asks],
+    [data-asks] *,
+    .talk,
+    .talk *,
+    [data-act="focus"],
+    [data-act="focus"] *,
+    [data-act="halt"],
+    [data-act="halt"] *,
+    .talk-sign,
+    .talk-sign *,
+    .port,
+    .port *,
+    .side-tab,
+    .side-tab *,
+    .agent-point,
+    .agent-point *
+  ) {
+  pointer-events: none;
+}
+/* Nor can a stack be started from its bar. */
+.clamped .pane[data-id] > .pane-bar > .tools > [data-act="turn"] {
+  display: none !important;
+}
+/* Play mode dims the choices it holds (disabled). These hold the rest as well, so none looks as if it could still be pressed. */
+.clamped .pane[data-id] .card-bar select {
+  opacity: 0.5;
+}

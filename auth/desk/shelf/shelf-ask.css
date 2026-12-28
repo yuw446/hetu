@@ -1,0 +1,79 @@
+/* The question of where a pack should go (shelf-page.js). Its page's own styles are in shelf-page.css. */
+
+/* ---------- where it should go ---------- */
+.ask {
+  width: min(37.5rem, 100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--fg);
+}
+.ask::backdrop {
+  background: #0006;
+}
+.ask > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-2) var(--s-2) 1.25rem;
+}
+.ask h2 {
+  font-size: 1.125rem;
+}
+.ask h3 {
+  font-size: var(--t-0);
+  font-weight: 600;
+}
+.ask section {
+  display: flex;
+  gap: 0.625rem;
+  padding: var(--s-3) 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.ask section > .icon {
+  margin-top: 0.125rem;
+  color: var(--theme);
+}
+.ask section > div {
+  flex: 1;
+  min-width: 0;
+}
+.ask p {
+  color: var(--dim);
+}
+.ask :is(.go, .own, .two) {
+  margin-top: 0.625rem;
+}
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.own input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--fg) 30%, var(--rule));
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+.said:not(:empty) {
+  margin-top: var(--s-2);
+  color: var(--bad);
+  font-size: var(--t--1);
+}
+@media (pointer: coarse) {
+  .own input,
+  .plain {
+    min-height: 2.75rem;
+  }
+  .plain {
+    width: 2.75rem;
+  }
+}

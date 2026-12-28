@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%RULES%">
+<title>%TITLE%</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>%LOOK%</style>
+<style>%STYLE%</style>
+<header><h1>%TITLE%</h1>%BY%<p>Play with it. What you change is gone when you close the page.</p><button type="button" id="again">Start over</button></header>
+<main tabindex="0" aria-label="The board. Arrow keys move it, plus and minus make it larger or smaller."><div id="world"><svg aria-hidden="true"></svg></div></main>
+<div class="zoom" role="group" aria-label="View"><button type="button" data-by="0.8" aria-label="Smaller">−</button><button type="button" id="all">Whole board</button><button type="button" data-by="1.25" aria-label="Larger">+</button></div>
+<script>%SCRIPT%</script>
