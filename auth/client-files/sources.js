@@ -17,10 +17,10 @@ export function sources() {
   }
   return all.digest('hex');
 }
-/** One hash of the rules that change the words of the code in the Mac app (../client-mac/plain.js), or '' in the public copy, which hasn't got them. That copy is known by having no .github either: here it's an error when they're missing. */
+/** One hash of the rules that change the words of the code in the Mac app (../client-mac/plain.js), or '' in the public copy, which hasn't got them. That copy is known by having no .github/workflows either: here it's an error when they're missing. */
 export function words() {
   const at = new URL('../../deploy/public/', import.meta.url);
-  if (!fs.existsSync(at) && !fs.existsSync(new URL('../../.github/', import.meta.url))) return '';
+  if (!fs.existsSync(at) && !fs.existsSync(new URL('../../.github/workflows/', import.meta.url))) return '';
   const all = crypto.createHash('sha256');
   for (const f of ['copy.js', 'edits.js', 'neutral.js', 'rules.js'])
     all.update(`${f}\0`).update(crypto.hash('sha256', fs.readFileSync(new URL(f, at))));
