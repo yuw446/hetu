@@ -1661,7 +1661,7 @@ export function makeMade({
 
   return {
     linked,
-    foreign,
+    ...{ foreign, strangers },
     checkHistory: check,
     thing,
     boardOf,

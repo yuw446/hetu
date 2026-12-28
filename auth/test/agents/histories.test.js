@@ -278,3 +278,23 @@ test('a copy of the card starts without a yes', async (t) => {
   w.save({ words: 'pears' }, Date.now() - HOUR, { on: 'copy1' });
   none(await w.get({ card: 'copy1' }));
 });
+
+test('what’s closed is worked out once for a change, however many cards there are, also while it’s tried out', async (t) => {
+  const w = await world(t);
+  const asked = async () => {
+    let n = 0;
+    const was = w.desk.rowCards;
+    w.desk.rowCards = (...a) => (n++, was(...a));
+    try {
+      w.desk.trying(E, () => w.histories.opened.note(E));
+    } finally {
+      w.desk.rowCards = was;
+    }
+    return n;
+  };
+  const few = await asked();
+  assert.ok(few > 0);
+  for (let i = 0; i < 8; i++)
+    await w.made.tool(E, 'artifact_make', { name: `More ${i}`, code: `<p>${i}</p>`, about: 'x', board: w.board });
+  assert.equal(await asked(), few);
+});

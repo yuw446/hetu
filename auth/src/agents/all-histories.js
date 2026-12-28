@@ -11,9 +11,16 @@ export function makeAllHistories({ asker, kind, desk, made, shown = () => [], ag
     opened = makeOpenedAgain({
       ...{ db, desk, now },
       shut(e) {
-        const no = closed(e),
-          on = shown(e);
-        return (p, b) => on.includes(b.id) || desk.isLocked(e, b.id) || no(p) || made.foreign(e, { p, b });
+        // Each of these goes over every board, and in a trial (boards/ears.js) nothing of that is kept. So they're asked once here, and not for each card.
+        const no = closed(e).now,
+          on = new Set(shown(e)),
+          theirs = made.strangers(e),
+          locked = new Map();
+        const off = (b) => {
+          if (!locked.has(b.id)) locked.set(b.id, on.has(b.id) || desk.isLocked(e, b.id));
+          return locked.get(b.id);
+        };
+        return (p, b) => off(b) || no(p) || theirs.card(p, b);
       },
     }),
     histories = makeHistories({ db, desk, made, kind, opened, closed, shown, agents, there, told, trail, now }),
