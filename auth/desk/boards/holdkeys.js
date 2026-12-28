@@ -74,7 +74,7 @@ export function makeHoldKeys({ el, icon, iconButton, stage, can, typing, folded 
       'shiftKey',
       '⇧',
       'Shift',
-      'Hold it, or tap to keep it on. Then tap title bars, or drag across cards, to choose several',
+      'Hold it, or tap to keep it on. Then tap title bars, or drag across cards, to choose several, or drag a corner to resize in proportion',
     ),
     key(
       'metaKey',

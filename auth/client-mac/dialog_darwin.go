@@ -100,6 +100,14 @@ func (a *app) alert(title, words string, answers []string, hetu bool) int {
 		})
 	})
 	m, got := &modal{window: al.Send(sel("window")), hetu: hetu}, 0
+	if hetu {
+		onTop(m.window)
+		a.Main(func() { // once it's there: macOS may leave another app the active one
+			if !over {
+				m.window.Send(sel("orderFrontRegardless"))
+			}
+		})
+	}
 	a.during(m, func() { got = objc.Send[int](al, sel("runModal")) })
 	over = true
 	al.Send(sel("release"))

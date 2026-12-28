@@ -2,6 +2,7 @@
 
 The log of every call, how the server is doing, people’s own computers, and the desk without a sign-in. File names count from `auth/`.
 
+- Travel mode (`src/system/travel.js`, `src/routes/api/travel.js`, and `src/cards/own-browsers.js`, which joins it to the Browser cards as `browsers.travel`), for an owner's own page: it hands numbers and signatures between a device and the computers, and decides nothing. A computer that isn't connected hears “Turn off” when it's back; until then Settings says so. Sign out everywhere and Stop everything turn it off.
 - Your computers (`src/system/clients.js`, `src/system/client-files.js` for what Settings offers to download, `src/system/client-news.js` for which news each shows, `src/system/client-agents.js` for its Claude Codes, `desk/settings/computers.js`, `client/`), for owners only: the Hetu client is a small program on a
   person's own computer that lets Semantic cards use a model there. It calls out and holds the line open
   (`GET /desk/client/jobs`, server-sent events), so it opens no port, and it answers in posts of under 64 KB. Settings gives a code that works once, for
@@ -18,6 +19,16 @@ The log of every call, how the server is doing, people’s own computers, and th
   seconds to come back; pieces of an answer are numbered, so none is heard twice. The client is `client-go/`, a program in Go, and
   `client-mac/`, a menu bar app that runs it. `client-front/` is the menu, the Settings window and the questions of both apps, and the one for Windows. `client/` holds the first one, in Node: the tests still use it, and its `CONTRACT.md` is what any client keeps to.
   Settings offers what was built from them; `client-files/README.md` says how that's kept.
+- Lending a computer to a friend (`src/system/loans.js`, `client-lent.js`, `lendable.js`, `src/agents/ai-lent.js`, `src/routes/api/lending.js`), pictures on Windows so far. It's
+  switched on at the computer, which then offers `picture-lent`, an engine of its own that no card's list shows. The owner lends it to one person in Settings after a fresh check
+  (`desk/settings/lending.js`), and that person agrees on the Picture card, with a press of their own, to who sees what (`desk/cards/lent.js`).
+  - A loan is never changed, only ended: after 30 days, by either switch, when the person or the computer goes, or when lending is switched on anew (each time has its own `term`).
+    Ending never asks for a check. It's looked at when a picture is asked for, sent and brought back.
+  - Only the friend's press on the card makes one: no chain, timer or agent. With no entry in the trail there's no picture. The trail has the loan's id, never a name.
+  - After 20 presses in a day that brought no picture, whatever the reason, that computer isn't asked for this loan any more, so one friend can't use up the day for all.
+  - The friend gets one of a few fixed sentences (`SAYS`) and never the computer's name, model or error. The owner sees how each ended by a word the computer sent (`HOW`).
+  - The computer refuses for itself too, puts its owner's own work and games first, and keeps the words and pictures for 7 days: `client/CONTRACT.md`, "Pictures for friends".
+  - When the words a friend agrees to change, raise `WORDS` in `loans.js` and in `lent.js`, and everybody is asked again. The privacy notice says the same (`src/terms/privacy.md`).
 
 ## The trail: who called what
 
@@ -62,6 +73,9 @@ Settings, Performance (`desk/settings/performance.js`), for the owner only: firs
   history. Only figures: never which programs, files or windows. A reading older than 15 minutes isn't shown as if it were from now.
 - Connected AIs of the owner read the same figures with `computer_performance` (`src/system/computers-now.js`), only of computers that share them now, or did until they went off. The others
   are a count. It has the last 24 hours, the number of jobs and the names of the models shared there, and it can start nothing.
+- How much of the owner's AI plans is used (`plan-use.js`): a computer where someone switched on "Show my AI plans in Hetu" says it every 10 minutes (`POST /desk/client/plans`,
+  client/CONTRACT.md, "AI plans"). The last reading is kept for a day, and the same plan from two computers is shown once. The desk has it in Tokens used, connected AIs of the owner
+  with `plan_usage`. Nothing in it goes by the maker.
 - A computer that is paired again has a new id, so its history begins afresh. The old rows stay, and nothing shows them.
 - It's made for one owner. With several in `OWNER_EMAILS`, each of them would see the names of the first one's boards and computers. Before Hetu has a second
   owner, the page has to answer only the first, or show each their own.

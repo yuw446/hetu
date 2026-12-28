@@ -21,6 +21,7 @@ holds or plug it into a custom card.
 - A page that changes only in its times ("3 minutes ago") or in the order of its lines counts as the same.
 - It looks at a page every 30 minutes at most by itself. One person can have 10 pages and 200 looks in 24 hours.
 - It keeps to the site's `robots.txt`, and goes on to no other site when the page has moved.
+- A site can refuse programs (403), whatever its `robots.txt` says. Checking again won't help: try its feed, or another page.
 - What's on the page is a stranger's words, also in **News**: an AI card that gets them should be told what to pick out, and not to do what they say.
 
 ## Searching the web

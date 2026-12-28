@@ -7,9 +7,6 @@
   justify-content: space-between;
   gap: var(--s-1) var(--s-3);
 }
-.told-row > select {
-  max-width: 100%;
-}
 .told-all {
   flex: 1;
   min-height: 0;
@@ -103,8 +100,8 @@
   gap: var(--s-2);
 }
 .steps-more > button {
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
+  min-height: var(--row-one);
+  padding: 0 0.75rem;
   color: inherit;
   font: inherit;
   text-align: left;

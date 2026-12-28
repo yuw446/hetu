@@ -1,16 +1,25 @@
-/* The names of a card's ports, a row over its inlets and one under its outlets. They slide out from behind the card's edge
-   when you point near the sockets on that edge (socketsAt in route.js), and while a cord is pulled, on every card that takes it. The card it's pulled from puts its own
-   away: the cord would cross them out. The row is as wide as the card, with its corners, so it reads as more of the card. */
+/* The names of a card's ports, a row over its inlets and one under its outlets, on the edge of a second, quieter card (::before) that slides out
+   from behind this one, a little narrower, when you point near the sockets on that edge (socketsAt in route.js), and while a cord is pulled, on every card that takes
+   it. The card it's pulled from puts its own away: the cord would cross them out.
+   A card can't have a child under its own edge, so what lies behind it is cut off along its outer line (--out: how much wider that is, zoomed out).
+   The cut stands still while the rest slides, and it's a plain outline, which costs a big board less than a mask. */
 .port-row {
+  --hid: 1.75rem;
+  --away: top;
+  --in: 4px; /* how much narrower it is than the card, on each side; drawing.js keeps the names inside */
+  --out: calc(var(--line, 1px) - 1px);
+  --r: calc(var(--radius) + var(--out));
+  --turn-1: calc(var(--radius) - 0.966 * var(--r));
+  --turn-2: calc(var(--radius) - 0.866 * var(--r));
+  --turn-3: calc(var(--radius) - 0.707 * var(--r));
+  --turn-4: calc(var(--radius) - 0.5 * var(--r));
+  --turn-5: calc(var(--radius) - 0.259 * var(--r));
   position: absolute;
   z-index: -1;
   left: -1px;
   right: -1px;
   display: flex;
   height: calc(1.75rem + var(--radius));
-  border: var(--hair) solid color-mix(in oklab, var(--accent) 55%, var(--rule));
-  border-radius: var(--radius);
-  background: var(--surface);
   color: var(--fg);
   font-size: 0.7rem;
   line-height: 1rem;
@@ -18,9 +27,29 @@
   -webkit-user-select: none;
   user-select: none;
   opacity: 0;
-  transition:
-    opacity 140ms ease,
-    transform 200ms var(--settle);
+  transition: opacity 140ms ease;
+}
+.port-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--in);
+  border: var(--hair) solid color-mix(in oklab, var(--accent) 35%, var(--rule));
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent) 5%, var(--surface));
+}
+/* The shade the card in front throws on it. */
+.port-row::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--in) + 1px);
+  background: linear-gradient(to var(--away), rgb(0 0 0 / 0.07) var(--radius), transparent calc(var(--radius) + 7px));
+}
+.port-row::before,
+.port-row span {
+  transform: translateY(var(--hid));
+  transition: transform 200ms var(--settle);
 }
 .port-row span {
   flex: none;
@@ -31,52 +60,59 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.port-row span:first-child {
-  margin-left: -1px;
-} /* the row's own border, so each name's middle is its port's */
-/* Each reaches in behind the card by its corner's radius, in the colour it meets there, so no gap shows at the round corner. */
 .port-row.in {
-  bottom: calc(100% - var(--radius));
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  transform: translateY(1.75rem);
-}
-.port-row.in,
-.pane.collapsed > .port-row,
-.pane.windowed > .port-row,
-.pane:has(.card-root .card-bar:not([hidden]), .made-frame) > .port-row.out {
-  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  bottom: calc(100% + 1px - var(--radius));
+  padding-top: 1px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100% - var(--turn-1)) calc(100% - 0.259 * var(--r)),
+    calc(100% - var(--turn-2)) calc(100% - 0.5 * var(--r)),
+    calc(100% - var(--turn-3)) calc(100% - 0.707 * var(--r)),
+    calc(100% - var(--turn-4)) calc(100% - 0.866 * var(--r)),
+    calc(100% - var(--turn-5)) calc(100% - 0.966 * var(--r)),
+    calc(100% - var(--radius)) calc(100% - var(--r)),
+    var(--radius) calc(100% - var(--r)),
+    var(--turn-5) calc(100% - 0.966 * var(--r)),
+    var(--turn-4) calc(100% - 0.866 * var(--r)),
+    var(--turn-3) calc(100% - 0.707 * var(--r)),
+    var(--turn-2) calc(100% - 0.5 * var(--r)),
+    var(--turn-1) calc(100% - 0.259 * var(--r)),
+    0 100%
+  );
 }
 .port-row.out {
-  top: calc(100% - var(--radius));
-  padding-top: calc(0.625rem + var(--radius));
-  border-top: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
-  transform: translateY(-1.75rem);
+  --hid: -1.75rem;
+  --away: bottom;
+  top: calc(100% + 1px - var(--radius));
+  padding-top: calc(0.5625rem + var(--radius));
+  clip-path: polygon(
+    0 100%,
+    100% 100%,
+    100% 0,
+    calc(100% - var(--turn-1)) calc(0.259 * var(--r)),
+    calc(100% - var(--turn-2)) calc(0.5 * var(--r)),
+    calc(100% - var(--turn-3)) calc(0.707 * var(--r)),
+    calc(100% - var(--turn-4)) calc(0.866 * var(--r)),
+    calc(100% - var(--turn-5)) calc(0.966 * var(--r)),
+    calc(100% - var(--radius)) var(--r),
+    var(--radius) var(--r),
+    var(--turn-5) calc(0.966 * var(--r)),
+    var(--turn-4) calc(0.866 * var(--r)),
+    var(--turn-3) calc(0.707 * var(--r)),
+    var(--turn-2) calc(0.5 * var(--r)),
+    var(--turn-1) calc(0.259 * var(--r)),
+    0 0
+  );
 }
 .pane:is([data-names="in"], [data-keyed="in"]):not(.pulling) > .port-row.in,
 .pane:is([data-names="out"], [data-keyed="out"]):not(.pulling) > .port-row.out,
 .pane.takes[data-takes="in"] > .port-row.in,
-.pane.takes[data-takes="out"] > .port-row.out {
+.pane.takes[data-takes="out"] > .port-row.out,
+.stage.peeking .port-row:not(.cramped) {
+  --hid: 0px;
   opacity: 1;
-  transform: none;
-}
-/* What a stack shows is a card of its own, behind the stack: there the row would lie over its foot, so that part is cut out along the round corners. */
-.pane.windowed > .port-row.out {
-  --r: var(--radius);
-  background: color-mix(in oklab, var(--foot, var(--accent)) 10%, var(--surface));
-  -webkit-mask:
-    radial-gradient(circle at 100% 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 0 0 / var(--r)
-      var(--r) no-repeat,
-    radial-gradient(circle at 0 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 100% 0 / var(--r)
-      var(--r) no-repeat,
-    linear-gradient(#000 0 0) 0 var(--r) / 100% calc(100% - var(--r)) no-repeat;
-  mask:
-    radial-gradient(circle at 100% 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 0 0 / var(--r)
-      var(--r) no-repeat,
-    radial-gradient(circle at 0 0, transparent calc(var(--r) - 1.5px), #000 calc(var(--r) - 1px)) 100% 0 / var(--r)
-      var(--r) no-repeat,
-    linear-gradient(#000 0 0) 0 var(--r) / 100% calc(100% - var(--r)) no-repeat;
 }
 /* One name for sockets beside each other that say the same: a line over it reaches from the first to the last. */
 .port-row span[data-more] {
@@ -102,7 +138,9 @@
   display: none;
 }
 /* Crossing the sockets on the way somewhere else doesn't call them up. */
-.pane[data-names]:not(.pulling) > .port-row {
+.pane[data-names]:not(.pulling) > .port-row,
+.pane[data-names]:not(.pulling) > .port-row::before,
+.pane[data-names]:not(.pulling) > .port-row span {
   transition-delay: 90ms;
 }
 /* A port's middle is on the grid (--c from the card's edge, less its border), so its cord is too. It widens for its cords, to both sides, so it stays in line with its name and the card's icon. */
@@ -357,8 +395,4 @@ body:not(.less-motion) .port:hover {
   )
   .kind {
   opacity: 0;
-}
-.stage.peeking .port-row:not(.cramped) {
-  opacity: 1;
-  transform: none;
 }

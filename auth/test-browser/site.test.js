@@ -74,7 +74,8 @@ async function start(t) {
           .getEntriesByType('resource')
           .map((r) => r.name)
           .find((n) => /\/desk\/v\/[^/]+\/desk\.js/.test(n)),
-        { openSite } = await import(desk.replace('desk.js', 'settings/site.js'));
+        { openSite } = await import(desk.replace('desk.js', 'settings/site.js')),
+        { icon } = await import(desk.replace('desk.js', 'shared/icons.js'));
       const el = (tag, at = {}, ...kids) => {
         const n = document.createElement(tag);
         for (const [k, v] of Object.entries(at))
@@ -84,8 +85,8 @@ async function start(t) {
         n.append(...kids.filter((x) => x !== null && x !== undefined));
         return n;
       };
-      const iconButton = (name, label, onclick) =>
-        el('button', { type: 'button', class: 'icon', 'aria-label': label, onclick });
+      const iconButton = (name, label, onclick, extra = {}) =>
+        el('button', { type: 'button', class: 'icon', 'aria-label': label, onclick, ...extra }, icon(name));
       await openSite({
         el,
         fill: (n, ...kids) => n.replaceChildren(...kids.flat().filter(Boolean)),
@@ -446,7 +447,7 @@ test('a second address: one that’s free can be picked, and Update says what it
   await open();
   const pick = page.getByLabel('Also at'),
     update = page.locator('.site-look footer').getByRole('button', { name: 'Update', exact: true });
-  await page.locator('.site-look footer .said a').waitFor();
+  await page.locator('.site-look footer').getByRole('link', { name: 'Open lamps.hetu.example.com' }).waitFor();
   assert.equal(await pick.isVisible(), false, 'nothing to pick from, nothing to see');
   await page.keyboard.press('Escape');
   await page.locator('.site-look').waitFor({ state: 'detached' });
@@ -461,6 +462,13 @@ test('a second address: one that’s free can be picked, and Update says what it
   assert.equal(await pick.inputValue(), '');
   assert.equal(await update.isDisabled(), true, 'the same page as online');
   assert.equal(await pick.locator('option', { hasText: 'shows “shop”' }).isDisabled(), true);
+  /** How far the second address stands under the first, in pixels, both measured at once. */
+  const apart = () =>
+    pick.evaluate((second) => {
+      const middle = (n) => (n.getBoundingClientRect().top + n.getBoundingClientRect().bottom) / 2;
+      return middle(second) - middle(document.querySelector('#site-name'));
+    });
+  assert.ok(Math.abs(await apart()) <= 1, 'both addresses on one row');
   await pick.selectOption('neotype.example.com');
   await page.getByText('neotype.example.com shows this page too.').waitFor();
   if (process.env.SHOTS) {
@@ -469,11 +477,47 @@ test('a second address: one that’s free can be picked, and Update says what it
     await page.screenshot({ path: `${process.env.SHOTS}/also-phone.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok((await apart()) > 20, 'one under the other on a phone');
   const [box, room] = [await pick.boundingBox(), await page.locator('.site-look').boundingBox()];
   assert.ok(box.x + box.width <= room.x + room.width, 'it fits on a phone');
   await press('Update');
   await says('neotype.example.com shows it too.');
   assert.equal(is.body.also, 'neotype.example.com');
   assert.equal(is.body.hash, 'new neotype.example.com');
+  assert.deepEqual(errors, []);
+});
+
+test('what’s known of the address is behind its icon, and only what’s in the way stands in the open', async (t) => {
+  const { page, errors, is, open } = await start(t);
+  is.live = { name: 'lamps', title: 'Lamps', card: 'c1', at: Date.now(), hash: 'old' };
+  await open();
+  const foot = page.locator('.site-look footer'),
+    about = foot.getByRole('button', { name: 'About this address' }),
+    tip = foot.getByRole('tooltip', { includeHidden: true }),
+    said = foot.locator('.said'),
+    tall = () => foot.evaluate((n) => n.offsetHeight);
+  await about.waitFor();
+  assert.equal(await tip.isVisible(), false);
+  assert.equal(await said.isVisible(), false);
+  const usual = await tall();
+  await about.hover();
+  await tip.filter({ hasText: 'It changes when you press Update.' }).waitFor();
+  await tip.and(page.locator(':visible')).waitFor();
+  await page.mouse.move(5, 5);
+  await tip.waitFor({ state: 'hidden' });
+  await about.click();
+  await page.mouse.move(5, 5);
+  assert.equal(await tip.isVisible(), true, 'a tap keeps it open');
+  await page.keyboard.press('Escape');
+  await tip.waitFor({ state: 'hidden' });
+  assert.equal(await foot.isVisible(), true, 'Escape closes only that');
+
+  // Another card's page is about to be replaced: that isn't hidden behind an icon.
+  is.live = { ...is.live, title: 'Shop', card: 'c2' };
+  await page.locator('#site-name').fill('other');
+  await foot.getByRole('link').waitFor({ state: 'hidden' });
+  await page.locator('#site-name').fill('lamps');
+  await said.filter({ hasText: 'in place of “Shop”.' }).waitFor();
+  assert.equal(await tall(), usual, 'the foot keeps its height');
   assert.deepEqual(errors, []);
 });

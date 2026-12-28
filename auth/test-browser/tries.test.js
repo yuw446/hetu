@@ -69,7 +69,7 @@ test('tries stay out of the Story until they’re saved as one version, and one 
   await reads('three');
   await box.getByText('Not saved · 5 tries').waitFor();
   n = 6;
-  await talk.getByRole('tab', { name: 'Story' }).click();
+  await talk.getByRole('tab', { name: 'Versions' }).click();
   await box.waitFor();
   assert.deepEqual(await talk.locator('.talk-story .talk-entry .notes-view').allTextContents(), ['A page to draw on']);
   await shot(page, 'story-unsaved', talk);
@@ -82,7 +82,7 @@ test('tries stay out of the Story until they’re saved as one version, and one 
   assert.match(await entries.first().locator('.talk-by').textContent(), /^AddedVersion 6/);
   assert.match(await entries.last().locator('.talk-by').textContent(), /^First version/);
   // A press leaves no frame on the tab, also when a key follows it. The arrows bring it back.
-  const side = talk.getByRole('tab', { name: 'Story' }),
+  const side = talk.getByRole('tab', { name: 'Versions' }),
     framed = (x) => x.evaluate((b) => getComputedStyle(b).outlineStyle !== 'none');
   await side.click();
   await page.keyboard.press('Shift');
@@ -91,7 +91,7 @@ test('tries stay out of the Story until they’re saved as one version, and one 
   await page.keyboard.press('ArrowRight');
   assert.equal(await framed(talk.getByRole('tab', { name: 'Work chat' })), true);
   await page.keyboard.press('ArrowLeft');
-  await entries.first().getByRole('button', { name: '5 tries' }).click();
+  await entries.first().getByRole('button', { name: '5 tries, versions 2 to 6' }).click();
   assert.equal(await entries.first().locator('li').count(), 5);
   await shot(page, 'story-saved', talk);
   await up('six', 'look', 'Softer dots');
@@ -104,13 +104,24 @@ test('tries stay out of the Story until they’re saved as one version, and one 
   await win.locator('.s-item').first().waitFor();
   assert.deepEqual(await names(), ['The dots are round', 'A dotted brush', 'A page to draw on']);
   assert.equal(await win.locator('.s-dots .s-dot').count(), 3);
+  // The words of each entry keep off the edges of its box, and so off the next one's.
+  const room = await win.locator('.s-item').evaluateAll((all) =>
+    all.map((b) => {
+      const words = b.querySelector('.v-what');
+      return Math.min(words.offsetTop, b.offsetHeight - words.offsetTop - words.offsetHeight);
+    }),
+  );
+  assert.ok(
+    room.every((x) => x >= 7),
+    JSON.stringify(room),
+  );
   assert.deepEqual(await win.locator('.s-item .s-kind').allTextContents(), ['Fixed', 'Added', 'First version']);
-  await win.getByRole('button', { name: '4 earlier tries' }).click();
+  await win.getByRole('button', { name: '4 earlier tries, versions 2 to 5' }).click();
   await until('its tries show', names, (all) => all.length === 7);
   await shot(page, 'window');
   await win.locator('.s-item.tried').first().click();
   await win.getByRole('heading', { name: 'Version 5' }).waitFor();
-  await win.getByRole('button', { name: '4 earlier tries' }).click();
+  await win.getByRole('button', { name: '4 earlier tries, versions 2 to 5' }).click();
   await win.getByRole('heading', { name: 'Version 6' }).waitFor();
   assert.deepEqual(errors, []);
 });

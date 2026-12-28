@@ -30,6 +30,33 @@ export const hairAt = (scale, dots = 1) => {
 /** How big a menu about something on the board is drawn: a little smaller as the board is zoomed out, and never too small to read. */
 export const menuScale = (scale) => Math.min(1, 0.7 + 0.3 * Math.max(READS, scale));
 
+const CROWDED = 9, // pixels between two dots of the board's grid: closer than this, only every second one is drawn
+  THINS = 14; // and from here down to it, every second one fades
+/** The board's dots seen through this camera, as styles for the stage. Zooming out, every second one has faded away by the time it goes, so the board never
+ *  changes at once. Four layers of the same dot, twice as far apart as the dots: the ones that stay, and beside, under and across from them the ones that fade. */
+export function dotsAt(cam, grid = 24) {
+  let apart = grid * cam.scale;
+  while (apart < CROWDED) apart *= 2;
+  const left = Math.round(Math.min(1, (apart - CROWDED) / (THINS - CROWDED)) * 100),
+    dot = (color) => `radial-gradient(circle, ${color} 1px, transparent 1.2px)`,
+    fades = dot(left === 100 ? 'var(--dot)' : `color-mix(in srgb, var(--dot) ${left}%, transparent)`),
+    // The dots are in the middle of the grid's squares, and those that stay are so at every zoom.
+    x = cam.x + (grid * cam.scale) / 2 - apart,
+    y = cam.y + (grid * cam.scale) / 2 - apart;
+  return {
+    backgroundImage: [dot('var(--dot)'), fades, fades, fades].join(', '),
+    backgroundSize: `${2 * apart}px ${2 * apart}px`,
+    backgroundPosition: [
+      [x, y],
+      [x + apart, y],
+      [x, y + apart],
+      [x + apart, y + apart],
+    ]
+      .map((at) => at.map((n) => `${n}px`).join(' '))
+      .join(', '),
+  };
+}
+
 /** Zoom by factor about a screen point, keeping the world point under it still (mor: zoom toward the cursor). */
 export function zoomAt(cam, factor, sx, sy) {
   const scale = clampScale(cam.scale * factor);

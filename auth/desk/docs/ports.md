@@ -110,3 +110,7 @@ hide anything. `board_get` says `passed_by` on such a card.
 
 `artifact_update` with `inlets` or `outlets` replaces that whole side, so name all of them. A cord whose port is gone, or has another
 type now, comes out, and the answer lists it under `unplugged`.
+
+When the card at the other end needs new code too, send both as one: `goes_with`, the ids of the other artifacts, in the `artifact_update` of each,
+and `cords` in the last for what to plug in between them. Nothing is in use until the last is there; then all of it is, or it waits for the owner as
+one press, with one undo. It's for up to 4 cards on one board. To correct one, send it again. `goes_with: []` takes it out.

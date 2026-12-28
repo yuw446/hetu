@@ -14,10 +14,14 @@ import { makeOutlets } from './api/outlets.js';
 import { makeFriendsApi } from './api/friends.js';
 import { makeChanges } from './api/changes.js';
 import { makeAgents } from './api/agents.js';
+import { makeRoutinesApi } from './api/routines.js';
 import { makeCards } from './api/cards.js';
 import { makeCustom } from './api/made.js';
 import { makeKeysAndSites } from './api/keys.js';
+import { makeBoardSitesApi } from './api/board-sites.js';
 import { makeComputers } from './api/computers.js';
+import { makeTravelApi } from './api/travel.js';
+import { makeLendingApi } from './api/lending.js';
 import { makeSharing } from './api/sharing.js';
 import { makeReposAndMaps } from './api/repos.js';
 import { makeBoards } from './api/boards.js';
@@ -36,6 +40,7 @@ const ANSWERS = new Set(
     'uses/press',
     'tour',
     'looks',
+    'visitor-wishes',
   ].map((x) => `/desk/api/${x}`),
 );
 
@@ -55,10 +60,14 @@ export function makeApi(hetu) {
     makeFriendsApi,
     makeChanges,
     makeAgents,
+    makeRoutinesApi,
     makeCards,
     makeCustom,
+    makeBoardSitesApi,
     makeKeysAndSites,
     makeComputers,
+    makeTravelApi,
+    makeLendingApi,
     makeSharing,
     makeReposAndMaps,
     makeBoards,

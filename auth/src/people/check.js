@@ -261,6 +261,14 @@ export function makeCheck({ db, base, session, trail = NO_TRAIL, changed = () =>
   };
 
   const list = (email) => q.all.all(email).map((r) => ({ id: r.id, name: r.name, at: r.at, usedAt: r.used_at }));
+  /** For travel mode (../system/travel.js), whose text a computer checks itself: { hostname, passkeys: [{ id, ways, key, alg }] }. */
+  const forTravel = (email) => ({
+    hostname,
+    origin,
+    passkeys: q.all
+      .all(email)
+      .map((r) => ({ id: r.id, ways: JSON.parse(r.ways), key: Buffer.from(r.key).toString('base64url'), alg: r.alg })),
+  });
   const shown = (r) => ({ type: 'public-key', id: r.id, transports: JSON.parse(r.ways) });
   function handleOf(email) {
     let h = q.handle.get(email)?.handle;
@@ -437,6 +445,7 @@ export function makeCheck({ db, base, session, trail = NO_TRAIL, changed = () =>
     keep,
     kept,
     drop,
+    forTravel,
     list,
     ask,
     askNew,

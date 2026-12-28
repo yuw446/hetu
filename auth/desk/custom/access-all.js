@@ -1,5 +1,5 @@
 // The whole board's page in Access (access.js), and "Allow all": every yes that's listed above it, each as its own request, so the server looks at each as if it
-// were pressed alone. What they said "not now" to is never among them, and neither are the sites and keys of a card with someone else's code: it runs first, and each of those
+// were pressed alone. What they said "not now" to is never among them, nor is a link or words that need a look of their own (access-links.js), and neither are the sites and keys of a card with someone else's code: it runs first, and each of those
 // has a yes of its own.
 import { everyName, heading } from '../agents/uses.js';
 import { inQuotes, whyClass } from './why.js';
@@ -60,12 +60,15 @@ export function makeWhole(kit) {
     if (c.a.ticks) return ['check', 'Changes a note'];
     if (c.a.hears) return ['mic', 'Listens'];
     const x = c.a.needs.find((n) => n.counts);
+    if (x.link) return [x.icon, x.icon === 'search' ? 'Searches the web' : 'Asks a site'];
     if (x.room) return ['disk', 'Keeps files'];
     return yesesOf([c]).length ? ['globe', 'Asks a site'] : ['key', 'Needs a key'];
   };
   /** Those "Allow all" gives: never one they said "not now" to, for a stranger's card, or for one that isn't let run. */
   const asksOf = (some) =>
-    yesesOf(some.filter((c) => !(c.a?.run && (c.a.notNow || c.a.run.w.last)))).filter((x) => !x.refused && !x.strange);
+    yesesOf(some.filter((c) => !(c.a?.run && (c.a.notNow || c.a.run.w.last)))).filter(
+      (x) => !x.refused && !x.strange && !x.link,
+    );
   /** Let these run, then give the yeses that were listed: none that came since, and none they said "not now" to while they waited. Answers what went wrong, or ''. */
   async function allowAll(runs, asks) {
     const no = new Set(),
@@ -150,6 +153,7 @@ export function makeWhole(kit) {
       open = yesesOf(all.filter((c) => !c.a?.run)), // of cards that run
       refused = open.filter((x) => x.refused),
       strangers = open.filter((x) => x.strange && !x.refused),
+      links = open.filter((x) => x.link && !x.refused),
       rooms = asks.filter((x) => x.room),
       running = asks.filter((x) => !x.room && !queue.some((w) => w.id === x.card)),
       alone = all.filter((c) => waits(c) && !c.a.run && !yesesOf([c]).length);
@@ -181,10 +185,10 @@ export function makeWhole(kit) {
     const asked = (x) =>
       row(
         {
-          icon: x.room ? 'disk' : x.key ? 'key' : 'globe',
+          icon: x.icon || (x.room ? 'disk' : x.key ? 'key' : 'globe'),
           out: !x.room,
           name: nameOf(x.card),
-          says: x.room ? x.says : `${x.says} ${plugged(x.fed)}`,
+          says: x.room || x.link ? x.says : `${x.says} ${plugged(x.fed)}`,
           why: x.why,
         },
         button(x.label, () => press(x.go, '', x.card), 'v-plain', { key: askKey(x) }),
@@ -310,6 +314,10 @@ export function makeWhole(kit) {
               'What’s in a card and what’s plugged into it can be sent to the site under its name. It asks again if its code changes.',
             )
           : null,
+        section(
+          links.length === 1 ? 'A card asks for a link or a search' : 'Links and searches, each with its own yes',
+          links.map(asked),
+        ),
         section('Someone else’s cards ask to send things out', strangers.filter((x) => !x.room).map(asked)),
         section('Someone else’s cards ask for storage', strangers.filter((x) => x.room).map(asked)),
         section(

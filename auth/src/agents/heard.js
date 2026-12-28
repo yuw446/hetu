@@ -6,7 +6,9 @@
 // - It stays with the chat, not with a run: the saved conversation goes on from what was read, and a new one reads the answers in the chat. Once the
 //   chat is emptied, a new conversation begins without it, unless a change that came after a read on another board still waits. When the work moves on to another card's chat, it goes along.
 // - Reading the board itself doesn't count, as that gives names and cords. A card or a board from somebody else does, by r.strange, and so does anything
-//   that was read on another board, by r.far (elsewhere.js).
+//   that was read on another board, by r.far (elsewhere.js). A visitor's wish marks its message and the chat before a run begins (../friends/visitor-wishes.js).
+// - What a chat can do today is read, test a card sealed, and suggest. A tool that ever acts there by itself, such as a connected app that goes ahead
+//   without asking, has to look at this mark (has) first, and ask when it's set.
 /** talks: as in server.js. outside(email): the ids of the cards that text from outside reaches (outsideOf in uses.js). waits(email, card): whether something that was suggested in that chat still waits. */
 export function makeHeard({ db, talks, outside, waits = () => false, now = Date.now }) {
   db.exec(

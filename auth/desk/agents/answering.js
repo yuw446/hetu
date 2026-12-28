@@ -323,16 +323,20 @@ export function makeAnswering(desk) {
               key.show();
             }
           }
-          if ('blanks' in change) {
-            // a placeholder that's gone takes its cords along
+          if ('blanks' in change || 'picks' in change) {
+            // a placeholder or a part of an answer that's gone takes its cords along
             const l = board().layout,
-              has = new Set(portsOf(p).in.map((x) => x.name));
-            l.cables = l.cables.filter((c) => c.to !== id || has.has(c.in));
+              [ins, outs] = ['in', 'out'].map((k) => new Set(portsOf(p)[k].map((x) => x.name)));
+            l.cables = l.cables.filter(
+              (c) =>
+                (c.to !== id || !('blanks' in change) || ins.has(c.in)) &&
+                (c.from !== id || !('picks' in change) || outs.has(c.out)),
+            );
             desk.newPorts(p);
             desk.settle(paneEls.get(id), p);
           }
           touch();
-          if (['title', 'ways', 'board', 'blanks', 'repo'].some((k) => k in change)) {
+          if (['title', 'ways', 'board', 'blanks', 'picks', 'repo'].some((k) => k in change)) {
             showTitle(id, titleOf(p));
             flowSoon();
           }
@@ -410,6 +414,7 @@ export function makeAnswering(desk) {
   const usage = parts.part(async () => {
     const [{ makeUsage }] = await Promise.all([get('agents/usage.js'), ai.come()]);
     return makeUsage(helpers, {
+      owner: () => S.owner && !S.home,
       pane: paneById,
       flush,
       refresh: ai.refresh,

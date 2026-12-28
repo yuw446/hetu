@@ -59,7 +59,7 @@ More pages in this folder:
   the tokens used and the trusted agents are in the Hetu menu then. Trust never goes without a sign: while its shield is folded away, the arrow has a small dot and says who is trusted. The bar's right edge (`desk/boards/bar-edge.js`) makes it 208 to 480 pixels wide, half the window at most: this device's own, like the size
   of a window (`shared/leaf.js`). Pulled in further it's the narrow bar, and twice pressed it has its usual width. Meanwhile the board lies under the bar and changes its size only
   at the start and the end, like when the bar slides.
-  In the narrow bar two letters of its name stand for a group, and for a board with no icon of its own (`desk/boards/letters.js`, `narrow.css`).
+  In the narrow bar two letters of its name stand for a group, and for a board with no icon of its own (`desk/boards/letters.js`, `narrow.css`). The first group is as far from Hetu's mark as groups are from each other.
   A board an agent made has a spark on its tab until it's opened, on any device (`opened` in `desk_makers`, `src/boards/unopened.js`, `desk/boards/unopened.js`). An open desk hears of that with its next look for changes, and one opened without internet is told later. No agent is told which boards were opened.
   In the narrow bar the spark is an orange dot, a green one is
   a board that runs in the background, and a gold one a yes that's waited for.
@@ -99,6 +99,9 @@ More pages in this folder:
   and everything that floats over it go by it, so all of it moves when the chat opens, closes or is resized. Something new that's put straight on the page has it by itself:
   `var(--board-mid)` is the board's middle, `var(--board-wide)` its width, `--beside`, `--at-right` and `--at-foot` what's taken. `styles.test.js` refuses `50%` and `100vw` there, which go by
   the window. A script asks the stage for its box and watches its size, as `standBars` (`bars.js`) does for the bars at the bottom and `makeFloat` for windows that can be moved.
+- The bar of a pressed card or cord, and the one of chosen cards (`desk/boards/movable.js`), can be put anywhere on the board: dragged by the grip or by anything else on them, or with the
+  arrow keys while the grip has the keyboard. They have one place, kept on the device, and are drawn to the board's sides, its middle and what floats there (`shared/floats.js`). In the
+  middle they stay there at any width. Let go of near where they started, they're back there, where `standBars` has them. Fill them with `fillBar`, which keeps the grip. A phone doesn't show them.
 - Board settings (`boardSettings` in `desk/boards/board-menu.js`): the gear at the board's top left has everything there is to set on the open
   board: its name, icon and colour, who runs its AI and its group on the first level, its export under Share, and its versions, its performance and the settings for all boards under More.
   Inside a board that's a card, it's about that board. On a phone it stands in the bar, beside the board's name. It's away while a card
@@ -145,7 +148,7 @@ More pages in this folder:
     - It's a switch beside play mode, kept the same way (`clamped` in `desk_settings`). The padlock is a whole one then, and pressing it, or Unlock in the note, leaves the board as it was before:
       open, or in play mode. A mode doesn't change it.
     - Hetu's own cards: `PRESSED` and `FREE_STILL` in `fixed.js`, and the same lists in `clamped.css`, which takes the presses away. A new control that isn't a button or a field goes in both.
-    - Custom cards: `desk/custom/clamp.js` in the card's page keeps a person's presses and keys from its code. Links and what has `data-look` still work.
+    - Custom cards: `desk/custom/clamp.js` in the card's page keeps a person's presses and keys from its code. Links and what has `data-look` still work. Files dropped on it do nothing.
       A web page in a card is only looked at and works as ever.
   - A new setting a card saves in the board goes in `SETS`, a new kind of card with fields that are settings in `SET_UP`, and a button that
     changes a setting gets `data-set`. A field that's for use has `data-free` (or `data-use`, which sensitive cards read too). A new way to

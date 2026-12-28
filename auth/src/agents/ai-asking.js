@@ -18,7 +18,8 @@ const STARTS = 2 * START; // …and all of them together, for one that joins sev
 const UNSENT = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT']); // it never got there, so it cost nothing
 
 export function makeAiAsking(ai) {
-  const { MAX_MS, DECIDE_MS, Trouble, usage, chains, who, queued, lent, toClient, free, lends, reads, turn } = ai;
+  const { MAX_MS, DECIDE_MS, Trouble, usage, chains, who, queued, lent, loans, toClient, free, lends, reads, turn } =
+    ai;
   /** Send a request to an AI. Throws Trouble, free of charge, when it can't be reached or says no.
    *  once: what it does is paid for even if its answer is lost on the way, so then it isn't free and isn't asked again. */
   async function post(mind, ask, signal, limited, { image = '', file = null, refs = [], once = false } = {}) {
@@ -150,8 +151,11 @@ export function makeAiAsking(ai) {
       style: refs.map(([, f]) => path.basename(f.path)),
       ...(boxes ? { boxes: boxes.length } : {}),
     });
+    if (maker.lent && !maker.adds && going().length)
+      throw free(`${name} makes pictures from words only. Unplug the pictures.`, false);
     if (maker.client) {
-      if (words.length > OWN_WORDS) throw free(`${name} takes at most 10,000 characters. Plug in less.`, false);
+      if (words.length > OWN_WORDS && !maker.lent)
+        throw free(`${name} takes at most 10,000 characters. Plug in less.`, false);
       const [width, height] = FRAMES[frame].size,
         sent = going(),
         several = sent.length > 1,
@@ -172,19 +176,27 @@ export function makeAiAsking(ai) {
           maker.email,
           maker.model,
           sent,
-          (...x) => ({
-            prompt: words,
-            width,
-            height,
-            ...(several ? { images: x } : { image: x[0] || '' }),
-            ...(boxes ? { boxes } : {}),
-          }),
+          (...x) =>
+            maker.lent
+              ? { words, frame, pictures: x.filter(Boolean) }
+              : {
+                  prompt: words,
+                  width,
+                  height,
+                  ...(several ? { images: x } : { image: x[0] || '' }),
+                  ...(boxes ? { boxes } : {}),
+                },
           { signal: limited, engine: 'picture', card: maker.card },
           name,
           signal,
+          maker.lent ? loans.draw : undefined,
         );
         maker.name = r.by || maker.name; // which one, when it could have been any
-        onUse({ in: 0, out: 0, uses: [{ model: String(maker.model).slice(0, 60), in: 0, out: 0, cost: 0 }] });
+        onUse({
+          in: 0,
+          out: 0,
+          uses: [{ model: String(maker.lent ? name : maker.model).slice(0, 60), in: 0, out: 0, cost: 0 }],
+        });
         return Buffer.from(r.text || '', 'base64');
       } catch (err) {
         if (signal.aborted || err instanceof Trouble) throw err;

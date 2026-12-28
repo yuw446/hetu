@@ -32,7 +32,7 @@ function setup(more = {}) {
       tell: (x) => log.push(x),
       look: () => '',
     },
-    is = { paused: false, halted: 0, shown: null, linked: '', site: '' },
+    is = { paused: false, halted: 0, shown: '', linked: '', site: '' },
     harmless = makeHarmless({
       ...{ db, desk, made, trail },
       paused: () => is.paused,
@@ -276,9 +276,9 @@ test('paused, stopped, turned off, frozen, locked controls and a show go first',
   s.is.halted = 1;
   assert.equal(await next(), WHY.paused);
   s.is.halted = 0;
-  s.is.shown = { board: 'desk', cards: [] };
+  s.is.shown = 'now';
   assert.equal(await next(), WHY.shown);
-  s.is.shown = null;
+  s.is.shown = '';
   s.desk.setLocked(me, 'desk', true, 'clamped');
   assert.equal(await next(), WHY.clamped);
   s.desk.setLocked(me, 'desk', false, 'clamped');
@@ -420,4 +420,27 @@ test('a card called harmless shows no symbol of a risk on the desk, alone or wit
       assert.deepEqual(risksOf(boards, 'a', fine), [], `${a} into ${b}`);
       assert.deepEqual(risksAhead(boards, 'a', facts, { fed: true }), [], `${a} into ${b}`);
     }
+});
+
+test('the list has only cards with something to press, and those whose controls only their page knows come last', async () => {
+  const s = setup(),
+    own = s.make('Own', {
+      code: "<p>Own</p><script>hetu.control('size', { set() {} })</script>",
+      inlets: [],
+      outlets: [],
+    });
+  s.make('Drawing', { code: '<p class="control">A drawing</p>', inlets: [], outlets: [] });
+  const dial = s.make('Dial');
+  s.lay([pane('s', 'slider')]);
+  const { harmless } = await s.harmless.tool(me, 'card_tools', {}, from(), s.uses);
+  assert.deepEqual(harmless.map((c) => c.card).sort(), [own.card, dial.card, 's'].sort());
+  assert.equal(harmless.at(-1).card, own.card);
+  assert.deepEqual(harmless.at(-1).controls, []);
+});
+
+test('a full list leaves out the cards whose controls only their page knows first', async () => {
+  const s = setup({ limits: { listed: 1 } });
+  s.make('Own', { code: "<p>Own</p><script>hetu.control('size', { set() {} })</script>", inlets: [], outlets: [] });
+  const dial = s.make('Dial');
+  assert.deepEqual(await s.cards(), [dial.card]);
 });

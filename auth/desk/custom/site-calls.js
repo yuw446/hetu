@@ -81,7 +81,7 @@ export function siteCalls(x) {
           set: async (on) => {
             const r = await call('/paused', 'PUT', { on });
             if (r.ok) await x.done(on ? 'Paused.' : 'Cards can ask again.');
-            return r.ok;
+            return r.ok || r.error || false;
           },
         }),
       );

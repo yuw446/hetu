@@ -92,7 +92,7 @@ export function makeSemantic(ai) {
     const narrow = () => (wide() || pane(p.id)?.w || 0) < 460; // as in card.css
     const go = iconButton('play', 'Run', undefined, { class: 'icon card-go' }),
       said = el('span', { class: 'card-said', role: 'status' });
-    const past = iconButton('history', 'Past runs', () => (view.past ? closePast() : openPast()));
+    const past = iconButton('history', 'Content version history', () => (view.past ? closePast() : openPast()));
     const note = iconButton('note', 'Keep as a note', () => {
       const c = cards.get(p.id);
       if (c?.answer) keep({ title: calledIn(pane(p.id)) || 'From a Semantic card', body: c.answer });
@@ -464,7 +464,7 @@ export function makeSemantic(ai) {
       fill(
         out,
         !r.ok
-          ? el('p', { class: 'card-empty' }, r.error || 'Past runs can’t be read just now.')
+          ? el('p', { class: 'card-empty' }, r.error || 'The content version history can’t be read just now.')
           : !r.runs.length
             ? el('p', { class: 'card-empty' }, 'It hasn’t run yet.')
             : r.runs.map((x) =>
@@ -673,7 +673,7 @@ export function makeSemantic(ai) {
       pin.setAttribute('aria-pressed', String(pinned));
       note.hidden = !keep || !c?.answer || state !== 'idle' || view.past;
       past.hidden = evolve;
-      setIcon(past, view.past ? 'back' : 'history', view.past ? 'Back to the answer' : 'Past runs');
+      setIcon(past, view.past ? 'back' : 'history', view.past ? 'Back to the answer' : 'Content version history');
       const bad = !!(view.trouble || (state === 'idle' && !pinned && c?.problem)),
         ahead = state === 'running' ? placeOf(p.id) : '';
       if (bad) empty.hidden = true; // said once, in the bar

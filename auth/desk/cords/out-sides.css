@@ -1,0 +1,47 @@
+/* The sockets of the parts taken out of an answer, on their card's right side (out-sides.js): the column of sides.css, turned round. */
+.side-sockets.side-outs {
+  right: auto;
+  left: 100%;
+}
+.side-outs > .side-tab,
+.side-outs > .port.side {
+  justify-self: start;
+}
+.side-outs > .port.side {
+  width: 28px;
+  margin: 0 0 0 -8px;
+  padding: 0;
+  justify-content: center;
+  transition: none; /* with the row beside it, also while that scrolls */
+}
+.side-outs > .port.side > svg:not(.kind) {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.side-outs > .side-tab.slim {
+  border: var(--line, 1px) solid;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+  width: 20px; /* as far out as the others, so that their cords turn on one line */
+}
+.side-outs > .port.side::before {
+  inset: -3px -0.75rem -3px 8px;
+}
+.side-outs > :is(.side-tab, .port.side) .bump {
+  right: calc(-4px - var(--line, 1px));
+  left: auto;
+}
+.air.right {
+  height: 0;
+}
+.air.right::before {
+  left: 0;
+  top: -1.25px;
+  width: 16px;
+  height: 2.5px;
+}
+.air.right button {
+  left: 16px;
+  top: -0.625rem;
+}

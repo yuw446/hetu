@@ -249,6 +249,30 @@ test('one person or card can be taken away, without a check, and the rest goes o
   assert.equal(b.closed, false);
 });
 
+test('somebody cut off from Hetu is out of what’s shown at once, whoever shows it', async (t) => {
+  const w = await boot(t);
+  await w.begin({ people: [MIRA, 'theo@example.com'] });
+  const a = await w.enter(0),
+    b = await w.enter(1);
+  await a.live();
+  await b.live();
+  w.friends.forget('nobody@example.com');
+  assert.equal(await a.live(), 200);
+  w.friends.forget('Mira@example.com');
+  await until('hers is closed', () => a.closed);
+  assert.equal(await a.live(), 401);
+  assert.equal((await a.point(w.lamp.card, 'look')).status, 401);
+  assert.equal((await a.wish(w.lamp.card, 'hm')).status, 401);
+  assert.equal((await w.friends.knock(w.tokenOf(w.mails[0]))).status, 404, 'nor by the link again');
+  assert.equal(b.closed, false);
+  assert.deepEqual(
+    w.friends.state(E).people.map((x) => x.who),
+    ['theo@example.com'],
+  );
+  w.friends.forget('theo@example.com');
+  assert.equal(w.friends.state(E), null, 'nobody is left to show it to');
+});
+
 test('the link and the code: few tries, few codes, once each, and only from the page itself', async (t) => {
   const w = await boot(t);
   await w.begin();

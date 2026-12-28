@@ -31,7 +31,7 @@ export const SOURCES = {
     icon: 'folder',
     start: 'Choose a file',
     startFar: 'Choose a file',
-    off: 'An image or a video from this device. It isn’t uploaded, so choose it again after a reload.',
+    off: 'Drop in an image or a video, or choose one. It isn’t uploaded, so bring it again after a reload.',
     offFar: 'No file is chosen.',
     wait: 'Opening the file…',
     gone: '',

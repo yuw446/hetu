@@ -1,6 +1,6 @@
 // Moving round something that's drawn over the board, with the board's own ways: X-ray's map (agents/xray-map.js) and the inside of a repo's part (repos/inside.js).
 // The wheel, a pinch, a drag, the middle button, the keys and the zoom bar all go through here, so a change to how the board moves is made for these too.
-import { zoomAt } from './camera.js';
+import { dotsAt, zoomAt } from './camera.js';
 import { wirePinch } from './pinch.js';
 import { makeTwice, makeWheel, wireHand, scrollsIn } from './wheel.js';
 
@@ -47,10 +47,7 @@ export function makeRoam({ el, iconButton }, { stage, world, can, whole, least, 
     if (to.scale < least && to.scale < cam.scale) return; // as far out as it goes
     cam = to;
     world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
-    let dots = 24 * cam.scale;
-    while (dots < 9) dots *= 2; // as on the board: far away, only every second dot
-    stage.style.backgroundSize = `${dots}px ${dots}px`;
-    stage.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+    Object.assign(stage.style, dotsAt(cam));
     share.textContent = `${Math.round(cam.scale * 100)}%`;
     shown?.(cam, smooth);
   }

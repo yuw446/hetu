@@ -217,6 +217,12 @@ func opened(b []byte, kinds ...string) (image.Image, error) {
 	return p, err
 }
 
+// saysSize is how large a picture says it is.
+func saysSize(b []byte) (image.Point, error) {
+	is, _, err := image.DecodeConfig(bytes.NewReader(b))
+	return image.Pt(is.Width, is.Height), err
+}
+
 // turnOf reads how a camera held the picture (EXIF's orientation, 1 to 8), which is lost when it's encoded again.
 func turnOf(b []byte) int {
 	for at := 2; at+4 <= len(b) && b[at] == 0xff && b[at+1] != 0xda; {

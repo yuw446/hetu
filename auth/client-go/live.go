@@ -104,6 +104,8 @@ type live struct {
 	shown []byte // the newest picture that hasn't gone yet
 	fresh chan struct{}
 	idle  *time.Timer // closes it; from when it was let open
+
+	travels, told bool // it opened because of travel mode, and its first site is written down: travel.go
 }
 
 // liveRules is how one kind of live job differs from another.
@@ -195,6 +197,9 @@ func (c *client) doLive(j *job, engine LiveEngine) {
 		} else {
 			err = c.mayOpen(ctx, j)
 		}
+		if j.live.travels {
+			s.BrowserReads = false // an AI may read a page here only with someone's yes at this computer
+		}
 		if err != nil {
 			return err
 		}
@@ -211,12 +216,18 @@ func (c *client) doLive(j *job, engine LiveEngine) {
 			j.live.idle = idle
 			j.live.mu.Unlock()
 		}
+		if j.engine == kindDraw { // it needs the graphics card for as long as it's open, so a friend's picture ends, and none begins
+			defer c.main.friends.mine()()
+		}
 		return engine.Live(ctx, s, what, Live{
 			Request: j.request, Do: j.live.do,
 			Ready: func() { c.say(j, said{Ready: true}) },
 			Show:  j.live.show,
 			Tell:  func(e Event) { c.tellLive(j, e) },
-			At:    func(host string) { c.change(func(s *State) { s.Host = plain(cut(host, 253)) }) },
+			At: func(host string) {
+				c.change(func(s *State) { s.Host = plain(cut(host, 253)) })
+				c.travelled(j, host)
+			},
 			Page: func(stamp string) ([]byte, error) {
 				b, status, err := c.fetch("/desk/client/draw/"+url.PathEscape(stamp), mostPage)
 				if err == nil && status != http.StatusOK {
@@ -273,6 +284,9 @@ func (c *client) whatOf(j *job) string {
 // mayOpen asks whoever is at this computer. Hetu can't answer for them, so someone who has broken into it can't open anything here unseen.
 // It gives nil for a yes.
 func (c *client) mayOpen(ctx context.Context, j *job) error {
+	if asked, err := c.travels(j); asked {
+		return err
+	}
 	return c.mayDo(ctx, j, j.engine, func(*State) {})
 }
 

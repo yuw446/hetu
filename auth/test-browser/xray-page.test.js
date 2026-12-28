@@ -62,7 +62,7 @@ async function setUp(d, { shout } = {}) {
   );
   ids.tree = await make(
     'Blessing screen',
-    screen('The blessing tree', 'https://tree.example.org'),
+    screen('The example', 'https://tree.example.org'),
     [],
     [T('screen', 'Screen')],
     into('screen', 'screens'),
@@ -127,9 +127,9 @@ test('a link names the screen it comes from, past the card that joins them, and 
   const ids = await setUp(d);
   await page.locator('.board-xray').click();
   await page.locator('.xray').waitFor();
-  await part(page, 'The blessing tree').hover();
+  await part(page, 'The example').hover();
   await shot('hover');
-  await part(page, 'The blessing tree').click();
+  await part(page, 'The example').click();
   await until(
     'the way',
     () => steps(page),
@@ -233,7 +233,7 @@ test('it doesn’t guess: a card that changes the words is where the way is lost
     shot = shooter(page, 'unsure');
   await setUp(d, { shout: " + (s.name === 'Hetu' ? '' : '!')" });
   await page.locator('.board-xray').click();
-  await part(page, 'The blessing tree!').click();
+  await part(page, 'The example!').click();
   await page.locator('.xpage-way').waitFor();
   await until(
     'it says so',

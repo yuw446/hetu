@@ -336,8 +336,8 @@ const PORTS = {
   step: {
     in: [{ name: 'from', type: 'link', label: 'From the step before' }],
     out: [
-      { name: 'then', type: 'link', label: 'Then: the next step', short: 'Then', single: true },
-      { name: 'back', type: 'link', label: 'If not: the step to go back to', short: 'If not', single: true },
+      { name: 'then', type: 'link', label: 'Next step', short: 'Next', single: true },
+      { name: 'back', type: 'link', label: 'On failure: the step to return to', short: 'On failure', single: true },
     ],
   },
   // What a board's agent is told (agents/step-rules.js). Nothing runs through these cords either: they say which instructions a reader has.
@@ -660,7 +660,7 @@ export function dropControls(layout) {
 // An empty place (empty.js): what goes there isn't chosen yet, but its cords can be plugged in already.
 const PLACE = { note: PORTS.note, app: { in: [], out: [EVENTS_OUT] } };
 
-/** What a card takes in and gives out. side: true on the socket of a control, on its left side. */
+/** What a card takes in and gives out. side: true on the socket of a control, on its left side, and of a part of an answer, on its right. */
 export function portsOf(pane) {
   const own = withFile(pane, ownPorts(pane));
   return pane?.controls?.length ? { ...own, in: [...own.in, ...pane.controls.map(controlPort)] } : own;
@@ -739,7 +739,7 @@ export const wideOf = (port) => WIDE[port?.type] || SIGNAL;
  *  labels are its maker's, so they stay whole: 'Fade in' and 'Fade out' are two different ports. */
 export const shortOf = (port, pane) =>
   port.side
-    ? port.label
+    ? port.short || port.label
     : ['made', 'pd'].includes(pane?.app) && !port.short && !['sound', 'midi'].includes(port.name)
       ? port.label
       : port.short || port.label.split(':')[0].replace(/ (in|out)$/, '') || port.label;

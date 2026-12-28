@@ -1230,13 +1230,14 @@ button {
   font: inherit;
   text-align: left;
 }
-.card-pick button:is(:hover, [aria-pressed="true"], [aria-current="true"]) {
+.card-pick button:hover {
   background: var(--tint);
 }
 .card-pick button:focus-visible {
   outline-offset: -2px;
 }
 .card-pick button:is([aria-pressed="true"], [aria-current="true"]) {
+  background: color-mix(in oklab, var(--accent) 14%, transparent); /* not the grey of the one under the mouse */
   font-weight: 600;
 }
 .card-pick svg {

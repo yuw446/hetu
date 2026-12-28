@@ -60,6 +60,7 @@ const NOWHERE = [
   'board_send', // a board that isn't there yet
   'card_tools',
   'computer_performance',
+  'plan_usage',
   'computer_tools',
   'computer_use',
   'app_tools',

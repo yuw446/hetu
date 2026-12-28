@@ -11,7 +11,7 @@ export function makeBoardStore({ el, fill, icon, iconButton }, desk, go) {
     tip = el(
       'span',
       { class: 'card-tip', id: 'load-tip-store', role: 'tooltip' },
-      'What this board and its cards keep on Hetu’s server: what cards saved, older versions, stories, chats, notes, pictures and files. A note, or a custom card’s code, that’s on several boards counts on each.',
+      'What this board and its cards keep on Hetu’s server: what cards saved, older versions and their notes, chats, notes, pictures and files. A note, or a custom card’s code, that’s on several boards counts on each.',
     ),
     heading = el('h3', {}, 'Storage of each card'),
     rows = el('ul', { class: 'load-cards load-store' }),

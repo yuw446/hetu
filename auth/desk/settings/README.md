@@ -12,12 +12,14 @@ The windows for a person’s own choices, connecting an AI, and feedback. File n
   With a mouse the field has the caret when Settings opens; by touch it waits for a press. On a phone what's found lies over the page.
 - The Board page (`desk/settings/board-page.js`) has its rows in groups, in two columns where there's room, so all of it is in view at once: Look, AIs, Sound, Layout, Cards and
   Performance. A new one goes in the group it's about. The double-click menu's cards have a page of their own, and mods are a group under Developer, whose switch they need.
+- Travel mode is on the page Computers (`desk/settings/travel.js`): a last day, on and off. `travel-key.js` is this device's half, the passkey and a key that can't leave the browser. What is signed, and that the computer decides: `client/CONTRACT.md`, “Travel mode”.
 - The Files page (`desk/settings/openers-page.js`) says which card a dropped file opens in: a choice for each type that has one, and above them the custom cards that ask to open
   some, with Allow and Not now. A type with only the File card isn't listed by itself. The rules are in `desk/cards/open-rules.js`.
 - Beside a page's name stands what there is on it (`desk/settings/list-says.js`): the mode that's on, how many computers, passkeys, apps and keys there are, and what's stored.
 - Connected apps (`desk/settings/linked.js`) is a window of that kind too, for owners: what agents may look up and change in apps outside Hetu (`desk/agents/README.md`,
   "When an agent uses a connected app"). Settings leads to it, and so does the way back from an app's sign-in (`/?apps`).
   The rows of an app are in `linked-rows.js`, and what's for all of it at once in `linked-all.js`. YOLO mode (`yolo.js`) is a row under Developer, there only while Developer mode is on.
+- Under Computers stands what's lent to friends (`desk/settings/lending.js`): to whom, how each picture went, and Stop lending. How lending works: `src/system/README.md`.
 - "Who runs the AI" in Settings opens a window over it: one choice for all boards (`desk/agents/chains.md`, "Who runs its AI").
 - "Agent instructions" in Settings (`desk/settings/agent-words.js`), for owners: the words every board's agent gets now, read-only, and the ways to change them on the board "How agents work",
   to its steps for a wish, and to the 洛书 docs. Its icon, `scroll`, stands for what agents are told, and `signpost` for a step; `flag` is for reports and warnings.
@@ -45,6 +47,9 @@ The windows for a person’s own choices, connecting an AI, and feedback. File n
   (`openProfile` in `desk/shared/whose.js`): what's written somewhere and sent later has to say so with `keepWith`. What's kept apart is up to the server: `src/people/README.md`, "Personal and Work".
 - "Keep this browser in Work" stands below those two once Work was opened. It says what it does, and turns on only when every tab has saved, since the browser then clears what it keeps of
   Personal and turns safe mode on (`desk/shared/kept.js`). Personal has a lock then: a passkey opens it for an hour, and the menu says until when. The server decides all of it (`src/people/keep.js`).
+- A question that opens inside a menu, such as "Open Work?", is a card in it (`.menu-ask` in `desk/boards/carry.css`). A button in a menu with a colour of its own needs its own colour under the mouse too: the menu's
+  grey for rows wins otherwise (`test-browser/menu-hover.test.js` measures each).
+- A setting that doesn't save says why and what to do (`desk/settings/saving.js`). `set` answers true, or those words. `test-browser/work-settings.test.js` presses every switch in Work.
 - Modes (`desk/settings/modes.js` has the rules, `mode-pick.js` the choice in the Hetu menu and the Modes page in Settings): Everyday, Building, Playing and
   Heavy work each lay a few settings over the person's own. Whoever shows such a setting asks `modes.on(key, their own choice)`, and `modes.hear` says when to look again.
   - It's kept in the browser, for each person (`hetu-mode:<email>`), so an iPad can be Playing while a computer is Building. The board without a sign-in, and a copy on a computer, have none.

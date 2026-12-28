@@ -47,3 +47,18 @@ test('a question that is never drawn is never read, and only No can be pressed',
   await page.getByRole('button', { name: 'No', exact: true }).click();
   assert.deepEqual(await said(), ['ready', 'shown', 'answer']);
 });
+
+test('a key in the first second answers nothing, and later it says no', async (t) => {
+  const { page, said } = await asked(t, true);
+  await until('it was read', said, (x) => x.includes('read'));
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  assert.ok(!(await said()).includes('answer'), 'it was meant for the window before');
+  await page.waitForTimeout(1100);
+  await page.evaluate(() => dispatchEvent(new Event('focus'))); // it went behind another window and came back
+  await page.keyboard.press('Enter');
+  assert.ok(!(await said()).includes('answer'), 'the second begins again');
+  await page.waitForTimeout(1100);
+  await page.keyboard.press('Enter');
+  assert.deepEqual((await page.evaluate(() => window.said)).pop(), { key: 'k', do: 'answer', at: 0 });
+});

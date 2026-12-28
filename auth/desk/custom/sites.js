@@ -3,6 +3,7 @@
 import { api } from '../shared/api.js';
 import { siteCalls } from './site-calls.js';
 import { startIn } from '../shared/typing.js';
+import { boardsOfCards, onBoards } from './board-sites.js';
 
 const call = async (path = '', method = 'GET', body) => {
   try {
@@ -19,12 +20,21 @@ const call = async (path = '', method = 'GET', body) => {
 /** Whether a card with this code has a yes of its own for a site. */
 export const ownYes = ({ cards }, host, { id, stamp }) =>
   cards.some((c) => c.card === id && c.host === host && c.stamp === stamp);
-/** How a site stands for a card, from what the server says (state in src/custom/sites.js): 'open', 'blocked', 'ask', or 'change' when it may read there and wants to change something (changes). card: { id, stamp, lean }, lean: it opened only because its agent is trusted. The server judges it the same way. */
-export function standing(sites, host, card, changes = false) {
+/** What the boards a card is on say about a site (onBoards). boards: all of the person's. */
+export const thereOf = ({ boards: said }, host, card, boards) =>
+  said && Object.keys(said).length ? onBoards(boardsOfCards(boards).get(card) || [], host, (id) => said[id]) : '';
+/** How a site stands for a card, from what the server says (state in src/custom/sites.js): 'open', 'blocked', 'ask', or 'change' when it may read there and wants to change something (changes). card: { id, stamp, lean }, lean: it opened only because its agent is trusted. there: what its boards say (thereOf): 'shut' is blocked there, 'none' and 'unlisted' a board's setting. The server judges it the same way. */
+export function standing(sites, host, card, changes = false, there = '') {
   const { mode, alone, open, blocked } = sites;
   if (blocked.some((x) => host === x || host.endsWith(`.${x}`))) return 'blocked';
+  if (there === 'blocked') return 'shut';
+  if (there && there !== 'open') return there;
   if (ownYes(sites, host, card)) return 'open';
-  if (card.lean || alone.includes(card.id) || !(mode === 'any' || (mode === 'list' && open.includes(host))))
+  if (
+    card.lean ||
+    alone.includes(card.id) ||
+    !(there === 'open' || mode === 'any' || (mode === 'list' && open.includes(host)))
+  )
     return 'ask';
   return changes ? 'change' : 'open';
 }

@@ -9,6 +9,7 @@ export function makeAiBoards({ desk, who, album, painters, minds, usual, loopsOn
     if (!KINDS.includes(kind)) return bad(400, 'Say for words or for pictures.');
     if (kind === 'pictures' && !album) return bad(403, 'Picture cards aren’t set up here.');
     if (!to) return null;
+    if (to === 'lent') return bad(400, 'A computer that’s lent to you is chosen on each card.');
     const m = (kind === 'pictures' ? painters(e) : minds(e)).find((x) => x.id === to);
     if (!m) return bad(400, 'That isn’t in Settings any more. Choose another.');
     if (!m.ready && to !== 'client') return bad(400, `Add your ${m.company} API key in Hetu’s settings first.`);

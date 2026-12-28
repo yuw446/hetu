@@ -171,6 +171,7 @@ export function socketsAt({ x, y, w, h }, rooms, at, was = null) {
 export const byPlace = (c, d) => c.a.y - d.a.y || c.a.x - d.a.x || c.b.y - d.b.y || c.b.x - d.b.x;
 /** Where a cord is just before its inlet: above it, or left of one on a card's side. */
 const before = (b) => (b.side ? { x: b.x - LANE, y: b.y } : { x: b.x, y: b.y - LANE });
+const after = (a) => (a.side ? { x: a.x + LANE, y: a.y } : { x: a.x, y: a.y + LANE });
 const sorted = (list) => [...new Set(list)].sort((a, b) => a - b);
 
 /** A smallest-first queue. */
@@ -213,7 +214,7 @@ function heap() {
 
 /**
  * Routes for all cords at once. cards: [{ x, y, w, h }]. cords: [{ from, to, a, b, live }], where a is the outlet's point on
- * its card's bottom edge and b the inlet's on its card's top edge, or with b.side the left end of a socket on its side. Answers each cord's corner points, ends included.
+ * its card's bottom edge and b the inlet's on its card's top edge, or with side the outer end of a socket on its card's right (a) or left (b). Answers each cord's corner points, ends included.
  * Cords that share an end may run side by side, a little apart; others keep to their own lanes where there's room. Cards are never a
  * wall, only very long to cross, so there is always a way, even between cards lying on each other.
  * Which cord comes first in the list makes no difference (byPlace).
@@ -237,11 +238,11 @@ export function routes(cards, cords, joined = false) {
 function lay(cards, cords, joined) {
   const xs = sorted([
     ...cards.flatMap((c) => [c.x - GRID, c.x - LANE, c.x + c.w + LANE, c.x + c.w + GRID]),
-    ...cords.flatMap((c) => [c.a.x, before(c.b).x]),
+    ...cords.flatMap((c) => [after(c.a).x, before(c.b).x]),
   ]);
   const ys = sorted([
     ...cards.flatMap((c) => [c.y - GRID, c.y - LANE, c.y + c.h + LANE, c.y + c.h + GRID]),
-    ...cords.flatMap((c) => [c.a.y + LANE, before(c.b).y]),
+    ...cords.flatMap((c) => [after(c.a).y, before(c.b).y]),
   ]);
   const W = xs.length,
     H = ys.length,
@@ -274,8 +275,9 @@ function lay(cards, cords, joined) {
 
   function route(cord) {
     const { a, b } = cord,
-      si = xi.get(a.x),
-      sj = yi.get(a.y + LANE),
+      off = after(a),
+      si = xi.get(off.x),
+      sj = yi.get(off.y),
       to = before(b),
       ti = xi.get(to.x),
       tj = yi.get(to.y);
@@ -288,7 +290,7 @@ function lay(cards, cords, joined) {
     const best = new Map(),
       back = new Map(),
       next = heap();
-    const start = (sj * W + si) * 2,
+    const start = (sj * W + si) * 2 + (a.side ? 1 : 0),
       goal = (tj * W + ti) * 2 + (b.side ? 1 : 0); // an end at the top or bottom of a card runs up and down (side 0)
     best.set(start, 0);
     next.push(0, start);
@@ -410,10 +412,10 @@ function straighten(all, cards, halves) {
   const ways = all.map(plain);
   const lies = (p, q) => (Math.abs(p.x - q.x) < 0.01 ? 'x' : 'y'),
     runs = ways.map(runsOf);
-  const into = (w) => (lies(w.at(-2), w.at(-1)) === 'x' ? w.at(-1).y - w.at(-2).y : w.at(-1).x - w.at(-2).x);
+  const on = (p, q) => (lies(p, q) === 'x' ? q.y - p.y : q.x - p.x); // how far down it goes, or to the right
   /** How much way m, if it ran like this, is in the way: of cards, of the other cords, and with steps of its own. It stops counting at most. */
   function cost(m, w, most = Infinity) {
-    let n = 2 * slips(w).length + (w[1].y - w[0].y < PLUG || into(w) < PLUG ? 1000 : 0); // down out of a port, and down into one, or right into one on a card's side
+    let n = 2 * slips(w).length + (on(w[0], w[1]) < PLUG || on(w.at(-2), w.at(-1)) < PLUG ? 1000 : 0); // down out of a port and down into one, or to the right at one on a card's side
     for (const { up, line, lo, hi, end } of runsOf(w)) {
       for (const c of cards) {
         const near = up ? c.x : c.y,
@@ -778,7 +780,7 @@ function spread(ways, cards, halves, wides) {
       out = [];
     const first = list[0],
       last = list.at(-1);
-    out.push({ x: on(first), y: w[0].y });
+    out.push(first.up ? { x: on(first), y: w[0].y } : { x: w[0].x, y: on(first) });
     for (let i = 1; i < list.length; i++) {
       const v = list[i].up ? list[i] : list[i - 1],
         h = list[i].up ? list[i - 1] : list[i];

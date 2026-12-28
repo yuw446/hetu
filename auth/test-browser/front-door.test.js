@@ -30,7 +30,7 @@ test('the front door: its empty cards, one of one’s own, and the very text bes
   });
   const board = page.locator('.tab, [role=tab]', { hasText: 'How agents work' }).first();
   await board.click();
-  await page.getByRole('button', { name: 'Add what every AI you connect is told' }).dispatchEvent('click');
+  await page.getByRole('button', { name: 'Add instructions for connected AIs' }).dispatchEvent('click');
   const reader = card(page, 't-door'),
     who = card(page, 't-my-who');
   await reader.getByText('Nothing yet.').waitFor();

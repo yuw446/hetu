@@ -34,6 +34,7 @@ export function makeHost(
         timers: new Set(),
         kept: '',
         at: 0,
+        changed: [],
       },
       now = pane(id);
     card.run && end(card.run);
@@ -76,7 +77,7 @@ export function makeHost(
         run.takers.set(inlet, [...(run.takers.get(inlet) || []), { fn: alive(fn), none }]);
         run.came.delete(inlet);
       },
-      changed: (fn) => (run.changed = alive(fn)),
+      changed: (fn) => void run.changed.push(alive(fn)),
       waiting: (fn) => void (waits && run.timers.add(waits(id, alive(fn)))),
       ends() {}, // the board has them, and the desk reads them there (number-ends.js)
       slider: (input, how) => makeSlider(typeof input === 'string' ? root.querySelector(input) : input, how),
@@ -121,9 +122,9 @@ export function makeHost(
       saved = savedOf(p),
       now = JSON.stringify(saved);
     if (now === run.kept) return;
-    if (!run.changed) return start(card, card.code);
+    if (!run.changed.length) return start(card, card.code);
     run.kept = now;
-    run.changed(saved);
+    for (const fn of run.changed) fn(saved);
   }
   /** A number that came in, to whoever listens for it, when it or its ends are others than before. */
   function hear(card) {

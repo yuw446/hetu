@@ -442,6 +442,7 @@ export function makeAi({
           id = p.who || (paint ? PAINTER : 'claude'),
           m = (paint ? makers : all).find((x) => x.id === id);
         if (!m) return null; // taken away: it can't run
+        if (id === 'lent') return null; // not theirs to pay
         if (id === 'client') {
           const its = (paint ? pictures : clients.list(e)).find((x) => x.id === p.model);
           return its
@@ -541,7 +542,7 @@ export function makeAi({
     reading: (...a) => reading(...a),
     queued: (...a) => queued(...a),
     lacksFor: (...a) => lacksFor(...a),
-    takes: makeAiTakes({ clients, styles, usesOf: () => uses }).takes,
+    takes: makeAiTakes({ clients, loans: clients?.loans, styles, usesOf: () => uses }).takes,
   });
 
   function save(email, card, { ask } = {}, { quiet = false } = {}) {
@@ -1467,6 +1468,7 @@ export function makeAi({
     routers,
     outFetch,
     clients,
+    loans: clients?.loans,
     google,
     album,
     isOwner,
@@ -1515,6 +1517,7 @@ export function makeAi({
     who,
     queued,
     lent,
+    loans: clients?.loans,
     toClient,
     free,
     lends,

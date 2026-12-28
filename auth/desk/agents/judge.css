@@ -2,14 +2,14 @@
 .judge {
   position: fixed;
   z-index: 40;
-  top: 4.25rem;
+  top: calc(var(--bar) + var(--s-2));
   right: calc(var(--at-right) + var(--s-3));
   bottom: 5.5rem;
   width: 21rem;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  padding: var(--s-3);
+  padding: var(--s-2) var(--s-3) var(--s-3);
   background: var(--surface);
   border: var(--hair) solid var(--rule);
   border-radius: 0.75rem;
@@ -20,18 +20,23 @@
 .judge[hidden] {
   display: none;
 }
+/* Right under who's here, or under what's to be fixed or let go on, which stands there too (who.css, wrong.css). */
+body.side .judge {
+  top: 3.125rem;
+}
+body.side:not(.phone):has(.wrong-pill:not([hidden], .over-card)) .judge {
+  top: 5.75rem;
+}
+body.side:not(.phone):has(:is(.held, .yolo-pill).halt-pill:not([hidden])) .judge {
+  top: 9rem;
+}
 .judge h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--t-row);
+  line-height: var(--row-one);
 }
 .judge select {
   width: 100%;
-  font: inherit;
-  color: inherit;
-  background: var(--surface);
-  border: var(--hair) solid var(--rule);
-  border-radius: 0.5rem;
-  padding: 0.375rem 0.5rem;
 }
 .judge fieldset {
   margin: var(--s-2) 0 0;
@@ -47,7 +52,7 @@
   display: flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: 2rem;
+  min-height: var(--row-one);
 }
 .judge-list {
   flex: 1;
@@ -67,7 +72,6 @@
 }
 .judge-list select {
   margin-top: var(--s-1);
-  color: var(--dim);
 }
 .judge-list .tool-gives {
   max-height: 9em;
@@ -80,6 +84,9 @@
 .judge-head time,
 .judge-why {
   color: var(--dim);
+}
+.judge-head time {
+  white-space: nowrap;
 }
 .judge-allow {
   color: light-dark(#4a8236, #8abb6c);
@@ -120,10 +127,39 @@ body.phone .steps-side {
   inset: auto 5.5rem 1rem var(--s-3);
   width: auto;
 }
-.steps-side > .judge-head {
+.steps-fold {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1);
+  width: 100%;
+  min-height: var(--row-one);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-.steps-side.folded > :not(.judge-head) {
+.steps-fold > span {
+  display: flex;
+  color: var(--dim);
+}
+.steps-fold svg {
+  width: var(--row-icon);
+  height: var(--row-icon);
+}
+/* Folded, it's a button as small as those above it. */
+.steps-side.folded {
+  width: auto;
+  padding: 0 var(--s-2);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+body.phone .steps-side.folded {
+  right: auto;
+}
+.steps-side.folded > :not(h2) {
   display: none;
 }
 /* Names of cards can be long here, and what's asked has to be read whole. */

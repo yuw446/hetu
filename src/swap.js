@@ -41,7 +41,7 @@ export const SWAP_TOOLS = [
       openWorldHint: false,
     },
     description:
-      "Say that a custom card took an older one's place, so its Story goes on into the older one's: versions, notes and what the card looked like then. Use it after you made a new card in place of an old one, or divided one into several (part: true for each). board_swap_card does it by itself. Only the link is saved: no code, version or note changes, and undo: true takes it away. Keep the older artifact, since its versions stay there. Don't use it for a card that's only alike.",
+      "Say that a custom card took an older one's place, so its card version history goes on into the older one's: versions, notes and what the card looked like then. Use it after you made a new card in place of an old one, or divided one into several (part: true for each). board_swap_card does it by itself. Only the link is saved: no code, version or note changes, and undo: true takes it away. Keep the older artifact, since its versions stay there. Don't use it for a card that's only alike.",
     inputSchema: {
       type: 'object',
       properties: {

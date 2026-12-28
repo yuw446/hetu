@@ -3,6 +3,8 @@
 // A node put into the page, or taken out, makes the browser look again at every style rule that says :has(), and with that many cords, at each frame
 // of a drag, that costs more than everything else the board does. So a drawing is a plain list first: { key, tag, attrs, style, kids }.
 
+import { sliding } from '../boards/slides.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const MANY = 24; // cords at a time that still fade
 const last = new WeakMap(); // a node → what it was drawn from
@@ -103,7 +105,7 @@ export function makeFollowing(desk, drawCords) {
     following = false;
   const how = () => document.body.classList.contains('dragging') || 'glide';
   function step() {
-    following = performance.now() < until;
+    following = performance.now() < until || sliding();
     desk.cordsMoving = following && how();
     drawCords();
     if (following) requestAnimationFrame(step);

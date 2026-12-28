@@ -46,6 +46,7 @@ export function makeNewVersions({
     on: db.prepare('INSERT OR IGNORE INTO desk_new_at_once (email, at) VALUES (?, ?)'),
     off: db.prepare('DELETE FROM desk_new_at_once WHERE email = ?'),
   };
+  let went = () => {};
   const lower = (email) => String(email).toLowerCase(),
     lately = new Map(); // email → [{ id, version, from, at }]: for the notice only, so a restart may forget it
 
@@ -125,6 +126,12 @@ export function makeNewVersions({
       };
     return since(e) ? null : { off: true };
   }
+  /** Whether a change that waits would go in at once: one of several that go in as one (change-sets.js). */
+  function letsIn(email, id, conn) {
+    const e = lower(email),
+      o = since(e) && made.offered(e).find((x) => x.id === id);
+    return !!o && !whyNot(e, id, o, conn, false);
+  }
   /** An agent's change waits: put it in at once, if it may. wary: whether its chat read text from outside. Answers { version }, { why } when it waits all the same, or null when the setting is off. */
   async function take(email, id, conn = '', wary = false) {
     const e = lower(email);
@@ -149,6 +156,7 @@ export function makeNewVersions({
     if (r.status !== 200) return { why: 'this card doesn’t take it without Fran' };
     used(e, id, [o.offer], r.version);
     lately.set(e, [...(lately.get(e) || []), { id, version: r.version, from, rows, at: now() }].slice(-MOST));
+    went(e, id, r.version, conn);
     told(e);
     return { version: r.version };
   }
@@ -199,10 +207,15 @@ export function makeNewVersions({
     used,
     take,
     taken,
+    letsIn,
     state,
     asks,
     care,
     revert,
+    /** hears(email, artifact, version, conn): one went in without a press (security-check.js). */
+    onWent(hears) {
+      went = hears;
+    },
     /** Everything was stopped (halt.js), so new versions wait again. */
     allOver: (email) => void set(email, false),
     stopFor: () => {},

@@ -14,18 +14,18 @@ export function countOf(step, jobs) {
     rule = ruleOf(step),
     times = (key) => had.flatMap((j) => j[key] || []).filter((w) => w === rule).length;
   return {
-    did: had.length ? `Seen in ${had.filter((j) => j.did[step]).length} of ${many(had.length, 'job')}` : '',
+    did: had.length ? `Recorded in ${had.filter((j) => j.did[step]).length} of ${many(had.length, 'job')}` : '',
     stops: [
-      ['Stopped', times('stopped')],
-      ['Would have stopped', times('stops')],
+      [(n) => `Blocked ${many(n, 'time')}`, times('stopped')],
+      [(n) => many(n, 'policy warning'), times('stops')],
     ]
       .filter(([, n]) => n)
-      .map(([did, n]) => `${did} ${many(n, 'time')}: ${STOPS[rule].says}`),
+      .map(([did, n]) => `${did(n)}: ${STOPS[rule].says}`),
   };
 }
 
 /** desk: pane(id), save(id, change), layout() (the open board's), current() (its id), open(id), flush(), who(conn) (an AI's name). */
-export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
+export function makeSteps({ el, fill, icon, iconButton }, desk) {
   const told = makeTold(
     { el, fill, iconButton },
     {
@@ -40,6 +40,7 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
   const views = new Set();
   let s = null,
     timer = 0,
+    powering = null, // as asked in a Step card
     drawn = '';
   async function call(body) {
     try {
@@ -63,13 +64,14 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       if (!s) look();
       return it.root;
     }
-    let saving = 0;
+    let saving = 0,
+      asked = null; // a tick on its way to the server: an answer to something else mustn't take it off again
     const mine = () => desk.pane(p.id) || p,
       name = STEPS[p.step]?.name || 'This step';
     const box = el('textarea', {
-      'aria-label': `${name}: what the agent is told`,
+      'aria-label': `${name}: instructions`,
       maxlength: String(MAX_SAYS),
-      placeholder: 'Nothing is told for this step',
+      placeholder: 'No instructions for this step',
       onkeydown: (e) => e.stopPropagation(),
       oninput: () => {
         clearTimeout(saving);
@@ -85,7 +87,7 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       if (box.value !== saysOf(mine())) desk.save(p.id, { says: box.value });
       refresh();
     }
-    const usual = iconButton('undo', 'Back to the usual words', () => {
+    const usual = iconButton('undo', 'Reset to default', () => {
         box.value = STEPS[p.step].says;
         save();
       }),
@@ -97,8 +99,10 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       refuses = el('input', {
         type: 'checkbox',
         onchange: async () => {
+          const it = (asked = { on: refuses.checked });
           await desk.flush();
-          const no = take(await call({ stop: { step: p.step, on: refuses.checked } }));
+          const no = take(await call({ stop: { step: p.step, on: it.on } }));
+          if (asked === it) asked = null;
           refresh();
           if (no) said.textContent = no;
         },
@@ -110,7 +114,7 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       el(
         'div',
         { class: 'card-look text' },
-        el('label', { class: 'card-field' }, el('span', {}, 'The agent is told'), box),
+        el('label', { class: 'card-field' }, el('span', {}, 'Instructions'), box),
         may,
         notes,
         stops,
@@ -123,8 +127,8 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       usual.disabled = saysOf(now) === STEPS[p.step]?.says;
       const here = s?.board === desk.current(),
         c = countOf(p.step, here ? s.jobs : []);
-      notes.textContent = here ? c.did || `Hetu notes: ${STEPS[p.step].notes.toLowerCase()}` : '';
-      refuses.checked = here && s.stops.includes(p.step);
+      notes.textContent = here ? c.did || `Recorded when an agent ${STEPS[p.step].notes}` : '';
+      refuses.checked = asked ? asked.on : here && s.stops.includes(p.step);
       refuses.disabled = !here;
       stops.hidden = !c.stops.length;
       fill(
@@ -137,7 +141,7 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
           ? 'Only works on the board How agents work'
           : wayOf(desk.layout()).some((x) => x.card === p.id)
             ? ''
-            : 'Not plugged in, so agents don’t get it';
+            : 'Not connected, so agents don’t get it';
     }
     const it = { id: p.id, root, refresh };
     views.add(it);
@@ -157,19 +161,28 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
     power = el('input', {
       type: 'checkbox',
       onchange: async () => {
+        const it = (powering = { on: power.checked });
         await desk.flush();
-        take(await call({ on: power.checked }));
+        const d = await call({ on: it.on });
+        if (powering === it) powering = null;
+        take(d);
       },
     }),
     list = el('ol', { class: 'judge-list' });
   // Folded it's only its bar, so that it covers no cards. Where there's little room it starts that way.
-  const fold = iconButton('fold', 'Fold', () => folded(!root.classList.contains('folded')), { class: 'icon' });
+  const mark = el('span', {}),
+    fold = el(
+      'button',
+      { type: 'button', class: 'steps-fold', onclick: () => folded(!root.classList.contains('folded')) },
+      'How agents work',
+      mark,
+    );
   // What a board's agent is told stands on the same board (told.js). A board from before that gets the cards with a press.
-  const more = el('button', { type: 'button', onclick: async () => tell() }, 'Add what a board’s agent is told'),
+  const more = el('button', { type: 'button', onclick: async () => tell() }, 'Add instructions for board agents'),
     front = el(
       'button',
       { type: 'button', onclick: async () => tell('', 'door') },
-      'Add what every AI you connect is told',
+      'Add instructions for connected AIs',
     );
   /** Go to a card that says what a board's agent is told, or to its reader. They're put there the first time. kind: 'board', or 'door' for what every connected AI is told. Answers what went wrong, or ''. */
   async function tell(card = '', kind = 'board') {
@@ -202,17 +215,18 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
   }
   function folded(is) {
     root.classList.toggle('folded', is);
-    setIcon(fold, is ? 'unfold' : 'fold', is ? 'Show the last jobs' : 'Fold');
+    fill(mark, icon(is ? 'unfold' : 'fold'));
+    fold.title = is ? 'Show recent jobs' : 'Collapse';
     fold.setAttribute('aria-expanded', String(!is));
   }
   folded(innerWidth < 1100);
   root.append(
-    el('div', { class: 'judge-head' }, el('h2', {}, 'How agents work'), fold),
-    el('label', {}, power, 'Give agents these steps with a wish'),
+    el('h2', {}, fold),
+    el('label', {}, power, 'Send these steps with each work order'),
     el(
       'p',
       { class: 'steps-about' },
-      'Hetu notes what they did. It stops them only where you tick “Refuse” on a step. A job keeps the steps it started with. Chats of one AI account count as one, so a wish in one chat holds the others too.',
+      'Hetu records each step. Tick “Block” on a step to enforce it. Otherwise, violations only show here as policy warnings. Edited steps apply to new jobs. All chats of one AI account are tracked together.',
     ),
     said,
     list,
@@ -220,7 +234,7 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
   );
   function take(d) {
     said.textContent = d.error || '';
-    if (d.error) power.checked = !!s?.on;
+    if (d.error && !powering) power.checked = !!s?.on;
     else s = d;
     draw();
     return d.error || '';
@@ -232,17 +246,17 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
       el(
         'div',
         { class: 'judge-head' },
-        el('b', {}, j.text || 'A wish that’s gone'),
+        el('b', {}, j.text || 'Work order no longer available'),
         el(
           'time',
           {},
           new Date(j.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
         ),
       ),
-      el('p', { class: 'judge-why' }, `${desk.who(j.conn) || 'An agent'}, ${j.done ? 'done' : 'not done yet'}`),
+      el('p', { class: 'judge-why' }, `${desk.who(j.conn) || 'An agent'}, ${j.done ? 'completed' : 'in progress'}`),
       ...[
-        ['Seen: ', true],
-        ['Not seen: ', false],
+        ['Recorded: ', true],
+        ['Not recorded: ', false],
       ].map(([says, did]) => {
         const all = j.way.filter((k) => !!j.did[k] === did).map((k) => STEPS[k].name);
         return all.length ? el('p', { class: did ? '' : 'judge-why' }, says, all.join(', ')) : null;
@@ -251,20 +265,25 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
         ? el(
             'p',
             {},
-            'Its plan: ',
-            j.plan.map((c) => `${c.name} (${{ new: 'new', change: 'to change', use: 'as it is' }[c.how]})`).join(', '),
+            'Plan: ',
+            j.plan.map((c) => `${c.name} (${{ new: 'new', change: 'update', use: 'reuse' }[c.how]})`).join(', '),
           )
         : null,
-      [...new Set(j.stopped)].map((w) => el('p', { class: 'judge-ask' }, `Stopped: ${STOPS[w].says}`)),
-      [...new Set(j.stops)].map((w) => el('p', { class: 'judge-ask' }, `Would have stopped: ${STOPS[w].says}`)),
+      ...[
+        ['Blocked', j.stopped],
+        ['Policy warning', j.stops],
+      ].map(([did, rules]) => {
+        const all = [...new Set(rules)].map((w) => STOPS[w].says);
+        return all.length ? el('p', { class: 'judge-ask' }, `${did}: ${all.join(', ')}`) : null;
+      }),
       j.unsure
-        ? el('p', { class: 'judge-why' }, 'It had several wishes at once, so not all it did could be told apart.')
+        ? el('p', { class: 'judge-why' }, 'It had several work orders at once, so this record may be incomplete.')
         : null,
       j.stuck
         ? el(
             'button',
             { type: 'button', onclick: async () => take(await call({ again: j.id })) },
-            'Let it try three more times',
+            'Allow three more tests',
           )
         : null,
     );
@@ -279,12 +298,12 @@ export function makeSteps({ el, fill, iconButton, setIcon }, desk) {
     root.hidden = !here;
     if (!here || is === drawn) return;
     drawn = is;
-    power.checked = s.on;
+    if (!powering) power.checked = s.on;
     fill(
       list,
       s.jobs.length
         ? s.jobs.map(jobOf)
-        : el('li', {}, el('p', { class: 'card-empty' }, 'No jobs yet. A wish that an agent takes shows here.')),
+        : el('li', {}, el('p', { class: 'card-empty' }, 'No jobs yet. A job starts when an agent takes a work order.')),
     );
   }
   /** As it is now, and again while the board is open. */

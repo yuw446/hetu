@@ -17,6 +17,7 @@ import {
   portGap,
 } from './route.js';
 import { makeSides } from './sides.js';
+import { bothSides, makeOutSides } from './out-sides.js';
 import { boxOf, goalOf, sideBox, standingOf } from './boxes.js';
 import { makeCordsFit, strands } from './strands.js';
 import { keepDrawn, putBumps } from './keep.js';
@@ -114,7 +115,7 @@ export function makeDrawing(desk) {
     if (!found.size && Object.hasOwn(CONTROLS, p.app)) setTimeout(drawCordsNext, 250); // its files are still on their way
     return found;
   }
-  const sides = makeSides(
+  const inSides = makeSides(
     { el, icon, kindMark, isLive },
     {
       layout: () => board().layout,
@@ -144,6 +145,7 @@ export function makeDrawing(desk) {
       menu: (port) => showPortMenu(port),
     },
   );
+  const sides = bothSides(inSides, makeOutSides(desk));
   /** Every control of a card, each with what it can be plugged into. */
   const controlItems = (p) =>
     controlsOf(p).map((c) => ({
@@ -173,12 +175,9 @@ export function makeDrawing(desk) {
       const { x, y, w, h } = box(node);
       return { x: x + w + 12, y: y + h / 2 };
     }
-    if (!cover && side === 'in' && controlAt(name)) {
-      const end = node && sides.end(node, name);
-      if (!end) return null;
-      const r = sideBox(node, end, box);
-      return { x: r.x, y: r.y + r.h / 2, side: true };
-    }
+    const end = !cover && node && sides.end(node, side, name);
+    const r = end && sideBox(node, end, box);
+    if (r) return { x: side === 'in' ? r.x : r.x + r.w, y: r.y + r.h / 2, side: true };
     const port = node?.querySelector(
       `.port.${side}${cover ? `[data-card="${paneId}"]` : ''}:is([data-port="${name}"], [data-also~="${name}"])`,
     );
@@ -223,7 +222,8 @@ export function makeDrawing(desk) {
           // A name stays centred on its port, also when it has more room on one side.
           const last = i + Number(names[i]?.dataset.more || 0),
             from = to.ends[i - 1] || 0,
-            off = to.at[i] + to.at[last] - from - to.ends[last];
+            off = to.at[i] + to.at[last] - from - to.ends[last],
+            pad = Math.max(2, 6 - from, 6 - room + to.ends[last]); // clear of the ends of what they stand on (--in in sockets.css)
           if (names[i])
             Object.assign(
               names[i].style,
@@ -231,8 +231,8 @@ export function makeDrawing(desk) {
                 ? { width: '0px', paddingLeft: '0px', paddingRight: '0px' }
                 : {
                     width: `${to.ends[last] - from}px`,
-                    paddingLeft: `${2 + Math.max(0, off)}px`,
-                    paddingRight: `${2 + Math.max(0, -off)}px`,
+                    paddingLeft: `${pad + Math.max(0, off)}px`,
+                    paddingRight: `${pad + Math.max(0, -off)}px`,
                   },
             );
         });
@@ -312,7 +312,7 @@ export function makeDrawing(desk) {
       d: roundPath(ways[k].points, round[k]),
       alpha: ways[k].alpha,
       old: ways[k].old,
-      outAt: tenth(ways[k].points[0].x - c.a.x),
+      outAt: tenth(c.a.side ? ways[k].points[0].y - c.a.y : ways[k].points[0].x - c.a.x),
       inAt: tenth(c.b.side ? ways[k].points.at(-1).y - c.b.y : ways[k].points.at(-1).x - c.b.x),
     }));
   }
@@ -417,8 +417,8 @@ export function makeDrawing(desk) {
     for (const [id, node] of paneEls)
       if (!node.matches('.tucked, .viewed'))
         for (const end of sides.ends(node)) {
-          const mine = (c) => c.to === id && controlAt(c.in) && sides.end(node, c.in) === end,
-            at = paths.filter(({ cable }) => mine(cable)).map((c) => c.inAt),
+          const [mine, off] = sides.atEnd(node, id, end),
+            at = paths.filter(({ cable }) => mine(cable)).map((c) => c[off]),
             away = unseen.filter(mine),
             stub = !away.length ? null : at.length ? Math.max(...at) + portGap(true) : 0;
           sides.bumps(end, away.length ? [...at, stub] : at);

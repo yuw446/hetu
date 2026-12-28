@@ -6,6 +6,8 @@
 // so a new recording never takes an old one's place. What's kept is the part that's used, as WAV, and never the file it came from: a small file can
 // unpack to hours of sound, and then every opening of the board would unpack it again. On the board without a sign-in it stays on the page only.
 import { drum } from './drums.js';
+import { takeDrop } from '../shared/take-drop.js';
+import { kindOf } from '../cards/file-ends.js';
 import { onlyFile } from '../cards/file-kinds.js';
 import { api as ask } from '../shared/api.js';
 import { chartAxes } from '../shared/kit.js';
@@ -500,18 +502,10 @@ export function makeSampler(h, core) {
     );
     if (first) tapeOf(first);
     // A sound file let go on the card is for it, not for a new File card.
-    v.root.addEventListener('dragover', (e) => {
-      if (e.dataTransfer?.types.includes('Files')) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
-      }
-    });
-    v.root.addEventListener('drop', (e) => {
-      const f = e.dataTransfer?.files[0];
-      if (f) {
-        e.preventDefault();
-        bring(id, f);
-      }
+    takeDrop(v.root, {
+      fits: (type, name) => /^(audio|video)\//.test(type) || ['audio', 'video'].includes(kindOf(name)),
+      most: 1,
+      take: ([f]) => bring(id, f),
     });
     v.refresh = () => {
       const s = says.get(id),

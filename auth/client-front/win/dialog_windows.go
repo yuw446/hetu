@@ -74,8 +74,10 @@ func (o *open) tick(at uintptr) {
 	}
 	if o.asked && !o.top { // in front of everything, once it has its place
 		o.top = true
-		const topmost, noMove, noSize = ^uintptr(0), 2, 1
-		_, _, _ = setWindowPos.Call(o.window, topmost, 0, 0, 0, 0, noMove|noSize)
+		onTop(o.window)
+		if !inFront(o.window) {
+			flash(o.window)
+		}
 	}
 	if o.asked && it.taken { // nobody waits for the answer any more
 		_, _, _ = sendMessage.Call(o.window, press, firstButton, 0)
@@ -144,7 +146,12 @@ func (a *app) opens(o *open, head, words string, buttons []string) int {
 		binary.LittleEndian.PutUint64(list[12*i+4:], uint64(uintptr(unsafe.Pointer(p))))
 	}
 	c.number(0, uint32(len(c)))
-	c.address(4, a.over())
+	if below := a.over(); !o.asked {
+		c.address(4, below)
+	} else if below != 0 { // on its own, as in ask_windows.go
+		_, _, _ = enableWindow.Call(below, 0)
+		defer enableWindow.Call(below, 1)
+	}
 	c.address(12, module())
 	how := uint32(canCancel | timer | fits)
 	if o.over != nil {

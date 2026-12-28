@@ -89,7 +89,7 @@ export async function openSiteStory({
         { class: 'v-top' },
         el('span', { class: 'badge' }, icon('globe')),
         title,
-        el('span', { class: 'v-board' }, 'Story'),
+        el('span', { class: 'v-board' }, 'Website version history'),
         iconButton('close', 'Close', () => dialog.close()),
       ),
       el('div', { class: 'v-body' }, el('div', { class: 'v-side-list' }, list, stays), panel),

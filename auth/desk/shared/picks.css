@@ -1,0 +1,62 @@
+/* A menu to choose from (<select>) in a window or a popup: one height, line, corner and arrow in all of them, so a place gives it none of its own. The arrow is
+   the one of the cards' menus (guide/card.css), with the room at its right that the words have at their left, which the browser's own hasn't. Stronger than a
+   place's `background` and `padding` for its fields. .u-cell: an unseen one over a whole row. */
+select:not(:is(.pane-body, .card-root, .u-cell) *, [multiple]):not(#_) {
+  --arrow: var(--dim);
+  box-sizing: border-box;
+  height: var(--row-one);
+  min-height: 0;
+  padding: 0 1.75rem 0 0.625rem;
+  border: var(--hair) solid var(--rule);
+  border-radius: calc(var(--radius) - 2px);
+  appearance: none;
+  background: var(--surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--arrow) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--arrow) 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 9px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--t-row);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select:not(:is(.pane-body, .card-root, .u-cell) *, [multiple]):not(#_):disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  select:not(:is(.pane-body, .card-root, .u-cell) *, [multiple]):not(#_):hover:enabled {
+    --arrow: var(--fg);
+    border-color: color-mix(in oklab, var(--fg) 25%, var(--rule));
+    background-color: color-mix(in oklab, var(--fg) 7%, var(--surface));
+  }
+}
+/* Under 16px, Safari zooms in on a field. */
+@media (pointer: coarse) {
+  select:not(:is(.pane-body, .card-root, .u-cell) *, [multiple]):not(#_) {
+    font-size: var(--t-0);
+  }
+}
+/* At the end of a row they're all as wide as each other. Among fields in a form they're as wide as the fields, and a person's level (.u-pick) is narrower, for its
+   short words. What can't be changed, in a list of menus (.set-fixed), starts where their words do. */
+:is(.set-row, .told-row, .tickets > li) > select,
+.set-row > .set-fixed,
+.front-row select,
+#show-ends {
+  flex: 0 1 var(--pick);
+  box-sizing: border-box;
+  width: var(--pick);
+  min-width: 0;
+}
+.set-fixed {
+  padding-left: calc(0.625rem + 1px);
+}
+/* An address is read whole. */
+.set-row.site-also > select {
+  flex: 1 1 auto;
+  width: auto;
+}

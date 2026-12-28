@@ -7,6 +7,8 @@
 //   Settings says so, and some cards are still asked about one by one, whatever was chosen (alone in made.js): those that rows or feedback reach, code from
 //   someone else or of which it isn't known who wrote it, and code of a paused AI. So is code that opened only because its agent is trusted. A copied card has no yes, and no board file carries one.
 // - A site can be blocked for every custom card, with a key too (closed). With 'any' that stops nobody set on getting out, since a new name costs nothing.
+// - The board a card is on has a say too (board-sites.js): what it blocks or doesn't list isn't asked, whatever was allowed here, and what's on its own list is open to the
+//   cards there as with 'list'.
 // - Only an owner decides, on the desk. No tool of the MCP reads or changes any of it.
 // - Only sites the saved code names (hosts in made.js), public ones, over https, and never this Hetu or anything else on its server.
 // - What a site answers is a stranger's text. uses.js counts every card that names a site as one that brings such text in.
@@ -15,6 +17,8 @@ import { HOST, readRequest, request } from '../people/keys.js';
 import { strangerLookup } from '../cards/sends.js';
 import { NO_TRAIL } from '../system/trail.js';
 import { OPEN_GATE } from '../system/gate.js';
+import { whyNot } from '../../desk/custom/board-sites.js';
+import { makeBoardSites } from './board-sites.js';
 
 export const MODES = ['each', 'list', 'any'];
 export const LIMITS = { perMinute: 30, perDay: 500, allPerDay: 1000, sites: 200, out: 100_000 }; // for one site, and for all of a person's; out: bytes of one request, its address and headers too
@@ -42,7 +46,7 @@ export const oursOf = (cfg, base) => ({
 });
 
 /** art(email, card): what the saved code of a card is, { given, held, hosts } (made.js), and stampOf(email, card) its stamp; null when it's on no board. home: this Hetu's
- *  host, site: the domain its apps are on. may(email): whether they're an owner. alone(email): the cards that always ask for themselves. since(email, card): when an agent that had read from a connected app last changed what reaches a card (app-after.js): a yes from before doesn't count. way: what holds for all that goes out (system/gate.js). out, lookup: how requests go out and names are looked up; tests give their own. */
+ *  host, site: the domain its apps are on. may(email): whether they're an owner. alone(email): the cards that always ask for themselves. since(email, card): when an agent that had read from a connected app last changed what reaches a card (app-after.js): a yes from before doesn't count. way: what holds for all that goes out (system/gate.js). desk: their boards, each of which has a say too (board-sites.js), or null. out, lookup: how requests go out and names are looked up; tests give their own. */
 export function makeSites({
   db,
   art,
@@ -53,6 +57,7 @@ export function makeSites({
   alone = () => new Set(),
   since = () => 0,
   way = OPEN_GATE,
+  desk = null,
   trail = NO_TRAIL,
   out = request,
   lookup = dns.lookup,
@@ -93,6 +98,9 @@ export function makeSites({
 
   /** Whether a site is blocked for this person's custom cards, with a key too. A name blocks those under it as well. */
   const closed = (email, host) => sitesOf(who(email), 'blocked').some((x) => within(host, x));
+  const boards = desk
+    ? makeBoardSites({ db, siteIn, boards: desk.look, all: desk.all, ours: isOurs, closed, now })
+    : null;
   /** Whether a yes counts for the card as it is now: its code is the same, and nothing new reaches it from an agent that read a connected app. */
   const holds = (e, card, yes) => !!yes && yes.stamp === stampOf(e, card) && yes.at > since(e, card);
   /** Why a card can't ask a site now, or ''. method: of the request; all but GET can change something there. lean: it runs code that opened because its agent is trusted (trust.js), so nobody has pressed anything for it: the desk says so, and
@@ -104,11 +112,15 @@ export function makeSites({
     if (!a || a.held || !a.hosts.includes(host)) return 'This card can’t ask that site.';
     if (isOurs(host)) return 'A card can’t ask Hetu itself, or anything else on its server.';
     if (closed(e, host)) return `${host} is blocked in Settings, under Sites.`;
+    const stands = boards?.stands(e, host, card) ?? '',
+      shut = whyNot(stands, host);
+    if (shut) return shut;
     const yes = q.card.get(e, card, host),
       late = since(e, card); // something new reaches it, from an agent that read a connected app
     if (holds(e, card, yes)) return '';
-    const mode = late || a.given || lean !== false || alone(e).has(card) ? 'each' : modeOf(e);
-    if (mode !== 'any' && !(mode === 'list' && sitesOf(e, 'open').includes(host)))
+    const alike = !(late || a.given || lean !== false || alone(e).has(card)),
+      mode = alike ? modeOf(e) : 'each';
+    if (!(alike && stands === 'open') && mode !== 'any' && !(mode === 'list' && sitesOf(e, 'open').includes(host)))
       return `This card hasn’t been allowed to ask ${host}.`;
     return method === 'GET' ? '' : `This card hasn’t been allowed to change things at ${host}.`;
   }
@@ -134,6 +146,8 @@ export function makeSites({
       a = art(e, card);
     if (!may(e) || !a || a.held || !a.hosts.includes(host) || isOurs(host) || closed(e, host))
       return { status: 403, error: 'This card can’t ask that site.' };
+    const shut = whyNot(boards?.stands(e, host, card), host);
+    if (shut) return { status: 403, error: shut };
     if (typeof stamp !== 'string' || stamp !== stampOf(e, card))
       return { status: 409, error: 'This card’s code has changed. Look at it again first.' };
     q.allow.run(e, card, host, stamp, now());
@@ -145,6 +159,7 @@ export function makeSites({
   };
   /** A yes ends when its card leaves the boards, and doesn't come back with it. cards(): the ids on this person's boards. */
   function swept(email, cards) {
+    boards?.swept(email);
     const e = who(email),
       rows = q.cards.all(e);
     if (!rows.length) return;
@@ -217,7 +232,7 @@ export function makeSites({
     if (r.error) return r;
     if (Buffer.byteLength(r.path + JSON.stringify(r.headers) + (r.data || '')) > L.out)
       return { status: 413, error: `A card can send a site at most ${L.out / 1000} KB at a time.` };
-    const shut = way.no(e, host);
+    const shut = way.no(e, host, card);
     if (shut) return { status: 403, error: shut };
     const over = overLimit(e, host);
     if (over) return { status: 429, error: over };
@@ -270,5 +285,5 @@ export function makeSites({
       },
     };
   }
-  return { state, allow, swept, refuse, refuseAll, setMode, add, remove, refusal, closed, send, forget };
+  return { boards, state, allow, swept, refuse, refuseAll, setMode, add, remove, refusal, closed, send, forget };
 }

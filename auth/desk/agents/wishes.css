@@ -64,12 +64,14 @@
 .wish.barred + .tools {
   margin-left: 0;
 }
-body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) {
+body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready),
+body.phone .pane-bar .wish.from-visitor {
   flex: none;
   min-width: 0;
   padding: 0 0.1875rem;
 }
-body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) > span {
+body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) > span,
+body.phone .pane-bar .wish.from-visitor > span {
   display: none;
 } /* a narrow card keeps its name */
 .wish.barred.ready {
@@ -178,4 +180,45 @@ body:not(.phone) .pane.snug > .pane-bar .wish:not(.ready) > span {
 }
 .wish-row > button:not(.icon) + button {
   margin-left: 0;
+}
+/* One that a friend left (../friends/visitor-wishes.js): their words, whose they are, and a small field for the owner's own, all as dense as a list. */
+.wish-panel.visitor {
+  width: min(20rem, calc(100vw - 1rem));
+  font-size: var(--t-row);
+}
+.wish-panel.visitor .wish-text {
+  margin: 0 0 var(--s-1);
+}
+.wish-panel.visitor .wish-by svg {
+  color: inherit;
+}
+.wish-panel.visitor textarea {
+  field-sizing: content;
+  min-height: var(--row-one);
+  height: auto;
+  max-height: 6rem;
+  margin: var(--s-1) 0 var(--s-2);
+  padding: 0.25rem var(--s-2);
+  font-size: inherit;
+}
+.wish-panel.visitor textarea ~ .said:empty {
+  display: none;
+}
+.wish-panel.visitor .wish-row {
+  gap: 0.375rem;
+}
+.wish-panel.visitor .wish-row > svg {
+  flex: none;
+  width: var(--row-icon);
+  height: var(--row-icon);
+  color: var(--agent);
+}
+.wish-panel.visitor .wish-row > button {
+  padding: 0 0.625rem;
+  font-size: inherit;
+}
+@media (pointer: coarse) {
+  .wish-panel.visitor textarea {
+    font-size: 1rem; /* less, and an iPhone zooms in */
+  }
 }

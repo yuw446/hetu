@@ -1,6 +1,7 @@
 // Sending what cards give out along the cords. The rules are in patch.js.
 //
 // The desk hands over what it needs, by the names it has there. What's made later there is asked for by desk.later().
+import { sliding } from '../boards/slides.js';
 import { picturesInto, flow, texts } from './patch.js';
 import { mappingsOf, mappingsText } from './text-kinds.js';
 import { awake } from '../cards/frozen-rules.js';
@@ -102,7 +103,7 @@ export function makeFlowing(desk) {
   let flowTimer = 0;
   function flowSoon() {
     clearTimeout(flowTimer);
-    flowTimer = setTimeout(runFlow, 100);
+    flowTimer = setTimeout(() => (sliding() ? flowSoon() : runFlow()), 100); // cards that glide arrive first: it brings every AI card up to date
   }
   function runFlow() {
     const b = board();

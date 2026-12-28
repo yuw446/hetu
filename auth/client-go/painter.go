@@ -247,13 +247,20 @@ func paint(ctx context.Context, s Settings, m painterModel, d drawing) (image.Im
 	if err != nil || painterThere(m) != "" {
 		return nil, Trouble{noPainter, true}
 	}
+	return paintAfter(ctx, at, m, d, func() error {
+		if err := makeRoom(ctx, s, m.room(d.Width*d.Height*(len(d.from)+1))); err != nil {
+			return err
+		}
+		return countPicture(s)
+	})
+}
+
+// paintAfter reads the files through, has ready say whether it may go on, and makes the picture. at: painterDir.
+func paintAfter(ctx context.Context, at string, m painterModel, d drawing, ready func() error) (image.Image, error) {
 	if err := checkPainter(ctx, at, m); err != nil {
 		return nil, err
 	}
-	if err := makeRoom(ctx, s, m.room(d.Width*d.Height*(len(d.from)+1))); err != nil {
-		return nil, err
-	}
-	if err := countPicture(s); err != nil {
+	if err := ready(); err != nil {
 		return nil, err
 	}
 	base, err := paintingsDir()

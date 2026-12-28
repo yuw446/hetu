@@ -49,8 +49,9 @@ export function makeFront({ el, fill, icon, iconButton, driven }, desk) {
   let looping = false;
 
   // ---------- the controls ----------
-  /** The card's own button that a trigger on the front presses. */
-  const goOf = (id) => desk.node(id)?.querySelector('.card-bar .card-go');
+  /** The card's own button that a trigger on the front presses. A Button card's is in its code (basics/button.html). */
+  const goOf = (id) =>
+    desk.node(id)?.querySelector(desk.pane(id)?.app === 'button' ? '.card-press' : '.card-bar .card-go');
   const wordsOf = (b) => b.getAttribute('aria-label') || b.textContent.trim();
   /** Every control a card has for a front: [{ control, type, label }]. */
   function controlsOf(p) {
@@ -81,7 +82,8 @@ export function makeFront({ el, fill, icon, iconButton, driven }, desk) {
       name = own(control);
     if (control === 'at-go') {
       const b = goOf(card);
-      return b ? { words: wordsOf(b), off: b.disabled } : null;
+      // A Button has only a sign on it, so on a front it says "Press", as in the list it was chosen from.
+      return b ? { words: p.app === 'button' ? '' : wordsOf(b), off: b.disabled } : null;
     }
     if (['ai', 'paint'].includes(p.app)) {
       const box = desk.node(card)?.querySelector('textarea.ai-ask');

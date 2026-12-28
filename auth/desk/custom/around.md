@@ -24,6 +24,14 @@ How they start and get their size, what they may reach, their older saves, their
   - The artifact keeps the size (`size` in `desk_made`), so the next card of it starts there, also when an agent places it.
 - Access (`desk/custom/access.js`): what each card of a board asks for, what was allowed and when, and what reaches it. The shield beside the board's name opens it, and
   counts the cards that wait; so do "Access…" in the board's settings and right-click menu (under More), a waiting card, and installing a board whose cards wait.
+  - Hetu's own cards that ask on the internet are in it too (`access-links.js`): a Web page card's address, a Web search card's words, a Semantic card whose AI may search, and an API call card. Allow there is the
+    card's own request, bound to the same address or words, and "Allow all" leaves them out, since each has to be seen whole. An API call card is answered on the card, which shows the whole request.
+  - **Sites** (`access-sites.js`), under "The whole board", has every link of the board's cards in one list, custom cards' too: what waits, and what's allowed, with "Take back". It keeps nothing: each line is read
+    from what decides. The shield counts these cards as well, when the server says how they stand (`hetu:cards`, from `agents/ai.js`).
+  - Around those links stands what the board itself says (`access-board.js`, rules in `board-sites.js`, the server's side in `src/custom/board-sites.js`): As usual, Only listed or None, its own list of
+    allowed sites and its blocked ones. Blocked anywhere wins, so a board can't open what Settings blocks. The list opens a site only to custom cards, for reading; every other card still asks. Of several
+    boards that hold a card, each has a say and the strictest counts. A copy into Work takes the setting and what's blocked, a board file only the setting, and neither what's allowed. Agents can't read or change any of it, nor take a card, or a board that's on it, off a stricter board.
+    None and the lists stop what goes through Hetu's gate (`src/system/gate.js`), not AIs, connected apps, or pages open in Browser and Website cards. The page says so.
   - What a card can use is worked out from the card itself (`desk/custom/labels.js`), never from what its maker says. `test/labels.test.js` fails when a kind of card, a service or a kind of cord isn't
     sorted there. A label says what a card asks for. It isn't a promise about what its code does, and where the browser can't seal code it says so.
   - Why it's asked is the maker's to say (`src/custom/reasons.js`, `desk/custom/why.js`). An agent's `artifact_make` and `artifact_update` are refused until `reasons` has a line, up to 120 characters, for each
@@ -136,7 +144,7 @@ of either (`cardFor` and `outsOf` in `src/custom/made.js`), and a card shown in 
 
 ## Older saves of custom cards
 
-`desk_made_cards` has only the last thing a custom card saved. `desk_made_data` (`src/custom/card-saves.js`) keeps what it had before. "Versions…" in the card's
+`desk_made_cards` has only the last thing a custom card saved. `desk_made_data` (`src/custom/card-saves.js`) keeps what it had before. "Content version history…" in the card's
 menu (`desk/custom/card-versions.js`) shows them under the version of the code that saved them, and goes back to one.
 
 - A save counts as `you` when someone pressed or typed in the card just before (the page's word, used only for sorting, since the card's code can save right
@@ -170,7 +178,9 @@ menu (`desk/custom/card-versions.js`) shows them under the version of the code t
   but stop fitting, by the kinds, forms and schemas both sockets state (`whyNot` in `desk/cords/matching.js`). A cord whose outlet states nothing isn't judged there, and one that doesn't fit now either isn't named.
 - What comes in through a cord has a shape when it's JSON (`desk/custom/made-fits.js`). The open page learns it, and `desk_made_shapes` keeps it, at most 24 cords and 8,000 characters a card. The card says so when a name that
   was always there is gone, or of another kind, for 3 seconds: once the card before it has new code, or after 8 texts. "It's fine" takes the new shape too. All of them are also in the board's list of things to fix (`desk/boards/wrong.js`), to settle together. It goes with the card's older saves. No agent's tool reads shapes, and "Ask in chat" takes no names out of them.
-- No tool of an agent's reaches them. They aren't in board files, packs, copies, duplicates or offline copies. A card shown in a chat has none.
+- An agent reads them only with the owner's yes: for one card, one agent, and up to the time the question named (`src/agents/histories.js`). For newer ones Hetu asks again, and only when the agent wants them.
+  The line at the foot of the window (`desk/custom/card-readers.js`) says who may, and lets one or takes it back. No tool of an agent's goes back to one or deletes one. How a yes ends, and what it never covers, is in `desk/agents/boards.md`.
+- They aren't in board files, packs, copies, duplicates or offline copies. A card shown in a chat has none.
 - Their packed size counts in Storage. When someone's room is used up, the card still saves and only the older one is left out.
 - The nightly backups hold deleted ones for as long as those backups are kept.
 

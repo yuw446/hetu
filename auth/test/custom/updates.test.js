@@ -128,7 +128,7 @@ test('cards that are used as one are one row, which is ticked only when each of 
   assert.deepEqual([asked.ticked, asked.mind], [false, 'This card’s code came from someone else.']);
   // One that the board changes with, or that waits for a look at one of them first, isn't taken from the list; nor is one with a sensitive card.
   assert.match(pair({ more: true })[0].alone, /The board changes with them/);
-  assert.match(pair({ stamp: undefined })[0].alone, /from the chat/);
+  assert.match(pair({ stamp: undefined })[0].alone, /a press of its own first/);
   assert.match(pair({}, { open: true })[0].alone, /open in the editor/);
   assert.deepEqual([takeable(pair({ more: true })), cardsIn(pair({ more: true }))], [1, 1]);
 });

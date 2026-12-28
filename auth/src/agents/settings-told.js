@@ -9,7 +9,7 @@ const SENDS = new Set(['send', 'api', 'hook', 'key', 'ask', 'gmail']); // Hetu's
 const MOST = 60,
   SHORT = 60; // settings of one card; characters of a text that is still a setting
 /** Names that a key, a password, a person or a place is kept under: these anywhere in the name, and those as a word of it (homeCity, last_name). */
-const HUSH = /key|token|secret|passw|passcode|auth|credential|cookie|session|e?mail|phone|webhook|address/i,
+export const HUSH = /key|token|secret|passw|passcode|auth|credential|cookie|session|e?mail|phone|webhook|address/i,
   PRIVATE = new Set(
     'name names who whom user person owner home place city town street zip lat lng lon latitude longitude location pin birthday'.split(
       ' ',

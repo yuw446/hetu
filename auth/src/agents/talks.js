@@ -7,7 +7,7 @@
 // reads it later, what an AI wrote is data. A chat goes by the card's id and isn't in the board's layout: a board or a card that's shared never
 // takes it along, a stranger's never brings one, and it's there again when a card is moved or brought back.
 import { chatsOf, withBoards } from './board-chat.js';
-import { LEFT_OUT, MAX_FOUND, XRAY, closedNow, makeHanded } from './handed.js';
+import { LEFT_OUT, MAX_FOUND, VISITOR, XRAY, closedNow, makeHanded, cameAs } from './handed.js';
 import { ABOUT, boardSince, chatsSince, typed } from './talks-since.js';
 import { makeMark } from './talk-mark.js';
 
@@ -273,9 +273,9 @@ export function makeTalks({
    * owner wrote, as it was typed. found: what the AI found. looked: the cards that were read for it, as Hetu noted them. wish: the message it goes on from, whose files come along. note: what found is about, in a line for the owner.
    * Whoever calls this makes sure of the owner's ask: a press in X-ray, or, for a card's own agent, the message it works on. Answers { status, id (the new message), found }, or { status, error }.
    */
-  const handOver = (email, { to, from, words, found, looked = [], wish = '', part = '', note = '', named }) =>
+  const handOver = (email, { to, from, words, found, looked = [], wish = '', part = '', note = '', named, who }) =>
     tried(() => {
-      const at = (['back', 'plan'].includes(part) ? openCard : cardOnly)(email, to),
+      const at = (['back', 'plan', VISITOR].includes(part) ? openCard : cardOnly)(email, to),
         account = text(found, 'found', MAX_FOUND, from !== XRAY); // in X-ray it can be left out
       if (from !== XRAY && !CARD.test(from)) throw new No('It has to come from a card, or from X-ray.');
       if (shut(email)(at.p)) throw new No('That card is closed to AIs, so no work can go there.', 403);
@@ -288,7 +288,7 @@ export function makeTalks({
           place: { x: at.p.x, y: at.p.y, card: to },
         }),
       );
-      handed.add(email, id, { from, before: wish, found: account, looked, part, note, named });
+      handed.add(email, id, { from, before: wish, found: account, looked, part, note, named, who });
       if (wish) files?.share(email, wish, id);
       turn++;
       return { id, found: account };
@@ -348,9 +348,7 @@ export function makeTalks({
         ? {
             at,
             fran_wrote: m.text,
-            ...((c) => (c ? { written_on: c.from, ...(c.found ? { an_ai_found: c.found } : {}) } : {}))(
-              cameWith(email, m.id),
-            ),
+            ...cameAs(cameWith(email, m.id)),
             ...((f) => (f.length ? { attached: f } : {}))(brings(email, m)),
             wish: m.id,
             stands: { waiting: 'waiting', taken: 'taken by an agent' }[m.state] || 'done',
@@ -368,13 +366,13 @@ export function makeTalks({
   const place = {
     changes: true,
     has: (id) => /^wish-/.test(id),
-    /** boards: also what waits in the chats of boards, which only agent.js answers. */
-    waiting: (email, boards = false) =>
+    /** own: for agent.js, on the owner's own computer. Only that one answers in the chats of boards, and only that one gets a visitor's words (handed.js). */
+    waiting: (email, own = false) =>
       here(email)
-        .filter((t) => !t.closed && t.said.length < LONGEST && (boards || !t.board))
+        .filter((t) => !t.closed && t.said.length < LONGEST && (own || !t.board))
         .flatMap((t) =>
           t.said
-            .filter((m) => m.text !== undefined && m.state === 'waiting')
+            .filter((m) => m.text !== undefined && m.state === 'waiting' && (own || !handed.visitor(email, m.id)))
             .map((m) => ({
               id: m.id,
               card: t.card,
@@ -390,7 +388,8 @@ export function makeTalks({
               },
             })),
         ),
-    take: (email, id, conn) => (wishes.hold(email, id, conn) ? '' : 'It doesn’t wait any more.'),
+    take: (email, id, conn) =>
+      !handed.visitor(email, id) && wishes.hold(email, id, conn) ? '' : 'It doesn’t wait any more.',
     back: (email, id) => {
       wishes.letGo(email, id, false);
     },

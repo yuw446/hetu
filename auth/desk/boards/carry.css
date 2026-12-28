@@ -410,6 +410,33 @@ body.phone .who > .who-face {
 .menu a:hover {
   background: color-mix(in oklab, var(--fg) 7%, transparent);
 }
+/* A question in the menu before something is done: a card of its own among the rows. */
+.menu-ask {
+  margin: var(--s-1);
+  padding: var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--well);
+}
+.menu-ask h3 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-row);
+  font-weight: 600;
+}
+.menu .menu-ask p {
+  margin: 0 0 var(--s-2);
+}
+.menu-ask-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.menu .menu-ask-row > button {
+  width: auto;
+  padding: 0 var(--s-3);
+  font-weight: 550;
+}
 .menu form {
   margin: 0;
 }

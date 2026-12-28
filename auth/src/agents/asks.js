@@ -27,7 +27,7 @@ const whole = (n) => Number.isInteger(n) && n > 0,
 const KINDS_NEED = {
   name: (x) => typeof x === 'string' && /^[a-z]{2,20}$/.test(x), // in the trail: access-asked, access-allowed, …
   table: (x) => typeof x === 'string' && /^desk_[a-z_]{2,30}$/.test(x),
-  words: fn, // (email, want, input) → { stamp, asks, does, to, was, yes } as it is now (was: what a field of the input has today, yes: what the button says), or null when it can't be asked (any more)
+  words: fn, // (email, want, input) → { stamp, asks, does, to, was, yes, upTo } as it is now (was: what a field of the input has today, yes: what the button says, upTo: the time it's about, which the page puts in words), or null when it can't be asked (any more)
   waits: whole, // how long a question waits, in ms
   lasts: whole, // how long a yes counts
   noFor: whole, // how long a no holds, whichever AI asks
@@ -323,6 +323,7 @@ export function makeAsks({
     why: r.why,
     ...(r.yes ? { yes: r.yes } : {}),
     ...(r.to ? { to: r.to } : {}),
+    ...(r.upTo ? { up_to: r.upTo } : {}),
     // Whole, with what can't be seen written out, and beside it what the field has today when the kind says so.
     ...(r.input
       ? {

@@ -42,12 +42,15 @@ export const STYLES = [
   'settings/profile.css',
   'settings/keys.css',
   'settings/linked.css',
+  'settings/lending.css',
   'settings/performance.css',
   'agents/all-waits.css',
   'settings/docs.css',
   'settings/feedback.css',
   'repos/repo.css',
   'shared/rows.css',
+  'shared/hover.css',
+  'shared/picks.css',
   'shared/menu.css',
   'shared/fading.css',
   'cards/dress.css',
@@ -63,6 +66,7 @@ export const STYLES = [
   'cards/edge.css',
   'boards/corner.css',
   'cards/card-bar.css',
+  'cards/take-drop.css',
   'friends/wrote.css',
   'boards/clamped.css',
   'boards/changed.css',
@@ -72,10 +76,12 @@ export const STYLES = [
   'sound/synth.css',
   'agents/ai.css',
   'cards/pictures.css',
+  'cards/lent.css',
   'cards/api-call.css',
   'custom/made.css',
   'cords/sockets.css',
   'cords/sides.css',
+  'cords/out-sides.css',
   'cords/cords.css',
   'boards/controls.css',
   'repos/inside.css',
@@ -100,12 +106,15 @@ export const STYLES = [
   'notes/note-card.css',
   'notes/drafts.css',
   'notes/quick-look.css',
+  'notes/links-out.css',
   'notes/note-files.css',
   'agents/chat.css',
   'cards/browser.css',
   'agents/tour.css',
   'agents/judge.css',
   'agents/job.css',
+  'agents/routines.css',
+  'agents/security.css',
   'agents/told.css',
   'shared/leaf.css',
   'cards/file.css',
@@ -136,7 +145,13 @@ export const STYLES = [
 ];
 
 /** What every card starts from, the desk's own and the ones people write: guide/card.css, and what has a file of its own beside it. Sent as one too, /desk/guide/card.css. */
-export const CARD_STYLES = ['guide/card.css', 'guide/ask.css', 'guide/ends.css', 'guide/pressed.css'];
+export const CARD_STYLES = [
+  'guide/card.css',
+  'guide/ask.css',
+  'guide/ends.css',
+  'guide/hover.css',
+  'guide/pressed.css',
+];
 
 const joined = (files) => files.map((f) => fs.readFileSync(new URL(f, DESK), 'utf8')).join('');
 /** All of them, as the one file the page asks for. */

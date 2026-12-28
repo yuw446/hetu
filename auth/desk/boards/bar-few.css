@@ -5,8 +5,13 @@
 }
 body.side .bar {
   /* Seven would fill the bar at its usual width, and the first and the last have their middles where a row's icons have them. In a thinner bar they're thinner. */
-  --few: min(1.9375rem, (var(--bar-wide) - 2 * var(--few-in) - 1px) / 7);
+  --few: min(1.9375rem, (var(--bar-wide) - 2 * var(--few-in) - 1px) / var(--few-n));
+  --few-n: 7;
   --few-in: calc(var(--s-2) + 0.15625rem);
+}
+/* With routines there are eight. */
+body.side .bar:has(> .bar-routines:not([hidden])) {
+  --few-n: 8;
 }
 body.side .few-turn {
   position: absolute;
@@ -47,7 +52,7 @@ body.side .bar.few > .bar-few {
   color: var(--theme);
 }
 .bar-few > .icon[aria-current="page"] {
-  background: var(--tint);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
 }
 .bar-few > .asks::after {
   content: "";
@@ -62,7 +67,7 @@ body.side .bar.few > .bar-few {
 /* The rows the icons stand for, and the shield: while it's away the arrow has a dot for it. */
 body.side .bar.few > :is(.foot-row, .spent-total:not(.used-up)),
 body.side .bar.few > .tabs > .tab-add,
-body.side .bar.few > :is(.bar-system, .bar-waits),
+body.side .bar.few > :is(.bar-system, .bar-routines, .bar-waits),
 body.side .bar.few > .trusted:not(.safe-on, .unlocked) {
   display: none;
 }
@@ -120,7 +125,7 @@ body.side.narrow .bar.few > :is(.bar-system, .bar-waits):not([hidden]):is([aria-
   > :is(
     .bar-few,
     .foot-row,
-    :is(.bar-system, .bar-waits),
+    :is(.bar-system, .bar-routines, .bar-waits),
     .bar-narrow,
     .spent-total:not(.used-up),
     .trusted:not(.safe-on, .unlocked)
@@ -132,7 +137,7 @@ body.side.narrow .bar.few > :is(.bar-system, .bar-waits):not([hidden]):is([aria-
   > :is(
     .bar-few,
     .foot-row,
-    :is(.bar-system, .bar-waits),
+    :is(.bar-system, .bar-routines, .bar-waits),
     .bar-narrow,
     .spent-total:not(.used-up),
     .trusted:not(.safe-on, .unlocked)

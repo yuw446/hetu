@@ -166,7 +166,21 @@ for (const [where, viewport] of [
     await page.waitForTimeout(700);
     assert.equal(await go.isDisabled(), true);
     await shot(`use-long${end}`);
-    await bar.getByRole('button', { name: 'Don’t send' }).click();
+    if (viewport) await bar.getByRole('button', { name: 'Don’t send' }).click();
+    else {
+      // The same in the window of all that waits, where it's allowed only once the end of it was seen too.
+      await page.locator('.bar-waits').click();
+      const win = page.locator('dialog.waiting'),
+        send = win.getByRole('button', { name: 'Send this once' });
+      await win.getByText('Scroll to the end of it to allow it.').waitFor();
+      assert.equal(await send.isDisabled(), true);
+      await shot('use-long-waiting');
+      await win.locator('.tool-block').evaluate((x) => x.scrollTo(0, x.scrollHeight));
+      await until('the button works', () => send.isEnabled(), Boolean);
+      await page.waitForTimeout(700);
+      await win.getByRole('button', { name: 'Don’t send' }).click();
+      await win.waitFor({ state: 'detached' });
+    }
     assert.equal((await long).state, 'refused');
     assert.deepEqual(errors, []);
   });

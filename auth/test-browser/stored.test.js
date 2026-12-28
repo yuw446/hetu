@@ -75,7 +75,7 @@ test('the board’s performance says what it keeps and which cards the most, and
   const said = (await tools.locator('.card-list li').allTextContents()).join('\n');
   for (const line of [
     /Older versions of its code.*none/,
-    /Its story.*31 bytes/,
+    /Notes in its card version history.*31 bytes/,
     /Its chat.*KB/,
     /Files in its chat.*340 KB/,
   ])

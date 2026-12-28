@@ -47,6 +47,7 @@ const FOLDED_UP = 'inset(0 0 100% 0 round 0 0 8px 8px)',
  * they say. order(): the order of their own, or null; put(held, place): keep a board or group elsewhere (carry.js); menu(node, x, y): open its menu. drawn(): they were drawn anew. find(): look for a board by its name, offered once there are many. add(), remove() and move() answer what does it, (), (id) and (boards, group), or null while it can't be done. kept(id): removing it only closes it.
  * allWaits(): what a phone shows of all that waits for them (agents/all-waits.js): { nowWaits, listWaits }, or nothing.
  * foot(): the System board, or nothing: at the end of a phone's list, and elsewhere drawn by the desk itself. It's in no group and isn't carried.
+ * routines(went): the row that opens the routines on a phone, or nothing (agents/routine-row.js).
  * folds: what's folded away, and keeping it (tab-folds.js).
  * shelf: what stands before them, the boards that run and the pinned ones (shelf.js).
  * choices(boards): the menu for several boards; newGroup(boards) puts them in a new one.
@@ -81,6 +82,7 @@ export function makeTabs({
   put,
   menu,
   foot = () => null,
+  routines = null,
   allWaits = () => null,
   folds,
   shelf,
@@ -583,6 +585,11 @@ export function makeTabs({
               plus,
               set,
               allWaits()?.listWaits,
+              routines?.(() => {
+                drop();
+                listed = false;
+                draw();
+              }),
               sys
                 ? el(
                     'button',

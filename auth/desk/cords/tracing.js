@@ -11,6 +11,7 @@ import { GRID, snap, roomOf } from '../boards/space.js';
 import { pointed } from './pointing.js';
 import { isFolder, parentOf, coverOf, insideOf, joinedBy, joinedTo, frameOf, framesIt, OUT } from '../boards/folder.js';
 import { icon } from '../shared/icons.js';
+import { fillBar, firstOf } from '../boards/movable.js';
 import { adds } from '../boards/tabs.js';
 import { ownId, wayOf } from '../boards/nest.js';
 import { openMenu } from '../shared/menu.js';
@@ -20,7 +21,6 @@ export function makeTracing(desk) {
   const {
     iconOf,
     PHONE,
-    fill,
     el,
     iconButton,
     S,
@@ -220,7 +220,7 @@ export function makeTracing(desk) {
     const { id, whole } = desk.traced,
       typing = ui.traced.contains(document.activeElement),
       on = document.activeElement?.dataset.way;
-    fill(
+    fillBar(
       ui.traced,
       el('span', { class: 'picked-name', role: 'status' }, nameOn(p)),
       wayButton('up', `${up} upstream`),
@@ -239,8 +239,7 @@ export function makeTracing(desk) {
       ),
       iconButton('close', 'Show the whole board again', endTrace),
     );
-    if (typing)
-      (ui.traced.querySelector(`[data-way="${on}"]:enabled`) || ui.traced.querySelector('button:enabled')).focus(); // the same button, to go on along the chain
+    if (typing) (ui.traced.querySelector(`[data-way="${on}"]:enabled`) || firstOf(ui.traced)).focus(); // the same button, to go on along the chain
   }
   /** The cards on one side of what's looked at, as they lie on the board: row by row. A folded stack stands for the cards in it. */
   const goesTo = (side) =>
@@ -276,11 +275,12 @@ export function makeTracing(desk) {
             b = e.currentTarget,
             r = b.getBoundingClientRect();
           if (all.length < 2) return all.length ? goAlong(all[0]) : null;
+          const up = r.top > innerHeight / 2; // away from the side of the board that the bar is at
           openMenu(
             r.left,
-            r.top - 8,
+            up ? r.top - 8 : r.bottom + 8,
             all.map((id) => ({ label: nameOnFor(id), icon: iconOf(paneById(id)), onSelect: () => goAlong(id) })),
-            { title: side === 'up' ? 'Go upstream to' : 'Go downstream to', icon: desk.menuIcon, restore: b, up: true },
+            { title: side === 'up' ? 'Go upstream to' : 'Go downstream to', icon: desk.menuIcon, restore: b, up },
           );
         },
       },
@@ -320,15 +320,14 @@ export function makeTracing(desk) {
     ui.traced.dataset.key = key;
     const typing = ui.traced.contains(document.activeElement),
       on = document.activeElement?.dataset.way;
-    fill(
+    fillBar(
       ui.traced,
       el('span', { class: 'sr-only', role: 'status' }, `From ${names[0]} to ${names[1]}`),
       wayButton('up', names[0], names[0]),
       wayButton('down', names[1], names[1]),
       iconButton('close', 'Show the whole board again', endTrace),
     );
-    if (typing)
-      (ui.traced.querySelector(`[data-way="${on}"]:enabled`) || ui.traced.querySelector('button:enabled')).focus();
+    if (typing) (ui.traced.querySelector(`[data-way="${on}"]:enabled`) || firstOf(ui.traced)).focus();
   }
   /** Cords are drawn anew each time, so their fading is kept here: how lit each one is, a step nearer on every drawing. */
   const litOf = new WeakMap();

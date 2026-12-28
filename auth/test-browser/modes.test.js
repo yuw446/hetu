@@ -172,3 +172,35 @@ test('what a mode sets is changed in Settings, X-ray too', async (t) => {
   assert.equal(await ray.getAttribute('aria-checked'), 'true');
   assert.deepEqual(errors, []);
 });
+
+test('in the narrow bar the mode’s icon is whole and clear of the logo, and the bar stays as high', async (t) => {
+  const { page, errors } = await openDesk(t, []);
+  await page.locator('.bar-narrow').click();
+  await page.waitForFunction(() => document.body.matches('.side.narrow') && !document.body.matches('.folding'));
+  await page.waitForFunction(() => !document.querySelector('.mark').getAnimations().length); // its height is still on its way for a frame
+  const sizes = () =>
+    page.evaluate(() => {
+      const box = (n) => n.getBoundingClientRect(),
+        all = document.querySelectorAll('.mark > svg *'),
+        mark = box(document.querySelector('.mark')),
+        icon = box(document.querySelector('.mark-more svg'));
+      return {
+        high: mark.height,
+        over: icon.top - Math.max(...[...all].map((n) => box(n).bottom)),
+        under: mark.bottom - icon.bottom,
+      };
+    });
+  const { high } = await sizes();
+  // Building last: it opens Settings over the bar.
+  for (const name of ['Playing', 'Heavy work', 'Building']) {
+    await page.locator('.mark').click();
+    await page.getByRole('menuitemradio', { name }).click();
+    await page.waitForFunction((x) => document.querySelector('.mark').title.includes(x), `${name} is on`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400); // the logo moves up a little
+    const now = await sizes();
+    assert.equal(now.high, high, name);
+    assert.ok(now.over >= 0 && now.under >= 1, `${name}: ${JSON.stringify(now)}`);
+  }
+  assert.deepEqual(errors, []);
+});

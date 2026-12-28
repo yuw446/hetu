@@ -8,9 +8,9 @@ export const VIDEO = {
 - It runs in your browser. The picture goes only to the cards you plug it into, which can record it or send it on. Which camera it uses stays on this device.`,
   screen: `Press the button and choose a window or a whole screen.
 - Its video goes wherever a webcam’s does: **Filter**, **Capture**, **Look for**.`,
-  media: `Choose an image or a video from this device.
+  media: `Drop in an image or a video from this device, or choose one.
 - It gives out video, and a still picture that a **Semantic** card can look at.
-- The file isn’t uploaded, so choose it again after a reload.`,
+- The file isn’t uploaded, so bring it again after a reload.`,
   filter: `Plug video in, pick a filter, and move the slider.
 - A number from a **Slider**, **Wave**, **Mic** or **Mouse** can move the slider for you.
 - It gives the changed video out, so filters can follow each other.`,
@@ -27,5 +27,5 @@ export const VIDEO = {
 - A **Page** card gives the label and links under it. The link button says when links ask first.
 - The envelope lets visitors write to you.
 - **Put online** shows what goes out. The page changes only at your **Update**, and stays there if you close this card.
-- **Story…** in its menu: each update, and a way back.`,
+- **Website version history…** in its menu leads back.`,
 };

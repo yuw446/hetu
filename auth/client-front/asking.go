@@ -101,6 +101,9 @@ func (a *Asking) Front(is bool, now time.Time) {
 	a.front = is
 }
 
+// Early: a key counts for nothing yet, not even as a no. It was likely meant for the window that was in front before.
+func (a *Asking) Early(now time.Time) bool { return !a.front || now.Sub(a.since) < Dead }
+
 // Again makes a yes wait again: the window moved or has another size, so another thing may be under the pointer.
 func (a *Asking) Again(now time.Time) { a.since = now }
 

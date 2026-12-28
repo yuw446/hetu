@@ -170,6 +170,7 @@ export function makeLoading(desk) {
       S.flyers = !!server.flyers;
       S.site = !!server.site;
       S.friends = !!server.friends;
+      S.routines = server.routines || null;
       S.gmail = !!server.gmail;
       S.owner = !!server.owner;
       S.apart = server.apart;
@@ -184,6 +185,7 @@ export function makeLoading(desk) {
       S.connectors = server.connectors || [];
       S.draws = server.draws || [];
       S.keepers = server.keepers || [];
+      S.shared = server.shared || [];
       S.back = server.back || [];
       S.home = server.home || null;
       S.trusts = server.trusts || [];
@@ -239,6 +241,7 @@ export function makeLoading(desk) {
       S.flyers = !!cached.flyers;
       S.site = !!cached.site;
       S.friends = !!cached.friends;
+      S.routines = null; // they're the server's, so not without it
       S.gmail = !!cached.gmail;
       S.owner = !!cached.owner;
       S.makes = !!cached.makes || S.owner;

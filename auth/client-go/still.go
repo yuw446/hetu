@@ -148,6 +148,7 @@ func (c *client) still(j *job) (string, error) {
 	if _, err := c.question(j.ctx, j, func(s *State) { s.File, s.Size, s.In, s.Still = name, sizeOf(r.Size), p.Name, true }); err != nil {
 		return "", err
 	}
+	defer c.friends.mine()()
 	if !c.graphics.TryLock() { // only now, so that pictures can be made while the question waits
 		return "", Trouble{"That computer is making a picture just now. Try again when it’s done.", true}
 	}

@@ -289,7 +289,7 @@ test('in its versions window a card runs with what’s plugged in now, and nothi
   await page.waitForTimeout(3000);
 
   await card(page, it.card).locator('.pane-bar .title').first().click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Versions…' }).click();
+  await page.getByRole('menuitem', { name: 'Content version history…' }).click();
   const echo = card(page, other.card).frameLocator('iframe').locator('#in'),
     said = await echo.textContent();
   assert.match(said, /^said /);
@@ -569,7 +569,7 @@ hetu.ready.then((k) => { document.getElementById('kept').textContent = 'has ' + 
     stack: ['one'],
   });
   await its.click({ button: 'right', position: { x: 60, y: 12 } });
-  await page.getByRole('menuitem', { name: 'Versions…' }).click();
+  await page.getByRole('menuitem', { name: 'Content version history…' }).click();
   await page.locator('.of-card .v-item').last().click();
   await page.locator('.of-card').getByText('This data has an older form.').waitFor();
   await page.locator('.of-card .v-look').frameLocator('iframe').getByText('has {"stack":["one"]}').waitFor();

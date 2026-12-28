@@ -5,6 +5,8 @@ import { api } from '../shared/api.js';
 import { setText } from '../shared/kit.js';
 import { ownId } from '../boards/nest.js';
 import { MAX_SOCKETS, missing, patchFiles, readPatch, scaled, share } from './pd-patch.js';
+import { takeDrop } from '../shared/take-drop.js';
+import { endOf } from '../cards/file-ends.js';
 import { loudness } from '../cards/numbers.js';
 
 const BASE = '/desk/pd/1',
@@ -141,11 +143,11 @@ export function makePd(h, { pane, set, layout, numberInto, sound, off, hushed = 
   }
   function choose(id) {
     const input = el('input', { type: 'file', accept: '.pd', multiple: '' });
-    input.addEventListener('change', async () =>
-      use(id, Object.fromEntries(await Promise.all([...input.files].map(async (f) => [f.name, await f.text()])))),
-    );
+    input.addEventListener('change', () => bringFiles(id, input.files));
     input.click();
   }
+  const bringFiles = async (id, files) =>
+    use(id, Object.fromEntries(await Promise.all([...files].map(async (f) => [f.name, await f.text()]))));
   async function example(id) {
     try {
       const r = await fetch(`${BASE}/bells.pd`);
@@ -513,6 +515,7 @@ export function makePd(h, { pane, set, layout, numberInto, sound, off, hushed = 
       loudBar,
     );
     v.root.append(off, look, said, bar);
+    takeDrop(v.root, { fits: (type, name) => endOf(name) === 'pd', take: (files) => bringFiles(id, files) });
     v.draw = () => {
       v.rows = (c.patch?.controls || []).map((x) => ({ name: x.name, ...control(id, x) }));
       fill(
@@ -542,7 +545,7 @@ export function makePd(h, { pane, set, layout, numberInto, sound, off, hushed = 
             { role: 'status', class: c.problem ? 'card-said bad' : '' },
             c.state === 'loading'
               ? 'Opening…'
-              : c.problem || 'Open a Pure Data patch: its .pd file, with any others it uses.',
+              : c.problem || 'Open or drop in a Pure Data patch: its .pd file, with any others it uses.',
           ),
           ...(c.state === 'loading'
             ? []

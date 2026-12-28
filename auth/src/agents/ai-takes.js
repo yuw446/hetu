@@ -10,6 +10,7 @@ import { MAX_JOIN, picturesThrough, sources } from '../../desk/cords/patch.js';
 import { givesSeveral, sharesOf } from '../../desk/cords/passed.js';
 import { calledIn } from '../../desk/cards/dress.js';
 import { PLAN } from './by-words.js';
+import { lentOne } from './ai-lent.js';
 import { PAINTER, PAINTERS } from '../cards/painters.js';
 
 /** The most characters of a style's pictures, as base64, in one question to a computer: a line to a client has 12 MB (../../client/CONTRACT.md).
@@ -54,7 +55,7 @@ export function toolsStop({ name, model, plan }, kit, byItself = false) {
 const fewer = (name, n, of, card) =>
   n >= of ? '' : `${name} gets the first ${n === 1 ? 'one' : n} of the ${of} pictures of “${card || 'a style'}”.`;
 
-export function makeAiTakes({ clients, styles, usesOf }) {
+export function makeAiTakes({ clients, loans, styles, usesOf }) {
   const paneOf = (layout, id) => layout.panes.find((x) => x.id === id),
     calledOf = (layout, id) => calledIn(paneOf(layout, id)),
     bringsOf = (e, layout, id) => (givesSeveral(paneOf(layout, id)) ? styles?.brief(e, id)?.sizes.length || 0 : 1);
@@ -67,15 +68,18 @@ export function makeAiTakes({ clients, styles, usesOf }) {
     const from = sources(layout, p.id, 'style')[0],
       style = from?.app === 'style' ? styles?.brief(e, from.id) : null,
       of = style?.sizes.length || 0,
-      client = p.who === 'client',
-      m = client ? shared(e, p, p.app === 'paint' ? 'picture' : 'model') : null;
+      lent = p.app === 'paint' && p.who === 'lent',
+      client = lent || p.who === 'client',
+      m = lent ? lentOne(loans, e, p.model) : client ? shared(e, p, p.app === 'paint' ? 'picture' : 'model') : null;
     if (client && !m) return { leaves, looks: 0 }; // it's gone, which is said elsewhere
     if (p.app === 'paint') {
       const cords = picturesThrough(layout, p.id),
         n = cords.length,
         joins = client ? m.joins || 1 : MAX_JOIN,
         name = m?.name || PAINTERS[p.who || PAINTER]?.name || 'Its maker';
-      if (n > joins)
+      if (lent && n && !m.adds)
+        no('pictures', `${name} makes pictures from words only, and some are plugged in.`, true);
+      else if (n > joins)
         no(
           'pictures',
           `${name} takes ${joins > 1 ? pictures(joins) : 'one picture'} at most, and ${n} are plugged in.`,

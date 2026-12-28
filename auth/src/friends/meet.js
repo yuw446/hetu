@@ -1,4 +1,4 @@
-/* global makePointers, placeAmong, makeHolds, CARDS, by, stage, view, world */
+/* global makePointers, placeAmong, makeHolds, CARDS, by, ABOUT, stage, view, world */
 /* Everybody's pointers on a friend's page: the owner's, the other friends', and where this one points, which is said only while they follow (follow.js). The pointers themselves are
    the desk's own (desk/friends/pointers.js). What's typed as a name goes to the others with it. Nothing else a friend does is sent. */
 window.meet = (() => {
@@ -48,7 +48,7 @@ window.meet = (() => {
       const r = await fetch('hand', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...now, ...more }),
+        body: JSON.stringify({ ...now, ...more, show: ABOUT.show }),
       });
       if (r.ok) {
         const x = await r.json();

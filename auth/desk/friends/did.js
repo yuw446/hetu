@@ -15,8 +15,8 @@ export function sayDid(d, panes) {
   if (is('collapsed')) return `Folded or opened ${name}`;
   return `Changed how ${name} looks`;
 }
-/** The row under their name, or null while they've done nothing. all: what everyone did, the newest first. back(n): take one back, or all of it (0). */
-export function didOf({ el, iconButton }, { who, all, panes, open, toggled, back }) {
+/** The row under their name, or null while they've done nothing. all: what everyone did, the newest first. back(n): take one back, or all of it (0). keep(): it stays, and leaves the list. */
+export function didOf({ el, iconButton }, { who, all, panes, open, toggled, back, keep = null }) {
   const did = all.filter((d) => d.who === who);
   if (!did.length) return null;
   return el(
@@ -39,9 +39,20 @@ export function didOf({ el, iconButton }, { who, all, panes, open, toggled, back
           );
         }),
       ),
-      did.length > 1
-        ? el('button', { type: 'button', class: 'plain', onclick: () => back(0) }, 'Take all of it back')
-        : null,
+      el(
+        'div',
+        { class: 'show-did-all' },
+        did.length > 1
+          ? el('button', { type: 'button', class: 'plain', onclick: () => back(0) }, 'Take all of it back')
+          : null,
+        keep
+          ? el(
+              'button',
+              { type: 'button', class: 'plain', onclick: keep },
+              did.length > 1 ? 'Keep all of it' : 'Keep it',
+            )
+          : null,
+      ),
     ),
   );
 }

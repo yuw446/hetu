@@ -40,7 +40,7 @@ export function makeTold({ el, fill, iconButton }, desk) {
         desk.changed();
       };
     const box = el('textarea', {
-      'aria-label': `${titleOfTold(p)}: what the agent is told`,
+      'aria-label': `${titleOfTold(p)}: instructions`,
       maxlength: String(MOST_ONE),
       placeholder: START_DOOR[p.start]?.eg || 'What should it keep to?',
       onkeydown: (e) => e.stopPropagation(),
@@ -108,7 +108,7 @@ export function makeTold({ el, fill, iconButton }, desk) {
       only.hidden = !agent && (all || !!now.start);
       who.button.hidden = !all && !now.start;
       const them = all || (!agent && !!now.start);
-      asks.textContent = them ? (agent ? 'They’re all told' : 'Your AIs are told') : 'The agent is told';
+      asks.textContent = 'Instructions';
       give.data = them ? 'Give it to them' : 'Give it to the agent';
       who.refresh();
       if (who.button.hidden) who.list.hidden = true;
@@ -117,7 +117,7 @@ export function makeTold({ el, fill, iconButton }, desk) {
         : now.off
           ? 'Off'
           : !agent && !all
-            ? 'Not plugged in, so nobody gets it'
+            ? 'Not connected, so nobody gets it'
             : all && desk.hides().has(p.id)
               ? 'Private, so no connected AI gets it'
               : agent && !fits(layout)

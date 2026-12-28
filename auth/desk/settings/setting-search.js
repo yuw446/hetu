@@ -35,6 +35,7 @@ const ALSO = {
   'set-sounds': 'audio mute quiet noise effects 声音 静音',
   'set-volume': 'audio loud quiet mute 音量',
   'set-side': 'sidebar tabs top bar navigation 侧边栏',
+  'set-links': 'url web address external confirm warn leave browser tab notes 链接',
   'set-stable': 'jump move gaps',
   'set-wheel': 'mouse trackpad zoom pan scrolling 滚轮 缩放',
   'set-safe': 'security lock',

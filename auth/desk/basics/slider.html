@@ -139,15 +139,17 @@
     });
   }
 
-  hetu.ready.then((saved) => {
-    if (saved && saved.low < saved.high) {
-      low = saved.low;
-      high = saved.high;
-    }
+  function take(saved) {
+    [low, high] = saved && saved.low < saved.high ? [saved.low, saved.high] : [LOW, HIGH];
     value = held(Number.isFinite(saved?.value) ? saved.value : middle(), low, high);
     drawSlider();
     showEnds();
     give();
+  }
+
+  hetu.ready.then((saved) => {
+    take(saved);
+    hetu.changed(take);       // Undo, or another page: go on with that
     fields.forEach(listen);
   });
 </script>

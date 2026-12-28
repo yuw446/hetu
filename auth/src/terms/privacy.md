@@ -34,11 +34,14 @@ We keep this on our server, under your email address:
 - **Older versions of your boards,** so that you can go back to one.
 - **API keys you save,** encrypted. Hetu never shows a whole key again, and sends it only to the service it’s for.
 - **Passkeys,** if you add one. We get only the public half, never your fingerprint or face.
+- **Travel mode,** if you turn it on: its last day for each of your computers. Your computer itself keeps a list of what was opened, when and from which device.
 - **Invitations:** who invited whom, and to what. If someone invites you, we have your address before you first sign in. If you use an invite code, we keep your address from when you sign in with it, also while you wait to be let in.
 - **Feedback you send,** with your address, your browser’s name and your window’s size.
 - **What you’ve seen:** which new boards you’ve opened, and which problems on cards you’ve put away, so that their marks go on all your devices.
 - **When you agreed** to the user agreement, and to which version.
 - **A log** of what happened and when, such as signing in or running a card. It has your address and sometimes your network address, but not what your cards say.
+
+**How much of {name}’s AI plans is used** is kept too, if {name} switches that on at their own computer: each plan’s name, how full its limits are and when they start again. AIs that {name} connected can read it. Hetu doesn’t collect this from anyone else.
 
 You can keep up to 5 GB, everything of yours counted together. When that’s full, Hetu takes no more pictures, but your boards and text still save. Nothing is deleted to make room. Settings shows how much you use.
 
@@ -46,14 +49,15 @@ We use all this to run Hetu, keep it safe, fix problems and answer you. We don�
 
 ## What the person who runs Hetu can see
 
-{name} runs the server, so could technically open what’s stored on it. Hetu shows them your email address, who invited you, your feedback and how much space your boards take. It has no page that shows them what’s on your boards. API keys are encrypted, but the server has to be able to use them.
+{name} runs the server, so could technically open what’s stored on it. Hetu shows them your email address, who invited you, your feedback and how much space your boards take. It has no page that shows them what’s on your boards. API keys are encrypted, but the server has to be able to use them. If you borrow {name}’s computer, they can see what you send to it and what it makes.
 
 ## Who else gets data
 
 - **AI companies.** When you run an AI card, its prompt and whatever is connected to it go to the company you chose, such as Anthropic, OpenAI, Google or OpenRouter, with your key. That company’s own terms and privacy notice apply.
 - **Brave,** when a card of yours searches the web. It gets the search words, from our server and with the key that pays for them, but not your name or address from us.
 - **Websites a Web page card follows,** or that an AI card opens from a search. Our server reads them, so they see Hetu and not you.
-- **An AI you connect to Hetu,** such as Claude. It can read and change your boards, use the apps you allowed it, read your mail if you connected Gmail and let it in, and get whole files from your boards and notes if you said yes to that, until you disconnect it. If you switch it on for a site in a Browser card, the AI can also read that page for up to an hour, including what only you can see there. What it reads goes to the company that runs it. That company’s own terms and privacy notice apply.
+- **An AI you connect to Hetu,** such as Claude. It can read and change your boards, use the apps you allowed it, read your mail if you connected Gmail and let it in, get whole files from your boards and notes if you said yes to that, and read what a card had in it before, if you said yes for that card, until you disconnect it. If you switch it on for a site in a Browser card, the AI can also read that page for up to an hour, including what only you can see there. What it reads goes to the company that runs it. That company’s own terms and privacy notice apply.
+- **If you turn on a routine,** Claude Code on your own computer gets what you wrote for it, the names of your boards and groups, and the cards on boards it looks at, at the times you set. That goes to Anthropic. We keep what it suggests for 30 days, or until you delete the routine.
 - **Google,** when you sign in.
 - **{host},** which hosts our server.
 - **SMTP2GO,** which sends Hetu’s emails. We don’t track whether you open them, and each one has a link to stop them.
@@ -77,9 +81,19 @@ If the page has a message box, we keep what you write, the email address if you 
 
 ## Showing cards live
 
-**If someone shows you cards live,** we use the email address they typed to send you a link and a code. SMTP2GO sends those emails. We keep the address and the emails for 30 days, and if you open the link, a log keeps your address and when you came for a year. If you open it with a link that needs no email, we don’t ask who you are, and the log keeps only that someone came, and when. You don’t need an account. While you follow, that person and the others who watch see where you point, with the name you type if you like. We don’t keep that after it ends, and you can switch it off. Everyone there also sees which card somebody is using, and when an AI works on one. What you try on your own copy stays in your browser. If you ask them to look at a card, they see your email address, which card it is and what you wrote with it. We keep that only until they answer or it ends. If they let you write in a note, your words become part of it, and they see them with your email address and can keep them. An AI they use may read them too, without your address. While you write in a note, the person who shows it also sees where your caret is. If they let you work on their board, what you change stays there. They see who changed what, with your email address, until it ends.
+**If someone shows you cards live,** we use the email address they typed to send you a link and a code. SMTP2GO sends those emails. We keep the address and the emails for 30 days, and if you open the link, a log keeps your address and when you came for a year. If you open it with a link that needs no email, we don’t ask who you are, and the log keeps only that someone came, and when. You don’t need an account. While you follow, that person and the others who watch see where you point, with the name you type if you like. We don’t keep that after it ends, and you can switch it off. Everyone there also sees which card somebody is using, and when an AI works on one. What you try on your own copy stays in your browser. If you ask them to look at a card, they see your email address, which card it is and what you wrote with it. We keep that only until they answer or it ends. If you leave a request for a card, they see your email address and what you wrote, and can pass on what you wrote, without your address, to an AI they use. We delete a request at once when they decline it or take you off, and after 30 days if they don’t answer. One they accept stays in that card’s chat until they delete it, and your address beside it until it’s done. If they let you write in a note, your words become part of it, and they see them with your email address and can keep them. An AI they use may read them too, without your address. While you write in a note, the person who shows it also sees where your caret is. If they let you work on their board, what you change stays there. They see who changed what, with your email address, until it ends. If they keep a board shared with you, we keep your email address with it until they end it or take you off, and a list of what you changed for 30 days. If you wrote in their notes, your address stays with your words.
 
-**If you show cards live,** the people you invite see those cards and what you do on them, even without an account. If you make a link for anyone, so does whoever has it. The invite has your name and your email address. If you let them write in a note or work on your board, what they write and change is saved there. What they saw or copied can’t be taken back.
+**If you show cards live,** the people you invite see those cards and what you do on them, even without an account. If you make a link for anyone, so does whoever has it. The invite has your name and your email address. If you let them write in a note or work on your board, what they write and change is saved there. If you keep a board shared, it stays that way until you end it. It pauses if you don’t open Hetu for 30 days. What they saw or copied can’t be taken back.
+
+## Borrowing {name}’s computer
+
+{name} can lend you their own computer, for example to make pictures. It’s used only after you agree on the card.
+
+- **What goes there:** your words, the pictures you add and the pictures made. No AI company gets them this way.
+- **{name} can look at all of it.** The computer keeps copies for 7 days, then deletes them. If it’s off that day, it deletes them once it’s on again. Deleting your card doesn’t delete those copies sooner. Ask {name} to delete them sooner. If {name} saved one elsewhere, it stays there.
+- **{name} also sees** when you used it and how it ended.
+
+To stop, choose another maker on the card.
 
 ## Cookies and browser storage
 
@@ -96,9 +110,11 @@ If you’re signed in, your browser also keeps a copy of your boards so that the
 | Older versions of a card’s code | The newest 10, or 50 for {name} |
 | Older saves of what a custom card kept | Up to 60 a card, until the card is deleted for good or you delete them |
 | What a custom card keeps in extra storage you gave it | Until you delete it, or delete the card for good. Taking the storage back deletes nothing |
+| How much of {name}’s AI plans is used | A day, or until {name} switches it off |
 | What an agent changed in an app you connected | A day, sealed, and up to 2,000 characters of each field. It goes when you disconnect the app |
 | Earlier pages of a website you put online, with the cards, texts and settings in them and a small picture. They still have cards you’ve deleted since | The newest 30, until you delete them, or 30 days after you take the website offline |
 | Changes an AI suggested for your boards | Up to about three weeks |
+| What the weekly security check found: names of your cards, API keys, passkeys, computers and connected apps, and up to three lines of a card’s code | 30 days, or until the next check. The names of things you left as they are stay until you choose “Show again” |
 | Pictures of cards you froze | Until about a day after you unfreeze the card or delete it for good. Until then a picture still shows what was on the card, even if you’ve deleted that since |
 | Items and boxes you removed from your inventory | About a week, so you can put them back. A photo you delete by itself goes at once. A box’s code stays, so it’s never given to another box |
 | Prompts, answers and pictures of a card deleted for good | About a day, though older versions of the board can still show the card |
@@ -110,6 +126,7 @@ If you’re signed in, your browser also keeps a copy of your boards so that the
 | Messages from visitors of a website | Until they’re deleted, a year at most |
 | Your address, if you used an invite code and weren’t let in | Until a day after the no, or after the code ends |
 | Emails we sent you: the address and text | 30 days |
+| What you sent to {name}’s computer, and what it made | 7 days on that computer |
 | Backups | Up to about 6 months |
 
 Deleted things stay in backups until those are replaced. When you delete a board, a short signed note stays that says a board was deleted and when. It doesn’t have the board’s name or contents.

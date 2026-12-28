@@ -77,9 +77,10 @@ const BOOT = fs.readFileSync(new URL('../../desk/custom/made-frame.js', import.m
 const DRIVEN = `const DRIVEN = (() => {\n${fs.readFileSync(new URL('../../desk/shared/driven.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { showDriven, onHeld, makeInlets, boxOf, makeOwn, placeOf, valueAt, makeGlides };\n})();`;
 const plainText = (file) =>
   fs.readFileSync(new URL(`../../desk/custom/${file}`, import.meta.url), 'utf8').replace(/^export /gm, '');
-const SEEN = `const SEEN = (() => {\n${plainText('seen.js')}\n${plainText('waits.js')}\nreturn { makeSeen, makeWaits };\n})();`; // whether anyone can see the card, and how many of its runs wait
+const SEEN = `const SEEN = (() => {\n${['seen.js', 'waits.js', 'changes.js', 'sdk.js'].map(plainText).join('\n')}\nreturn { makeSeen, makeWaits, makeChanges, SDK };\n})();`; // whether anyone can see the card, how many of its runs wait, what it saved changing elsewhere, and which calls stay
 const SHEET = `const SHEET = (() => {\n${fs.readFileSync(new URL('../../desk/custom/sheet.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { makeSheet };\n})();`; // a card over another on a stack's front
 const CLAMP = `const CLAMP = (() => {\n${fs.readFileSync(new URL('../../desk/custom/clamp.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { makeClamp };\n})();`; // no press reaches a card whose board's controls are locked
+const DROPPED = `const DROPPED = (() => {\n${fs.readFileSync(new URL('../../desk/custom/dropped.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { makeDropped };\n})();`; // files held over a card
 const LIVE = `const LIVE = (() => {\n${fs.readFileSync(new URL('../../desk/custom/live-play.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\n${fs.readFileSync(new URL('../../desk/custom/visit.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { makeLive: (how) => (makeVisit(how.wire), makeLive(how)) };\n})();`; // what friends see of a card while its owner uses it, and a press on the Website card that shows its picture
 const KIT = `const { drawChart, makeSlider, wearChart, drawNotes, wearNotes } = (() => {\n${fs.readFileSync(new URL('../../desk/shared/kit.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { drawChart, makeSlider, wearChart, drawNotes, wearNotes };\n})();`;
 const MARKS = `const MARKS = (() => {\n${fs.readFileSync(new URL('../../desk/custom/marks.js', import.meta.url), 'utf8').replace(/^export /gm, '')}\nreturn { AT_ONCE, cleanMarks, cleanCursor, makeTrail, makeCursors };\n})();`; // what a mod draws (mods.js)
@@ -135,9 +136,9 @@ const start = (style, icons = null, hand = false, extras = []) => {
       )
     : head;
   const sighted = put(
-      put(put(forCards, 'const SEEN = null;', SEEN), 'const LIVE = null;', LIVE),
-      'const CLAMP = null;',
-      CLAMP,
+      put(put(put(forCards, 'const SEEN = null;', SEEN), 'const LIVE = null;', LIVE), 'const CLAMP = null;', CLAMP),
+      'const DROPPED = null;',
+      DROPPED,
     ),
     themed = put(
       put(put(sighted, 'const SCHEME = null;', SCHEME), 'const DRIVEN = null;', DRIVEN),
@@ -814,43 +815,44 @@ export function makeMade({
     portsOn: (...a) => portsOn(...a),
     calledOf,
   });
+  const saves = makeSaves({
+    full,
+    MAX_KEPT,
+    VIEW,
+    sizeTo,
+    bad,
+    No,
+    db,
+    desk,
+    now,
+    copyRows,
+    bring,
+    older,
+    room,
+    q,
+    who,
+    most,
+    crowded,
+    textOf,
+    get,
+    isClosed,
+    card,
+    onCard,
+    tidy,
+    change,
+    editing: (...a) => editing(...a),
+    unfit: (...a) => unfit(...a),
+    reaches,
+    NO_SAVE: (...a) => NO_SAVE(...a),
+    checks,
+    placed: (...a) => placed(...a),
+    heldAs: (...a) => heldAs(...a),
+    get HELD() {
+      return HELD;
+    },
+  });
   const { keep, forget, savesOf, saveOf, changedOf, shapesOf, goBack, replace, follow, savedAs, forgetOne, dropOlder } =
-    makeSaves({
-      full,
-      MAX_KEPT,
-      VIEW,
-      sizeTo,
-      bad,
-      No,
-      db,
-      desk,
-      now,
-      copyRows,
-      bring,
-      older,
-      room,
-      q,
-      who,
-      most,
-      crowded,
-      textOf,
-      get,
-      isClosed,
-      card,
-      onCard,
-      tidy,
-      change,
-      editing: (...a) => editing(...a),
-      unfit: (...a) => unfit(...a),
-      reaches,
-      NO_SAVE: (...a) => NO_SAVE(...a),
-      checks,
-      placed: (...a) => placed(...a),
-      heldAs: (...a) => heldAs(...a),
-      get HELD() {
-        return HELD;
-      },
-    });
+    saves;
   const undoes = makeUndo({
     db,
     desk,
@@ -1738,6 +1740,7 @@ export function makeMade({
     ...undoes.back,
     forgetOne,
     dropOlder,
+    oldSaves: saves.oldSaves,
     tidyAll,
     remove,
     tool,

@@ -387,5 +387,25 @@ export function makeSaves(kit) {
   /** What came in through a card's cords so far, for the desk's own page. */
   const shapesOf = (email, id) => older.shapes.get(who(email), String(id));
 
-  return { keep, forget, savesOf, saveOf, changedOf, shapesOf, goBack, replace, follow, savedAs, forgetOne, dropOlder };
+  /** For who may read them when their owner said yes (agents/histories.js), which looks at that. */
+  const oldSaves = {
+    list: (e, id) => older.list(e, id, q.card.get(e, id)?.state || 'null'),
+    one: older.one,
+    onDrop: older.onDrop,
+  };
+  return {
+    oldSaves,
+    keep,
+    forget,
+    savesOf,
+    saveOf,
+    changedOf,
+    shapesOf,
+    goBack,
+    replace,
+    follow,
+    savedAs,
+    forgetOne,
+    dropOlder,
+  };
 }

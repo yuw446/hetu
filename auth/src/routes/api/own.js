@@ -22,6 +22,8 @@ export function makeOwnDesk(hetu) {
     marking,
     opened,
     packages,
+    routines,
+    safety,
     view,
     talks,
     trail,
@@ -97,6 +99,9 @@ export function makeOwnDesk(hetu) {
         flyers: flyersFor(email),
         site: siteFor(email),
         friends: !!friends && auth.isOwner(email),
+        ...(routines && auth.isOwner(email)
+          ? { routines: safety ? safety.brief(email, routines.brief(email)) : routines.brief(email) }
+          : {}),
         gmail: gmailFor(email),
         owner: auth.isOwner(email),
         makes: auth.profiles.makes(email),
@@ -111,6 +116,7 @@ export function makeOwnDesk(hetu) {
         ...(shelf && !home ? { shelf } : {}),
         connectors: auth.connectorsFor(email),
         ...(liveFor(email) ? { ais: true } : {}),
+        ...(friends?.stays ? { shared: friends.stays.shared(auth.sessionEmail(req)) } : {}), // boards of others (friends/stays.js)
         ...(kept && clientsFor(email) ? { keepers: kept.computers(email) } : {}),
         ...(home ? { home: home.state() } : {}),
         apart: auth.apart?.forDesk(req) || [],
@@ -316,6 +322,11 @@ export function makeOwnDesk(hetu) {
         return json(res, 200, {
           settings: { ...desk.setStableLayout(email, b.stableLayout), dev: devMode(email), canDev },
         });
+      if (b?.noteLinks !== undefined) {
+        const settings = desk.setNoteLinks(email, b.noteLinks);
+        if (!settings) throw new Http(400, 'Send { "noteLinks": "away" }, "all" or "never".');
+        return json(res, 200, { settings: { ...settings, dev: devMode(email), canDev } });
+      }
       if (typeof b?.seeView === 'boolean') {
         if (!b.seeView) view?.forget(email);
         return json(res, 200, { settings: { ...desk.setSeeView(email, b.seeView), dev: devMode(email), canDev } });
@@ -378,7 +389,6 @@ export function makeOwnDesk(hetu) {
       if (home) throw new Http(403, 'Developer mode is turned on in Hetu itself.');
       if (typeof b?.dev !== 'boolean')
         throw new Http(400, 'Send { "dev": true } or { "dev": false }, or marks in its place.');
-      if (b.dev && auth.profiles.inside(req)) throw new Http(403, 'Developer mode is only in Personal.');
       if (!b.dev) apps?.allOver(email, { skips: false }); // YOLO mode goes with it
       return json(res, 200, { settings: { ...desk.setDev(email, b.dev), canDev } });
     }

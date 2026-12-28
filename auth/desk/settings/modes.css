@@ -14,6 +14,9 @@
   background: var(--go);
   color: var(--go-fg);
 }
+.mode-pick [aria-checked="true"]:hover {
+  background: color-mix(in oklab, var(--fg) 14%, var(--go));
+}
 .mode-pick [aria-checked="true"] > svg {
   color: inherit;
 }
@@ -34,5 +37,21 @@
   color: var(--go);
 }
 .mark.in-mode .mark-more svg {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 2px; /* as wide as the dots, so the name beside it stays where it was */
   stroke-width: 2.25;
+}
+/* Narrow, it's whole in the strip under the logo, which has a little more room for it. The mark is as high as without a mode. */
+.side.narrow .bar .mark.in-mode .mark-more {
+  height: 0.8125rem;
+}
+.side.narrow .bar .mark.in-mode .mark-more svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin: 0;
+  stroke-width: 2.5;
+}
+.side:is(.narrow, .folding) .bar .mark.in-mode > svg {
+  translate: 0 -7px;
 }

@@ -2,8 +2,8 @@
 // it up through Hetu's MCP, and the tag says how it stands. They're kept on the server, apart from the board (src/agents/wishes.js).
 // A wish on a card is in that card's chat (talks.js). It has a tag here only on a new card that an agent made for it, or once its card is gone.
 import { ago } from './ais.js';
-import { goWith } from '../cards/dress.js';
-import { startIn } from '../shared/typing.js';
+import { popUp } from './wish-panel.js';
+import { get } from '../shared/parts.js';
 
 const ICONS = { waiting: 'star', ready: 'check' },
   MAX = 2000,
@@ -40,6 +40,7 @@ export function makeWishes({ el, fill, iconButton, icon }, desk) {
     maker = null, // the computer whose Claude Code can make one now: { on, there }
     asking = false,
     panel = null,
+    guests = null, // the wishes that friends left
     shut = () => {};
   const tags = new Map(),
     drafts = new Map(); // what a tag is on → its button; and what was written there and not left yet
@@ -165,6 +166,13 @@ export function makeWishes({ el, fill, iconButton, icon }, desk) {
       tag.style.left = at ? `${at.x}px` : '';
       tag.style.top = at ? `${at.y}px` : '';
     }
+    guests?.show();
+  }
+  /** What friends left and nobody answered yet. Their file comes with the first. */
+  async function visitors(list) {
+    if (!guests && !list.length) return;
+    guests ||= (await get('friends/visitor-wishes.js')).makeVisitors({ el, icon, iconButton }, desk);
+    guests.heard(list);
   }
   const press = (tag) =>
     tag.wishes.length === 1
@@ -410,33 +418,7 @@ export function makeWishes({ el, fill, iconButton, icon }, desk) {
       ),
       ...body,
     ));
-    document.body.append(mine);
-    const place = (r) => {
-      const { width, height } = mine.getBoundingClientRect(),
-        below = r.bottom + 8;
-      mine.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, r.left))}px`;
-      mine.style.top = `${Math.max(8, below + height <= innerHeight - 8 ? below : r.top - height - 8)}px`;
-    };
-    if (at.getBoundingClientRect) goWith(mine, at, place);
-    else place({ left: at.x, top: at.y, bottom: at.y });
-    // A press beside it closes it, and so does Escape. What was written there comes back when it's opened again.
-    const press = (e) => {
-        if (!mine.contains(e.target)) close({ refocus: false });
-      },
-      key2 = (e) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          close();
-        }
-      };
-    addEventListener('pointerdown', press, true);
-    mine.addEventListener('keydown', key2);
-    shut = (refocus) => {
-      removeEventListener('pointerdown', press, true);
-      if (refocus && back?.isConnected) back.focus({ preventScroll: true });
-    };
-    startIn(mine.querySelector('textarea') || mine.querySelector('.wish-row > button'), mine);
+    shut = popUp(mine, at, close, back);
   }
-  return { show, heard, call, close, start: (place, at) => latest({ board: desk.board(), place }, at) };
+  return { show, heard, visitors, call, close, start: (place, at) => latest({ board: desk.board(), place }, at) };
 }

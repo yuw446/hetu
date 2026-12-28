@@ -136,6 +136,18 @@
   overflow: visible;
   background: none;
 }
+.talk-grant {
+  margin-top: var(--s-2);
+}
+.talk-grant > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.talk-grant svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
 .talk-wrong > .card-said.bad {
   max-height: none;
   margin: var(--s-1) 0 0;
@@ -357,27 +369,27 @@
 .talk-you > .talk-words.notes-view > :last-child {
   margin-bottom: 0;
 }
-.talk .talk-cut {
+:is(.talk, .waits-chat) .talk-cut {
   max-height: 9.5rem;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
   mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
 }
-.talk .talk-more-of {
+:is(.talk, .waits-chat) .talk-more-of {
   min-height: 1.75rem;
   color: var(--dim);
   font-size: 0.75rem;
 }
-.talk .talk-more-of:hover {
+:is(.talk, .waits-chat) .talk-more-of:hover {
   color: var(--fg);
 }
 /* What was sent to a card or an agent: a short note, and the whole of it under "Details" (talk-long.js). */
-.talk .brief-note {
+:is(.talk, .waits-chat) .brief-note {
   margin: 0.125rem 0 0;
   color: var(--fg);
   overflow-wrap: anywhere;
 }
-.talk .brief-more {
+:is(.talk, .waits-chat) .brief-more {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -390,24 +402,24 @@
   font: inherit;
   font-size: 0.75rem;
 }
-.talk .brief-more:hover {
+:is(.talk, .waits-chat) .brief-more:hover {
   color: var(--fg);
 }
 .brief-more > svg {
   width: 0.75rem;
   height: 0.75rem;
 }
-.talk .brief-whole {
+:is(.talk, .waits-chat) .brief-whole {
   margin: 0 0 0.25rem;
   color: var(--dim);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.talk .brief-whole[hidden] {
+:is(.talk, .waits-chat) .brief-whole[hidden] {
   display: none;
 }
 @media (pointer: coarse) {
-  .talk .brief-more {
+  :is(.talk, .waits-chat) .brief-more {
     min-height: 2.5rem;
   }
 }

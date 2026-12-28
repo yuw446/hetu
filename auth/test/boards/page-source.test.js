@@ -60,22 +60,22 @@ function boot({
   };
   const all = {
       hetu: { screen: screen('Hetu', 'https://hetu.home.test') },
-      tree: { screen: screen('The blessing tree', 'https://theblessingtree.live/') },
+      tree: { screen: screen('The example', 'https://example.com/') },
       foot: { page: page('neotype lab, by fran', ['source', 'https://example.com/code']) },
       channels: {
         page: page(
           'neotype lab, by fran',
           ['Hetu', 'https://hetu.home.test/'],
-          ['The blessing tree', 'https://theblessingtree.live/'],
+          ['The example', 'https://example.com/'],
           ['source', 'https://example.com/code'],
         ),
       },
       ...outs,
     },
     saved = {
-      tree: { name: 'The blessing tree', url: 'https://theblessingtree.live' },
+      tree: { name: 'The example', url: 'https://example.com' },
       foot: { label: 'neotype lab, by fran', links: 'source https://example.com/code' },
-      channels: { on: 'The blessing tree' },
+      channels: { on: 'The example' },
       ...saves,
     },
     code = { hetu: `const START = { name: 'Hetu', url: 'https://hetu.home.test' };`, ...codes };
@@ -111,7 +111,7 @@ test('a link is followed through the card that joins the texts, to the card that
     cord('channels', 'page', 'web', 'page'),
   ]);
   assert.deepEqual(
-    r.of('The blessing tree').from,
+    r.of('The example').from,
     { card: 'tree', how: 'saved' },
     'though Channels keeps that name too, for the channel that’s on',
   );

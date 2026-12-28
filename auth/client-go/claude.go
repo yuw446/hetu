@@ -131,6 +131,7 @@ type Plan struct {
 	Used           int    `json:"used"`
 	Full           bool   `json:"full,omitempty"`           // the plan itself said no more today
 	Pictures       int    `json:"pictures,omitempty"`       // made here today, by Draw Things
+	Lent           int    `json:"lent,omitempty"`           // made here today for friends: lent.go
 	Tools          int    `json:"tools,omitempty"`          // uses of MCP tools here today
 	Renders        int    `json:"renders,omitempty"`        // with Blender here today
 	RenderAsks     int    `json:"renderAsks,omitempty"`     // and questions about them

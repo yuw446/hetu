@@ -80,7 +80,7 @@ export const NO_LIVE = { begin() {}, end() {}, look() {}, refused() {}, poke() {
  * presses(email): the harmless controls that agents press, which an open page does (harmless.js).
  * code(email): whether they may read Hetu's own code, { on }, or null where that isn't theirs to say (code-reading.js).
  * sent(email): the boards they sent, which wait for a look (sent.js).
- * asked(email): whom these want to let in, which waits too (asked.js). quiet(email): those that can't ask that any more. computers(email): their own: [{ id, name, on, cards, line, recent, day, pending }], cards being those it answers now, the rest what it has to do (workload.js). nameOf(email): what the desk calls them.
+ * asked(email): whom these want to let in, which waits too (asked.js). quiet(email): those that can't ask that any more. computers(email): their own: [{ id, name, on, cards, line, recent, day, pending }], cards being those it answers now, the rest what it has to do (workload.js). lent(email): computers lent to them, as [loan, whether they agreed, pictures left today]. nameOf(email): what the desk calls them.
  * doing(email): the lists of what the agents have to do (doing.js).
  * outs(): what the card gives other cards (ai-outs.js): { called(email, call), waits(email, conn), state(email) }.
  */
@@ -92,6 +92,7 @@ export function makeLive({
   rules = () => ({}),
   others = () => [],
   computers = () => [],
+  lent = () => [],
   nameOf = () => '',
   more = () => [],
   sent = () => [],
@@ -266,6 +267,7 @@ export function makeLive({
       name: nameOf(e),
       pages: [...(P?.pages.values() || [])],
       computers: computers(e),
+      ...((l) => (l.length ? { lent: l } : {}))(safely(() => lent(e)) || []),
       asked: asked(e).map(({ at, ...a }) => a),
       quiet: quiet(e),
       more: more(e),

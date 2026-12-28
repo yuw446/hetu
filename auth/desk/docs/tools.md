@@ -20,25 +20,26 @@
 | Get a file | `file_get` |
 | Make a clip on a Video card, fetch it | `video_make`, `video_get` |
 | Stack cards, choose the look, or frame one with a real light | `board_stack` |
-| Give a card or board an icon and colour | `board_card_look`, `board_look` |
+| Icon and colour of a card or board | `board_card_look`, `board_look` |
 | Pin a board | `board_pin` |
-| Move, remove or swap a card, join Stories | `board_move_cards`, `board_remove_card`, `board_swap_card`, `card_history` |
+| A card's older content, if allowed | `card_saves` |
+| Move, remove or swap a card, join histories | `board_move_cards`, `board_remove_card`, `board_swap_card`, `card_history` |
 | Show it | `artifact_show` in chat, `board_show` on the desk, `view_ask` later |
 | Use a card or control | `card_tools`, then `card_use` |
-| Use the owner's computer | `computer_tools`, `computer_use`, `computer_performance` |
+| Use the owner's computer | `computer_tools`, `computer_use`, `computer_performance`; AI plans: `plan_usage` |
 | Use an app such as Notion | `app_tools`, `app_use` |
 
 ## Changing a card
 
-1. Read it with `artifact_get` and `for: "change"`, and note its `version`. Say in `doing` what you're changing.
+1. Read it with `artifact_get` and `for: "change"`, and note its `version`. Say what you're changing in `doing`.
    `open_messages` is what the owner left there: see to it first ([[Chats on cards]]).
 2. Try the new code with `artifact_test`.
 3. Send `artifact_update` with `from_version` and the whole new code. Touch only what you need. What you leave out stays as it
    was.
-   Say what the version is: `kind` (new, change, fix, look or tidy), `changes` (one line on what's different for whoever uses the card) and `why`.
-   That's its note in the Story ([[Chats on cards]]).
+   Say what the version is: `kind` (new, change, fix, look or tidy), `changes` (one line on what its user gets) and `why`.
+   That's its version note ([[Chats on cards]]).
 4. Read `tried`, `tested` and `next` in the answer: they say how the new code went, and whether `artifact_test` has run it. See [[Errors and testing]].
-5. Without `from_version`, or when something was saved after it, no code, ports or hosts go in: read again. Nor if a cord stops fitting: [[Kinds of text]].
+5. Without `from_version`, or when it's an old one, no code, ports or hosts go in: read again. Nor if a cord stops fitting: [[Kinds of text]].
 
 Hetu marks the card while you work on it: a ring round it on the open desk, from when you read it for a change, test new code for it
 or send the code. The ring goes with your `artifact_update`. If the new code had a problem, it stays until that's fixed, and ten
@@ -55,9 +56,9 @@ sockets came, went or have another type, and which cords came out. The names in 
 card still fits, and tell the owner which cord has to be plugged in again. It stays until you change your card,
 the sockets are changed back, or a week is over.
 
-If `about_mark` says the owner just cleared your mark, ask first.
+If the owner just cleared your mark (`about_mark`), ask first.
 
-A card may have a `border` in `board_get`: thick, double, or a pattern from its id, with a `border_colour` unless it's grey. The owner put it there to tell cards apart. You can't change it.
+A card may have a `border` in `board_get`: thick, double, or a pattern from its id, with a `border_colour` unless it's grey. It's the owner's, and you can't change it.
 
 Each change to the code is a new version, and the last 50 are kept. Yours is a try until the owner saves it. `restore_version` goes back to one. All cards of the artifact, on
 every board, open again with it.
@@ -67,7 +68,7 @@ When the owner has the code open in the editor, your change waits there for them
 ## Granting a wish
 
 A wish is what the owner would like on a board, in their own words, on a cord, a card or an empty place. `board_get` says `wishes_waiting`
-when a board has some. One on a card is in that card's chat.
+when a board has some. One on a card is in its chat.
 
 1. Work on one only when the owner asks you to, in the chat or by their schedule. If you find one, mention it and leave it, unless it's
    a question you can answer.
@@ -76,7 +77,7 @@ when a board has some. One on a card is in that card's chat.
    and an outlet for what the second takes. A card you add while you hold a wish lands by the wish. Plug it in with `board_cords` and
    unplug the old cord.
 4. Test the card, then call `wish_done` with its id. It has to be a card you added since you took the wish. If you changed a card that was there, leave `card` out.
-5. Tell the owner what you made and what you couldn't test. They keep it, or take it out and the wish waits again.
+5. Tell the owner what you made and couldn't test. They keep it, or take it out and the wish waits again.
 
 If the answer of `wish_take` has `steps`, go through them in that order: it's how the owner wants the work done. Send your plan with `wish_plan` before you write code.
 The steps allow nothing either. Where a step has `hetu_refuses`, a call that goes against it is refused, and the answer says what to do instead.

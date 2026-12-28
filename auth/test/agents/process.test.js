@@ -56,7 +56,7 @@ test('it’s off until Fran turns it on, and an agent then gets the steps with a
     got.steps.map((x) => x.step),
     ORDER.map((k) => STEPS[k].name),
   );
-  assert.equal(got.steps[3].if_it_fails, 'Back to: Write the code');
+  assert.equal(got.steps[3].if_it_fails, 'Back to: Write code');
   assert.match(got.about_steps, /no permission/);
   assert.deepEqual(s.job(w).did, { read: 1 });
 });
@@ -65,7 +65,7 @@ test('a job that goes by the steps has nothing that would have been stopped', ()
   const s = boot(),
     w = s.wish();
   s.call('wish_take', { wish: w });
-  assert.equal(s.plan(w, NEW).next, 'Go on with: Write the code.');
+  assert.equal(s.plan(w, NEW).next, 'Go on with: Write code.');
   s.call(
     'artifact_make',
     { about: 'A card to test with', code: 'x', place: false },
@@ -220,11 +220,11 @@ test('a card says how often its step was done, and what would have been stopped'
   const j = (did, stops) => ({ way: ORDER, did, stops });
   assert.deepEqual(countOf('plan', []), { did: '', stops: [] });
   assert.deepEqual(countOf('plan', [j({ plan: 1 }, []), j({}, ['unplanned', 'untested'])]), {
-    did: 'Seen in 1 of 2 jobs',
-    stops: ['Would have stopped 1 time: code without a plan'],
+    did: 'Recorded in 1 of 2 jobs',
+    stops: ['1 policy warning: code without a plan'],
   });
   assert.deepEqual(countOf('plan', [{ ...j({}, []), stopped: ['unplanned'] }]).stops, [
-    'Stopped 1 time: code without a plan',
+    'Blocked 1 time: code without a plan',
   ]);
 });
 

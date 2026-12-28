@@ -26,7 +26,7 @@ const DOES = {
   code: ['code', 'New code for'],
 };
 
-/** desk: as talks.js has it. Answers { got(all, auto, at), of(card), view(card, told, tell), auto(told, tell, card) }: told sends a press, tell says what's wrong. */
+/** desk: as talks.js has it. Answers { got(all, auto, at), of(card), view(card, told, tell), auto(told, tell, card) }, and for chat-waits.js waits(), says(x, told, tell, sees), answer(x, what, told) and undo(x, told): told sends a press, tell says what's wrong. */
 export function makeBoardOffer({ el, icon, iconButton }, desk) {
   let all = [],
     auto = false,
@@ -226,10 +226,15 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
           c.rows.map((r) => `“${r.name}” (${r.text})`).join(', '),
           '. ',
           chip(c),
-          ` keeps ${c.rows.length > 1 ? 'them' : 'it'} under Versions…`,
+          ` keeps ${c.rows.length > 1 ? 'them' : 'it'} under Content version history…`,
         ),
       ),
     );
+  async function undo(x, told) {
+    const no = (await desk.saved()) || (await told('agent', { do: 'undo', id: x.id }));
+    desk.news();
+    return no;
+  }
   /** Undo of one that was applied, while the board is still as it left it. */
   const undoOf = (x, told, tell, look) =>
     x.undo
@@ -241,9 +246,8 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
             onclick: async (e) => {
               const b = e.currentTarget;
               b.disabled = true;
-              const no = (await desk.saved()) || (await told('agent', { do: 'undo', id: x.id }));
+              const no = await undo(x, told);
               tell(no || 'It’s as it was before.', !!no);
-              desk.news();
               b.disabled = false;
             },
           },
@@ -349,43 +353,15 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
     tabs.set(tab, card);
     return tab;
   };
-  function view(card, told, tell) {
-    const { x } = of(card);
-    if (!x) {
-      seen.delete(card);
-      return null;
-    }
-    if (x.done) return did(x, told, tell);
-    const key = x.id + (x.stamp || '') + (x.after ? ' after' : '') + (x.asks ? ` ${x.asks.why}` : ''),
-      had = seen.get(card),
-      now = had?.key === key && had.node.isConnected ? had : { key, at: performance.now() };
-    seen.set(card, now);
-    const press = (what) => async (e) => {
-      const both = [...e.currentTarget.parentNode.children];
-      for (const b of both) b.disabled = true;
-      // What was moved and isn't saved yet goes first, since the steps are done on the saved board.
-      const no =
-        (what === 'apply' && (await desk.saved())) || (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
-      tell(no, true);
-      if (what === 'apply') desk.news();
-      if (no) for (const b of both) b.disabled = false;
-    };
-    const button = (name, what, kind) =>
-      el('button', { type: 'button', class: kind, onclick: (e) => late(press(what), now.at)(e) }, name);
+  /** What one that waits says, over its buttons. sees(line): whether its card's code can be looked at from here. */
+  const saysOf = (x, told, tell, sees = () => true) => {
     const n = x.lines.length;
-    now.node = el(
-      'section',
-      { class: 'card-root talk-next talk-board', 'data-asks': '', 'aria-label': 'Suggested changes to the board' },
-      el(
-        'b',
-        {},
-        x.stamp || x.after ? `Claude Code suggested ${n} ${n === 1 ? 'change' : 'changes'}` : 'Suggested changes',
-      ),
+    return [
       x.stamp || x.after
         ? el(
             'ol',
             {},
-            x.lines.map((l) => line(l, true)),
+            x.lines.map((l) => line(l, sees(l))),
           )
         : el(
             'p',
@@ -401,7 +377,7 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
           ),
       leftOf(x),
       farLine(el, icon, x.from),
-      x.after && x.asks?.why !== 'heard' ? null : boardAsks({ el, icon }, x.asks, () => flip(true, card, told, tell)),
+      x.after && x.asks?.why !== 'heard' ? null : boardAsks({ el, icon }, x.asks, () => flip(true, x.card, told, tell)),
       x.after
         ? el(
             'p',
@@ -425,6 +401,45 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
           )
         : null,
       x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
+    ].flat();
+  };
+  /** what: 'apply' or 'cancel'. Answers what went wrong, or ''. What was moved and isn't saved yet goes first, since the steps are done on the saved board. */
+  async function answer(x, what, told) {
+    const no =
+      (what === 'apply' && (await desk.saved())) || (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
+    if (what === 'apply') desk.news();
+    return no;
+  }
+  function view(card, told, tell) {
+    const { x } = of(card);
+    if (!x) {
+      seen.delete(card);
+      return null;
+    }
+    if (x.done) return did(x, told, tell);
+    const key = x.id + (x.stamp || '') + (x.after ? ' after' : '') + (x.asks ? ` ${x.asks.why}` : ''),
+      had = seen.get(card),
+      now = had?.key === key && had.node.isConnected ? had : { key, at: performance.now() };
+    seen.set(card, now);
+    const press = (what) => async (e) => {
+      const both = [...e.currentTarget.parentNode.children];
+      for (const b of both) b.disabled = true;
+      const no = await answer(x, what, told);
+      tell(no, true);
+      if (no) for (const b of both) b.disabled = false;
+    };
+    const button = (name, what, kind) =>
+      el('button', { type: 'button', class: kind, onclick: (e) => late(press(what), now.at)(e) }, name);
+    const n = x.lines.length;
+    now.node = el(
+      'section',
+      { class: 'card-root talk-next talk-board', 'data-asks': '', 'aria-label': 'Suggested changes to the board' },
+      el(
+        'b',
+        {},
+        x.stamp || x.after ? `Claude Code suggested ${n} ${n === 1 ? 'change' : 'changes'}` : 'Suggested changes',
+      ),
+      saysOf(x, told, tell),
       el(
         'div',
         { class: 'talk-yes' },
@@ -451,6 +466,10 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
         else if (!tab.disabled) showTab(tab, card);
     },
     of,
+    waits: () => all.filter((x) => !x.done && !x.away),
+    says: saysOf,
+    answer,
+    undo,
     /** Those that stand in this chat's conversation, the oldest first. */
     past: (card) => all.filter((x) => x.card === card && x.away).reverse(),
     pastLine: past,

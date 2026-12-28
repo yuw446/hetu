@@ -306,7 +306,7 @@ test('anyone with the link gets in by its key, or by typing it, and is out when 
   await shot(typed, 'key-phone');
 
   // Beside it, a friend by email has a link of their own.
-  await win.getByRole('textbox', { name: 'Friends' }).fill('mira@example.com');
+  await win.getByLabel('Friends', { exact: true }).fill('mira@example.com');
   await win.getByRole('button', { name: 'Add' }).click();
   await until('it may be updated', () => win.getByRole('button', { name: 'Update' }).isEnabled(), Boolean);
   await win.getByRole('button', { name: 'Update' }).click();

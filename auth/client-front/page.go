@@ -102,7 +102,7 @@ func Window(now State, l List, running bool, sys System) Page {
 		add("copies", "Copies", "disk", copies(l, sys))
 		return p
 	}
-	add("ai", "AI", "spark", models(l), claude(l, sys), pictures(l), google(now, l, running))
+	add("ai", "AI", "spark", models(l), claude(l, sys), pictures(l), friends(l), google(now, l, running))
 	add("programs", "Programs", "window", programs(now, l, sys), renders(l, sys), tools(l, sys))
 	add("lights", "Lights", "bulb", lamps(l), strip(l))
 	add("copies", "Copies", "disk", copies(l, sys))
@@ -176,12 +176,15 @@ func general(now State, l List, running bool, sys System) (all []Part) {
 	if !l.Paired {
 		return all
 	}
+	all[1].Rows = append(all[1].Rows, awake(l, sys)...)
 	r := tick("Show its performance in Hetu", "figures", l.Figures)
 	r.Note = "How busy the processor is, and how full the memory and disk are"
 	if sys.Card {
 		r.Note += ". An NVIDIA graphics card too"
 	}
-	all[1].Rows = append(all[1].Rows, r)
+	plans := tick("Show my AI plans in Hetu", "plans", l.Plans)
+	plans.Note = "How much of them is used, as Claude Code and Codex say"
+	all[1].Rows = append(all[1].Rows, r, plans)
 	more := Part{Title: "Other Hetus", Tip: "Another Hetu gets only the models you tick for it, and yours goes first. Nothing else on " + sys.Here + "."}
 	for _, o := range l.Others {
 		more.Rows = append(more.Rows, another(now, o, running))
@@ -289,7 +292,8 @@ func claude(l List, sys System) []Part {
 		}
 		r := Row{Kind: "words", Title: chatsRow, Right: chosen(rows), Inside: rows}
 		if on {
-			r.Inside = append(r.Inside, daily("Answers in chats", "agentday chats", l.Agent.UsedChats, l.Agent.Chats), daily("Answers about a board", "agentday looks", l.Agent.UsedLooks, l.Agent.Looks))
+			r.Inside = append(r.Inside, daily("Answers in chats", "agentday chats", l.Agent.UsedChats, l.Agent.Chats), daily("Answers about a board", "agentday looks", l.Agent.UsedLooks, l.Agent.Looks),
+				Row{Kind: "words", Title: "Routines", Note: "One you turn on in Hetu starts Claude Code here by itself, at the times you set there. Each run is one of the answers in chats."})
 		}
 		p.Rows = append(p.Rows, r)
 	}

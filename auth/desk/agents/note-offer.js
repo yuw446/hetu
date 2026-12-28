@@ -64,7 +64,7 @@ export function changeIn(was, now) {
   return joined;
 }
 
-/** desk: as talks.js has it, with noteSaved(id): what was written in that note's card on this page is in. Answers { got(all), of(card), view(card, told, tell) }, as board-offer.js. */
+/** desk: as talks.js has it, with noteSaved(id): what was written in that note's card on this page is in. Answers { got(all), of(card), view(card, told, tell) }, as board-offer.js, and for chat-waits.js waits(), says(x), answer(x, what, told) and undo(x, told). */
 export function makeNoteOffer({ el, icon, iconButton }, desk) {
   let all = [];
   const seen = new Map(), // a suggestion by its id → { key, at: since when it shows as it does now, node, top }
@@ -108,6 +108,7 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
         return el('li', {}, icon(sign), el('div', {}, el('b', {}, word), what));
       }),
     );
+  const undo = async (x, told) => (await desk.noteSaved(x.note)) || (await told('agent', { do: 'undo', id: x.id }));
   /** One that was applied: what it did, folded, and Undo while nothing came after it. */
   const did = (x, told, tell) =>
     el(
@@ -139,7 +140,7 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
                 onclick: async (e) => {
                   const b = e.currentTarget;
                   b.disabled = true;
-                  const no = (await desk.noteSaved(x.note)) || (await told('agent', { do: 'undo', id: x.id }));
+                  const no = await undo(x, told);
                   tell(no || 'The note is as it was before.', !!no);
                   b.disabled = false;
                 },
@@ -156,6 +157,23 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
       ),
       x.undo ? null : el('small', {}, 'The note changed since. Its versions can take it back.'),
     );
+  /** What one that waits says, over its buttons. */
+  const says = (x) => [
+    x.stamp
+      ? lines(x)
+      : el(
+          'p',
+          { class: 'talk-reach' },
+          icon('info'),
+          el('span', {}, 'The note is different now, so this can’t be made any more. Ask again if you still want it.'),
+        ),
+    farLine(el, icon, x.from),
+    x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
+  ];
+  /** what: 'apply' or 'cancel'. Answers what went wrong, or ''. */
+  const answer = async (x, what, told) =>
+    (what === 'apply' && (await desk.noteSaved(x.note))) ||
+    (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
   function waits(x, told, tell) {
     const key = x.id + (x.stamp || ''),
       had = seen.get(x.id),
@@ -164,9 +182,7 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
     const press = (what) => async (e) => {
       const both = [...e.currentTarget.parentNode.children];
       for (const b of both) b.disabled = true;
-      const no =
-        (what === 'apply' && (await desk.noteSaved(x.note))) ||
-        (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
+      const no = await answer(x, what, told);
       tell(no, true);
       if (no) for (const b of both) b.disabled = false;
     };
@@ -178,20 +194,7 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
       x.at === x.card
         ? el('b', {}, `Claude Code suggested ${count(x.parts.length)}`)
         : el('p', {}, el('b', {}, `Claude Code suggested ${count(x.parts.length)} to`), ' ', chip(x)),
-      x.stamp
-        ? lines(x)
-        : el(
-            'p',
-            { class: 'talk-reach' },
-            icon('info'),
-            el(
-              'span',
-              {},
-              'The note is different now, so this can’t be made any more. Ask again if you still want it.',
-            ),
-          ),
-      farLine(el, icon, x.from),
-      x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
+      says(x),
       el(
         'div',
         { class: 'talk-yes' },
@@ -213,6 +216,10 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
       for (const id of seen.keys()) if (!all.some((x) => x.id === id && !x.done)) seen.delete(id);
     },
     of,
+    waits: () => all.filter((x) => !x.done),
+    says,
+    answer,
+    undo,
     view: (card, told, tell) => of(card).map((x) => (x.done ? did : waits)(x, told, tell)),
   };
 }

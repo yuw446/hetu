@@ -12,10 +12,16 @@ Menus, windows, links, sliders, what loads first, and how cards look. File names
   A window is a `<dialog class="connect …">`: from that class its fields, buttons and ticks have the size of a row too (`--target`, `--tick`), so don't write heights of your own.
   A popup that isn't a `<dialog>` has its class named in the same rule in `rows.css`; one opened with `openBeside` (`desk/cards/dress.js`) has it already.
   `test/system/windows.test.js` finds a window or a popup without it.
+- A menu to choose from (`<select>`) in a window or a popup is drawn by `desk/shared/picks.css`: height, line, corners, arrow and what the mouse does. Give it none of these. At the end of a
+  row it's `--pick` wide (`rows.css`), so a list's menus stand under each other; name a new kind of row in that rule. In a card `desk/guide/card.css` draws it.
 - Words in a button, tab, menu row or field sit in its middle, in any size, because `rows.css` gives them all `line-height: normal`. Any other line height, such as
   the 1.45 of the text around them, is rounded so that they stand up to a pixel too high. So set none on something to press; where its words may take two lines, say how
   close those are with `--lines` (`--lines: 1.4`). `test-browser/middle.test.js` measures it. Take sharp pictures with `openDesk`'s `scale: 2`: Chrome with only
   `deviceScaleFactor` puts words on whole pixels, up to 1.6 too high, which no real screen does.
+- Everything that can be pressed answers the mouse (`desk/guide/hover.css`, in custom cards too, and `desk/shared/hover.css` for the desk's own parts). What has a ground or an edge gets a
+  tint over it (`--on`, 7%; `--on-filled`, 15%, when it's filled), so its words stay easy to read; words alone get their full colour or a line under them; a field a darker edge; a slider a ring round
+  its knob. What's chosen of several has the accent colour at 14%, never the grey of a hovered one. A finger gets none of it. All of it is weak (`:where`), so a part's own look wins:
+  a new button needs nothing if its class is in a list there or it has a `:hover` of its own. `test-browser/hover.test.js` finds what doesn't change.
 - A pressed button stays held until what it started is done, with a line running at its foot (`desk/guide/pressed.css`, also in custom cards). On the desk that comes by itself
   when the handler given to `el` or `iconButton` returns its promise (`guard` in `desk/custom/trouble.js`), so don't drop it: `onclick: () => save()`, not `() => { save(); }`. `late` passes it on.
   Elsewhere set `aria-busy="true"` at the press. Its size and words stay. `disabled` may go with it; alone it only dims.

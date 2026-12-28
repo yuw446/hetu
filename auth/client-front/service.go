@@ -57,8 +57,12 @@ type State struct {
 	Scene     *Asked // the question is whether to render this
 	Rendering string // what Blender renders now, and how far it is: "Valley, 12 of 40 frames"
 
+	Lent string // whom a picture is made for now, as they're called here
+
 	Google string // what Google is asked for now: "a picture"
 	Agreed bool   // Hetu has a yes for this computer’s code
+
+	Travel string // the last day of travel mode, while it's on: 2027-01-04
 
 	News []News // the last things to show a notification for
 }
@@ -187,6 +191,8 @@ type List struct {
 
 	Painters []Painter // what makes pictures with the graphics card
 
+	Travel *Travel // Browser cards opened from afar. nil: this version can't
+
 	Cards, Draws, MayDraw bool // whether heavy cards may be drawn here for another screen, whether this computer can, and whether it was paired for it
 
 	Browser, Browses bool // whether Browser cards may open a browser here, and whether this version can
@@ -220,12 +226,25 @@ type List struct {
 	Mine Mine // boards that live here without an account
 
 	Figures bool // whether Hetu is told how this computer is doing
+	Plans   bool // and how much of the AI subscriptions signed in here is used
+
+	Awake *Awake // keeping this computer awake: awake.go
 
 	News []string // the kinds of notifications that are on: yes, done, answer
 
 	Copies *struct{ GB int } // of the large files in notes, kept here: at most so many GB. nil: off
 
+	Lend *Lend // pictures for friends. nil: not on this system
+
 	Hands *Hands // files from cards, put here for an AI that asks for them. nil: not on this system
+}
+
+// Lend is whether pictures are made here for friends, how many a day for all of them, and the folder with what they wrote and got.
+type Lend struct {
+	On               bool
+	Why              string // it can't be done now
+	Most, Used, Kept int
+	Folder           string
 }
 
 // Hands is whether files are put here for an AI, the ones that are there now, the newest first, and their folder.

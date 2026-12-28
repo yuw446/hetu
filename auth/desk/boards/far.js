@@ -593,7 +593,7 @@ export function makeFar({ el, fill, icon }, desk) {
       hiding = setTimeout(() => {
         root.hidden = true;
         desk.stage.classList.remove('far-leaves');
-      }, 520);
+      }, 900); // the fade, and time for a crowded board to begin it
     } else if (cam.scale !== laid || was !== level) lay();
     move();
     if (was !== level) desk.changed(level, was);

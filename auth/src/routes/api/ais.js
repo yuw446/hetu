@@ -31,7 +31,7 @@ export function makeAis(hetu) {
       const b = (await readBody(req)) || {},
         { status, ...rest } =
           req.method === 'POST'
-            ? boardGate.answer(email, b)
+            ? await boardGate.answer(email, b)
             : boardGate.set(email, b, boardGate.loosens(b) ? sure(req, 'gate', String(b.conn ?? 'all')) : {});
       return json(res, status, status === 200 ? live.state(email) : rest);
     }

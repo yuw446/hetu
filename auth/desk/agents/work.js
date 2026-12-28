@@ -49,6 +49,8 @@ export function placeIn(computers, card, now) {
 export const behind = ({ line = [], pending = [] }) => Math.max(0, line.length - 1) + pending.length;
 
 const WENT = { failed: 'didn’t work', stopped: 'stopped' };
+/** What one is for. A friend's picture (src/system/loans.js) says no more than that. */
+const forWhat = (x, nameOf) => (x.guest ? 'A picture for a friend' : x.card ? nameOf(x.card) : 'A try from Settings');
 /** h: the desk's helpers. nameOf(card): what a card is called, on any board. go(card), or null when it's on none. now(): the server's time. ago: from ais.js. */
 export function workView({ el, fill, iconButton }, { nameOf, go, now, ago }) {
   const head = el('small', { class: 'work-head' }),
@@ -80,7 +82,7 @@ export function workView({ el, fill, iconButton }, { nameOf, go, now, ago }) {
     b.disabled = false;
   }
   function row(x, time, button) {
-    const name = x.card ? nameOf(x.card) : 'A try from Settings',
+    const name = forWhat(x, nameOf),
       to = x.card && go(x.card),
       when = el('span', { class: 'work-time' });
     ticks.push(() => {
@@ -128,7 +130,7 @@ export function workView({ el, fill, iconButton }, { nameOf, go, now, ago }) {
       const stop = (x, i) => {
         const b = iconButton(
           i ? 'close' : 'stop',
-          `${i ? 'Take out of the line' : 'Stop'}: ${x.card ? nameOf(x.card) : 'a try from Settings'}`,
+          `${i ? 'Take out of the line' : 'Stop'}: ${forWhat(x, nameOf)}`,
           () => cancel(x.id, b),
         );
         return b;

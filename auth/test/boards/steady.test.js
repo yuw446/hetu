@@ -212,6 +212,34 @@ test('while a stack folds, the ways are found once, for where the cards arrive, 
   );
 });
 
+test('where finding the ways takes long, cards that glide don’t wait for it: it comes once they stand still', () => {
+  const steady = makeSteady(),
+    from = [card(0, 0), card(500, 600)],
+    to = [card(0, 0), card(500, 900)],
+    cordsOf = (cards) => [{ key: 'c', from: 0, to: 1, ...ends(cards, 0, 1) }];
+  let looks = 0;
+  const finder = (cards) => () => {
+    looks++;
+    for (const t = performance.now(); performance.now() - t < 12;);
+    return routes(cards, cordsOf(cards));
+  };
+  steady.step({ cords: cordsOf(from), cards: from, find: finder(from), now: 0, moving: false });
+  looks = 0;
+  let now = 16;
+  for (let i = 1; i <= 10; i++, now += 16) {
+    const cards = [from[0], card(500, 600 + 30 * i)],
+      cords = cordsOf(cards),
+      goal = { cards: to, cords: cordsOf(to), find: finder(to) },
+      [{ points }] = steady.step({ cords, cards, find: finder(cards), now, moving: true, goal });
+    assert.ok(straight(points));
+    assert.deepEqual([points[0].y, points.at(-1).y], [cords[0].a.y, cords[0].b.y], 'it stays in its sockets');
+  }
+  assert.equal(looks, 0);
+  const last = steady.step({ cords: cordsOf(to), cards: to, find: finder(to), now: now + 1000, moving: false });
+  assert.equal(looks, 1);
+  assert.equal(last.length, 1);
+});
+
 test('a cord always has a plain way along the grid', () => {
   for (const b of [
     { x: 300, y: 400 },

@@ -15,6 +15,21 @@ export async function until(what, ask, holds, ms = 6000) {
     });
   }
 }
+/** Where it stands, once it has stood there for a moment: a board that comes back glides to its place. */
+export async function atRest(at) {
+  let last = '',
+    same = 0;
+  await until(
+    'it stands still',
+    async () => JSON.stringify(await at.boundingBox()),
+    (x) => {
+      same = x === last && x !== 'null' ? same + 1 : 0;
+      last = x;
+      return same > 3;
+    },
+  );
+  return JSON.parse(last);
+}
 export async function drag(page, from, to) {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();

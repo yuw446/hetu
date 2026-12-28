@@ -1,10 +1,19 @@
 // Where cards and their sockets lie, in the board's units: now, or where they're going.
 //
-// While a card glides, the page says where it is at this moment, and its own style already says where it's going. Cords follow the first, and
-// their ways are found for the second (steady.js).
+// While a card glides, it already stands where it's going, and slides.js says how far from there it's seen. Its size is the page's, which may still be
+// growing to what its own style says. Cords follow what's seen, and their ways are found for the goal (steady.js).
+import { slidOff } from '../boards/slides.js';
 
-/** A card's box now, read from the page. */
-export const boxOf = (node) => ({ x: node.offsetLeft, y: node.offsetTop, w: node.offsetWidth, h: node.offsetHeight });
+/** A card's box now, as it's seen. */
+export function boxOf(node) {
+  const { x, y } = slidOff(node);
+  return { x: node.offsetLeft + x, y: node.offsetTop + y, w: node.offsetWidth, h: node.offsetHeight };
+}
+/** The box of something in a card, from where it is in there. */
+export function inCard(node, { x, y, w, h }) {
+  const at = boxOf(node);
+  return { x: at.x + node.clientLeft + x, y: at.y + node.clientTop + y, w, h };
+}
 /** The box it will have once it has arrived. */
 export function goalOf(node) {
   const { left, top, width, height } = node.style,

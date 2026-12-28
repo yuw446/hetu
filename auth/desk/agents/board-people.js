@@ -14,7 +14,7 @@ import {
 } from './user-levels.js';
 
 const FOOT =
-  'Only while you share the board live. They can’t close your cards either, and a card that reads a note they wrote in waits until you press it.';
+  'Only while the board is shared with them. They can’t close your cards either, and a card that reads a note they wrote in waits until you press it.';
 const levelName = (may) => LEVELS_PEOPLE[levelOfPeople(may)]?.name || CUSTOM;
 
 /** What the tab needs of the people of a board: { groups, persons }. is: as the server says it, or undefined where boards can't be shared live. */

@@ -11,7 +11,11 @@ for (const together of [false, true])
         db: w.db,
         desk: w.desk,
         made: w.made,
-        shown: w.friends.state,
+        // As stays.js's seenBy says it: this desk has no board that stays shared (harmless-stays.test.js has).
+        shown: (e, board, card) => {
+          const s = w.friends.state(e);
+          return s && (s.board === board || s.cards.includes(card)) ? 'now' : '';
+        },
         limits: { take: 40, run: 40 },
       }),
       use = (card) => harmless.use(E, { card, inputs: { level: 0.4 } }, null);

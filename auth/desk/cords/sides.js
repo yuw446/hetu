@@ -6,8 +6,8 @@ import { portWidth, bumpWidth } from './route.js';
 import { controlAt } from './patch.js';
 
 export const MOST = 6; // sockets a card shows one by one
-const APART = 6,
-  HIGH = 22; // between two sockets, and how high one is
+export const HIGH = 22; // how high a socket is
+const APART = 6; // between two
 const SLIM = { y: 76, h: 48 },
   BAR = { y: 19, h: 24 }; // the slim tab, by its middle: on a card, and on one that's only its bar
 
@@ -18,6 +18,11 @@ export function shownSockets(all, plugged, open) {
   const tabs = all.filter((c) => plugged.has(c.name)).slice(0, MOST - 1);
   return { tabs, rest: all.filter((c) => !tabs.includes(c)) };
 }
+/** A row's middle, held to the part of the list that shows, and which way the row is when it's out of sight: { at, away: '', 'up' or 'down' }. */
+export const heldTo = (y, top, bottom) => ({
+  at: Math.max(top, Math.min(bottom, y)),
+  away: y < top - HIGH / 2 ? 'up' : y > bottom + HIGH / 2 ? 'down' : '',
+});
 /** Where sockets go: each level with its control (at, by its middle) as far as they fit under each other, in this order. highs: how high each is. */
 export function stackSockets(at, highs, from, to) {
   const groups = [];

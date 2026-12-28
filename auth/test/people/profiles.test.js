@@ -23,9 +23,14 @@ const NOT_BY_EMAIL = {
   seal_began: 'Hetu’s own',
   desk_items: 'Invento stays in Personal',
   desk_made_files: 'libraries for cards, from the internet',
+  desk_check_files: 'their fingerprints, for the owner’s security check',
   desk_computer_pace: 'computers stay in Personal',
+  desk_reopened_since: 'Hetu’s own: when it began to keep which cards were closed',
+  desk_plan_use: 'under the id of a computer, which stays in Personal',
   desk_agent_forget: 'computers stay in Personal',
+  desk_travel: 'computers stay in Personal',
   desk_home_copies: 'computers stay in Personal',
+  desk_loan_runs: 'computers stay in Personal, and what’s lent of them',
   desk_feedback_sorted: 'feedback stays in Personal',
   desk_app_tools: 'under the id of an app, whose own table has the address',
   desk_app_pages: 'under the id of an app, whose own table has the address',
@@ -179,14 +184,26 @@ test('a page that still has the other profile’s boards changes nothing, and is
   assert.equal((await other('/desk/api/boards/x', { ...named('x'), headers: { 'x-hetu-whose': work } })).status, 409);
 });
 
-test('developer mode can’t be turned on in Work', async (t) => {
+test('developer mode is each profile’s own, and opens nothing of an owner’s in Work', async (t) => {
   const { call, db } = await whole(t),
-    dev = (on) => call('/desk/api/settings', { method: 'PUT', body: { dev: on } });
+    dev = (on) => call('/desk/api/settings', { method: 'PUT', body: { dev: on } }),
+    settings = async () => (await stateOf(call)).settings;
   assert.equal((await dev(true)).status, 200);
   await open(call, 'work');
-  assert.equal((await dev(true)).status, 403);
-  const { email } = await stateOf(call);
-  assert.ok(!db.prepare('SELECT dev FROM desk_settings WHERE email = ?').get(email)?.dev);
+  assert.equal((await settings()).dev, false, 'Personal’s doesn’t come along');
+  const r = await dev(true);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).settings.canDev, false);
+  const state = await stateOf(call);
+  assert.equal(state.settings.dev, true);
+  assert.equal(state.settings.canDev, false);
+  assert.deepEqual(state.apps, [], 'no staging copies');
+  assert.equal((await call('/desk/api/linked/yolo', { method: 'PUT', body: { on: true } })).status, 404);
+  await open(call, 'personal');
+  await dev(false);
+  assert.ok(db.prepare('SELECT dev FROM desk_settings WHERE email = ?').get(state.email).dev);
+  await open(call, 'work');
+  assert.equal((await settings()).dev, true, 'nor does turning Personal’s off end Work’s');
 });
 
 test('a space is no address, and a request can’t ask for one', async (t) => {
@@ -407,6 +424,14 @@ test('keys and allowed sites are each profile’s own, and so is the check befor
   assert.equal((await stateOf(call)).profile, 'work', 'signing in for a check leaves Work open');
   assert.equal((await sure(call, '/desk/api/keys', key('Work'))).status, 200);
   assert.deepEqual([await names(), await list()], [['Work'], ['api.example.org']]);
+  // A board copied into Work can come with a setting, so it's changed there too.
+  const [{ id: board }] = (await stateOf(call)).boards,
+    way = (to) => ({ method: 'PUT', body: { way: to } }),
+    at = `/desk/api/sites/boards/${board}`;
+  assert.equal((await call(`${at}/way`, way('none'))).status, 200);
+  assert.equal((await sure(call, `${at}/way`, way('usual'))).status, 200);
+  assert.equal((await call(`${at}/blocked`, { method: 'POST', body: { host: 'x.example.net' } })).status, 200);
+  assert.equal((await sure(call, `${at}/blocked/x.example.net`, { method: 'DELETE' })).status, 200);
   for (const [p, how] of [
     ['/desk/api/keys/~/send', { method: 'POST', body: { card: 'x', stamp: 'x', path: '/' } }],
     ['/desk/api/keys/~/cards/x', { method: 'PUT', body: { stamp: 'x' } }],

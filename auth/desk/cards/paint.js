@@ -9,7 +9,8 @@ import { watch } from '../boards/written.js';
 import { lackOf } from '../boards/due.js';
 import { calledIn } from './dress.js';
 import { eachAs } from '../cords/passed.js';
-import { goingOf, passedThumbs, passedTile, sentLine, sumOfAll, some } from './passed-view.js';
+import { goingOf, passedThumbs, passedTile, sentLine, sumOfAll, some, went } from './passed-view.js';
+import { atHome, lentNo, lentNotice, lentSays } from './lent.js';
 import { startIn } from '../shared/typing.js';
 // The Picture card (app 'paint'): it has a picture made from what's written on it and the text that comes in, by OpenAI, by Gemini or by a
 // program on their own computer. It runs on the server like a Semantic card (src/agents/ai.js), which also keeps the pictures. This only draws it;
@@ -50,16 +51,14 @@ export function makePaint(h, x) {
     const p = x.runs(q),
       m = whoOf(q);
     // A card of the board that was just left is drawn once more, and has no settings here any more.
-    return (
-      p && m && ((p.model ? m.models.find((y) => y.id === p.model) : m.id === 'client' ? null : m.models[0]) || null)
-    );
+    return p && m && ((p.model ? m.models.find((y) => y.id === p.model) : atHome(m) ? null : m.models[0]) || null);
   };
 
   const SEVERAL =
     'To give Draw Things several pictures, update the Hetu app, set Draw Things’ API Server to gRPC and turn on Enable Model Browser.';
   /** Who makes it and how: a button that says it, and the choices behind it (more). */
   const picked = (p) => (x.follows(p) ? 'board' : p.who || 'gemini');
-  function choices(p) {
+  function choices(p, read) {
     const now = () => pane(p.id) || p,
       put = (change) => {
         set(p.id, change);
@@ -86,7 +85,7 @@ export function makePaint(h, x) {
     const choose = (m) =>
       put({
         who: m.id === 'gemini' && !x.usual(now()) ? undefined : m.id,
-        model: m.id === 'client' ? (m.models.find((y) => y.on) || m.models[0])?.id : undefined,
+        model: atHome(m) ? (m.models.find((y) => y.on) || m.models[0])?.id : undefined,
         hurry: undefined,
       });
     const model = el('select', {
@@ -94,7 +93,7 @@ export function makePaint(h, x) {
       onchange: () =>
         put({
           who: whoOf(now())?.id === 'gemini' && !x.usual(now()) ? undefined : whoOf(now())?.id,
-          model: whoOf(now())?.id !== 'client' && model.selectedIndex === 0 ? undefined : model.value,
+          model: !atHome(whoOf(now())) && model.selectedIndex === 0 ? undefined : model.value,
         }),
     });
     const frame = el(
@@ -164,13 +163,16 @@ export function makePaint(h, x) {
         its = modelOf(y),
         usual = x.usual(now()),
         same = !!x.follows(now()),
-        mine = m?.id === 'client';
+        mine = m?.id === 'client',
+        lent = y.who === 'lent';
       const boxes = x.boxesOf?.(p.id);
       const shape = boxes?.some ? (boxes.shape === 'square' ? '' : boxes.shape) : y.frame || '';
       const called = [
-        mine ? its?.name || 'Choose a model' : its?.name || y.model || m?.name || 'Gemini',
+        mine
+          ? its?.name || 'Choose a model'
+          : its?.name || (lent ? 'Lent to you before' : y.model) || m?.name || 'Gemini',
         FRAMES.find(([v]) => v === shape)[1],
-        !mine && y.fine ? 'Fine' : '',
+        !mine && !lent && y.fine ? 'Fine' : '',
       ]
         .filter(Boolean)
         .join(' · ');
@@ -193,6 +195,7 @@ export function makePaint(h, x) {
                 ? `${z.name} (${z.models.length ? 'not connected' : 'no picture maker yet'})`
                 : `${z.name} (add a key)`,
           ]),
+          lent && !m && ['lent', 'Not lent to you any more'],
         ],
         picked(now()),
       );
@@ -213,9 +216,10 @@ export function makePaint(h, x) {
       frame.title = boxes?.some ? `The shape its boxes were drawn in, on ${boxes.title}` : '';
       show(fine, y.fine ? 'fine' : '');
       show(off, y.hurry ? 'stop' : '');
-      fineRow.hidden = mine;
+      fineRow.hidden = mine || lent;
+      if (all) all.hidden = lent;
       offRow.hidden = !mine || same;
-      modelRow.hidden = same;
+      modelRow.hidden = same || (lent && !(m?.models.length > 1));
       const says = offNow(its, !y.hurry);
       if (state.textContent !== says) state.textContent = says;
       const goes = !m
@@ -226,9 +230,11 @@ export function makePaint(h, x) {
             ? 'The Hetu client can share Draw Things, a free app for the Mac, once that’s running with its API server on.'
             : 'What you write and plug in goes to the app on your computer, which chooses the model and may take minutes. Each run replaces what’s typed there. If Cloud Compute or another server is on in that app, it goes there, and may cost credits.' +
               ((its?.joins || 1) > 1 ? '' : ` ${SEVERAL}`);
-      sayOnce(where, goes);
+      if (lent) lentSays(el, where, its, () => read());
+      else sayOnce(where, goes);
     }
-    return { open, more, refresh };
+    const use = (id) => choose(x.painters().find((m) => m.id === id));
+    return { open, more, refresh, use };
   }
 
   function view(p) {
@@ -255,8 +261,8 @@ export function makePaint(h, x) {
     // A press costs money, so it says so in words, and how much.
     const go = el('button', { type: 'button', class: 'card-go paint-go' }),
       said = el('span', { class: 'card-said', role: 'status' }),
-      mind = choices(p);
-    const past = iconButton('history', 'Past pictures, and what was sent', () => (v.past ? closePast() : openPast()));
+      mind = choices(p, () => notice.open());
+    const past = iconButton('history', 'Content version history', () => (v.past ? closePast() : openPast()));
     const pin = iconButton('pin', 'Pin', () => {
       set(p.id, { pinned: pane(p.id)?.pinned ? undefined : true });
       v.refresh();
@@ -270,7 +276,9 @@ export function makePaint(h, x) {
         lacks,
         el('button', { type: 'button', onclick: () => x.addKey(whoOf(pane(p.id))?.service, p.id) }, 'Add a key'),
       ),
-      barred = el('p', { class: 'ai-need', hidden: true });
+      barred = el('p', { class: 'ai-need', hidden: true }),
+      borrow = el('button', { type: 'button', hidden: true, onclick: () => mind.use('lent') });
+    need.append(' ', borrow);
     const out = el('div', { class: 'card-look full paint-look' }),
       list = el('div', { class: 'card-look text', hidden: true });
     const thumbs = el('div', { class: 'card-thumbs', hidden: true }),
@@ -348,6 +356,18 @@ export function makePaint(h, x) {
       ),
     };
 
+    const notice = lentNotice(h, {
+      card: v.root,
+      agreed: async () => {
+        await x.refresh();
+        v.refresh();
+      },
+      refuse: () => {
+        set(p.id, { who: undefined, model: undefined });
+        v.refresh();
+        flush();
+      },
+    });
     async function save() {
       clearTimeout(v.saving);
       v.saving = 0;
@@ -428,7 +448,7 @@ export function makePaint(h, x) {
       // How many of the style's pictures go along: as many as fit after the others. One that takes a single picture gets the style's words.
       const room = Math.min(
           PAINTS,
-          most > 1 ? (whoOf(pane(p.id))?.id === 'client' ? most - Math.max(1, sumOfAll(goings)) : PAINTS) : 0,
+          most > 1 ? (atHome(whoOf(pane(p.id))) ? most - Math.max(1, sumOfAll(goings)) : PAINTS) : 0,
         ),
         goes = (sent = Math.max(0, Math.min(room, refs.all.length)));
       const key = JSON.stringify([
@@ -637,7 +657,7 @@ export function makePaint(h, x) {
       fill(
         list,
         !r.ok
-          ? el('p', { class: 'card-empty' }, r.error || 'Past pictures can’t be read just now.')
+          ? el('p', { class: 'card-empty' }, r.error || 'The content version history can’t be read just now.')
           : !r.runs.length
             ? el('p', { class: 'card-empty' }, 'It hasn’t made any yet.')
             : r.runs.map((y) =>
@@ -672,7 +692,7 @@ export function makePaint(h, x) {
                       ])
                       .flat(),
                     y.ask ? [el('h4', {}, 'Asked'), el('p', {}, y.ask)] : null,
-                    y.went ? went(y.went, y.by) : null,
+                    y.went ? went({ el, icon }, y.went, y.by) : null,
                   ),
                   y.answer && y.answer !== cards.get(p.id)?.answer
                     ? el(
@@ -693,44 +713,6 @@ export function makePaint(h, x) {
               ),
       );
     }
-    /** Exactly what its maker got, words and pictures, so that a look nobody asked for can be traced. */
-    const went = (w, by) =>
-      [
-        el('h4', {}, `Sent to ${by || 'its maker'}`),
-        el('p', { class: 'paint-went' }, w.words),
-        w.pictures.length
-          ? el(
-              'p',
-              {},
-              `With ${w.pictures.map((y) => `“${y.as}”${y.only ? ' (style only)' : ''}`).join(', ')}, shown above.`,
-            )
-          : null,
-        w.boxes
-          ? el('p', {}, `And ${w.boxes === 1 ? 'one box' : `${w.boxes} boxes`}, by their place in the picture.`)
-          : null,
-        w.style.length
-          ? [
-              el('p', {}, 'And these from the style:'),
-              el(
-                'div',
-                { class: 'card-thumbs' },
-                w.style.map((id) =>
-                  el(
-                    'div',
-                    { class: 'card-thumb' },
-                    el('img', {
-                      src: styleAddress(id),
-                      alt: 'A picture of the style',
-                      loading: 'lazy',
-                      draggable: 'false',
-                      onerror: (e) => e.target.replaceWith(icon('palette')),
-                    }),
-                  ),
-                ),
-              ),
-            ]
-          : null,
-      ].flat();
     async function putBack(run) {
       const r = await call(`/cards/${p.id}/answer`, 'PUT', { run });
       closePast();
@@ -765,7 +747,7 @@ export function makePaint(h, x) {
         most = its?.joins || 1,
         over = from.length > 1 && !!its && from.length > most;
       const style = x.styleOf(p.id);
-      drawJoined(from, style, its?.joins || (who?.id === 'client' ? 1 : MAX_JOIN));
+      drawJoined(from, style, its?.joins || (atHome(who) ? 1 : MAX_JOIN));
       sayOnce(lookName, style ? style.title : 'Style');
       look.title = style ? `Follows the style ${style.title}` : 'Follow a style: one look for all your pictures';
       const boxes = x.boxesOf?.(p.id);
@@ -799,7 +781,7 @@ export function makePaint(h, x) {
               words: told,
               pictures: refs.all.length,
               goes: sent,
-              own: who.id === 'client',
+              own: atHome(who),
               joins: most,
             })
           : '';
@@ -807,28 +789,33 @@ export function makePaint(h, x) {
       const less = (c?.leaves || []).filter((l) => l.what === 'never' || (l.what === 'style' && !miss)),
         left = [miss, ...less.map((l) => l.say)].filter(Boolean).join(' ');
       unlooked.hidden = !left || over;
-      other.hidden = who?.id !== 'client';
+      other.hidden = !atHome(who);
       toWords.hidden = !miss || !x.styleWords || !refs.all.length;
       if (blind.textContent !== left) blind.textContent = left;
       need.hidden = !who || who.ready || who.id === 'client';
       if (!need.hidden) sayOnce(lacks, `This card needs your ${who.company} API key. `);
-      const no = c?.keyNo || lackOf(c, 'image')?.long;
+      const lender = x.painters()?.find((m) => m.id === 'lent');
+      borrow.hidden = !lender;
+      if (lender) sayOnce(borrow, `Use ${lender.name}`);
+      notice.refresh(who?.id === 'lent' ? its : null);
+      const none = now && x.painters() && x.runs(now).who === 'lent' ? lentNo(its) : '',
+        no = none || c?.keyNo || lackOf(c, 'image')?.long;
       if (no && need.hidden) sayOnce(barred, no);
       barred.hidden = !no || !need.hidden;
-      barred.classList.toggle('waits', !c?.keyNo && !!no);
+      barred.classList.toggle('waits', !none && !c?.keyNo && !!no);
       const pinned = !!now?.pinned && !!c?.answer,
         into = sumOfAll(goingOf(from, its ? most : MAX_JOIN)) + Math.min(PAINTS, refs.all.length),
         cost = about(its, now?.fine, into);
       const word = state !== 'idle' ? 'Stop' : pinned ? 'Pass it on' : cost ? `Make · ${cost}` : 'Make';
       if (go.textContent !== word)
         fill(go, word.startsWith('Make · about ') ? ['Make · ', el('span', {}, 'about '), word.slice(13)] : word);
-      go.disabled = over && state === 'idle' && !pinned;
+      go.disabled = (over || !!none) && state === 'idle' && !pinned;
       go.title =
         state !== 'idle'
           ? ''
           : pinned
             ? 'Pass the pinned picture on, without making another'
-            : who && who.id !== 'client'
+            : who && !atHome(who)
               ? `One picture from ${who.name}, ${cost}${into ? `, with the ${into === 1 ? 'picture that goes' : `${into} pictures that go`} in` : ''}, paid with your ${who.company} key`
               : '';
       list.hidden = !v.past;
@@ -843,7 +830,7 @@ export function makePaint(h, x) {
       );
       pin.classList.toggle('held', pinned);
       pin.setAttribute('aria-pressed', String(pinned));
-      setIcon(past, v.past ? 'back' : 'history', v.past ? 'Back to the picture' : 'Past pictures, and what was sent');
+      setIcon(past, v.past ? 'back' : 'history', v.past ? 'Back to the picture' : 'Content version history');
       const ahead = state === 'running' ? x.placeOf(p.id) : '';
       x.tell(
         v.root,
@@ -862,8 +849,8 @@ export function makePaint(h, x) {
                   ? `Pinned, from ${x.when(c.answeredAt)}`
                   : c?.problem ||
                     (c?.answeredAt && c.answer
-                      ? `${x.when(c.answeredAt)}${c.by && !narrow() ? ` · ${c.by}` : ''}`
-                      : '')),
+                      ? notice.left(its) || `${x.when(c.answeredAt)}${c.by && !narrow() ? ` · ${c.by}` : ''}`
+                      : notice.left(its))),
         !!(v.trouble || (state === 'idle' && !pinned && c?.problem)),
       );
       v.root.closest('.pane')?.classList.toggle('working', state === 'running' && !ahead);

@@ -10,7 +10,9 @@ import { modesPage } from './mode-pick.js';
 import { api } from '../shared/api.js';
 import { appPassesPart } from './app-passes.js';
 import { computersPart } from './computers.js';
+import { lendingPart } from './lending.js';
 import { passkeysPart } from './passkeys.js';
+import { travelPart } from './travel.js';
 import { performancePart } from './performance.js';
 import { listSays } from './list-says.js';
 import { settingSearch } from './setting-search.js';
@@ -88,6 +90,7 @@ export function openSettings(has) {
     restore,
     closed: () => {
       computers?.close();
+      travel?.stop();
       perf?.stop();
       store?.stop();
     },
@@ -98,6 +101,8 @@ export function openSettings(has) {
   const perf = performance && owner ? performancePart({ el, fill, iconButton, info }) : null;
   const store = storage ? storagePart({ el, fill, info, knob }) : null;
   const computers = keys && owner ? computersPart({ el, fill, iconButton, info, words, line, hear }) : null,
+    travel = computers && passkeys ? travelPart({ el, fill, info, words, line, hear }) : null,
+    lending = computers && lendingPart({ el, fill, iconButton, info, words, line, hear }),
     passes = computers && appPassesPart({ el, fill, iconButton, info, words, line, hear });
 
   const sure = passkeys ? passkeysPart({ el, fill, iconButton, info, words, line, choiceRow }) : null;
@@ -135,9 +140,14 @@ export function openSettings(has) {
               el('div', { class: 'set-actions' }, computers.add),
             ),
             computers.view,
+            travel?.view,
+            lending.view,
             passes.view,
           ),
-          load: passes.load,
+          load: () => {
+            travel?.load();
+            passes.load();
+          },
         }
       : null,
     agents ? agentWords({ el, fill, info, words, shut: () => dialog.close(), ...agents }) : null,

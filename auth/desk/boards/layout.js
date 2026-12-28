@@ -946,7 +946,9 @@ export function migrate(doc) {
         : {}),
       ...(['ai', 'paint', 'route'].includes(p.app)
         ? {
-            ...(WHO.test(p.who ?? '') && p.who !== 'claude' ? { who: String(p.who) } : {}),
+            ...((WHO.test(p.who ?? '') && p.who !== 'claude') || (p.app === 'paint' && p.who === 'lent')
+              ? { who: String(p.who) }
+              : {}),
             ...(MODEL.test(p.model ?? '') ? { model: String(p.model) } : {}),
           }
         : {}),

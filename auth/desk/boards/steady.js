@@ -4,6 +4,7 @@
 // when the two are nearly the same. No page in here, so tests can run it.
 
 const CHECK = 120, // ms between looks for a better way while things move
+  SLOW = 8, // ms: finding the ways takes longer than this, so cards that glide don't wait for it
   SPARE = 15; // or this many times what the last look took, so that a board with many cords doesn't stutter by it
 const PATIENCE = 200; // ms a better way has to stay better
 const REST = 500; // ms a cord keeps a new way, at least
@@ -20,12 +21,17 @@ const same = (a, b) =>
   a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i].x) < 0.5 && Math.abs(p.y - b[i].y) < 0.5);
 const furthest = (a, b) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
 
+/** Down and right the other way about: a way that leaves to the right is then one that leaves downwards, so the rules below are said once. */
+const turned = ({ x, y, side }) => ({ x: y, y: x, side: !side });
+const leaves = ([p, q]) => q && Math.abs(q.y - p.y) < 0.01 && q.x > p.x; // to the right, from a socket on a card's right side
+const flat = (way) => way && way.map(({ x, y }) => ({ x: y, y: x }));
 /**
  * A way with its ends moved, by da at the outlet and db at the inlet: still straight along the grid, still leaving
  * downwards and arriving from above, or from the left at a socket on a card's side: a way with an odd number of points. Null
  * when it can't be.
  */
 export function stretch(points, da, db) {
+  if (leaves(points)) return flat(stretch(flat(points), turned(da), turned(db)));
   const w = points.map((p) => ({ ...p })),
     n = w.length;
   w[0].x += da.x;
@@ -64,6 +70,7 @@ export function stretch(points, da, db) {
 
 /** A way of its own for a cord that no other can be stretched to, while its cards glide: down, across, and into the other from above, or from the left. */
 export function plain(a, b) {
+  if (a.side) return flat(plain({ ...turned(a), side: false }, turned(b)));
   const low = a.y + LANE;
   if (b.side) return [a, { x: a.x, y: low }, { x: b.x - LANE, y: low }, { x: b.x - LANE, y: b.y }, b];
   const y = (a.y + b.y) / 2,
@@ -97,6 +104,7 @@ export function cost(points, cards) {
  * each cord, { points, alpha, old }: where to draw it and how solid, and the way it's leaving, { points, alpha } or null.
  * goal: while cards glide by themselves, { cards, cords, find } as they'll be once they've arrived. The ways are found for that, once, and are drawn
  * stretched back to where the ends are now: finding them on the way there would cost most of the frames, for ways nobody has time to see.
+ * When finding them takes long (SLOW), the ways they have are stretched instead, and new ones are found once all have arrived.
  * busy() is true while there's more to draw even if nothing else happens.
  */
 export function makeSteady() {
@@ -141,6 +149,13 @@ export function makeSteady() {
     const for_ = JSON.stringify([cords.map((c) => c.key), cards]);
     if (for_ === aimedFor && asked.every((c) => aims.has(c.key))) return;
     if (aimedFor && now - foundAt < Math.max(CHECK, SPARE * took)) return; // a goal that moves, as under a card that grows
+    if (took > SLOW) {
+      // On a board that full they'd stand still for it. The ways they have go along, and the new ones are found once all stand still.
+      aims = new Map(cords.flatMap(({ key }) => (held.has(key) ? [[key, { ...held.get(key) }]] : [])));
+      for (const c of asked) if (!aims.has(c.key)) aims.set(c.key, { points: plain(c.a, c.b), a: c.a, b: c.b });
+      aimedFor = for_;
+      return;
+    }
     const began = performance.now();
     found = find();
     took = performance.now() - began;
@@ -190,15 +205,15 @@ export function makeSteady() {
       }
       const da = { x: c.a.x - h.a.x, y: c.a.y - h.a.y },
         db = { x: c.b.x - h.b.x, y: c.b.y - h.b.y };
-      const turned = !!h.b.side !== !!c.b.side; // it arrives another way now: from the side, or from above
+      const other = !!h.b.side !== !!c.b.side || !!h.a.side !== !!c.a.side; // it arrives or leaves another way now: at a side, or at the top or bottom
       h.a = c.a;
       h.b = c.b;
-      if (turned || da.x || da.y || db.x || db.y) {
-        const points = turned ? null : stretch(h.points, da, db);
+      if (other || da.x || da.y || db.x || db.y) {
+        const points = other ? null : stretch(h.points, da, db);
         h.lost = !points; // it can't reach any more: a new way at once
         if (points) h.points = points;
         else mustLook = true;
-        if (h.old && !turned) h.old.points = stretch(h.old.points, da, db) || h.old.points;
+        if (h.old && !other) h.old.points = stretch(h.old.points, da, db) || h.old.points;
       }
       next.set(c.key, h);
     }

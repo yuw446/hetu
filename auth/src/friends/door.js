@@ -1,5 +1,5 @@
 // Who gets in to what's shown to friends (shows.js): each friend by a link of their own and a code sent to the same address, the owner by a link that counts once, and,
-// if the owner wants it, anyone by a link that has the show's key in it.
+// if the owner wants it, anyone by a link that has the show's key in it. To a board that stays shared (stays.js) people come from their own Hetu instead, with a ticket that counts once.
 // Codes, cookies and the owner's link are kept as hashes. A friend's link and the key are kept as they are, so that the owner can hand them over again. All of it is in memory alone and goes with what it opens.
 import crypto from 'node:crypto';
 import { LETTERS, lettersOf } from '../people/codes.js';
@@ -10,14 +10,21 @@ const CODE_LASTS = 10 * MINUTE,
   CODE_TRIES = 5,
   CODES_AN_HOUR = 5,
   CODES_A_DAY = 20,
-  BY_KEY = 40; // who came by the key, at once
+  BY_KEY = 40, // who came by the key, at once
+  TICKETS = 3; // of one person, that wait to be used
 export const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const secret = () => crypto.randomBytes(32).toString('base64url'),
   bad = (status, error) => ({ status, error });
 
-/** shows: email → what they show. send(email, subject, text): one email, answers '' or why not. origin: where friends open it. gone(show, who): someone isn't named any more. */
-export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
+/** shows: email → what they show. send(email, subject, text): one email, answers '' or why not. origin: where friends open it. gone(show, who): someone isn't named any more. less(email, { person }): takes them off what that owner shows.
+ *  stays: for a board that stays shared, { in(who): whether they're let in to this Hetu, now, mail(show, who) }. */
+export function makeDoor({ shows, send, origin, now, less, gone = () => {}, stays = null }) {
   async function invite(s, who) {
+    if (stays) {
+      s.people.set(who, { tickets: [] }); // no link: their own Hetu has it under Shared with me
+      await stays.mail(s, who); // it's there for them without the email too
+      return '';
+    }
     const token = secret();
     s.people.set(who, { token, hash: sha(token), code: null, sent: [] });
     const name = s.by || 'A friend',
@@ -32,13 +39,18 @@ export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
   /** The link in that friend's email, for its owner to hand over another way. It opens nothing without the code sent to the friend. */
   function linkFor(s, who) {
     const p = s.people.get(who);
-    return p ? `${origin}/#${p.token}` : '';
+    return p?.token ? `${origin}/#${p.token}` : '';
   }
   function unname(s, who) {
     s.people.delete(who);
     for (const [k, g] of s.guests) if (g.who === who) s.guests.delete(k);
     gone(s, who);
     s.streams.end((g) => g.who === who, { end: true });
+  }
+  /** Somebody was cut off from all of Hetu, so they're taken off whatever is shown to them, by anyone. */
+  function forget(who) {
+    const them = String(who).toLowerCase();
+    for (const s of [...shows.values()]) if (s.people.has(them)) less(s.email, { person: them });
   }
   const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   /** Whoever came by the key never takes the place of someone who came another way. */
@@ -48,10 +60,10 @@ export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
     const open = s.streams.guests();
     s.guests.delete((alike.find(([, g]) => !open.has(g)) || alike[0])[0]);
   }
-  const let_ = (s, who, { owner = false, key = false } = {}) => {
+  const let_ = (s, who, { owner = false, key = false, still = null } = {}) => {
     const cookie = secret();
     room(s, key);
-    s.guests.set(sha(cookie), { who, owner, key, at: now() });
+    s.guests.set(sha(cookie), { who, owner, key, still, at: now() });
     return { status: 200, in: true, cookie, id: s.id, who };
   };
   const NOT = bad(404, 'This link doesn’t lead anywhere any more. Ask for a new one.');
@@ -59,12 +71,45 @@ export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
     const h = sha(token);
     for (const s of shows.values()) {
       if (s.own && same(s.own.hash, h) && s.own.until > now()) return { s, owner: true };
-      for (const [who, p] of s.people) if (same(p.hash, h)) return { s, who, p };
+      for (const [who, p] of s.people) if (p.hash && same(p.hash, h)) return { s, who, p };
     }
     return null;
   };
+  /** A way in for somebody who's signed in to this Hetu, for one minute and one use. still(): whether that sign-in goes on. Answers the link. */
+  function ticket(s, who, still) {
+    const p = s.people.get(who),
+      token = secret();
+    p.tickets = [...p.tickets.filter((t) => t.until > now()), { hash: sha(token), until: now() + MINUTE, still }].slice(
+      -TICKETS,
+    );
+    return `${origin}/#${token}`;
+  }
+  function byTicket(token) {
+    const h = sha(token);
+    for (const s of shows.values())
+      for (const [who, p] of s.people) {
+        const t = p.tickets?.find((x) => same(x.hash, h));
+        if (!t) continue;
+        p.tickets = p.tickets.filter((x) => x !== t);
+        return t.until > now() && t.still() && stays?.in(who) ? let_(s, who, { still: t.still }) : NOT;
+      }
+    return null;
+  }
+  /** Whether this guest may still be here. Those with a ticket: while they're named, let in to this Hetu and signed in there, and for 12 hours at most. */
+  const counts = (s, g) =>
+    !stays || g.owner || (s.people.has(g.who) && stays.in(g.who) && now() - g.at < 12 * HOUR && !!g.still?.());
+  /** Whoever may not be here any more is out, with their open pages. */
+  function sweep(s) {
+    for (const [k, g] of s.guests)
+      if (!counts(s, g)) {
+        s.guests.delete(k);
+        s.streams.end((x) => x === g, { end: true });
+      }
+  }
   /** Someone opened their link: the owner's own look gets straight in, and a friend is sent a code. */
   async function knock(token) {
+    const came = byTicket(token);
+    if (came) return came;
     const { s, who, p, owner } = byToken(token) || {};
     if (!s) return NOT;
     if (owner) {
@@ -128,7 +173,7 @@ export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
     const h = sha(cookie);
     for (const s of shows.values()) {
       const guest = s.guests.get(h);
-      if (guest && s.until > now()) return { s, guest };
+      if (guest && s.until > now() && counts(s, guest)) return { s, guest };
     }
     return null;
   }
@@ -138,5 +183,20 @@ export function makeDoor({ shows, send, origin, now, gone = () => {} }) {
     s.own = { hash: sha(token), until: now() + 5 * MINUTE };
     return `${origin}/#${token}`;
   }
-  return { invite, linkFor, unname, makeKey, keyLink, endKey, unlock, knock, enter, of, ownLink };
+  return {
+    invite,
+    linkFor,
+    unname,
+    forget,
+    makeKey,
+    keyLink,
+    endKey,
+    unlock,
+    knock,
+    enter,
+    of,
+    ownLink,
+    ticket,
+    sweep,
+  };
 }

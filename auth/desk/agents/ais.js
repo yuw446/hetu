@@ -10,10 +10,12 @@ import { makeWho } from './who.js';
 import { makeAtWork } from './at-work.js';
 import { makeDoneLately, makeStopAll } from './done-lately.js';
 import { makeAllowedList } from './allowed.js';
+import { waiting } from './all-waits.js';
 import { makeRim } from '../boards/rim.js';
 import { makeDoingBar } from './doing-bar.js';
 import { busyOf, wouldDo } from './ais-out.js';
-import { appQuestion, askLines } from './app-asks.js';
+import { answerTo, questionsOf, setsOffOf } from './ai-asks.js';
+import { askPart, askRows } from './ask-waits.js';
 import { makeAppSessions, makeYolo } from './app-sessions.js';
 import { untilSeen } from './live-ask.js';
 
@@ -51,7 +53,7 @@ export function ago(at, now) {
     : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 /** Which computers are there, and what they can do: a list of who can answer goes by it. */
-const ableNow = (x) => JSON.stringify((x.computers || []).map((c) => [c.id, c.name, c.on, c.can]));
+const ableNow = (x) => JSON.stringify([(x.computers || []).map((c) => [c.id, c.name, c.on, c.can]), x.lent]);
 const ENDS = { failed: 'didn’t work', refused: 'refused', unknown: 'no answer' };
 
 /** h: the desk's helpers. who: what the icons need of the desk (who.js). panel: the list they open. addCard(): put the card on the board. connect(): the steps to connect an AI.
@@ -184,6 +186,7 @@ export function makeAis(
     who.show(x, g, over);
     showHalted(x.halted || 0);
     boardGate.show(x);
+    waiting.fresh();
     harmless.show(x.presses);
     yolo.show(x.lost ? 0 : x.yolo || 0);
     stopAll?.show(!!x.halted);
@@ -248,7 +251,7 @@ export function makeAis(
             'button',
             {
               type: 'button',
-              title: 'The steps an agent goes through for a wish, on a board you can change',
+              title: 'The steps an agent follows for a work order, on a board you can edit',
               onclick: async (e) => {
                 const b = e.currentTarget,
                   no = await howThey();
@@ -288,7 +291,7 @@ export function makeAis(
   const harmless = makeHarmlessSwitch(h, { send });
   const boardGate = makeBoardGate({ ...h, icon }, desk, {
     send,
-    nameOf: (conn) => last?.connections.find((c) => c.conn === conn)?.name || 'An AI',
+    nameOf: (conn) => connName(conn),
     ago: (at) => ago(at, now()),
   });
   const atWork = makeAtWork(h, { ...desk, face: (conn) => who.face(conn) }, () => toggle(false));
@@ -385,13 +388,9 @@ export function makeAis(
     let asked = '';
     /** What it asks, which waits here for their yes or no: whom it wants to let in, which the server takes only with a fresh check, and a few more of what agents may do so many times a day. */
     function letIn(x) {
-      const all = (x.asked || []).filter((a) => a.conn === conn && !x.lost),
-        more = (x.more || []).filter((a) => a.conn === conn && !x.lost),
-        access = (x.access || []).filter((a) => a.conn === conn && !x.lost),
-        sent = (x.sent || []).filter((a) => a.conn === conn && !x.lost),
-        apps = (x.apps || []).filter((a) => a.conn === conn && !x.lost),
+      const all = questionsOf(el, x, { openSent }).filter((q) => q.conn === conn),
         quiet = !x.lost && !!x.quiet?.includes(conn),
-        is = `${[...all, ...more, ...sent, ...access, ...apps].map((a) => a.id).join(' ')}${quiet ? ' quiet' : ''}`;
+        is = `${all.map((q) => q.id).join(' ')}${quiet ? ' quiet' : ''}`;
       if (is === asked) return;
       const drawn = performance.now();
       asked = is;
@@ -420,16 +419,16 @@ export function makeAis(
             ),
           ),
         );
-      /** One question. once: a third button, when the first says yes for a session. says: its lines. yes, no: what its buttons say. path: where the answer goes. go: what yes does here, when it isn't an answer yet. */
-      const question = (a, path, says, yes, no, go = null, once = '') => {
+      /** One question, as ai-asks.js gives it. */
+      const question = (q) => {
         const box = el('div', { class: 'ai-asking', 'data-asks': '' }),
           answer = async (yes, session = false) => {
             if (performance.now() - drawn < 600) return; // meant for what was here a moment ago
-            if (yes && go) return go();
+            if (yes && q.look) return q.look();
             for (const b of box.querySelectorAll('button')) b.disabled = true;
             bad.className = 'told';
             bad.textContent = '';
-            const why = await send(path, 'POST', { id: a.id, yes, ...(session ? { session } : {}) }, (r) => {
+            const why = await send(q.path, 'POST', answerTo(q, yes, session), (r) => {
               bad.textContent = r.said || '';
             });
             if (why) {
@@ -440,88 +439,25 @@ export function makeAis(
           };
         fill(
           box,
-          says,
+          q.says(),
           el(
             'div',
             { class: 'ai-bar' },
             el(
               'button',
-              { type: 'button', class: 'card-go', onclick: () => answer(true, !!once) },
-              icon(go ? 'eye' : 'check'),
-              yes,
+              { type: 'button', class: 'card-go', onclick: () => answer(true, !!q.once) },
+              icon(q.look ? 'eye' : 'check'),
+              q.yes,
             ),
-            once ? el('button', { type: 'button', onclick: () => answer(true) }, once) : null,
-            el('button', { type: 'button', onclick: () => answer(false) }, icon('close'), no),
+            q.once ? el('button', { type: 'button', onclick: () => answer(true) }, q.once) : null,
+            el('button', { type: 'button', onclick: () => answer(false) }, icon('close'), q.no),
           ),
         );
         const whole = box.querySelector('[data-whole]');
         if (whole) untilSeen(el, whole, box.querySelector('.card-go'));
         return box;
       };
-      fill(
-        asks,
-        all.map((a) => {
-          const back = a.kind === 'unblock';
-          return question(
-            a,
-            '/desk/api/ais/asked',
-            [
-              el(
-                'p',
-                { class: 'ai-wrote' },
-                back ? 'Let ' : 'Invite ',
-                el('b', {}, a.email),
-                back ? ' back in?' : ` to ${a.app}?`,
-              ),
-              a.may ? el('p', { class: 'ai-would' }, 'They may invite others too.') : null,
-            ],
-            back ? 'Let back in' : 'Invite',
-            'No',
-          );
-        }),
-        more.map((a) => {
-          const boards = a.kind === 'boards';
-          return question(
-            a,
-            '/desk/api/ais/more',
-            [
-              el(
-                'p',
-                { class: 'ai-wrote' },
-                `Let AIs ${boards ? 'make' : 'send'} ${a.more} more ${boards ? 'boards' : 'feedback tickets'}?`,
-              ),
-              el(
-                'p',
-                { class: 'ai-would' },
-                `They ${boards ? 'made' : 'sent'} ${a.n} in 24 hours, the most without asking you.`,
-                a.its ? [' The next would be “', el('b', {}, a.its), '”.'] : null,
-              ),
-            ],
-            `Allow ${a.more} more`,
-            'Not now',
-          );
-        }),
-        access.map((a) => question(a, '/desk/api/ais/access', askLines(el, a), a.yes || 'Allow once', 'No')),
-        apps.map((a) => question(a, '/desk/api/linked/answer', ...appQuestion(el, a, c.name))),
-        sent.map((a) =>
-          question(
-            a,
-            '/desk/api/ais/sent',
-            [
-              el('p', { class: 'ai-wrote' }, 'It sent you a board: “', el('b', {}, a.name), '”.'),
-              el(
-                'p',
-                { class: 'ai-would' },
-                `${a.cards} ${a.cards === 1 ? 'card' : 'cards'}. It isn’t on your desk until you add it.`,
-              ),
-            ],
-            'Look at it',
-            'No thanks',
-            () => openSent(a.id),
-          ),
-        ),
-        again,
-      );
+      fill(asks, all.map(question), again);
     }
     const fields = () => {
       for (const [f, v] of [
@@ -806,6 +742,12 @@ export function makeAis(
     return view.root;
   }
 
+  const connName = (conn) => last?.connections.find((c) => c.conn === conn)?.name || 'An AI';
+  waiting.source('asks', {
+    list: () =>
+      last ? askRows([...questionsOf(el, last, { openSent }), ...setsOffOf(el, last, nameOfCard)], connName) : [],
+    part: (row, frame) => askPart(h, { nameOf: connName, send, went: (q) => q.card && went() }, row, frame),
+  });
   listen();
   return {
     toggle,

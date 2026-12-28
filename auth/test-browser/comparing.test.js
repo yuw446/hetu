@@ -211,7 +211,7 @@ test('the Story of a card made yours leads to the same view', async (t) => {
   const { page, errors, window } = await open(t);
   await card(page, 's').frameLocator('iframe').locator('input[type="range"]').waitFor();
   await card(page, 's').locator('.pane-bar').click({ button: 'right' });
-  const item = page.getByRole('menuitem', { name: 'Story…' }),
+  const item = page.getByRole('menuitem', { name: 'Card version history…' }),
     code = page.getByRole('menuitem', { name: 'Code', exact: true });
   await item.or(code).first().waitFor();
   if (!(await item.isVisible())) await code.hover();

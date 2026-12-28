@@ -45,7 +45,7 @@ export const STANDS = {
   }),
 };
 
-/** What someone types on each kind of card: read(typed) gives it as it's saved, or ''. may, at: for one that needs a yes, the question, and where the server takes the answer. */
+/** What someone types on each kind of card: read(typed) gives it as it's saved, or ''. stuck: what to do when it failed and has read nothing yet. may, at: for one that needs a yes, the question, and where the server takes the answer. */
 const ASKS = {
   github: {
     label: 'Repo on GitHub',
@@ -64,6 +64,7 @@ const ASKS = {
     read: pageIn,
     wrong: 'Paste the address of a public page.',
     first: 'Paste a page’s address and press Check now.',
+    stuck: 'Nothing read yet. If it stays so, try the site’s feed (RSS), or another page.',
     about:
       'Hetu reads the text of this page and nothing behind a sign-in, by a Timer every 30 minutes at most. Only what changed goes on along its cords. Connected AIs can’t read it here.',
   },
@@ -200,6 +201,7 @@ export function sourceView({ el, fill, iconButton }, x, p) {
       saved(),
       waits,
       c?.cant,
+      !!c?.problem,
     ]);
     if (now_ !== view.shown) {
       view.shown = now_;
@@ -246,11 +248,13 @@ export function sourceView({ el, fill, iconButton }, x, p) {
               : el(
                   'p',
                   { class: 'card-empty' },
-                  !is
-                    ? `${saved() ? 'Press Check now.' : asks.first}${alone ? ' Plug in a Timer, and it checks by itself.' : ''}`
-                    : alone
-                      ? 'What changes shows here. Plug a Timer into Check, and it looks by itself.'
-                      : 'What changes shows here.',
+                  !is && c.problem && saved()
+                    ? asks.stuck || 'Press Check now to try again.'
+                    : !is
+                      ? `${saved() ? 'Press Check now.' : asks.first}${alone ? ' Plug in a Timer, and it checks by itself.' : ''}`
+                      : alone
+                        ? 'What changes shows here. Plug a Timer into Check, and it looks by itself.'
+                        : 'What changes shows here.',
                 ),
       );
     }

@@ -181,7 +181,7 @@
 
   hetu.ready.then((saved) => {
     take(saved);
-    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+    hetu.changed(take);       // Undo, or another page: go on with that
     // What stays within 0 and 1 is read on that scale, and what goes beyond on its own.
     hetu.on('level', (n, its = UNIT) => {
       came = Number.isFinite(n) ? n : null;

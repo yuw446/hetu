@@ -184,7 +184,7 @@ export function makeCalls({
     if (!may(e)) return { no: 'API call cards are for whoever this Hetu belongs to.' };
     const req = requestOf(p, values);
     if (req.error) return { no: req.error };
-    const shut = way.no(e, req.host);
+    const shut = way.no(e, req.host, card);
     if (shut) return { no: shut };
     const all = [req.path, decoded(req.path), req.body || '', ...Object.values(req.headers)].join('\n');
     if (holds(e, all))

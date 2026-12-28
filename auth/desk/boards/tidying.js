@@ -9,6 +9,8 @@ import { icon } from '../shared/icons.js';
 import { OPEN } from '../shared/api.js';
 import { ownId } from './nest.js';
 import { fleeting } from './fleeting.js';
+import { slideTo } from './slides.js';
+import { boxOf } from '../cords/boxes.js';
 
 export function makeTidying(desk) {
   const {
@@ -82,7 +84,7 @@ export function makeTidying(desk) {
       avoid: heroRoom(),
       portAt: (id, side, name) => {
         const q = portPoint(id, side, name);
-        return q && !q.side ? Math.round(q.x - paneEls.get(stands(id).id).offsetLeft) : GRID;
+        return q && !q.side ? Math.round(q.x - boxOf(paneEls.get(stands(id).id)).x) : GRID;
       },
     });
     const then = { ...l, panes: l.panes.map((p) => ({ ...p, ...at.get(p.id) })) },
@@ -257,10 +259,15 @@ export function makeTidying(desk) {
     const go = () => {
       for (const p of b.layout.panes) if (at.has(p.id)) Object.assign(p, at.get(p.id));
       if (board() !== b) return touch(b); // they went to another board while it faded
-      for (const p of b.layout.panes) {
-        const node = paneEls.get(p.id);
-        if (node) place(node, p);
-      }
+      const all = b.layout.panes.filter((p) => paneEls.has(p.id)),
+        put = () => all.forEach((p) => place(paneEls.get(p.id), p));
+      if (STILL.matches || PHONE.matches) put();
+      else
+        slideTo(
+          all.map((p) => paneEls.get(p.id)),
+          put,
+          { ms: GLIDE, easing: 'ease-in-out' },
+        );
       if (at.size) {
         desk.codeCard?.reseat();
         desk.devCard?.reseat();

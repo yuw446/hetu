@@ -343,7 +343,7 @@ export function makeSends({
     if (!as || !as.startsWith(`${onBoard(e, r)}.`))
       return { problem: 'Something changed just before it was sent, so it wasn’t. Try again.' };
     if (isOurs(r.host)) return { problem: 'That address is one of Hetu’s own, so nothing was sent.' };
-    const no = check(e, card, text) || way.no(e, r.host);
+    const no = check(e, card, text) || way.no(e, r.host, card);
     if (no) return { problem: no };
     q.trim.run(now() - DAY);
     if (q.ofCard.get(e, card, now() - 60_000).n >= L.perMinute)

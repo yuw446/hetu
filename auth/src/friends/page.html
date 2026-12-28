@@ -22,14 +22,17 @@
     <div id="meeting" popover aria-label="Your pointer">
       <label for="called">Your name</label>
       <input id="called" maxlength="24" autocomplete="off" placeholder="What the others see" />
-      <label class="pick"><input type="checkbox" id="pointing" checked /><span>Pointers<small>You and the others see where each points. Nothing of it is kept.</small></span></label>
+      <label class="pick"
+        ><input type="checkbox" id="pointing" checked /><span
+          >Pointers<small>You and the others see where each points. Nothing of it is kept.</small></span
+        ></label
+      >
     </div>
     <main tabindex="0" aria-label="The board">
       <div id="world"><svg aria-hidden="true"></svg></div>
     </main>
     <div class="zoom" role="group" aria-label="View">
-      <button type="button" id="back" hidden>Back</button
-      ><button type="button" id="again" hidden>Start over</button
+      <button type="button" id="back" hidden>Back</button><button type="button" id="again" hidden>Start over</button
       ><button type="button" data-by="0.8" aria-label="Smaller">−</button
       ><button type="button" id="all">Everything</button
       ><button type="button" data-by="1.25" aria-label="Larger">+</button>

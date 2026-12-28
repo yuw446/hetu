@@ -20,6 +20,7 @@ import { unread } from '../boards/unread.js';
 import { makeXrayRuns, No } from './xray-agent.js';
 import { line, safe, shown, withoutKeys } from './clean.js';
 import { NO_WEBS } from './websites.js';
+import { howSet } from './how-set.js';
 import { codeName, firstOf } from './first.js';
 
 export { line, withoutKeys };
@@ -136,7 +137,9 @@ const who = (email) => String(email).toLowerCase();
 /** What an AI may not read of these boards: a function of a card, true when it's known by its kind only. Looked up anew each time it's needed. */
 export function closedTo(desk, made, email) {
   const no = new Set([...desk.privateCards(email), ...desk.rowCards(email), ...unread(desk, email).cards]);
-  return (p) => no.has(p.id) || SHUT.has(p.app) || !!made.isClosed(email, p.id);
+  const now = (p) => no.has(p.id) || SHUT.has(p.app);
+  // Whoever holds on to this hears of a card that closed since, and each such question goes over every board. now: as it was when this was asked, for many cards in one go.
+  return Object.assign((p) => now(p) || !!made.isClosed(email, p.id), { now });
 }
 /** The short name an AI knows a card by, from its id. */
 const shortOf = (told) => (id) => told.key.get(id) || 'a card that isn’t in the list';
@@ -310,9 +313,11 @@ export function makeXray({
           : 'Its text can’t be read just now.',
       );
     }
-    if (p.app === 'ai') {
+    const set = howSet(p);
+    if (set) out.push(`How it's set now, by the names board_set_card takes:\n${JSON.stringify(set)}`);
+    if (p.app === 'ai' || p.app === 'paint') {
       const asked = ai.asks(email).get(p.id),
-        said = ai.state(email, board).cards?.find((c) => c.card === p.id)?.answer;
+        said = p.app === 'ai' && ai.state(email, board).cards?.find((c) => c.card === p.id)?.answer;
       if (asked) out.push(`Its prompt:\n${asked}`);
       if (said) out.push(`Its last answer:\n${said}`);
     }

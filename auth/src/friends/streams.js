@@ -35,9 +35,11 @@ export function makeStreams({ whole, now = Date.now }) {
       else write(s, bytes);
     }
   }
-  /** A word for some of them only. One that's behind misses it: it's about what they just pressed, and not part of what's shown. */
+  /** A word for some of them only. One that's behind misses it: it's about what they just pressed, and not part of what's shown. Answers how many got it. */
   function tell(which, x) {
-    for (const s of all) if (!s.since && which(s.guest)) write(s, packed(x));
+    const those = [...all].filter((s) => !s.since && which(s.guest));
+    for (const s of those) write(s, packed(x));
+    return those.length;
   }
   /** Close the pages of these guests, or all. last: a word for them first. */
   function end(which = () => true, last = null) {

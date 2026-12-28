@@ -54,6 +54,7 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `GET /desk/api/styles/file/<id>` | a picture of a Style card |
 | `PUT /desk/api/shots/limit` | `{ limit }`: the most that clips may cost you in 24 hours, in dollars |
 | `GET /desk/api/made/cards/<card>/saved`, `GET …/saved/<n>` | a custom card's older saves, without what's in them, with the versions of its code; and one of them |
+| `GET`, `PUT /desk/api/made/cards/<card>/readers` | which agents may read those, up to when, and the AIs that could; `{ conn, on, up_to }` lets one or takes it back. The owner only |
 | `POST …/saved/<n>/back`, `DELETE …/saved/<n>` | go back to one, `{ from, code? }` (the version of the code that was shown, and an older one to go back to as well); delete one |
 | `DELETE /desk/api/made/cards/<card>/saved/<older or all>` | deletes a custom card's older saves, or everything it saved |
 | `GET`, `PUT /desk/api/made/cards/<card>/pictures` | the pictures a custom card holds on to, with `?from=` the last ones of those Picture cards; `{ keep }` or `{ drop }` changes them |
@@ -78,8 +79,9 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `GET /given/<token>` | a file for an agent that Fran lets fetch files (`src/agents/given-files.js`): the address is the secret, for one whole download within 15 minutes. No sign-in, and in no log |
 | `GET /site/<name>` | a website, for nginx to pass on: no sign-in, always in a sandbox. `GET /site/at/<address>`: the one that a second address shows. `GET /site/preview/<key>`: one before it goes online, for whoever has the link |
 | `POST /desk/api/site/preview` `{ card, name, hash }`, `POST …/preview/link` `{ key }`, `GET /desk/site/preview/<key>` | keep a website's page to look at first, a link to it for a tab or a phone, and the page for the frame in the window (owners only) |
-| `GET /friends/…`, `POST /friends/knock`, `/friends/enter`, `/friends/point` | what a friend opens (`src/friends/`), and asking the owner to look at a card, for nginx to pass on from an address of its own. The sign-in counts for nothing there |
+| `GET /friends/…`, `POST /friends/knock`, `/friends/enter`, `/friends/point`, `/friends/wish` | what a friend opens (`src/friends/`), and asking the owner to look at a card or leaving a request on it, for nginx to pass on from an address of its own. The sign-in counts for nothing there |
 | `POST /desk/api/looks` `{ id, what }` | the answer to someone who asks them to come and look: `go` or `no`. What waits comes with `/desk/api/changes` |
+| `POST /desk/api/visitor-wishes` `{ id, do, words }` or `{ wish, do: 'grant' }` | a request that a friend left: `take` accepts it and `leave` declines it, and `grant` tells them that it's done. What waits comes with `/desk/api/changes` |
 | `POST /desk/api/friends/look`, `preview`, `start`, `lead`, `live`, `less`, `stop` | showing cards to friends: what they'd see, starting it after a fresh check, and what the shown page says |
 | `GET /desk/api/site?card=&name=`, `POST /desk/api/site/online` `{ card, name, hash, picture }`, `DELETE …/online?name=` | what a card would put on that website, and which are online; put exactly that online, after a fresh check for it; take one offline (owners only) |
 | `GET /desk/api/site/names` | the owner's websites: which card each was put online from, and the host they're at (owners only) |
@@ -100,6 +102,8 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `POST /desk/api/keys/<id>/send` | send an allowed card's request with that key |
 | `GET /desk/api/sites`, `PUT /desk/api/sites/mode` | sites custom cards may ask without a key: the lists and yeses, and how a new site is asked about (owners only, as below) |
 | `POST /desk/api/sites/open`, `/blocked`, `DELETE …/<host>` | a site open to all cards, or blocked for them |
+| `PUT /desk/api/sites/boards/<board>/way` `{ way, open? }` | what cards on a board may ask: `usual`, `listed` (only its own list) or `none`, and sites that go on its list with that. Anything that lets them ask more needs a fresh check |
+| `POST /desk/api/sites/boards/<board>/open`, `/blocked`, `DELETE …/<host>` | a site on a board's own list (a fresh check), or blocked there (a fresh check to unblock). `GET /desk/api/sites` has these as `boards` |
 | `PUT /desk/api/sites/paused` `{ on }` | pause all that cards ask on the internet, or go on, which needs a fresh check |
 | `DELETE /desk/api/sites/calls/<card>` | take back an API call card's yes. `GET /desk/api/sites` has these as `calls`, and what waits as `waiting` (owners only) |
 | `PUT` and `DELETE /desk/api/sites/cards/<card>/<host>` | let one card ask a site, or stop it (`fed` as above) |
@@ -107,6 +111,7 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `GET /desk/api/storage` | how much of their room this person uses, and for what |
 | `PUT`, `DELETE /desk/api/storage/taker/<computer>` | let a computer take files for the AIs that work there (`src/agents/takers.js`), after a fresh check, or no more (owners only) |
 | `GET /desk/api/performance`, `/desk/api/performance/server`, `/desk/api/performance/server/history?span=<day, week, month or year>` | how the machines are doing, what takes room, and the past (the owner only) |
+| `GET /desk/api/plan-use` | how much of the AI plans is used, as the owner's computers said (the owner only) |
 | `GET /desk/api/computers`, `DELETE /desk/api/computers/<id>` | computers paired with the Hetu client, what each shares, and removing one (owners only) |
 | `GET /desk/api/linked`, `POST /desk/api/linked/begin`, `/add` | connected apps (owners only): the list without any sign-in, where to sign in for one, and adding one with a key or none. The last two need a fresh check |
 | `GET`, `PUT /desk/api/app-pages/<card>` `{ app, what }`, `POST …/look` `{ now }`, `POST …/find` `{ app, words }` | the page of a connected app that a card shows; choosing it, by its id or link; reading it again; finding one by name (owners only) |
@@ -131,6 +136,7 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `POST /desk/client/pair` | the client's half of pairing: a code for a token |
 | `PUT /desk/client/file/<job>?at=` | a part of Google's answer, or of a file saved in a program there (its own token only) |
 | `GET /desk/client/jobs`, `POST /desk/client/offer`, `/desk/client/say` | the client's line, what it shares, and its answers (its own token only) |
+| `POST /desk/client/plans` | how much of the AI plans signed in there is used, once that's switched on there (its own token only) |
 | `PUT /desk/api/settings` `{ "dev": true }` | developer mode on or off, for oneself (from the desk page itself) |
 | `PUT /desk/api/settings` `{ "marks": false }` | hide or show the marks in sockets, for this person |
 | `PUT /desk/api/settings` `{ "strongBorders": true }` | show cards' borders at full strength, or dimmed again, for this person |
@@ -138,6 +144,7 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `PUT /desk/api/settings` `{ "boardLoad": true }` | show how much a board asks of the device on it, or don't ("Performance on the board"), for this person |
 | `PUT /desk/api/settings` `{ "look": { … }, "card": "p-…" }` | All of Hetu has this look, which that card offers, or with `"look": null` its own, for this person |
 | `PUT /desk/api/settings` `{ "scheme": "dark" }` | Hetu is dark, or `"light"`, or `null` for what each device is set to ("Theme"), for this person |
+| `PUT /desk/api/settings` `{ "noteLinks": "away" }` | when a link in a note asks before it opens: `away` (other sites), `all` or `never`, for this person |
 | `PUT /desk/api/settings` `{ "stableLayout": false }` | things may move by themselves to look tidier, or keep their places again ("Stable layout"), for this person |
 | `PUT /desk/api/settings` `{ "edge": false }` | no line round the board while an AI is on it, or again, for this person |
 | `PUT /desk/api/settings` `{ "quick": ["note", "ai"] }` | the cards in this person's double-click menu, or `null` for the usual ones |

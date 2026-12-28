@@ -235,7 +235,7 @@ body:has(.stage.focusing .focused) :is(.add, .zoom, .load-chip, .hold-keys) {
 .starts-bar {
   position: fixed;
   bottom: calc(var(--s-3) + (var(--dock) - var(--target) - 2 * var(--s-2) - 2px) / 2);
-  left: var(--board-mid);
+  left: var(--stand-at, var(--board-mid));
   translate: -50% 0;
   display: flex;
   align-items: center;

@@ -83,6 +83,7 @@ test('it reads unasked, asks before the first change, and sends that once it’s
   assert.deepEqual(sent, ['GET', 'GET', 'POST']);
   const thin = card(page, 'thin');
   await thin.locator('.made-asks button').last().click(); // the shield, which opens Access at this card
+  await page.locator('.v-panel').getByRole('button', { name: 'Not now' }).first().waitFor(); // its 0.6 seconds begin when it's there
   await page.waitForTimeout(700);
   if (PICS) await page.screenshot({ path: `${PICS}/change-access.png` });
   await page.locator('.v-panel').getByRole('button', { name: 'Not now' }).first().click();

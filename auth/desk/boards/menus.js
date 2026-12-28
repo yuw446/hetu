@@ -376,7 +376,7 @@ export function makeMenus(desk) {
         p.app === 'site' && S.site && !OPEN && !S.home
           ? {
               fix: true,
-              label: 'Story…',
+              label: 'Website version history…',
               icon: 'book',
               disabled: S.offline,
               onSelect: () => openSiteStory({ card: p.id, called: titleOf(p) }),
@@ -391,7 +391,7 @@ export function makeMenus(desk) {
                 ? null
                 : {
                     fix: true,
-                    label: 'Versions…',
+                    label: 'Content version history…',
                     icon: 'history',
                     disabled: S.offline,
                     onSelect: () => openCardVersions(p.id),
@@ -399,19 +399,19 @@ export function makeMenus(desk) {
               S.owner && !OPEN && !S.home
                 ? {
                     fix: true,
-                    label: 'Tests…',
-                    icon: 'test',
+                    label: 'Card version history…',
+                    icon: 'book',
                     disabled: S.offline,
-                    onSelect: () => openCardTests(p.id),
+                    onSelect: () => openCardStory(p.id),
                   }
                 : null,
               S.owner && !OPEN && !S.home
                 ? {
                     fix: true,
-                    label: 'Story…',
-                    icon: 'book',
+                    label: 'Tests…',
+                    icon: 'test',
                     disabled: S.offline,
-                    onSelect: () => openCardStory(p.id),
+                    onSelect: () => openCardTests(p.id),
                   }
                 : null,
               S.site && !OPEN && !S.home

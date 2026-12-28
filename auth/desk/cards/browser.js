@@ -2,6 +2,7 @@
 // (src/cards/browsers.js says how it's reached), starts with none of their sign-ins, and closes when nobody looks at it. What's
 // here shows its picture and sends on what they press and type.
 import { ownId } from '../boards/nest.js';
+import { signOpening } from '../settings/travel-key.js';
 import { api } from '../shared/api.js';
 import { makeAsks } from './browser-asks.js';
 import { makeHands } from './browser-hands.js';
@@ -73,7 +74,7 @@ export function makeBrowser(h, { pane, set, changed = () => {} }) {
       },
       stream = null,
       problem = '',
-      asked = false,
+      asked = !!start,
       size = null,
       first = false,
       resizing = 0,
@@ -190,8 +191,11 @@ export function makeBrowser(h, { pane, set, changed = () => {} }) {
       problem = '';
       draw();
       fit(true);
-      if (await post({ do: 'open', url })) {
+      // In travel mode this device signs for it. If that fails, someone there is asked as ever.
+      const signed = is.state === 'off' && is.travels ? await signOpening(is.travels) : null;
+      if (await post({ do: 'open', url, ...(signed?.said ? { travel: signed } : {}) })) {
         set(id, { url });
+        problem = signed?.error || '';
         if (document.activeElement === where) type.focus({ preventScroll: true });
       } else asked = false;
       draw();
@@ -429,12 +433,15 @@ export function makeBrowser(h, { pane, set, changed = () => {} }) {
           told = true;
         } else seen();
         if (is.state !== 'off' || is.note) asked = false;
+        if (is.state === 'on' && was !== 'on') problem = '';
         if (closing && is.state === 'off') {
           done();
           return;
         }
         if (is.state !== 'off' && was === 'off') fit(); // open already, from another window
         draw();
+        if (start) visit(start); // only now it's known whether to sign for it
+        start = '';
       };
       stream.addEventListener('copied', (e) => hands.copied(JSON.parse(e.data)));
       stream.addEventListener('frame', (e) => {
@@ -473,7 +480,6 @@ export function makeBrowser(h, { pane, set, changed = () => {} }) {
     views.set(id, { end });
     listen();
     draw();
-    if (start) visit(start);
     return root;
   }
   /** Only these cards are still on the board. A page left behind closes by itself after a while (src/cards/browsers.js). */

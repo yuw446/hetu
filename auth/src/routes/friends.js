@@ -1,5 +1,6 @@
 // The page a friend opens (friends/shows.js), at an address of its own: nginx (deploy/nginx-friends.conf) passes https://FRIENDS_HOST/… here as /friends/…, with the cookie of a
 // share and no other, and hetu.home.test answers 404 for it. A sign-in to Hetu is never looked at here, and there's nothing else at that address.
+import { ICONS } from '../../desk/shared/icons.js';
 import fs from 'node:fs';
 import { headersOf } from '../custom/made.js';
 import { PLAYER, ROUTE, LOOK, STYLE, inlined } from '../cards/site-board.js';
@@ -23,13 +24,13 @@ const wheels = (() => {\n${inlined(desk('wheel.js'))}\nreturn { makeWheel, scrol
 const pinches = (() => {\n${inlined(desk('pinch.js').replace("import { pinched, zoomAt } from './camera.js';", 'const { pinched, zoomAt } = camera;'))}\nreturn { wirePinch };\n})();
 ${read('moves.js')}`;
 const PAGE = read('page.html'),
-  CSS = `${LOOK}\n${STYLE}\n${read('page.css')}\n${POINTERS_CSS}`,
+  CSS = `${LOOK}\n${STYLE}\n${read('page.css')}\n${read('point.css')}\n${POINTERS_CSS}`,
   FRAME = fs.readFileSync(new URL('../site/frame.js', import.meta.url), 'utf8');
 const FILES = {
   'enter.js': ['text/javascript', read('enter.js')],
   'follow.js': [
     'text/javascript',
-    `const { placeAmong, makePointers } = (() => {\n${POINTERS}\nreturn { placeAmong, makePointers };\n})();\nconst { makeHolds } = (() => {\n${HOLDS}\nreturn { makeHolds };\n})();\n${['meet.js', 'reading.js', 'write.js', 'follow.js', 'point.js'].map(read).join('\n')}`,
+    `const { placeAmong, makePointers } = (() => {\n${POINTERS}\nreturn { placeAmong, makePointers };\n})();\nconst { makeHolds } = (() => {\n${HOLDS}\nreturn { makeHolds };\n})();\n${['meet.js', 'reading.js', 'write.js', 'follow.js'].map(read).join('\n')}\nconst POINT_ICONS = ${JSON.stringify({ look: ICONS.eye, wish: ICONS.mail })};\n${read('point.js')}`,
   ],
   'page.css': ['text/css', CSS],
 };
@@ -66,6 +67,12 @@ export function makeFriendsPage(hetu) {
     set = (value, age) => ({
       'Set-Cookie': `${COOKIE}=${value}; Path=${home.pathname.replace(/\/$/, '') || '/'}; HttpOnly; SameSite=Strict; Max-Age=${age}${home.protocol === 'https:' ? '; Secure' : ''}`,
     });
+  /** A browser has one cookie, so opening another board that's shared leaves the page of the first behind. It names which it is (`show`), and never does something on the other. */
+  const another = (me, show) => !!show && show !== me.s.id;
+  const ANOTHER = {
+    status: 409,
+    error: 'You opened another board in this browser since. Open this one again from Shared with me.',
+  };
   const say = (res, { status, cookie, id, who, ...rest }, more = {}) => json(res, status, rest, { ...HEAD, ...more });
   return async (req, res, url, p) => {
     if (!p.startsWith('/friends/')) return NEXT;
@@ -73,33 +80,33 @@ export function makeFriendsPage(hetu) {
     if (req.method === 'POST') {
       if (String(req.headers.origin || '').toLowerCase() !== home.origin)
         throw new Http(403, 'That has to come from the page itself.');
-      // A friend who's in points at a card, for its owner to come and look (friends/pointing.js).
-      if (at === 'point') {
+      // A friend who's in points at a card, for its owner to come and look, or leaves a request on it (friends/pointing.js).
+      if (at === 'point' || at === 'wish') {
         const me = friends.of(cookieOf(req));
         if (!me) throw new Http(401, 'Open the link from your email again.');
-        return say(res, friends.point(me, (await readBody(req, 1024)) || {}));
+        const b = (await readBody(req, 1024)) || {};
+        return say(res, another(me, b.show) ? ANOTHER : friends[at](me, b));
       }
       // A friend who's in writes in a note they may write in (friends/writing.js).
       if (at === 'write') {
         const me = friends.of(cookieOf(req));
         if (!me) throw new Http(401, 'Open the link from your email again.');
-        return say(res, await friends.write(me, (await readBody(req, 64 * 1024)) || {}));
+        const b = (await readBody(req, 64 * 1024)) || {};
+        return say(res, another(me, b.show) ? ANOTHER : await friends.write(me, b));
       }
       // A friend who works together on the board does something there (friends/doing.js).
       if (at === 'do') {
         const me = friends.of(cookieOf(req));
         if (!me) throw new Http(401, 'Open the link from your email again.');
-        return say(res, await friends.act(me, (await readBody(req, 64 * 1024)) || {}));
+        const b = (await readBody(req, 64 * 1024)) || {};
+        return say(res, another(me, b.show) ? ANOTHER : await friends.act(me, b));
       }
       // Where someone who follows points. It's in no log, and comes often.
       if (at === 'hand') {
         const me = friends.of(cookieOf(req));
-        return say(
-          res,
-          me
-            ? friends.hand(me, (await readBody(req, 512)) || {})
-            : { status: 401, error: 'Open the link from your email again.' },
-        );
+        if (!me) throw new Http(401, 'Open the link from your email again.');
+        const b = (await readBody(req, 512)) || {};
+        return say(res, another(me, b.show) ? ANOTHER : friends.hand(me, b));
       }
       if (at !== 'knock' && at !== 'enter') throw new Http(404, 'Not found');
       const b = (await readBody(req, 1024)) || {},
@@ -132,7 +139,7 @@ export function makeFriendsPage(hetu) {
       return say(
         res,
         me
-          ? { status: 200, in: true, full: friends.canWatch(me), together: friends.together(me) }
+          ? { status: 200, in: true, full: friends.canWatch(me), together: friends.together(me), show: me.s.id }
           : { status: 200, in: false },
       );
     // A note may have gone to the bin while nobody watched, and what's shown may end while it's read.
@@ -171,6 +178,7 @@ export function makeFriendsPage(hetu) {
     }
     if (at === 'live') {
       res.setHeader('X-Accel-Buffering', 'no');
+      if (another(me, url.searchParams.get('show'))) return say(res, ANOTHER);
       const no = friends.canWatch(me);
       if (no) return say(res, { status: 429, error: no });
       res.writeHead(200, { ...HEAD, 'Content-Type': 'text/event-stream; charset=utf-8' });

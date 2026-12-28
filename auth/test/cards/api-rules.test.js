@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apiFields, blanksOf, inletsFor, partAt, readAnswer, readAt, requestOf } from '../../desk/cards/api-rules.js';
+import {
+  apiFields,
+  blanksOf,
+  grouped,
+  inletsFor,
+  partAt,
+  pickName,
+  readAnswer,
+  readAt,
+  requestOf,
+} from '../../desk/cards/api-rules.js';
 import { hidden } from '../../src/people/key-lent.js';
 import { keepLook, migrate } from '../../desk/boards/layout.js';
 
@@ -158,4 +168,25 @@ test('a page from before this card keeps what’s stored of one, and its inlets 
   });
   assert.equal(now.cables.length, 1);
   assert.deepEqual(inletsFor({ ...card, at: 'a.example.com/{{place}}' }), [{ port: 'b1', name: 'place' }]);
+});
+
+test('the parts of an answer stand under what they’re in, and a unit is told from its value', () => {
+  const row = (...path) => ({ path, value: '' }),
+    unit = ['current_units', 'temp'],
+    value = ['current', 'temp'];
+  assert.deepEqual(
+    grouped([row('id'), row(...unit), row(...value), row('days', 0, 'high')]).map((g) => [g.of, g.rows.length]),
+    [
+      ['', 1],
+      ['current', 1],
+      ['days[0]', 1],
+      ['current_units', 1],
+    ],
+    'units come last',
+  );
+  assert.equal(pickName(unit), 'temp unit');
+  assert.equal(pickName(value), 'temp');
+  assert.equal(pickName(['next', 'temp'], [{ name: 'temp' }]), 'next.temp');
+  assert.equal(pickName(['next', 'temp'], [{ name: 'temp' }, { name: 'next.temp' }]), 'temp 2');
+  assert.ok(pickName(['units', 'x'.repeat(40)]).length <= 26);
 });

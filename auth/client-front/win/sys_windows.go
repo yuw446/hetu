@@ -59,6 +59,7 @@ var (
 	getWindowRect     = user32.NewProc("GetWindowRect")
 	getDpiForSystem   = user32.NewProc("GetDpiForSystem")
 	getDpiForWindow   = user32.NewProc("GetDpiForWindow")
+	flashWindow       = user32.NewProc("FlashWindowEx")
 	enableWindow      = user32.NewProc("EnableWindow")
 	setTimer          = user32.NewProc("SetTimer")
 	getForeground     = user32.NewProc("GetForegroundWindow")
@@ -116,6 +117,28 @@ type monitorInfo struct {
 	Size      uint32
 	All, Work rect
 	Flags     uint32
+}
+
+type flashInfo struct {
+	Size         uint32
+	Window       uintptr
+	Flags        uint32
+	Count, Every uint32
+}
+
+// onTop puts a window over every other, whichever app is in use. Without noActivate Windows ignores topmost for the window in use: see the remarks on
+// SetWindowPos. Its owner stays where it is.
+func onTop(h uintptr) {
+	const topmost, noSize, noMove, noActivate, noOwner = ^uintptr(0), 0x1, 0x2, 0x10, 0x200
+	_, _, _ = setWindowPos.Call(h, topmost, 0, 0, 0, 0, noSize|noMove|noActivate|noOwner)
+}
+
+// flash lets a window's button in the taskbar blink until the window is in front. Windows doesn't always let an app take the keyboard from another.
+func flash(h uintptr) {
+	const all, untilFront = 0x3, 0xC
+	f := flashInfo{Window: h, Flags: all | untilFront}
+	f.Size = uint32(unsafe.Sizeof(f))
+	_, _, _ = flashWindow.Call(uintptr(unsafe.Pointer(&f)))
 }
 
 // utf gives a text as Windows wants it. A zero in it would end it early, so there is none.

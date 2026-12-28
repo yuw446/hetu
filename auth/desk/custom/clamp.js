@@ -7,7 +7,7 @@ const TAKES =
 const OWN = 'input, select, textarea, [contenteditable]'; // the browser itself moves or opens these, whoever hears of the press
 const FREE = 'a[href], [data-look]'; // links, and buttons that only change what's looked at
 
-/** wire: the port to the desk. It says held, true or false, and hears refused when a press was meant for something in here. */
+/** Answers a function that says whether it's locked now. wire: the port to the desk. It says held, true or false, and hears refused when a press was meant for something in here. */
 export function makeClamp(wire) {
   let on = false;
   const began = new Map(); // a pointer that went down while it's locked → where, and whether on something to press
@@ -55,4 +55,5 @@ export function makeClamp(wire) {
     quiet(e, !!takes);
     if (takes) wire.postMessage({ refused: true });
   });
+  return () => on;
 }

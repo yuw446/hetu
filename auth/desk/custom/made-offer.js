@@ -1,7 +1,7 @@
 // An agent's change to a custom card's code that waits: what stands under the card, and its buttons. Of a card that keeps tests it says how they went (kept-tests.js in src/custom).
 import { farSaid, readFor } from '../agents/read-for.js';
 import { makeGoes } from './goes-use.js';
-import { goesSay, seeAll } from './goes-with.js';
+import { goesSay, saysOf, seeAll } from './goes-with.js';
 import { icon } from '../shared/icons.js';
 import { late } from '../shared/late.js';
 import { SOON, testsSay } from './update-rules.js';
@@ -42,8 +42,9 @@ export function drawOffer(kit, hint, x, { seals, unsealed, edit, answer, run, na
     });
   const goes = goesSay(x.goes),
     says = [
+      goes?.head && x.says.length ? ` ${saysOf('This card', x.says)}` : '',
       goes ? ` ${(goes.head ? goes.says.slice(1) : goes.says).join(' ')} ` : '',
-      x.says.length && !x.joins ? ` ${x.says.join(' ')} ` : ' ', // the window beside Hetu's tells them
+      x.says.length && !x.joins && !goes?.head ? ` ${x.says.join(' ')} ` : ' ', // the window beside Hetu's tells them
       readFor(el, x.read, name),
       x.from ? ` ${farSaid(x.from)}` : '',
     ],
@@ -82,7 +83,14 @@ export function drawOffer(kit, hint, x, { seals, unsealed, edit, answer, run, na
             'video-start',
           )
         : null,
-      goes.more ? button('See all of it', () => seeAll(x.goes), 'video-start') : null,
+      goes.first
+        ? button(
+            'Use this first',
+            does(() => answer('POST')),
+            'video-start',
+          )
+        : null,
+      goes.more ? button('See all of it', () => seeAll(x.goes), goes.first ? 'plain' : 'video-start') : null,
       look(),
       goes.use || goes.more
         ? null

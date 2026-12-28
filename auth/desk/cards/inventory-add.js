@@ -1,5 +1,6 @@
 // The Add an item card of the inventory: a photo first, then tags, how many and which box. All of it can be left out but one of a photo, a name and a tag.
-import { boxField, photoPicker, stepper, tagField } from './inventory-item.js';
+import { takeDrop } from '../shared/take-drop.js';
+import { boxField, isPhoto, photoPicker, stepper, tagField } from './inventory-item.js';
 import { LOOSE, MOST, tagsIn, titleOf } from './inventory-rules.js';
 import { photoId } from './photo.js';
 
@@ -20,12 +21,13 @@ export function addCard(kit, p) {
     return id === LOOSE || !boxes().some((b) => b.id === id) ? null : id;
   };
 
-  const pick = photoPicker(h, (some) => {
+  const photos = (some) => {
     const room = MOST.photos - files.length;
     problem = some.length > room ? `An item has at most ${MOST.photos} photos.` : '';
     files.push(...some.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file) })));
     draw();
-  });
+  };
+  const pick = photoPicker(h, photos);
   const pics = el('div', { class: 'inv-new' });
   const name = el('input', {
     'aria-label': 'Name',
@@ -98,6 +100,8 @@ export function addCard(kit, p) {
     lost.root,
     el('div', { class: 'card-bar' }, go, said),
   );
+
+  takeDrop(root, { fits: isPhoto, may: () => !busy && !left, take: photos });
 
   async function sendLeft() {
     busy = true;

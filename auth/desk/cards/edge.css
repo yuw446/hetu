@@ -170,8 +170,6 @@ body.phone .pane.filled > .edge {
 }
 .pane.tucked.settling {
   transition:
-    left 240ms var(--settle),
-    top 240ms var(--settle),
     opacity 200ms ease,
     visibility 0s linear 240ms;
 }

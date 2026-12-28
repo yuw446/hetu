@@ -66,8 +66,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* What the parts under it are in, such as "current": a unit and its value have one name there. */
+.card-root .api-of {
+  margin: var(--s-2) var(--s-2) 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.card-root .api-of:first-child {
+  margin-top: 0;
+}
+/* A plus on the row that's pointed at, and a cord on one that's taken out, next to its socket. */
+.api-out .card-pick button:not([aria-pressed="true"], :hover, :focus-visible) > svg {
+  visibility: hidden;
+}
 /* Narrow, the address gets a line of its own. */
 @container card (max-width: 330px) {
+  .api-out .card-pick button:not([aria-pressed="true"]) > svg {
+    display: none;
+  }
   .api-at {
     flex-direction: column;
   }

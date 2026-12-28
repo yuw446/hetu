@@ -1,7 +1,10 @@
 // The Story in a card's chat (talks.js): what changed on the card and why, version by version, as it stays once the talk that led to it has gone.
 import { render } from '../notes/markdown.js';
 import { FIRST, isFirst } from './kinds-of-change.js';
-import { count, foldButton, folded, kindWord, tryRows } from './tries.js';
+import { foldButton, folded, kindWord, named, tryRows } from './tries.js';
+
+/** What the history of a card's own code is called. */
+export const HISTORY = 'Card version history';
 
 /**
  * past: the element it's drawn in. hint: the line over the field. area: what gets the keyboard back after a look at every version. mineOf(): { kept: its entries }.
@@ -99,7 +102,7 @@ export function makeTalkStory(
     if (!tries.length) return null;
     const open = unfolded.has(id);
     return [
-      foldButton({ el, icon }, count(tries.length), open, () => {
+      foldButton({ el, icon }, named(tries.map((y) => y.version)), open, () => {
         if (open) unfolded.delete(id);
         else unfolded.add(id);
         const at = [...past.querySelectorAll('.talk-entry > .tries-fold')].indexOf(document.activeElement);

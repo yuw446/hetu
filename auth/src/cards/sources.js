@@ -227,7 +227,7 @@ export function makeSources({ db, kinds, way = OPEN_GATE, now = Date.now }) {
     const kind = kindOf(pane);
     if (!kind) throw new Trouble('This card has no source Hetu knows.');
     const { host } = SOURCES[pane.from],
-      shut = host && way.no(email, host);
+      shut = host && way.no(email, host, pane.id);
     if (shut) throw new Trouble(shut);
     begun.set(`${email} ${pane.id}`, { what: sourceKey(pane), at: now() });
     const is = await kind.read({ email, pane });

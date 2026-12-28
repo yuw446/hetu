@@ -61,7 +61,7 @@
   white-space: nowrap;
 }
 .mark-tools > [aria-pressed="true"] {
-  background: var(--tint);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
   color: var(--fg);
 }
 @media (max-width: 22rem) {

@@ -35,6 +35,13 @@ type Offer struct {
 
 	Day *Day `json:"day,omitempty"` // of Claude Code in cards’ chats alone
 
+	Alone bool `json:"alone,omitempty"` // of Claude Code alone: this app says at this computer that routines may start it with nobody pressing
+
+	// Of pictures for friends alone: which switching on it is, and how many were made for them today, of how many.
+	Term string `json:"term,omitempty"`
+	Used int    `json:"used,omitempty"`
+	Most int    `json:"most,omitempty"`
+
 	Reads bool `json:"reads,omitempty"` // of a browser alone: agents may read a page there that their owner lets them
 
 	Key string `json:"key,omitempty"` // the public half of this computer's lock, for Google alone

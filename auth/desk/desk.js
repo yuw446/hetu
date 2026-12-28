@@ -36,6 +36,7 @@ import { fleeting } from './boards/fleeting.js';
 import { makeTouring } from './agents/touring.js';
 import { makeXraying } from './agents/xraying.js';
 import { makeBars, tellingBars } from './boards/bars.js';
+import { makeMovable } from './boards/movable.js';
 import { makeTidying } from './boards/tidying.js';
 import { openMenu } from './shared/menu.js';
 import { soundRole } from './sound/synth-rules.js';
@@ -62,12 +63,14 @@ import { makeFinding } from './cards/finding.js';
 import { makeUndoing } from './boards/undoing.js';
 import { makeAnswering } from './agents/answering.js';
 import { makeOwnApps } from './cards/own-apps.js';
+import { makeLinksOut } from './notes/links-out.js';
 import { makeFolding } from './boards/folding.js';
 import { makeWorkshop } from './custom/workshop.js';
 import { friends } from './friends/friends.js';
 import { makeBehind } from './boards/behind.js';
 import { makeSyncing } from './boards/syncing.js';
 import { makeTabbing } from './boards/tabbing.js';
+import { makeRoutineRow } from './agents/routine-row.js';
 import { makeUnopened } from './boards/unopened.js';
 import { makeShelving } from './cards/shelving.js';
 import { makePlacing } from './cards/placing.js';
@@ -726,6 +729,14 @@ function build() {
     onclick: () => switchBoard(SYSTEM),
     ondblclick: () => renameBoard(SYSTEM),
   });
+  ui.routineRow = OPEN
+    ? null
+    : makeRoutineRow({
+        ...{ el, fill, icon, iconButton, S, ui, openPart, look: () => lookForChanges() },
+        drawn: () => renderTabs(),
+        computers: () => settings({ at: 'Computers' }),
+        ...{ settings: (at) => settings({ at }), toCard: goPinned, app: (at) => linkedApps({ at }) },
+      });
   ui.bar = el(
     'header',
     { class: 'bar' },
@@ -809,6 +820,7 @@ function build() {
       onclick: () => usage.toggle(),
     })),
     runsButton(),
+    ui.routineRow?.node,
     ui.system,
     ui.docsRow,
     ui.narrow,
@@ -822,6 +834,7 @@ function build() {
     openMenu,
     nav: ui.tabs,
     foot: systemBoard,
+    routines: ui.routineRow?.listed,
     allWaits: () => (OPEN ? null : ui),
     folds: tabFolds,
     shelf,
@@ -1126,6 +1139,7 @@ function build() {
   wireBoard();
   foldsAway(ui.zoom);
   standBars();
+  makeMovable(el, [ui.picked, ui.traced], [ui.stage, ui.deck]);
   clearCorner = keepClear();
   watchInside();
   setInterval(showNeeds, 1000);
@@ -1473,6 +1487,7 @@ const {
   setLook: (...a) => setLook(...a),
   setScheme: (...a) => setScheme(...a),
   setStable: (...a) => setStable(...a),
+  linksOut: () => linksOut,
   setEdge: (...a) => setEdge(...a),
   setSee: (...a) => setSee(...a),
   setQuick: (...a) => setQuick(...a),
@@ -3923,6 +3938,7 @@ const ownApps = makeOwnApps({
 const { records, items, things, tasks, GARDEN_W, GARDEN_H, garden, system, words, invites, flyer, gmail, pd, synth } =
   ownApps;
 const { appPage } = ownApps;
+const linksOut = makeLinksOut({ el, S, kept: cacheSave });
 const hits = new Map();
 /** Only the open board's cards, and those that go on in the background, keep what they have: a sound, or a camera, a screen, a file or a microphone. */
 function keepLive() {
@@ -3949,7 +3965,6 @@ const {
   hushSocket,
   aboutPort,
   notePort,
-  matchFoot,
   nameSockets,
   keySockets,
   peek,
@@ -4164,7 +4179,6 @@ const {
   keyOff,
   made,
   aboutPort,
-  matchFoot,
   nameSockets,
   peek,
   onTop,
@@ -4989,7 +5003,6 @@ const { holds, zooms, drag, fadeIn, settle, wireBoard, onKey } = makeGestures({
   dropFiles,
   hushSocket,
   notePort,
-  matchFoot,
   nameSockets,
   keySockets,
   peek,

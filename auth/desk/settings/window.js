@@ -63,7 +63,7 @@ export function windowParts({ el, iconButton, hear }) {
     return { node, say, back };
   }
 
-  /** One thing that's on or off. set(on) saves it, and answers whether that worked. failed(text): say that it didn't. */
+  /** One thing that's on or off. set(on) saves it, and answers whether that worked, or what went wrong (saving.js). failed(text): say that it didn't. */
   function knob({ id, on, set, failed, off = false }) {
     const b = el(
       'button',
@@ -80,10 +80,12 @@ export function windowParts({ el, iconButton, hear }) {
           b.setAttribute('aria-busy', 'true');
           b.disabled = true;
           failed('');
-          if (!(await set(next))) {
+          const ok = await set(next);
+          if (!ok || typeof ok === 'string') {
+            const why = ok || 'That didn’t save. Try again in a moment.';
             b.setAttribute('aria-checked', String(!next));
-            failed('That didn’t save. Try again in a moment.');
-            hear('That didn’t save. Try again in a moment.');
+            failed(why);
+            hear(why);
           }
           b.removeAttribute('aria-busy');
           b.disabled = false;

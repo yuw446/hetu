@@ -33,6 +33,11 @@ test('the rows fold into icons that do the same, and stay folded on every device
   const bar = await at(page, '.bar'),
     side = await at(page, '.bar-narrow');
   assert.ok(side.x + side.width <= was.turn.x + 0.5 && was.turn.x + was.turn.width <= bar.x + bar.width);
+  const shown = page.locator('.bar-few > .icon:visible'),
+    last = await shown.last().boundingBox();
+  assert.equal(await shown.count(), 6, 'with Routines and Waiting');
+  assert.ok(last.x + last.width <= side.x + 0.5, 'no icon lies under the narrow bar’s');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/folded.png`, clip: bar });
 
   await icon(page, 'Find a board').click();
   await page.keyboard.press('Escape');

@@ -201,7 +201,7 @@
   background: var(--tint);
 }
 .quick-card[aria-pressed="true"] {
-  background: color-mix(in oklab, var(--fg) 9%, transparent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
 }
 .quick-card:focus-visible {
   outline-offset: -2px;
@@ -278,7 +278,10 @@
 }
 /* A choice doesn't touch the lines above and under it. */
 .set-group > .set-row:has(> :is(.set-choice, select)) {
-  padding: 2px 0;
+  padding: var(--s-1) 0;
+}
+.set-group > .set-row:has(> .set-fixed) {
+  min-height: calc(var(--row-one) + 2 * var(--s-1));
 }
 .set-cols .set-row {
   gap: var(--s-1);
@@ -293,8 +296,23 @@
   right: 0;
   left: auto;
 }
-.set-cols select {
-  flex: 0 1 9rem;
-  min-width: 0;
-  min-height: var(--row-one);
+/* Travel mode (travel.js), under the computers. */
+.travel {
+  padding-top: var(--s-1);
+  border-top: var(--hair) solid var(--rule);
+}
+.travel .set-actions {
+  gap: var(--s-1);
+}
+.travel .set-actions > input {
+  width: auto;
+}
+.travel small {
+  display: block;
+}
+.travel-more > * {
+  margin-top: var(--s-1);
+}
+.travel .set-actions > button:last-child {
+  margin-right: calc(-1 * var(--s-2));
 }

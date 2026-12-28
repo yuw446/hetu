@@ -167,7 +167,7 @@ export function makePage(h, { pane, set, who, far }) {
       if (!url) {
         stop();
         state = 'no';
-        problem = 'That isn’t a web address. One looks like theblessingtree.live.';
+        problem = 'That isn’t a web address. One looks like example.com.';
         draw();
         return;
       }

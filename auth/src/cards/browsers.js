@@ -72,6 +72,11 @@ const hostOf = (url) => {
     return '';
   }
 };
+/** What a device signed for one opening in travel mode, as it is: the computer checks it. */
+const signedBy = (t) =>
+  typeof t?.said === 'string' && typeof t.sig === 'string' && t.said.length < 4000 && t.sig.length < 200
+    ? { said: t.said, sig: t.sig }
+    : null;
 const AWAY = { status: 409, error: 'The page is open on another device.' };
 
 /** onTaken(email): the first words were taken from a page, or newer ones, so the cards they reach count as holding them (private.js). */
@@ -124,7 +129,9 @@ export function makeBrowsers({
   }
   // Only the page of the desk that opened it sees it, and not every device its owner is signed in on.
   const theirs = (c, by) => c.is.state === 'off' || c.by === by;
-  const told = (c, by) => ({
+  // travels: the computer that wants a signature in place of a yes there.
+  const told = (c, by, travels = provider?.travels?.(c.email)) => ({
+    ...(travels ? { travels } : {}),
     ...(theirs(c, by) ? c.is : { ...blank(), state: 'away' }),
     on: where(c.email),
     taken: taken.told(c.email, c.id),
@@ -178,6 +185,7 @@ export function makeBrowsers({
     try {
       b = await provider.open(c.email, {
         card: c.id,
+        proof: c.proof,
         onAsks: () => {
           if (mine()) tell(c, { asks: true });
         },
@@ -290,6 +298,7 @@ export function makeBrowsers({
       c.by = by;
       c.still = still;
       c.wants = url;
+      if (c.is.state === 'off') c.proof = signedBy(b.travel);
       c.seen = now();
       if (c.is.state === 'off') start(c);
       else {
@@ -301,6 +310,11 @@ export function makeBrowsers({
     const c = cards.get(`${email} ${id}`);
     if (b?.do === 'take') {
       if (!c || c.is.state === 'off') return { status: 409, error: 'The page isn’t open any more. Open it again.' };
+      if (c.by !== by && c.proof) {
+        // It was opened for one device, by a key only that one has. A copied sign-in must not get it this way.
+        shut(c, 'It was opened while traveling, for one device alone. Open it again here.');
+        return { status: 200 };
+      }
       if (c.by !== by) {
         reads.end(c, 'device');
         c.browser?.taken?.();
@@ -332,6 +346,11 @@ export function makeBrowsers({
       await c.browser.go(b.to);
       return { status: 200 };
     }
+    if (b?.do === 'let' && b.on === true && c.proof)
+      return {
+        status: 409,
+        error: 'An AI can read a page there only after a yes at that computer, not in travel mode.',
+      };
     if (b?.do === 'let') return reads.set(c, b.host, b.on === true, still);
     if (b?.do === 'pick') return taken.take(c, b.host, still);
     if (b?.do === 'input' && Array.isArray(b.events)) {

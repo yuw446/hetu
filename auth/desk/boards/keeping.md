@@ -13,7 +13,7 @@ Closed cards, versions and their signatures, sensitive cards, board files, a sta
     closed, so an agent can't push theirs out. A sensitive one is never pushed out. "Delete it for good" clears the way for the usual cleanups. Deleting a board deletes its closed cards.
     They count toward the person's storage. Blanking a version's text says so when a closed card still holds that text.
   - Deleting a sensitive one asks for the check, and so does deleting a board that has one. No tool of an agent's reads the list or changes it. The open board and an offline copy have none.
-- Versions (`src/boards/history.js`, `desk/boards/history.js`): "Versions" in a board's settings, for anyone signed in.
+- Board version history (`src/boards/history.js`, `desk/boards/history.js`): "Board version history…" in a board's settings, under More, for anyone signed in.
   - Every change to a board's cards, settings, cords or prompts keeps the whole board as a version, with when, and whether you made it on
     the desk or Claude through the MCP. Moving, resizing, folding and sliding keep none. Your changes within two minutes are one version;
     each of Claude's is its own. Answers, notes' titles and text, API keys and webhook addresses are never in one.
@@ -29,7 +29,7 @@ Closed cards, versions and their signatures, sensitive cards, board files, a sta
 
 ## The signed history: whether a version is as it was made
 
-`src/boards/seal.js` signs every version of a board, a custom card and a note, the moment it's kept. The Versions window checks them when it
+`src/boards/seal.js` signs every version of a board, a custom card and a note, the moment it's kept. That window checks them when it
 opens (its bottom line), and `src/boards/checked.js` puts a board together with the custom cards and notes on it.
 
 - Each thing has a chain of its own, in the table `seals`: one entry per change, only ever added. An entry says which version, when, who
@@ -119,9 +119,9 @@ A new way to change a card calls `desk.locks` first (`card`, `made`, `piece` or 
 An owner can save a board as a file ("Export…" under Share in its settings). Anyone signed in can put someone else's on their own desk
 ("Install a board from a file"). The server side is `src/boards/boardfile.js`, the two popups `desk/boards/boardfile.js`, an empty place `desk/cards/empty.js`.
 
-The file is JSON, made to be read: `{ format: "hetu-board", version: 19, about?, by?, boards, code }`. Version 2 added `howto`, version 3
+The file is JSON, made to be read: `{ format: "hetu-board", version: 24, about?, by?, boards, code }`. Version 2 added `howto`, version 3
 a card's `saved`, version 4 where a board comes from, version 5 the Loop card, version 6 a card's `edge` and `edgeColour`, version 7 the `controls` that cords go into, version 8 a stack's `front`, version 9 what a socket is for, version 10 the `name` somebody gave a card, version 11 the lists that steps go into,
-version 12 what the text in a socket is, version 13 the forms a socket knows, version 14 that a card is `private`, version 15 a Switch’s `question` and up to 24 `ways`, version 16 how many cords an inlet `takes`, version 17 the Website card, version 18 the `low` and `high` of a Slider, a Range card's beyond 0 and 1, and a number socket's `from` and `to`, version 19 the `shapes` a Website card is tuned for. Every file is written as version 19, which an older Hetu
+version 12 what the text in a socket is, version 13 the forms a socket knows, version 14 that a card is `private`, version 15 a Switch’s `question` and up to 24 `ways`, version 16 how many cords an inlet `takes`, version 17 the Website card, version 18 the `low` and `high` of a Slider, a Range card's beyond 0 and 1, and a number socket's `from` and `to`, version 19 the `shapes` a Website card is tuned for, version 20 what a Source card reads, version 21 one that searches the web, version 22 the API call card and when a website asks before a link opens, version 23 a custom card’s File socket with the endings it opens, version 24 `sites`, which sites the board lets its cards ask (`listed` or `none`, never its lists). Every file is written as version 24, which an older Hetu
 refuses, saying it needs updating. A Loop card leaves with its name and its rounds, never the runs somebody allowed it.
 
 - `boards`: the shared one first, then the ones its Chain cards run, up to 8. Each has `id`, `name`, `icon?`, `colour?`, `cards` and

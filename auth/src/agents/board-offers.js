@@ -215,7 +215,7 @@ export function makeBoardOffers({
       return twice(all);
     }
   }
-  /** The agent on this computer suggests steps from the chat of the card at { p, b }. isNew: the card is empty until its first code is used. parts: what came of the work it handed out, [{ card, how }]. Answers { lines } or { problem }. */
+  /** The agent on this computer suggests steps from the chat of the card at { p, b }. isNew: the card is empty until its first code is used. parts: what came of the work it handed out, [{ card, how }]. Answers { lines } or { problem }, with slow when Hetu only took too long over it. */
   function suggest(email, at, { board: list, settings, why }, computer, wary = false, isNew = false, parts = []) {
     const e = lower(email);
     try {
@@ -271,7 +271,7 @@ export function makeBoardOffers({
       if (taken) return { ...does, then: true };
       return { ...does, ...putIn(e, { id: r.id, stamp }) };
     } catch (err) {
-      if (err instanceof No) return { problem: err.message };
+      if (err instanceof No) return { problem: err.message, ...(err instanceof Slow ? { slow: true } : {}) };
       throw err;
     }
   }

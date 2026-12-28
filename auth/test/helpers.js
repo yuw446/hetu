@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import net from 'node:net';
+import { gzipSync } from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../src/server.js';
 import { makeAuth, readPolicy, keyFromPem, newKeyPem } from '../src/people/core.js';
@@ -13,6 +14,7 @@ import { makeTrust } from '../src/agents/trust.js';
 import { makeApps } from '../src/agents/apps.js';
 import { makeTour } from '../src/boards/tour.js';
 import { makeLooks } from '../src/boards/looks.js';
+import { makeVisitorWishes } from '../src/friends/visitor-wishes.js';
 import { makePicked } from '../src/boards/picked.js';
 import { makeBoardStorage } from '../src/boards/storage.js';
 import { makeView } from '../src/boards/view.js';
@@ -29,6 +31,7 @@ import { makeTalks } from '../src/agents/talks.js';
 import { makeTalkFiles } from '../src/agents/talk-files.js';
 import { makeSentOnce } from '../src/agents/sent-once.js';
 import { makeBoardGate } from '../src/agents/board-gate.js';
+import { withChangeSets } from '../src/agents/change-sets.js';
 import { closedTo, makeXray } from '../src/agents/xray.js';
 import { makeXrayHand } from '../src/agents/xray-hand.js';
 import { makeAround } from '../src/boards/around.js';
@@ -54,6 +57,7 @@ import { givesOf, makeLiveAsks } from '../src/agents/live-asks.js';
 import { makeBoardPeople } from '../src/agents/board-people.js';
 import { makeAsks } from '../src/agents/asks.js';
 import { makeTakers } from '../src/agents/takers.js';
+import { makeAllHistories } from '../src/agents/all-histories.js';
 import { makeFetchers } from '../src/agents/fetchers.js';
 import { endFor } from '../src/agents/endings.js';
 import { makeAllowed } from '../src/agents/allowed.js';
@@ -113,6 +117,7 @@ export async function bootAuth(
     dev = 'fran@example.com',
     env = POLICY_ENV,
     farGoogle = null,
+    readLately = null, // readLately(email, conn): whether that AI read from a connected app lately (change-sets.js)
     fetchImpl,
     files = null,
     flyers = null,
@@ -135,6 +140,7 @@ export async function bootAuth(
     shelf = '',
     pages = null,
     performance = null,
+    planUse = null,
     pieces = null,
     pings = null,
     piecesFetch,
@@ -190,7 +196,12 @@ export async function bootAuth(
   if (chained) ai = chained({ db, desk });
   const styles = styled?.({ db, desk }) ?? null;
   const talkFiles = makeTalkFiles({ db, pieces, takes: (e) => auth.isOwner(e) }),
-    wishes = makeWishes({ db, desk, attached: talkFiles.names }),
+    wishes = makeWishes({
+      db,
+      desk,
+      attached: talkFiles.names,
+      onReady: () => talks?.handed.unnamed(),
+    }),
     made = makeMade({
       db,
       desk,
@@ -349,6 +360,27 @@ export async function bootAuth(
     told: live.poke,
     ...(trail ? { trail } : {}),
   });
+  const shownOn = { board: '', of: null }, // the board that friends may see, or what says which (friends/stays.js), for a test that says so
+    outside = { ok: true, asked: [] },
+    histories =
+      made &&
+      makeAllHistories({
+        ...{
+          desk,
+          made,
+          kind: asks.kind,
+          shown: (e) => shownOn.of?.(e) ?? [shownOn.board],
+          agents: (e) => live.state(e).connections,
+        },
+        asker: {
+          db,
+          there: (e, conn) => auth.connected(e, conn) !== null,
+          told: live.poke,
+          ...(trail ? { trail } : {}),
+        },
+        outside: async (e, conn) => (outside.asked.push(conn), outside.then?.(), outside.ok),
+      });
+  histories?.begin();
   const access = makeAccess({
     kind: asks.kind,
     desk,
@@ -371,22 +403,22 @@ export async function bootAuth(
     sends: () => sends,
     gives: givesOf(made, () => ai),
   });
-  const halts = { at: () => 0 },
-    boardGate = makeBoardGate({
-      ...{ db, desk, made, halted: halts, without: asks.without, told: live.poke },
-      ...(trail ? { trail } : {}),
-      shut: (e) => closedTo(desk, made, e),
-      still: (e, conn) => auth.connected(e, conn) !== null && !rules.paused(e, conn),
-      held: (...a) => !!linked?.after.until(...a),
-      slow: trySlow,
-      isOwner: auth.isOwner,
-      ...{ program: auth.programOf, onWish: (...a) => wishes.placeOf(...a) },
-      since: (e, conn) => auth.connections(e).find((c) => c.conn === conn)?.since ?? 0,
-      lowered(e, board, conn, all) {
-        for (const c of conn ? [conn] : auth.connections(e).map((x) => x.conn))
-          for (const x of all ? [used, linked] : [used]) x?.stopFor(e, c);
-      },
-    });
+  const halts = { at: () => 0 };
+  let boardGate = makeBoardGate({
+    ...{ db, desk, made, halted: halts, without: asks.without, told: live.poke },
+    ...(trail ? { trail } : {}),
+    shut: (e) => closedTo(desk, made, e),
+    still: (e, conn) => auth.connected(e, conn) !== null && !rules.paused(e, conn),
+    held: (...a) => !!linked?.after.until(...a),
+    slow: trySlow,
+    isOwner: auth.isOwner,
+    ...{ program: auth.programOf, onWish: (...a) => wishes.placeOf(...a) },
+    since: (e, conn) => auth.connections(e).find((c) => c.conn === conn)?.since ?? 0,
+    lowered(e, board, conn, all) {
+      for (const c of conn ? [conn] : auth.connections(e).map((x) => x.conn))
+        for (const x of all ? [used, linked] : [used]) x?.stopFor(e, c);
+    },
+  });
   const boardPeople = makeBoardPeople({
     db,
     desk,
@@ -417,6 +449,15 @@ export async function bootAuth(
     shut: (e) => closedTo(desk, made, e),
     readers: () => boardGate.users.readers,
   });
+  const visitorWishes = makeVisitorWishes({ db, desk, talks, agent: () => ag.agent, ...(trail ? { trail } : {}) });
+  boardGate = withChangeSets(boardGate, {
+    ...{ db, desk, made, talks, halted: halts, told: live.poke, isOwner: auth.isOwner, slow: trySlow },
+    ...(trail ? { trail } : {}),
+    still: (e, conn) => auth.connected(e, conn) !== null && !rules.paused(e, conn),
+    held: readLately ?? ((...a) => !!linked?.after.until(...a)),
+    keeps: (...a) => keptTests.keeps(...a),
+    letsIn: (...a) => undoing.letsIn(...a),
+  });
   // agented: Claude Code for the chats on this same desk, with its Story (agent.js), as { agent, story }.
   const tryouts = makeTryouts({ made }),
     working = makeWorking({ desk }),
@@ -438,6 +479,7 @@ export async function bootAuth(
         auth,
         live,
         feedback,
+        histories,
       }) ?? {},
     undoing =
       made &&
@@ -461,6 +503,7 @@ export async function bootAuth(
     boardGate,
     boardPeople,
     agent: ag.agent ?? null,
+    standing: ag.standing ?? null,
     story: ag.story ?? null,
     undoing,
     keptTests,
@@ -482,6 +525,7 @@ export async function bootAuth(
     access,
     asks,
     fetchers,
+    histories,
     takers,
     flyers: flyers?.({ db, desk, auth, base }) ?? null,
     pings,
@@ -504,6 +548,7 @@ export async function bootAuth(
     packages: packages ? makePackages({ db, desk, made, items }) : null,
     pages,
     performance: performance?.({ db, desk }) ?? null,
+    planUse,
     picked,
     view,
     boardStorage,
@@ -515,7 +560,7 @@ export async function bootAuth(
     rules,
     sends: sends?.({ db, desk }) ?? null,
     site: site?.({ db, desk, made, auth }) ?? null,
-    friends: friends?.({ db, desk, made, auth, base }) ?? null,
+    friends: friends?.({ db, desk, made, auth, base, visitorWishes, histories, shownOn }) ?? null,
     sites: sites?.({ db }) ?? null,
     halt,
     sentOnce: makeSentOnce({ db }),
@@ -526,6 +571,7 @@ export async function bootAuth(
     thoughts,
     tour: makeTour({ desk, limits: tourLimits, trail }),
     looks: makeLooks({ db, desk, trail }),
+    visitorWishes,
     trust,
     tryouts,
     uses: used,
@@ -568,7 +614,10 @@ export async function bootAuth(
     app = createApp(auth, { ...all, allowed });
   app.keepAliveTimeout = 120000; // Node ends an idle connection after 5 s, now and then just as a test uses it again
   await new Promise((r) => app.listen(held, r));
-  t.after(() => app.close());
+  t.after(() => {
+    app.keepAliveTimeout = 1; // a connection that's still in use now, like a live page's, ends with its answer, and the run needn't wait for it
+    app.close();
+  });
   const jar = new Map();
   const call = async (p, { method = 'GET', body, form, raw, headers = {} } = {}) => {
     const h = { ...headers };
@@ -634,12 +683,21 @@ export async function bootAuth(
     access,
     asks,
     fetchers,
+    ...{ histories, shownOn, outside },
     takers,
     trust,
     allowed,
     sites: all.sites,
     uses: used,
   };
+}
+
+/** An older save of a custom card, as card-saves.js keeps it. x: { email, card, made, n, at, state }. */
+export function oldSave(db, { email, card, made, n = 1, at = Date.now() - 60_000, state = { a: 1 } }) {
+  const doc = gzipSync(JSON.stringify(state));
+  db.prepare(
+    'INSERT INTO desk_made_data (email, card, n, at, since, by, made, code, hash, size, doc) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+  ).run(email, card, n, at, at, 'you', made, 1, `h${n} ${at}`, doc.length, doc);
 }
 
 export const pkce = () => {

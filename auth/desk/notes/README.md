@@ -32,6 +32,11 @@ Notes as cards, the words in them that link, and the files they hold. File names
   with its photo; the words of anything else. It opens whole and never grows. It's for the words and links in notes, the cards and boards named in a chat (`data-quick="card:ID"` or `"board:ID"`) and any address of a
   card or a board here (`lookAt` in `desk/cards/own-apps.js`). A finger holds one whose press leaves the page. A sensitive card, or a note that such a card shows, is
   only named, since it's to be seen in its own place. A link to another site has none: Hetu would have to ask that site for it.
+- Links that open a page (`desk/notes/links-out.js`): Hetu can ask first, beside the link, and names the site. "Confirm links" in Settings, Board, under Notes, says
+  when: External (as it starts: whatever isn't under Hetu's own domain, by `homeOf` and `isOwn` in `desk/cards/leaving-rules.js`, which published websites go by too),
+  All or None. It's one choice for all of a person's notes, kept as `noteLinks` (`src/boards/note-links.js`), and only `http` and `https` are asked about. A link that opens a card or a
+  thing beside its word leaves nothing, so it never asks. In the writing box ⌘ or Ctrl and a press goes the same way (`note-link` in `desk/notes/writer.js`). It's a help
+  against going somewhere by mistake, not a guard. Links in chats, AI answers and a friend's page of a live show open as before.
 - Words in notes (`desk/notes/words.js`, the rules it shares in `desk/notes/words-rules.js`, `src/cards/words.js`): names the graph knows from Invento, erb
   and the garden get a faint line in a note that's read. A press opens the thing beside its word, with what mentions it, or
   offers the choices when several things go by that name. In a note that's written the browser paints the marks over the

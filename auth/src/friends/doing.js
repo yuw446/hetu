@@ -36,6 +36,7 @@ export function makeDoing({
   binNote = async () => {},
   noteAdded = async () => {},
   allows = () => ({ use: true, notes: true, change: true, add: true }),
+  most = LIMITS.adds,
   now = Date.now,
 }) {
   /** Whether all that this card leads to is harmless, itself too: a kind of card that's named in may.js, and none of the risks that the board's window says
@@ -95,8 +96,10 @@ export function makeDoing({
       if (!ADDS.has(x.app)) return { no: 'That kind of card can’t be added here yet.' };
       if (!THEIR_ID.test(id) || known(id) || s.gone.includes(id)) return { no: 'That card is here already.' };
       // A note was counted before it was made.
-      if ((x.app === 'note' && !s.trial ? !notes.length : true) && addedBy(s, who) >= LIMITS.adds)
-        return { no: 'That’s as many cards as you can add this time.' };
+      if ((x.app === 'note' && !s.trial ? !notes.length : true) && addedBy(s, who) >= most)
+        return { no: `That’s as many cards as you can add ${s.stays ? 'today' : 'this time'}.` };
+      if (s.stays && s.cards.filter((c) => c.by).length >= LIMITS.addsOpen)
+        return { no: 'That’s as many added cards as fit on a shared board.' };
       if (x.app === 'note' && !notes.length) return { no: 'A new note can’t be made just now.' };
       const at = pick(x, ['x', 'y', 'w', 'h']);
       if (!['x', 'y', 'w', 'h'].every((k) => typeof at[k] === 'number' && Number.isFinite(at[k])))

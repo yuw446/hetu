@@ -13,7 +13,7 @@ const TOOLS = ['artifact_make', 'artifact_update'],
 export const FOR_AGENTS = Object.keys(KINDS).filter((k) => k !== 'back');
 const LED = new RegExp(`^(${FOR_AGENTS.join('|')}):\\s*`, 'i');
 const ASK =
-  'This version has no note yet. Call artifact_update with only artifact, kind, changes and why, so the card’s Story says what’s different and why. That makes no new version.';
+  'This version has no note yet. Call artifact_update with only artifact, kind, changes and why, so the card version history says what’s different and why. That makes no new version.';
 
 /** story, wishes, made: as in server.js. locked(email, artifact): why nobody may change it now, as { error }, or null (boards/locks.js).
  *  taken(email, r, args, conn): puts a change in at once where Fran chose that (new-versions.js), and answers r as it is then. */
@@ -101,7 +101,7 @@ export function makeVersionNotes({ story, wishes, made, locked = () => null, tak
           card: note.card || made.cardOf(email, r.artifact),
           offer,
         });
-      return { r: taken ? await taken(email, r, a, conn) : r, ...plain };
+      return { r: taken && !a.as_one ? await taken(email, r, a, conn) : r, ...plain };
     }
     if (had && r.version === had.version) return { r, ...plain }; // only its how-to
     if (note) story.saved(email, { artifact: r.artifact, version: r.version, card: note.card || place(r), ...note });

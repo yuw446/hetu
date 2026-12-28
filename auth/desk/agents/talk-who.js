@@ -45,7 +45,7 @@ export function troubleOf({ there, day, on, called }, { works, whole, lost }) {
 const goesBy = ({ whole, goesOn, answered, alone }) =>
   [
     'On your plan.',
-    goesOn ? 'Remembers this chat.' : answered ? `Begins anew${whole ? '' : ', with the Story'}.` : '',
+    goesOn ? 'Remembers this chat.' : answered ? `Begins anew${whole ? '' : ', with the card version history'}.` : '',
     alone ? 'Changes the board by itself.' : '',
   ]
     .filter(Boolean)
@@ -97,7 +97,7 @@ export function makeWho(h, desk, { card, area, told, tell, whole, others }) {
         ? {
             label: 'Start fresh',
             icon: 'reload',
-            title: `It forgets what was said here, and begins anew${whole ? '' : ' with the Story'}`,
+            title: `It forgets what was said here, and begins anew${whole ? '' : ' with the card version history'}`,
             onSelect: fresh,
           }
         : null,

@@ -1,6 +1,8 @@
 // A card that was made for a wish: which cards Claude Code read before it wrote the code (src/agents/new-card.js). What was on them can be in that code.
 const count = (ids) => `${ids.length} ${ids.length === 1 ? 'card' : 'cards'}`;
 
+/** What asks the bar of the AIs' suggestions (board-gate.js) to show one of them, by its id. It's here since a card asks too, and may be there before the bar is. */
+export const SEE = 'hetu-suggested';
 /** In a question for a site or a key. ids: the cards, or nothing. */
 export const readBefore = (ids) =>
   ids?.length ? ` Its code was written after reading ${count(ids)} on this board.` : '';

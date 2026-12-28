@@ -31,7 +31,8 @@ import { makeWishes } from './agents/wishes.js';
 import { makeTalks } from './agents/talks.js';
 import { makeCaller } from './agents/caller.js';
 import { makeAgent } from './agents/agent.js';
-import { makeBoardGate } from './agents/board-gate.js';
+import { makeGates } from './agents/change-sets.js';
+import { hearCode } from './agents/hear-code.js';
 import { makeBoardOffers } from './agents/board-offers.js';
 import { makeStory } from './agents/story.js';
 import { makeVersionNotes } from './agents/version-notes.js';
@@ -71,6 +72,7 @@ import { detailsFrom, makeTerms } from './people/terms.js';
 import { makeSeals, sealKey } from './boards/seal.js';
 import { makeChecked } from './boards/checked.js';
 import { makePerformance } from './system/performance.js';
+import { makePlanUse } from './system/plan-use.js';
 import { makeAllowance, mostFrom } from './people/allowance.js';
 import { makeBoardStorage } from './boards/storage.js';
 import { makeHomes } from './cards/homes.js';
@@ -90,13 +92,12 @@ import { makePaste } from './custom/made-paste.js';
 import { makeMoves } from './boards/moves.js';
 import { makePackages } from './cards/packages.js';
 import { makeAskers } from './cards/asker.js';
-import { makeBrowsers } from './cards/browsers.js';
-import { clientBrowser } from './cards/client-browser.js';
+import { makeOwnBrowsers } from './cards/own-browsers.js';
 import { makeDrawn } from './cards/drawn.js';
 import { feedsOf, makeReal, makeRoomLights } from './cards/lights.js';
 import { makeStrip } from './cards/strip.js';
 import { makeGoogle } from './cards/google.js';
-import { makeClients } from './system/clients.js';
+import { makeLendable } from './system/lendable.js';
 import { makeFarTools } from './agents/far-tools.js';
 import { makeKept } from './boards/kept.js';
 import { makeMarking } from './boards/marking.js';
@@ -117,13 +118,14 @@ import { noteDoors } from './cards/note-doors.js';
 import { makeTakers } from './agents/takers.js';
 import { makeGivenFiles } from './agents/given-files.js';
 import { makeFetchers } from './agents/fetchers.js';
+import { makeAllHistories } from './agents/all-histories.js';
 import { makeSent } from './boards/sent.js';
 import { makeAccess } from './agents/access.js';
 import { makeOwnCards } from './agents/own-cards.js';
 import { givesOf, makeLiveAsks } from './agents/live-asks.js';
 import { makeAsks } from './agents/asks.js';
 import { endFor } from './agents/endings.js';
-import { makeAllowed } from './agents/allowed.js';
+import { routinesOf, withChecks } from './agents/standing.js';
 import { makeTrail, NO_TRAIL } from './system/trail.js';
 import { buildOf } from './system/trail-calls.js';
 import { makeLive, safely } from './agents/live.js';
@@ -150,6 +152,7 @@ import { apartFrom } from './custom/apart.js';
 import { problemIn } from './system/settings.js';
 import { codeReader, graphAt, newsReader, noteEditor, noteReader } from './system/readers.js';
 import { friendsAt } from './friends/open.js';
+import { makeVisitorWishes } from './friends/visitor-wishes.js';
 import { siteAt } from './cards/site-at.js';
 import { makeBoardPeople } from './agents/board-people.js';
 import { makeFriendsPage } from './routes/friends.js';
@@ -173,6 +176,7 @@ export function createApp(
     drawn = null,
     caller = null,
     agent = null,
+    standing = null,
     checked = null,
     clients = null,
     copies = null,
@@ -217,6 +221,7 @@ export function createApp(
     pages = null,
     patches = null,
     performance = null,
+    planUse = null,
     picked = null,
     view = null,
     cordValues = null,
@@ -232,6 +237,7 @@ export function createApp(
     access = null,
     asks = null,
     fetchers = null,
+    histories = null,
     takers = null,
     allowed = null,
     shots = null,
@@ -254,6 +260,7 @@ export function createApp(
     thoughts = null,
     tour = null,
     looks = null,
+    visitorWishes = null,
     trail = NO_TRAIL,
     trust = null,
     tryouts = null,
@@ -337,13 +344,7 @@ export function createApp(
       story && made
         ? makeVersionNotes({ story, wishes, made, locked, taken: keptTests?.taken || undoing?.taken })
         : null;
-  agent?.offers?.codes.hears({
-    used: undoing?.used,
-    what: (email, id, offer) => ((x) => (x?.offer === offer ? x.what : ''))(story?.list(email)[id]?.next),
-    wentBack: story?.wentBack,
-    undone: agent.undone,
-    left: (email, id) => [story, jobs].forEach((x) => x?.left(email, id)),
-  });
+  hearCode({ undoing, story, agent, jobs, boardGate });
   /** One of an agent's tools for cards and boards (made.js). Its answer also says how new code went on an open page (broken.js). */
   async function agentMakes(email, tool, args, from) {
     const no = broken?.refusal(email, tool, args, from?.conn);
@@ -493,12 +494,7 @@ export function createApp(
   // The addresses, in this order: each answers its own, or passes the request on.
   const hetu = {
     LETTING,
-    access,
-    asCode,
-    asks,
-    fetchers,
-    takers,
-    allowed,
+    ...{ access, asCode, asks, fetchers, histories, takers, allowed },
     adminToken,
     agent,
     agentMakes,
@@ -538,7 +534,7 @@ export function createApp(
     apps,
     boardGate,
     boardPeople,
-    feedback,
+    ...{ ...standing, feedback },
     fetchImpl,
     filed,
     hetuStory,
@@ -590,6 +586,7 @@ export function createApp(
     pages,
     patches,
     performance,
+    planUse,
     picked,
     pieces,
     pinned,
@@ -630,6 +627,7 @@ export function createApp(
     thoughtsFor,
     tour,
     looks,
+    visitorWishes,
     trail,
     trust,
     tryouts,
@@ -759,6 +757,7 @@ export function setup(cfg) {
     gmail = null,
     boardPeople = null,
     apps = null,
+    visitorWishes = null,
     signedOut = () => {};
   const auth = makeAuth({
     alert,
@@ -768,8 +767,8 @@ export function setup(cfg) {
     aiName: (email, conn) => live.calledBy(email, conn),
     aiPaused: (email, conn) => rules.paused(email, conn),
     onBlocked: (email) => {
-      for (const kept of [keys, sends, sites, calls, gmail, site ? site.letters : null, apps, boardPeople])
-        kept?.forget(email);
+      for (const kept of [keys, sends, sites, calls, gmail, apps, boardPeople, routines]) kept?.forget(email);
+      for (const kept of [site ? site.letters : null, visitorWishes, friends, clients.loans]) kept?.forget(email);
       signedOut();
     },
     onOut: () => signedOut(),
@@ -876,10 +875,10 @@ export function setup(cfg) {
       others: auth.connectedApart,
       quiet: auth.asked.quiet,
       asked: (email) => auth.asked.list(email).map((r) => ({ ...r, app: auth.appLabel(r.app) })),
-      outs: () => outs,
-      halted: halted.at,
+      ...{ outs: () => outs, halted: halted.at },
       doing: (email) => doing?.state(email) ?? [],
       computers: (email) => clients.present(email, ai?.pending(email)),
+      lent: (email) => clients.loans.forLive(email),
       nameOf: (space) => ((e) => (auth.isOwner(e) ? 'Fran' : e.split('@')[0]))(auth.profiles.together(space)[0]),
     }),
     codeReading = makeCodeReading({ db, trail, told: live.poke, together: auth.profiles.together }), // of Hetu's own
@@ -905,9 +904,15 @@ export function setup(cfg) {
   // Which card may use which key. It has none itself, and holds for the key in .env too.
   const gate = makeKeyCards({ db, desk, trail, stampOf: made.stampOf, art: made.artOf });
   const ours = oursOf(cfg, base),
-    way = makeWay({ db, trail, ...ours, blocked: (...a) => sites.closed(...a) }); // what holds for every card that asks the internet
+    way = makeWay({
+      db,
+      trail,
+      ...ours,
+      blocked: (...a) => sites.closed(...a),
+      onBoard: (...a) => sites.boards.no(...a),
+    }); // what holds for every card that asks the internet
   sites = makeSites({
-    ...{ db, trail, way, ...ours },
+    ...{ db, trail, way, ...ours, desk },
     art: made.artOf,
     stampOf: made.stampOf,
     may: auth.profiles.makes,
@@ -930,7 +935,7 @@ export function setup(cfg) {
   desk.onChange((email) => {
     for (const x of [sites, keys]) x?.swept(email, () => desk.cardsOn(email));
   }, 'acts');
-  const clients = makeClients({ db, allowed: auth.isOwner, changed: live.poke }),
+  const clients = makeLendable({ db, auth, live, trail, cfg }),
     askers = makeAskers({ list: (email) => desk.list(email), agentOf: auth.programOf }),
     pings = makePings({
       db,
@@ -941,8 +946,7 @@ export function setup(cfg) {
       foreign: made.foreign,
       halted: halted.at,
     }), // what the Hetu app tells them
-    provider = clientBrowser({ clients, trail, by: askers.browser }),
-    browsers = makeBrowsers({ provider, trail, onTaken: (email) => desk.mark(email) }),
+    browsers = makeOwnBrowsers({ db, clients, auth, live, desk, trail, by: askers.browser }),
     drawn = makeDrawn({ clients, desk, made, trail, by: askers.browser });
   signedOut = browsers.look;
   desk.countTaken(browsers.taken.has);
@@ -977,6 +981,13 @@ export function setup(cfg) {
     });
   const asks = makeAsks({ ...asker, isOwner: auth.isOwner });
   const fetchers = makeFetchers({ ...asker, kind: asks.kind });
+  const histories = makeAllHistories({
+    ...{ asker, desk, made, kind: asks.kind },
+    shown: (email) => friends?.shownBoards(email) ?? [], // made further down, as apps are
+    agents: (email) => live.state(email).connections,
+    outside: async (...a) => !!(await apps?.outside(...a)),
+    secret: (email, text) => !!keys?.inside(email, text) || !!sends?.inside(email, text),
+  });
   const access = makeAccess({
     kind: asks.kind,
     desk,
@@ -1005,12 +1016,11 @@ export function setup(cfg) {
   // The routers a person's cards may ask, which carry their key themselves: like keyFor, only for someone who may sign in, and one at an address of their own only for an owner, also when it was saved while they were one.
   const mayAsk = (email, r) =>
     r && mayAi(email) && (auth.profiles.makes(email) || FOR_ALL.includes(r.service)) ? r : null;
-  // Send webhook and API call cards.
   ({ sends, calls } = goingOut({
     ...{ db, desk, ours, trail, way, made, auth, keys, readNote },
     secret: keys && keysSecret(DATA_DIR),
     late: () => ({ ai, packages, uses }),
-  }));
+  })); // Send webhook and API call cards
   const ways = waysOut({ keys, gate, spare, may: mayAi, mayAsk, trail });
   // A GitHub token is an owner's, and is only for reading there: a Repo card's code, or a Source card's news.
   const githubToken = (email) => (auth.isOwner(email) && keys?.keyFor(email, 'github', { repo: true })) || '';
@@ -1060,8 +1070,7 @@ export function setup(cfg) {
         })
       : null;
   const files = makeBoardFiles({
-    db,
-    desk,
+    ...{ db, desk, boardSites: sites.boards },
     made,
     patches,
     ai,
@@ -1088,7 +1097,7 @@ export function setup(cfg) {
       (sends?.inside(email, text) && 'the address of one of your webhooks') ||
       '',
   });
-  const moves = makeMoves({ db, desk, made, usual: () => ai.usual('claude') });
+  const moves = makeMoves({ db, desk, made, usual: () => ai.usual('claude'), strict: sites.boards.strict });
   const packages = makePackages({ db, desk, made, files, items });
   const judge = ai && makeJudge({ db, desk, run: ai.consult }),
     uses = makeUses({
@@ -1166,7 +1175,7 @@ export function setup(cfg) {
       db,
       desk,
       attached: talkFiles.names,
-      onReady: (email, card) => pings.over(email, 'answer', { card }),
+      onReady: (email, card) => (talks.handed.unnamed(), pings.over(email, 'answer', { card })),
     }),
     agentSteps = makeProcess({
       db,
@@ -1220,8 +1229,10 @@ export function setup(cfg) {
     waits: (email, id) => made.waitsOn(email, id)?.id || '',
     told: live.poke,
   });
-  const boardGate = makeBoardGate({
-    ...{ db, desk, made, trail, halted, told: live.poke, without: asks.without, isOwner: (e) => auth.isOwner(e) },
+  const boardGate = makeGates({
+    ...{ db, desk, made, talks, trail, halted, told: live.poke, without: asks.without },
+    ...{ isOwner: (e) => auth.isOwner(e), keeps: (...a) => keptTests.keeps(...a) },
+    letsIn: (...a) => undoing.letsIn(...a),
     shut: (e) => closedTo(desk, made, e),
     still: (email, conn) => auth.connected(email, conn) !== null && !rules.paused(email, conn),
     held: (...a) => !!apps?.after.until(...a),
@@ -1234,7 +1245,7 @@ export function setup(cfg) {
     },
   });
   boardPeople = makeBoardPeople({ db, desk, sharing: auth.sharing, trail, told: live.poke });
-  desk.lastLook(boardGate.users.atSave);
+  desk.lastLook((...a) => boardGate.users.atSave(...a) || sites.boards.parts(...a));
   const pastes = makePaste({ db, desk, made, uses }),
     linked = makeLinkedStacks({ db, desk, made, pastes });
   const offers = makeBoardOffers({
@@ -1243,8 +1254,9 @@ export function setup(cfg) {
     editNote: noteEditor(pieces),
     wrote: live.wrote,
   });
+  visitorWishes = makeVisitorWishes({ db, desk, talks, trail, told: live.poke, agent: () => agent });
   const agent = makeAgent({
-    ...{ db, clients, talks, offers, around, webs, feedback, code: codeReading.forChats(codeReader(cfg)) },
+    ...{ db, clients, talks, offers, around, webs, feedback, histories, code: codeReading.forChats(codeReader(cfg)) },
     wishes,
     made,
     story,
@@ -1257,13 +1269,13 @@ export function setup(cfg) {
     files: talkFiles,
     working,
     values: cordValues,
-    trail,
-    told: live.poke,
-    halted: halted.at,
+    ...{ trail, told: live.poke, halted: halted.at },
     textOf: async (...a) => xray?.textOf(...a) ?? '',
     may: (email) => auth.maySignIn(email) && auth.isOwner(email),
   });
   ai?.withJobs({ made, talks, agent, told: live.poke });
+  const kit = { db, desk, made, clients, trail, live, halted, agent, auth, boardGate },
+    routines = routinesOf(kit, () => ({ desk, friends, boardPeople, site }));
   doing = makeDoing({ desk, jobs: agentSteps.doing, runs: agent.doing, marks: working.marks, told: live.poke });
   const caller =
     keys &&
@@ -1271,9 +1283,7 @@ export function setup(cfg) {
       db,
       secret: keysSecret(DATA_DIR),
       places: { chat: agent.place, problem: broken.place },
-      trail,
-      told: live.poke,
-      halted: halted.at,
+      ...{ trail, told: live.poke, halted: halted.at },
       may: (email) => auth.maySignIn(email) && auth.isOwner(email),
     });
   const heldNotes =
@@ -1341,7 +1351,8 @@ export function setup(cfg) {
       still: (email, conn) =>
         !halted.at(email) && !rules.paused(email, conn) && (!/^c-/.test(conn) || auth.connected(email, conn) !== null),
     }),
-    begun = [uses, harmless, farTools, tour, looks, outs, undoing, browsers, ...(apps ? [apps] : [])],
+    apart = [routines, clients.loans, ...(apps ? [apps] : [])],
+    begun = [uses, harmless, farTools, tour, looks, outs, undoing, browsers, ...apart],
     halt = makeHalt({ halted, trail, live, agent, offers, boardGate, boardPeople, ai, shots, drawn, desk, begun });
   // Pages for guests (flyers.js). Their pictures are copies of what a Picture card made.
   const flyers = makeFlyers({
@@ -1356,9 +1367,10 @@ export function setup(cfg) {
   linksOf = flyers.textOf;
   const { site, host: sitesHost } = siteAt(cfg, { db, desk, made, auth, readNote }),
     friends = friendsAt(cfg.FRIENDS_HOST, {
-      ...{ site, host: sitesHost, prod: PROD, desk, made, looks, visitors, pieces, live, log: trail },
-      ...{ levels: boardPeople, mail: () => auth.mail },
-      works: (email) => working.marks(email).map((m) => m.card),
+      ...{ site, host: sitesHost, prod: PROD, pieces, live, log: trail },
+      ...{ desk, made, looks, wishes: visitorWishes, visitors },
+      ...{ db, levels: boardPeople, sharing: auth.sharing, home: auth.baseOrigin, mail: () => auth.mail },
+      ...{ works: (email) => working.marks(email).map((m) => m.card), shown: histories.opened.note },
       may: (email) => auth.maySignIn(email) && auth.isOwner(email),
     });
   // Drafts in the owner's Gmail (gmail.js), with a Google client of its own (GMAIL_CLIENT_ID), so that signing in never depends on it. Without the secret of the API keys there are none.
@@ -1427,7 +1439,7 @@ export function setup(cfg) {
     farTools,
     apps,
     boardGate,
-    boardPeople,
+    ...{ boardPeople, routines },
     feedback,
     asCode,
     filed,
@@ -1460,6 +1472,7 @@ export function setup(cfg) {
     shelf: shelfFrom(cfg.SHELF_FROM, { local: !PROD }), // whose packs this Hetu opens
     patches,
     performance,
+    planUse: clients && makePlanUse({ db, owner: [...policy.owners][0] || '', clients }),
     picked,
     view,
     cordValues,
@@ -1472,13 +1485,8 @@ export function setup(cfg) {
     rules,
     sends,
     sent,
-    access,
-    asks,
-    fetchers,
-    takers,
-    shots,
-    site,
-    sites,
+    ...{ access, asks, fetchers, histories, takers },
+    ...{ shots, site, sites },
     calls,
     way,
     strip,
@@ -1490,6 +1498,7 @@ export function setup(cfg) {
     thoughts,
     tour,
     looks,
+    visitorWishes,
     trail,
     trust,
     tryouts,
@@ -1507,7 +1516,8 @@ export function setup(cfg) {
     around,
     pageSource,
   };
-  return { ...all, allowed: makeAllowed(all) };
+  histories.begin();
+  return withChecks(all, { db, halted: halted.at });
 }
 
 // ---------- run ----------

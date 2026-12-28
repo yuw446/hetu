@@ -151,6 +151,17 @@ test('what opens beside a card is as high as it, unless they gave it a height', 
     }
     await shut(act);
   }
+  // With Shift the code editor keeps its shape (shared/ratio.js).
+  await goTo('middle');
+  await opened('code', 'middle', (b) => b.high > 0);
+  const shapeOf = () => page.locator(PANEL.code).evaluate((n) => [n.offsetWidth, n.offsetWidth / n.offsetHeight]);
+  const [wide, shape] = await shapeOf();
+  await page.keyboard.down('Shift');
+  await pull(page.locator(PANEL.code).locator(GRIP.code), 120, 0);
+  await page.keyboard.up('Shift');
+  const [wider, like] = await until('the editor is wider', shapeOf, ([w]) => w > wide + 40);
+  assert.ok(Math.abs(like / shape - 1) < 0.012, `${wide} to ${wider}: ${shape} and ${like}`);
+  await shut('code');
   // In a card that fills the window, and on the phone, it's as high as its words, as before.
   const words = () =>
     page.locator(PANEL.howto).evaluate((n) => [n.offsetHeight, n.querySelector('.howto-page').offsetHeight]);

@@ -20,7 +20,8 @@ export const apiPorts = ({ blanks, picks = [] }) => ({
       name: port,
       type: 'text',
       label: `“${name}” from the answer`,
-      short: word(name),
+      short: name,
+      side: true, // on the card's right, beside its row (out-sides.js)
     })),
     { name: 'text', type: 'text', label: 'Answer out: all of it', short: 'Answer' },
     { name: 'failed', type: 'text', label: 'If it fails: what went wrong', short: 'Failed' },

@@ -34,6 +34,7 @@ const SAID = { ask: 'prompt', patch: 'patch', state: 'saved data' };
 
 const value = (key, v) => {
   if (key === 'who' && v === 'client') return 'a model on your computer';
+  if (key === 'who' && v === 'lent') return 'a computer lent to you';
   const t = valueOf(key, v);
   return plain(t === 'another value' ? JSON.stringify(v) : t) || 'empty';
 };
@@ -296,7 +297,7 @@ export function openCameBack({ el, fill, iconButton, icon, nameOf, badgeOf, when
     if (r.status === 200) {
       draw(r);
       brought = true;
-      return over('Brought in. The board as it was is in Versions.');
+      return over('Brought in. The board as it was is in the board version history.');
     }
     if (r.status === 409 && r.boards) draw(r);
     if (r.status === 404) over(r.error);

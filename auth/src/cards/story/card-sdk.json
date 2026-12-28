@@ -1,0 +1,9 @@
+{
+  "cards": {
+    "slider": "fix: One you made yours keeps running when you press Undo, instead of starting again.",
+    "wave": "fix: One you made yours keeps running when you press Undo, instead of starting again.",
+    "range": "fix: One you made yours keeps running when you press Undo, instead of starting again.",
+    "filter": "fix: One you made yours keeps running when you press Undo, instead of starting again.",
+    "button": "fix: One you made yours keeps running when you press Undo, instead of starting again."
+  }
+}

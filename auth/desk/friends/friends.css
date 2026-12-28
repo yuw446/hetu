@@ -57,10 +57,17 @@ body.side .show-pill.over-card {
     right: calc(var(--at-right) + var(--s-3) + var(--live, 0px));
   }
 }
-body.phone .show-pill.on {
+/* On a phone only the sign of it, and how much is new. The words are for wider screens. */
+.show-pill > b {
+  display: none;
+}
+body.phone .show-pill.stays > b {
+  display: inline;
+}
+body.phone .show-pill:is(.on, .stays) {
   padding: 0 0.5rem;
 }
-body.phone .show-pill.on > span {
+body.phone .show-pill:is(.on, .stays) > span {
   display: none;
 }
 body.offline .show-pill {
@@ -98,11 +105,6 @@ body.offline .show-pill {
   padding: 0 var(--s-2);
   border-radius: calc(var(--radius) - 2px);
   font: inherit;
-}
-#show-ends {
-  border: var(--hair) solid var(--rule);
-  background: var(--surface);
-  color: var(--fg);
 }
 .show-look input[type="checkbox"] {
   flex: none;
@@ -376,4 +378,40 @@ body.offline .show-pill {
     gap: var(--s-2);
     min-height: 11rem;
   }
+}
+/* Other boards that stay shared: a row for each, which opens its window. */
+.show-did-all {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.show-look .share-body .show-people .show-other {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0;
+  color: var(--fg);
+  text-align: left;
+}
+.show-look .show-others .show-people li {
+  align-items: center;
+}
+.show-other > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.show-other > small {
+  flex: 1;
+  min-width: 0;
+  color: var(--dim);
+}
+/* "Shared with me" (with-me.js): the kit's rows, with whose it is as a second line, so the name stands out. */
+.with-me span {
+  font-weight: 600;
+}
+.with-me button:disabled {
+  color: var(--dim);
 }

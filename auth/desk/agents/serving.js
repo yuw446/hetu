@@ -73,6 +73,7 @@ export function makeServing(desk) {
           },
           heal: () => made.here?.heal(),
           sealed: () => !!made.here?.sealed(),
+          of: S.profile === 'work' ? ':work' : '',
           addStarter: S.owner ? () => addExample('mods', 0) : null,
         });
         desk.mods.begin();

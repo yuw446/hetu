@@ -2,6 +2,7 @@
 // would be sent stands there whole, by field, with signs that can't be seen written out by the server (src/agents/app-tools.js).
 
 import { riskList } from '../cards/risk-marks.js';
+import { covers as upTo } from './up-to.js';
 
 /** Everything that would be sent or set: [[field, value]], or [[field, value, what it is today]] for a change. */
 export const sendsList = (el, input, whole = false) =>
@@ -23,6 +24,7 @@ export const askLines = (el, a) => [
   el('p', { class: 'ai-wrote' }, a.asks),
   el('p', { class: 'ai-would' }, a.does),
   a.to ? el('p', { class: 'ai-would' }, `This goes to ${a.to}.`) : null,
+  a.up_to ? el('p', { class: 'ai-would' }, upTo(a.up_to)) : null,
   a.input ? sendsList(el, a.input, true) : null,
   a.why ? el('p', { class: 'ai-would' }, `It says why: “${a.why}”`) : null,
 ];

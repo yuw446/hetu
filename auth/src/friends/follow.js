@@ -1,6 +1,6 @@
 /* global ABOUT, CARDS, by, post, give, gave, stage, into, say, notes, moves, meet, led:writable */
 /* A friend's page, on top of the player of a website (../site/board.js): it follows what its owner's cards hear and save, or plays with a copy of its own.
-   Nothing a friend does here is sent anywhere, but for where they point while they follow and a name they type (meet.js), a card they ask their owner to look at (point.js) and what they write in a note (write.js). */
+   Nothing a friend does here is sent anywhere, but for where they point while they follow and a name they type (meet.js), a card they ask their owner to look at or leave a request on (point.js) and what they write in a note (write.js). */
 (() => {
   const at = (id) => document.getElementById(id),
     name = ABOUT.by || 'your friend',
@@ -153,7 +153,8 @@
     }
   }
   function news(m) {
-    if (m.asked) dispatchEvent(new CustomEvent('hetu:asked', { detail: m.asked }));
+    for (const what of ['asked', 'wished', 'wishes'])
+      if (what in m) dispatchEvent(new CustomEvent(`hetu:${what}`, { detail: m[what] }));
     if (m.end) {
       ended = true;
       dispatchEvent(new Event('hetu:over'));

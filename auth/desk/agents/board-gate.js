@@ -4,8 +4,9 @@
 import { api } from '../shared/api.js';
 import { late } from '../shared/late.js';
 import { makeBoardOffer } from './board-offer.js';
-import { boardPart, boardRows, changes } from './board-waits.js';
+import { boardPart, boardRows, changes, firstOf, stands } from './board-waits.js';
 import { GROUP } from './user-levels.js';
+import { SEE } from './read-for.js';
 import { makeCodeSwitch } from './code-switch.js';
 import { waiting } from './all-waits.js';
 
@@ -21,6 +22,7 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
     {
       api,
       point: (x) => desk.point(x),
+      changes: (id) => desk.changes(id),
       card: (id) => (desk.boardOf(id) ? { ...desk.look(id), go: () => desk.go(desk.boardOf(id), id) } : null),
     },
   );
@@ -30,6 +32,7 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
     at = 0, // since when the bar shows what it does now, where it does
     key = '',
     folded = '', // the suggestion that was put away for now
+    front = '', // the one that was asked for from under a card, before the others
     done = null, // the one that was just applied here: { id, until }
     leaving = 0;
 
@@ -54,7 +57,8 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
       row,
     );
   document.body.append(bar);
-  const first = () => gate?.offers.find((x) => x.board === desk.here()),
+  const here = () => gate?.offers.filter((x) => x.board === desk.here()) ?? [],
+    first = () => here().find((x) => x.id === front) || here()[0],
     shownId = () => first()?.id || '';
   // Its place or its size changed, so a press may be meant for what was there before. What's under it moves out of its way.
   let foot = 0;
@@ -84,6 +88,14 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
     draw();
     bad.textContent = no;
   }
+  document.addEventListener(SEE, ({ detail }) => {
+    if (!here().some((x) => x.id === detail)) return void waiting.open('boards', detail);
+    front = detail;
+    folded = '';
+    done = null;
+    draw();
+    if (!bar.hidden) list.focus({ preventScroll: true });
+  });
   const who = (x) => nameOf(x.conn); // in quotation marks already when it’s the program’s own word (live.js)
   function draw() {
     clearTimeout(leaving);
@@ -95,7 +107,9 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
       return;
     }
     const away = !did && folded === x.id,
-      is = did ? `did ${did.id} ${did.undo}` : `${x.id} ${x.stamp} ${!!x.slow} ${x.n} ${away} ${gate.offers.length}`;
+      is = did
+        ? `did ${did.id} ${did.undo}`
+        : `${x.id} ${x.stamp} ${firstOf(x)} ${!!x.slow} ${x.n} ${away} ${gate.offers.length}`;
     if (did) leaving = setTimeout(draw, Math.max(100, done.until - Date.now()));
     if (is === key && !bar.hidden) return;
     const same = !did && list.dataset.of === x.id, // the reader's place in the list stays when one is added
@@ -106,7 +120,7 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
     const it = did || x;
     head.textContent = did
       ? `${who(did)} made ${changes(did.n)}`
-      : x.stamp || x.slow
+      : stands(x)
         ? `${who(x)} suggested ${changes(x.lines.length || x.n)}`
         : `What ${who(x)} suggested can’t be done any more`;
     way.replaceChildren(`on “${it.name}”`);
@@ -118,15 +132,16 @@ export function makeBoardGate({ el, fill, icon, iconButton }, desk, { send, name
     fold.title = away ? 'Look at them' : 'Put it away for now';
     fold.setAttribute('aria-label', fold.title);
     bar.classList.toggle('away', away);
-    list.parentNode.hidden = !!did || away || !x.stamp;
+    list.parentNode.hidden = !!did || away || !(x.stamp || x.its);
     list.dataset.of = did ? '' : x.id;
-    fill(list, did || away ? [] : x.lines.map(line));
+    fill(list, did || away ? [] : x.lines.map((l) => line(l, true)));
     list.parentNode.scrollTop = top;
     const others = gate.offers.length - (did ? 0 : 1);
     rest.hidden = !others;
     rest.textContent = `${others} more ${others === 1 ? 'waits' : 'wait'}`;
     more.textContent =
-      others || did ? '' : x.slow ? 'Hetu is too busy to check them just now' : 'From a chat of this account';
+      (!did && firstOf(x)) ||
+      (others || did ? '' : x.slow ? 'Hetu is too busy to check them just now' : 'From a chat of this account');
     row.hidden = away;
     fill(
       row,

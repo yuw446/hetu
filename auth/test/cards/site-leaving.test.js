@@ -7,7 +7,7 @@ import { siteChanges } from '../../src/cards/site-changes.js';
 import { makeSiteTools } from '../../src/custom/site-tools.js';
 import { setOf } from '../../src/custom/kinds.js';
 import { keepLook, migrate } from '../../desk/boards/layout.js';
-import { keepLeaving, leavingOf } from '../../desk/cards/leaving-rules.js';
+import { isOwn, keepLeaving, leavingOf } from '../../desk/cards/leaving-rules.js';
 
 const board = (leaving) => ({ v: 82, panes: [{ id: 'p-1', app: 'site', x: 0, y: 0, w: 480, h: 360, leaving }] });
 
@@ -37,9 +37,13 @@ test('the owner’s own domain is what Hetu’s address is under, never an endin
     ['hetu.example.co.uk', 'example.co.uk'],
     ['example.co.uk', 'example.co.uk'],
     ['example.com', 'example.com'],
+    ['192.168.1.20', '192.168.1.20'],
     ['', ''],
   ])
     assert.equal(homeOf(host), home, host);
+  for (const host of ['home.test', 'hetu.home.test', 'todo.home.test']) assert.ok(isOwn(host, 'hetu.home.test'), host);
+  for (const host of ['example.com', 'nothome.test', 'home.test.example.com', 'run', ''])
+    assert.ok(!isOwn(host, 'hetu.home.test'), host);
 });
 
 test('the script stands ahead of every card’s code, and what it’s given can’t end it', () => {

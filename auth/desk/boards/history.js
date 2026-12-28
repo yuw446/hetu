@@ -228,7 +228,7 @@ export function openHistory({
       el(
         'header',
         { class: 'v-top' },
-        el('h2', { id: 'versions-title' }, 'Versions'),
+        el('h2', { id: 'versions-title' }, 'Board version history'),
         el('span', { class: 'v-board' }, board.name),
         info(
           'v-about',

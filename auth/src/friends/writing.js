@@ -35,6 +35,7 @@ export function makeWriting({
   tell = () => {},
   now = Date.now,
   limits = {},
+  waits = false, // a version that neither its owner's page nor a friend here saved (an agent, a chain) stays unseen until its owner says so
 }) {
   const L = { ...LIMITS, ...limits };
   let lost = () => {},
@@ -71,25 +72,49 @@ export function makeWriting({
     const cards = cardsOf(s, n);
     if (cards.length) s.streams?.send({ notes: Object.fromEntries(cards.map((c) => [c.id, seen(n, c)])) });
   }
-  /** Read the notes of these cards before they're shown. had: those of what was shown before, whose pens go on. Answers null when one can't be read. */
-  async function begin(e, cards, had = new Map()) {
+  /** Read the notes of these cards before they're shown. had: those of what was shown before, whose pens go on. Answers null when one can't be read. seenAt: the version of each that friends had, by piece. keep: those that
+   *  are in had stay as they are. */
+  async function begin(e, cards, had = new Map(), { seenAt = null, keep = false } = {}) {
     const notes = new Map();
     for (const { piece } of cards) {
       if (!piece || notes.has(piece)) continue;
+      if (keep && had.has(piece)) {
+        notes.set(piece, had.get(piece));
+        continue;
+      }
       const note = await readNote(e, piece).catch(() => null);
       if (!note || note.binned) return null;
       const n = had.get(piece) || { piece, v: 0, pen: null, last: null, rests: new Map() };
-      takeIn(e, n, note);
+      if (n.waits) n.v = 0;
+      n.waits = 0;
+      if (seenAt && seenAt[piece] !== note.version) {
+        // It changed while Hetu was away, and what it was like before isn't at hand.
+        takeIn(e, n, { body: 'This note changed. Whoever shares it has to look at it first.', version: note.version });
+        Object.assign(n, { long: true, waits: note.version });
+      } else takeIn(e, n, note);
       notes.set(piece, n);
     }
     return notes;
   }
-  async function read(s, n) {
+  /** Its newest version, for the friends. fine: its owner's own page saved it, or they said it may be seen. */
+  async function read(s, n, fine = false) {
     const note = await readNote(s.email, n.piece).catch(() => null);
     if (note?.binned && s.notes.delete(n.piece)) {
       if (n.pen && !n.pen.owner) held(s, n.pen.who, n.pen.card, false);
-      lost(s, n.piece);
-    } else if (note && takeIn(s.email, n, note)) send(s, n);
+      return void lost(s, n.piece);
+    }
+    if (note?.binned) return;
+    if (note) news(s, n, note, fine);
+  }
+  function news(s, n, note, fine = false) {
+    if (waits && !fine) {
+      if (note.version <= Math.max(n.v, n.waits)) return;
+      n.waits = note.version;
+      return told(s.email);
+    }
+    if (n.waits) n.v = Math.min(n.v, note.version - 1); // what stood in its place had its number
+    n.waits = 0;
+    if (takeIn(s.email, n, note)) send(s, n);
   }
 
   // ---------- the pen ----------
@@ -132,6 +157,10 @@ export function makeWriting({
     n.pen = pen;
     await read(s, n);
     if (!s.notes.has(n.piece)) return bad(404, 'That note isn’t shown any more.');
+    if (n.waits) {
+      if (n.pen === pen) n.pen = null;
+      return bad(409, `Something new is in this note, and ${name(s)} has to look at it first.`);
+    }
     if (n.pen !== pen) return bad(409, `${name(s)} is writing here just now.`);
     send(s, n);
     held(s, who, c.real, true);
@@ -169,7 +198,7 @@ export function makeWriting({
     pen.busy = false;
     pen.saved = now();
     if (r.status === 409 && r.note) {
-      if (takeIn(s.email, n, r.note)) send(s, n);
+      news(s, n, r.note);
       return bad(409, 'The note changed since.', { changed: true, note: seen(n, c) });
     }
     if (r.status !== 200)
@@ -180,6 +209,7 @@ export function makeWriting({
       s.added += grown;
       s.bytes += Buffer.byteLength(body);
       takeIn(s.email, n, r.note);
+      if (n.waits <= n.v) n.waits = 0; // it was this very one
       fresh(s.email, n.piece);
     }
     pen.until = now() + L.idle;
@@ -290,7 +320,9 @@ export function makeWriting({
   /** Before a page opens: nobody may have watched for a while. */
   const upToDate = async (s) => void (now() - (s.looked || 0) < FRESH || (await look(s)));
   /** Its owner saved a note on the desk. */
-  const saved = (s, piece) => s.notes.has(piece) && read(s, s.notes.get(piece));
+  const saved = (s, piece) => s.notes.has(piece) && read(s, s.notes.get(piece), true);
+  /** The notes with a version that friends don't see yet. */
+  const waiting = (s) => [...s.notes.values()].filter((n) => n.waits).map((n) => n.piece);
   return {
     /** fn(show, piece): a note that's shown went to the bin or is gone. */
     onLost: (fn) => (lost = fn),
@@ -310,5 +342,6 @@ export function makeWriting({
     gone,
     tick,
     saved,
+    waiting,
   };
 }

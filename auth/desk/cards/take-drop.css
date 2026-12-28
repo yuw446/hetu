@@ -1,0 +1,17 @@
+/* Files held over a card that takes them (shared/take-drop.js, custom/dropping-in.js). The line lies over the card's own picture, and moves nothing. */
+.drop-here {
+  isolation: isolate; /* the sockets stay over the line */
+}
+.drop-here::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  pointer-events: none;
+}
+/* A custom card that has no use for them: they go to the board under it. */
+.files-pass iframe {
+  pointer-events: none;
+}

@@ -69,11 +69,17 @@ type Settings struct {
 
 	Figures bool `json:"figures,omitempty"` // tell Hetu how busy and full this computer is: figures.go
 
+	Plans bool `json:"plans,omitempty"` // tell Hetu how much of the AI subscriptions signed in here is used: plan_use.go
+
+	Awake *Awake `json:"awake,omitempty"` // keep this computer from going to sleep by itself: awake.go
+
 	News []string `json:"news,omitempty"` // what the app shows a notification for: news.go
 
 	Copies *Copies `json:"copies,omitempty"` // keep copies here of the large files in notes: keep.go
 
 	Hand bool `json:"hand,omitempty"` // put files here for an AI that asks Hetu for them: hand.go
+
+	Lend *Lend `json:"lend,omitempty"` // make pictures here for friends: lent.go
 
 	Retired  []string  `json:"retired,omitempty"`  // keys that may not sign updates any more: update.go
 	Retiring *Retiring `json:"retiring,omitempty"` // and those that may not once a later version runs

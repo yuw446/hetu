@@ -97,6 +97,10 @@ test('every file that opens a connection out is one we know, and those cards ask
     .filter((f) => f.endsWith('.js') && f !== 'agents/caller.js' && /\b(out|send) = request\b/.test(code(f)));
   for (const f of sends) assert.match(code(f), /\bway\b[^\n]*\.no\(|\bway\.no\(/, `${f} asks the gate`);
   for (const f of ASKS) assert.match(code(f), /\bway\.no\(/, f);
+  // With the card, or its board has no say (custom/board-sites.js). Only for whoever's key a search goes by is there none.
+  for (const f of new Set([...ASKS, ...sends]))
+    for (const [, given] of code(f).matchAll(/\bway\.no\(((?:[^()]|\([^()]*\))*)\)/g))
+      assert.ok(/, (card|pane\.id)$/.test(given) || given === 'payer, HOST', `${f}: way.no(${given})`);
   assert.ok(
     sends.includes('cards/api-calls.js') && sends.includes('custom/sites.js') && sends.includes('cards/web-search.js'),
     sends.join(),

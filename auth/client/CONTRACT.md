@@ -36,7 +36,9 @@ JSON in UTF-8. Every body is under 64 KB. All calls but the first carry `Authori
 | `POST /desk/client/say` | `{ says: [...] }` | `{ gone: [job, ...] }`: jobs to drop, and `begun`, see “Google” |
 | `POST /desk/client/live/<job>` | a JPEG as it is, 500 KB at most: not JSON, and over 64 KB | `{}`. See “Live jobs” |
 | `PUT /desk/client/file/<job>?at=<byte>` | up to 4 MB of an answer, as it is | `{ got }`: the bytes Hetu has. See “Google” |
+| `POST /desk/client/travel` | `{ n, ok, error?, numbers?, today?, fresh? }`: the answer to a `travel` that came down. See “Travel mode” | `{}` |
 | `POST /desk/client/figures` | `{ cpu?, mem, memAll, disk, diskAll }`, only from a service where someone switched that on. See “How the computer is doing” | `{}`. A 404 is an older Hetu, or one that doesn’t keep them |
+| `POST /desk/client/plans` | `{ plans: [{ maker, name, tier?, limits }] }`, only from a service where someone switched that on. See “AI plans” | `{}`. A 404 is an older Hetu, or one that doesn’t keep them |
 
 The stream has one JSON object after each `data: `, a line each. Lines that start with `:` only show that it's alive, every 20 seconds.
 
@@ -45,6 +47,7 @@ The stream has one JSON object after each `data: `, a line each. Lines that star
 | `{ type: "hello", contract, name, latest, update? }` | Connected. Send `offer` now. `latest` is the newest version of the client, or empty when there's none to offer for this system: on Windows, while its app isn't among the downloads. `update: true`: Hetu has a signed one for the Mac |
 | `{ type: "job", job, engine, id, request }` | Do this. For `model`, `id` is one it offered and `request` is `{ system?, messages, maxTokens? }` in the OpenAI chat format. For `picture`, see below |
 | `{ type: "do", job, n, at, do }` | Something someone did to a live job |
+| `{ type: "travel", job, do }` | Something for travel mode, to answer with `n` as `job`. See “Travel mode” |
 | `{ type: "stop", job }` | Nobody waits for it any more. Stop the model, and say nothing |
 | `{ type: "forget", chats }` | Delete these conversations, see “Agent” |
 | `{ type: "boards" }` | The boards to keep changed. Ask for the list |
@@ -56,7 +59,7 @@ What is said about a job, in order, `n` counting up from 0 for each job:
 
 | Say | When |
 |---|---|
-| `{ job, n, took: true }` | At once, before its turn comes. Hetu gives up after 15 seconds without it |
+| `{ job, n, took: true }` | At once, before its turn comes. Hetu gives up after 15 seconds without it. Time in which its own server was held up doesn’t count, and a computer that says something else meanwhile gets longer, two minutes in all at most |
 | `{ job, n, begins: true }` | Of a model, once: its first piece came, which may be a thought that isn’t passed on. Until then the desk says “Starting”. Left out by older clients |
 | `{ job, n, text }` | A piece of the answer. Several may be joined into one |
 | `{ job, n, asks: true }`, `{ job, n, ready: true }`, `{ job, n, event }` | Of a live job: someone at the computer has to say yes first, it’s open, and something happened there |
@@ -115,7 +118,7 @@ this computer. Only `"browser"` is one, and only the Go client has them.
   opens it only on a computer that the person chose, never on “any”.
 - **A yes at the computer:** each time, the client asks whoever is there, says `asks`, and waits up to 2 minutes. They may allow it for
   once or until midnight. The client keeps that itself, forgets it when it ends, and Hetu has no way to answer or to change it. After a question without a yes, also one that a `stop` or a dropped line took back, it asks nothing for
-  a minute, after a second in a row for 5, and after a third until someone at the computer lets it. A client with no front to ask through opens nothing.
+  a minute, after a second in a row for 5, and after a third until someone at the computer lets it. A client with no front to ask through opens nothing. The one way around the question is a signature, see “Travel mode”.
 - **Job:** a `job` as usual. It doesn’t stand in line with the models. The client says `took` at once and `ready` when it’s open, within 30
   seconds (150 after `asks`), or an `error`.
 - **Commands:** `do` is `{ type, … }`, with `go`, `input`, `size` or `look` as the type; another is passed over, and so is one over 16 KB. `n` counts up from 0, and a number that isn’t higher
@@ -158,6 +161,24 @@ this computer. Only `"browser"` is one, and only the Go client has them.
 - A page that crashed or doesn't answer for 8 seconds is opened again by its address, never by sending a form again (`said`, `why: "again"`). If it happens again before anyone did something, the job ends.
 - Its events: `at` and `title` (`text`), `loading` and `field` (`on`; a field has the focus), and `blocked` (`host`, `why`).
 - Go can't hand a program the pipes on Windows, so there is no browser there yet.
+
+## Travel mode
+
+For some days, whoever a computer belongs to opens Browser cards on it with nobody there to say yes. The Go client has it (`travel.go`, `travel_proof.go`). Hetu passes everything on and
+decides nothing: the client checks each signature itself, so a stolen sign-in or token opens nothing.
+
+- **The press at home:** `travel on` at that computer. For ten minutes it takes one passkey, which has to sign a number made there; its public key comes along from Hetu then, and only then. Five at most. No press, no passkey.
+- **On:** that passkey signs the last day, from anywhere: 30 days at most, by this computer's calendar. A clock that is set back gives no more days.
+- **Each day, on each device:** the passkey is asked for again. What it signs names the public half of a P-256 key the browser made and can't give out. Five devices at most.
+- **Each opening:** a job's `request` has `travel: { said, sig }`, `sig` being that device key's signature. Without `travel` the question comes up at the computer as ever. With one that is wrong, the job is an `error` and no question.
+- **What is signed** is a text of lines, in this order and nothing else, read strictly: `hetu travel <key|on|day|open> v1`, `origin <Hetu's>`, `until <YYYY-MM-DD>` (of `on`), `device <key>` and `name <iPad…>` (`open` has no name; `key` has neither),
+  and for each computer `computer <id> <number>`. A passkey signs its SHA-256 as the challenge. The client takes only its own Hetu's origin, no frame inside another site, the right site's hash, and a passkey that checked the person.
+- **Numbers** are 32 random bytes from this client. Each counts once, for five minutes.
+- **`do`** in what comes down: `{ do: "number", device? }` is answered with two `numbers`, `today`, and `fresh` when that device needs no passkey now. `key`, `on` and `day` have `said` and `proof: { id, client, data, sig }`, and `key` the passkey's public `key` too. `off` ends the days that are on.
+- **The offer** has `travel: { ready?, waits?, until? }`, also when all three are left out: that is how Hetu knows a client can. Its answer then has `passkeys`, the ids that Hetu still knows, and the client drops any other.
+- **It covers Browser cards alone**, with every limit they have. Agents can't read a page opened this way, and what an AI asks for still needs a yes at the computer.
+- **It ends** on its last day, by `travel end`, by Pause, by Turn off in Hetu, and when its passkey is removed there. After 90 days unused it has to be got ready again. `travel off`, `forget` and a new pairing take back everything.
+- **Kept here:** `travel.json` beside the settings has the passkeys, the devices, and the last 50 openings: when, from which device, and the first site. The front shows them.
 
 ## Drawing for another screen
 
@@ -454,11 +475,13 @@ Claude Code that works on one card, or answers about one board, with a few tools
 and it goes on with the same conversation. The Go client does it on a Mac and on Linux, not on Windows, with Claude Code 2.1.358 or newer that is signed in with a Claude plan.
 
 - **Pairing:** it needs the ability `"agent"`. A computer paired before gets it by `renew`.
-- **Offer:** `{ engine: "agent", id, name, on, away: true, plan: true, needs?, day? }`, one for each Claude model that is switched on for it there: `claude-sonnet`, `claude-opus`, `claude-haiku`, in that order.
+- **Offer:** `{ engine: "agent", id, name, on, away: true, plan: true, alone: true, needs?, day? }`, one for each Claude model that is switched on for it there: `claude-sonnet`, `claude-opus`, `claude-haiku`, in that order.
   Off at first. While `on` is false, `needs` says why: `"limit"`, the day's answers or the plan are used up; `"missing"`, Claude Code isn't installed; `"old"`, it's older than that; `"signin"`, it isn't signed in with a Claude plan. The day's number is one for all models together.
   `day`: `{ card: [used, most], look: [used, most], full?: true, opens?: true }` is how the day stands, for chats and boards apart. `on` stays true until both are used up, so Hetu waits with a card's
   message by itself when `card` is. `full`: the plan itself said no more today. Without `day` the client is an older one. It's offered again after each answer, right after a number was changed at that
   computer, and when a new day begins there. A run refused for this says `needs: "limit"` beside `error` and `offline`.
+  `alone`: the client says at its computer, before Claude Code is switched on and where that's shown after, that a routine can start it with nobody pressing. Hetu sends a routine's job only to one that says so.
+  Such a job is like any `"card"` job, always `fresh`, and counts among the chats of the day. Its tools have the same names and are about the boards' tabs. Hetu has the conversation deleted right after.
 - **Showing the number:** while `opens` is there, `{ type: "show", what: "agent-day" }` down the line opens the client's Settings at the number of answers in chats, for an owner who pressed for it in
   a chat. Nothing else in it counts, and an unknown `what` is passed over. The window doesn't take the keyboard, takes no press for its first 0.6 seconds in sight, shows the number as it is, and says which Hetu opened it. The client lets it come once in 30
   seconds and 5 times a day, and not again that day after it was closed twice with the number as it was. It never comes later: not when that computer just woke up, is locked, or has a question open.
@@ -546,6 +569,28 @@ A service may say how busy and how full its computer is, for the Performance pag
 - Hetu keeps them for the owner's computers only, one reading in about 5 minutes: more gets a 429. It checks that they are numbers that fit.
 - `figures off` stops it at once, also a reading under way. Hetu keeps what it has.
 
+## AI plans
+
+A service may say how much of someone's AI subscriptions is used, for "AI plans" in Hetu's Tokens used and the tool `plan_usage`. The Go client does (`plan_use.go`).
+
+- It's off until someone switches it on at that computer (`plans on`, or "Show my AI plans in Hetu"). Hetu can't switch it on, and has no way to ask.
+- Every 10 minutes it asks each maker's own program there: Claude Code (`get_usage` on its control line) and Codex (`account/rateLimits/read` of `codex app-server`).
+  They use the sign-in they have. The client never reads that sign-in, sends no question to an AI, and uses nothing of the plan.
+- `{ plans: [{ maker, name, tier?, limits: [{ name, used, resets? }] }] }`. `maker` is `[a-z0-9-]`, 24 at most, and only tells plans apart. `name`, `tier` and a limit's `name` are
+  shown as they are, 40 characters at most. `used` is 0 to 1, and `resets` Unix seconds. 8 plans at most, with 1 to 12 limits each. So another maker needs no change in Hetu.
+- `limits: null`: signed in, but it couldn't say now. Hetu keeps the last reading. A plan that isn't in the list is forgotten.
+- `plans off` sends `{ plans: [] }`, and Hetu forgets all that this computer said.
+- They go to the main Hetu alone. It takes them of the owner's computers only (404), once a minute at most (429), and keeps only the last reading, for a day.
+
+## Staying awake
+
+A computer that sleeps can't answer. A service may keep it from going to sleep by itself. The Go client does, on a Mac and on Windows.
+
+- It's off until someone switches it on at that computer (`awake on`). Hetu can't switch it on, isn't told, and has no way to ask. The app offers it once.
+- It holds only while the service runs and the computer is plugged in, looked at every 30 seconds. It ends with the service, however that ends.
+- It changes none of the system's power settings: on a Mac it runs the system's own `caffeinate -i`, on Windows it calls `SetThreadExecutionState`. The screen
+  may go dark. A closed lid still puts a laptop to sleep, and so does whoever chooses Sleep.
+
 ## Copies of files
 
 A service may keep copies of the large files in the person's notes. The Go client does. Hetu's server keeps its own copy of each.
@@ -584,6 +629,28 @@ on Windows. Unlike copies, these are few, short-lived and in a folder the person
   the client's own list (`handed.json`) goes, and never a file that was changed. One that a program has open is tried again.
 - A file is never opened, unpacked or run by the client. It can still hold words that try to mislead the AI, or a script (.blend), so Hetu's answer to the AI says that it's data.
 - They come from the main Hetu alone, not from another one or the offline program. A file on its way counts as something under way: `hand` in the state says how many.
+
+## Pictures for friends
+
+A service may make pictures for friends of the person whose computer it is, with their words and their pictures (`src/system/loans.js` has Hetu's side). The Go client does on
+Windows, with the graphics card and FLUX.2 klein 4B alone. The service can't check whose job one is: Hetu says so. So what must hold even with a broken Hetu is held at the computer.
+
+- **It's off** until someone says `lend on` at that computer. That makes a `term`, 32 random hex digits, which `lend off`, `forget` and pairing again delete. The next `lend on` makes another.
+- **Offer:** `{ engine: "picture-lent", id, name, sees: true, joins, on, term, used, most }`, sent for as long as it's switched on, also while the model can't run (`on: false`).
+  A connected computer that offers none lends nothing, and Hetu ends all loans of it. `used` of `most` pictures were made today for all friends.
+- **The job:** `engine: "picture-lent"`, and a `request` with `loan`, `term`, `called`, `words`, `frame` and `pictures`. `called` is what the person here calls the friend, 40 characters at most, and never an
+  address. `words` has 4,000 characters at most, `frame` is `square`, `wide` or `tall`, and `pictures` holds up to three JPEGs or PNGs in base64, 2 MB each. Nothing else of a request is read: no size, steps, seed or model.
+- **The answer** comes as for `picture`. An `error` is one word and never a sentence: `busy`, `game`, `memory`, `off` and `day` when it didn't begin, `needed`, `game`, `off` or `stopped` when it was ended, `picture` when one of
+  theirs couldn't be read, or `failed`. They're for the person whose computer it is. Hetu gives the friend a sentence of its own.
+- **It never waits and never pushes.** It's refused while anything else of Hetu's is under way there, while something fills the screen, the graphics card is at work or has too little room. No model is unloaded for it. Once it
+  runs, a job of the person's own, a card of theirs drawn there for another screen, a full screen or a graphics card that runs full ends it at once, with its program.
+- **The term is read from the disk** before it begins and each second after, so `lend off` works without the internet.
+- **`lend <number>`** is the most pictures a day for all friends, 30 at first. It's counted on the disk before the program starts, and one that was ended counts.
+- **A friend's picture** is looked at for its size first (8,000 a side and 25 million points at most), decoded for ten seconds at most, and written anew. The program gets the copy, never the friend's own bytes.
+- **What's kept:** the words, those copies and what was made, for 7 days and 2 GB at most, in `friends` beside `painter`. On Windows only this person's account and the system may open it. Names of files are made here. It's swept at the
+  start, each hour, and whenever a front asks for `models --json`. `lend clear` deletes it, and so do `forget` and being removed in Settings.
+- **Hetu can't ask for any of it**, and no job names it. An MCP server whose command names that folder or one around it isn't started while the folder is there. A server that finds its folders another way can't be told.
+- The log and Hetu's answers have no name, words or pictures. The state of a front has `lent`, the name, and the line `lent` on its input stops the picture under way.
 
 ## More than one Hetu
 
@@ -657,6 +724,8 @@ Hetu can tell the person at the computer that something happened, as a notificat
 
 `browser on|off` lets Browser cards open a browser here, and `browser reads on|off` lets the AI connected to Hetu read a page there that its owner lets it. `cards on|off` lets heavy cards be drawn here for another screen. `open <program> on|off` lets File cards open files in one.
 
+`travel on` gets this computer ready for travel mode, or lets one more passkey in. `travel end` ends the days that are on, and `travel off` takes everything back.
+
 `hand on|off` lets an AI have files put here, and `hand clear` deletes them. For a front `models --json` has `hands`: `{ on, folder, files: [{ called, name, size, at }] }`, or null where it can't be done.
 
 `HETU_CLIENT_HOME` names the folder for the settings, `client.json`:
@@ -667,12 +736,12 @@ half of it. A client may keep more in it, such as `keep` and `quick` in the Go o
 
 The Go client (`../client-go`) has two forms of its commands for a front on the same computer, such as the Mac app in `../client-mac` and the Windows app in `../client-front`:
 
-- `models --json`: `{ mine: { on, home, here, models: [{ model, on }] }, paired, name, hetu, others: [{ host, address, on, gone, used, daily, models: [{ model, on }] }], keep, quick, browser, browses, boards, kept, unsent, home, opens: [{ id, name, on }], mayOpen, files, daily, used, full, pictures, made, models: [{ place, model, sees, away, shared, on, makes }] }`, without the token. `google`: `{ on, code, pictures, texts, clips, madePictures, madeTexts, madeClips }`, or null where it can’t be asked. `agent`: `{ models: [{ id, name, on }], chats, looks, usedChats, usedLooks }`, or null without Claude Code; `mayAgent`: whether Hetu allowed it; `lacks`: the abilities a `renew` would add. `tools` and `mayTool`: the MCP servers added here, and whether it was paired for them. `browses`: this client can open a browser. `opens` are the programs on this computer that may get files, `mayOpen` whether it was paired for that, and `files` the folder with the copies. `kept` is how many boards
+- `models --json`: `{ mine: { on, home, here, models: [{ model, on }] }, paired, name, hetu, others: [{ host, address, on, gone, used, daily, models: [{ model, on }] }], keep, quick, browser, browses, boards, kept, unsent, home, opens: [{ id, name, on }], mayOpen, files, daily, used, full, pictures, made, models: [{ place, model, sees, away, shared, on, makes }] }`, without the token. `google`: `{ on, code, pictures, texts, clips, madePictures, madeTexts, madeClips }`, or null where it can’t be asked. `agent`: `{ models: [{ id, name, on }], chats, looks, usedChats, usedLooks }`, or null without Claude Code; `mayAgent`: whether Hetu allowed it; `lacks`: the abilities a `renew` would add. `tools` and `mayTool`: the MCP servers added here, and whether it was paired for them. `browses`: this client can open a browser. `travel`: `{ keys, waits, until, opened: [{ at, device, host }] }`, how many passkeys may turn it on, whether it waits for one, its last day, and what was opened, the newest first. `opens` are the programs on this computer that may get files, `mayOpen` whether it was paired for that, and `files` the folder with the copies. `kept` is how many boards
   are here, and `home` their folder. `mine` is the boards that live here alone: whether someone chose that, their folder, whether it's there, and the models that could be picked.
 - `start --front`: writes `{ state, name, model, for?, line?, back?, others?: [{ host, state }], newer?, live?, host?, ask?, allowed?, held?, file?, size?, in?, files?, unsent?, last?, tool?, from?, given?, using?, used?, google?, agreed?, agents?, still?, scene?, rendering? }`, a line for each change, in place of words. `state` is `connecting`, `connected`,
   `alone` (without a Hetu), `stopped`, `removed` or `replaced`; `model` is what is answering, `line` how many answers are under way or wait, `back` how many parts of kept files Hetu is getting, `newer` the version that is out when this one is older, `live` how many live jobs are open and
   `host` whose page is shown. `ask` is the number of a question: may Hetu open a browser here? `once 3`, `today 3` or `no 3` on its input answers question 3.
-  `allowed`: it opens without one until midnight, which the line `ask` takes back. With `file`, `size` and `in` the question is whether to open that file in that program, and only `once` is a yes. `files` are the open ones, `[{ job, name, in, saves, note? }]`; the line `end <job>` ends one. With `tool`, `from` and `given` the question is whether that tool of that server may be used with these values, a line each, to be shown whole; `using` is the tool in use, and `used` the last one used without a question. `google` is what Google is asked for now, and `agreed` whether Hetu has a yes for the code here. With `still` the question about `file` is whether to render a picture of it. With `scene`, `{ name, first, last, wide, high, hours, sends? }`, it's whether to render those frames of a scene added here; `sends`: its pictures may go to Hetu. `rendering` is what Blender renders now, and the line `render` stops it. `unsent` counts files that ended with a save Hetu doesn't have, and `last` says what opened without a question. `held`: Hetu asked too often, and `ask` lets it ask again. `stop` ends the answer under way, and `close` closes the live jobs. It ends when its input
+  `travel` is the last day of travel mode, while it's on. `allowed`: it opens without one until midnight, which the line `ask` takes back. With `file`, `size` and `in` the question is whether to open that file in that program, and only `once` is a yes. `files` are the open ones, `[{ job, name, in, saves, note? }]`; the line `end <job>` ends one. With `tool`, `from` and `given` the question is whether that tool of that server may be used with these values, a line each, to be shown whole; `using` is the tool in use, and `used` the last one used without a question. `google` is what Google is asked for now, and `agreed` whether Hetu has a yes for the code here. With `still` the question about `file` is whether to render a picture of it. With `scene`, `{ name, first, last, wide, high, hours, sends? }`, it's whether to render those frames of a scene added here; `sends`: its pictures may go to Hetu. `rendering` is what Blender renders now, and the line `render` stops it. `unsent` counts files that ended with a save Hetu doesn't have, and `last` says what opened without a question. `held`: Hetu asked too often, and `ask` lets it ask again. `stop` ends the answer under way, and `close` closes the live jobs. It ends when its input
   closes, so it never outlives the front.
 - A line may also have `news`, the last few things to tell, `[{ n, kind, name?, shut?, other?, count?, link? }]`. `n` counts up, so each is shown once. `models --json` has `news`, the kinds that are on.
 - On Windows a line may also have `scene`, `{ name, first, last, wide, high, hours, sends? }`: the question `ask` is then whether that scene may be rendered, and only `once` is a yes. `rendering` says

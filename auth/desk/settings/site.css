@@ -352,45 +352,83 @@
 
 /* The foot: where it goes and what's there now, right beside the press that changes it */
 .site-look .share-body > footer {
-  min-height: 4.75rem;
+  min-height: 3.5rem;
+  gap: var(--s-1);
 }
+/* What's in the way stands beside the addresses, on two lines at most, so the foot keeps its height. It goes under them in a narrow window. */
 .site-to {
   flex: 1 1 18rem;
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+/* Both addresses side by side, the second one under the first where there's no room */
+.site-places {
+  flex: 0 1 34rem;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
 }
 .site-name {
+  flex: 99 1 15rem;
+  min-width: 0;
+  max-width: max-content;
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-1);
 }
+/* The field gives way, not the rest of the address: that breaks only where a very long one leaves no field */
 .site-name input {
   flex: 0 1 13rem;
-  min-width: 0;
+  min-width: 4.5rem;
 }
-.site-name span {
+.site-name > #site-where {
+  flex: none;
+  max-width: calc(100% - 4.5rem - var(--s-1));
   color: var(--dim);
   overflow-wrap: anywhere;
 }
 .site-look .site-also {
+  flex: 1 1 13rem;
+  min-width: 0;
   gap: var(--s-2);
 }
 .site-look .site-also[hidden] {
   display: none;
+}
+.site-also > select {
+  min-width: 0;
 }
 .site-also > label {
   flex: none;
   font-size: var(--t--1);
   color: var(--dim);
 }
+.site-name > :is(a, .card-info) {
+  flex: none;
+}
+.site-name > a:not(:hover, :focus-visible) {
+  color: var(--dim);
+}
+.site-name .card-tip {
+  inset: auto 0 calc(100% + var(--s-1)) auto;
+  width: max-content;
+  max-width: min(18rem, 100%);
+}
 .site-look footer .said {
-  min-height: 1.4em;
+  flex: 1 1 12rem;
+  line-height: 1.35;
   font-size: var(--t--1);
 }
-.site-look .save {
+.site-look footer .save {
+  min-width: 5rem;
   min-height: var(--target);
+  padding: 0 var(--s-3);
   border-radius: var(--radius);
 }
 .site-look footer button:disabled {
@@ -404,6 +442,9 @@
   background: transparent;
   color: var(--fg);
   font: inherit;
+}
+.site-look footer .plain {
+  padding: 0 var(--s-2);
 }
 .site-look .plain:hover {
   background: var(--tint);

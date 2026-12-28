@@ -44,7 +44,7 @@
   border-left: var(--hair) solid var(--rule);
 }
 .compute-kinds button[aria-pressed="true"] {
-  background: var(--tint);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
   color: var(--fg);
   font-weight: 600;
 }

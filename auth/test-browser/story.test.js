@@ -32,7 +32,7 @@ test('a card’s story shows each version by its own code, and changes nothing',
   await tab(page, 'b-one').click();
   await card(page, one.card).frameLocator('iframe').getByText('third').waitFor();
   await card(page, one.card).locator('.pane-bar').click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Story…' }).click();
+  await page.getByRole('menuitem', { name: 'Card version history…' }).click();
   const box = page.locator('dialog.of-story'),
     look = box.frameLocator('.v-look iframe'),
     show = box.getByRole('button', { name: /^Show version/ });
@@ -43,7 +43,7 @@ test('a card’s story shows each version by its own code, and changes nothing',
     .first()
     .evaluate((b) => [getComputedStyle(b).paddingLeft, getComputedStyle(b).paddingRight].map(parseFloat));
   assert.ok(room[0] > room[1], JSON.stringify(room));
-  await box.getByRole('button', { name: '1 earlier try' }).click();
+  await box.getByRole('button', { name: '1 earlier try, version 2' }).click();
   assert.deepEqual(await box.locator('.s-item .v-name').allTextContents(), [
     'No note',
     'Another word',
@@ -63,9 +63,9 @@ test('a card’s story shows each version by its own code, and changes nothing',
   );
   await go(/A sign with/, 'first');
   // Play goes on from there to the newest, and stops.
-  await box.getByRole('button', { name: 'Play the story' }).click();
+  await box.getByRole('button', { name: 'Play the versions' }).click();
   await look.getByText('third').waitFor({ timeout: 15_000 });
-  await box.getByRole('button', { name: 'Play the story' }).waitFor();
+  await box.getByRole('button', { name: 'Play the versions' }).waitFor();
   await box.getByRole('button', { name: 'Close' }).click();
   await box.waitFor({ state: 'detached' });
   const got = await agent('artifact_get', { artifact: one.artifact });
@@ -95,7 +95,7 @@ test('a story begins with where the card came from, in the window and in the cha
   await tab(page, 'b-one').click();
   await card(page, one.card).frameLocator('iframe').getByText('second').waitFor();
   await card(page, one.card).locator('[data-act="talk"]').click();
-  await page.getByRole('tab', { name: 'Story' }).click();
+  await page.getByRole('tab', { name: 'Versions' }).click();
   const entries = page.locator('.talk-story .talk-entry');
   await entries.getByText('Made by an AI').waitFor();
   assert.equal(await entries.count(), 1, 'the change isn’t saved yet (tries.test.js)');
@@ -139,7 +139,7 @@ test('the story goes on into the cards before, plays through them, and one of th
   await card(page, next.card).frameLocator('iframe').getByText('third').waitFor();
   const story = async () => {
     await card(page, next.card).locator('.pane-bar').click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Story…' }).click();
+    await page.getByRole('menuitem', { name: 'Card version history…' }).click();
   };
   await story();
   const box = page.locator('dialog.of-story'),
@@ -153,7 +153,7 @@ test('the story goes on into the cards before, plays through them, and one of th
   if (await show.count()) await show.click();
   await look.getByText('first').waitFor();
   assert.equal(await box.locator('.v-head h3').textContent(), 'Version 1 of Old sign');
-  await box.getByRole('button', { name: 'Play the story' }).click();
+  await box.getByRole('button', { name: 'Play the versions' }).click();
   await look.getByText('third').waitFor({ timeout: 20_000 });
   await box.getByRole('button', { name: /Another word/ }).click();
   await box.getByRole('button', { name: 'See its code' }).click();

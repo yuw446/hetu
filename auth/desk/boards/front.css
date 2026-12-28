@@ -68,8 +68,8 @@
 .front-row :is(select, .front-name) {
   flex: none;
   box-sizing: border-box;
-  width: 9rem;
-  height: calc(var(--target) - 4px);
+  width: var(--pick);
+  height: var(--target);
   padding: 0 var(--s-2);
   border: var(--hair) solid var(--rule);
   border-radius: calc(var(--radius) - 2px);

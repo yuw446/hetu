@@ -41,6 +41,6 @@ export const FRESH = {
   why_new: {
     type: 'string',
     description:
-      'With not_these: one line, up to 200 characters, on what those cards don’t do. Fran reads it in the card’s Story',
+      'With not_these: one line, up to 200 characters, on what those cards don’t do. Fran reads it in the card version history',
   },
 };

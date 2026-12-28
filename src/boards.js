@@ -14,6 +14,7 @@ import { TALK_TOOLS } from './talks.js';
 import { PICTURE_TOOLS } from './pictures.js';
 import { FIND_TOOLS, FRESH } from './find.js';
 import { HOWTO_TOOLS } from './howto.js';
+import { PLAN_USE_TOOLS } from './plan-use.js';
 import { SWAP_TOOLS } from './swap.js';
 import { MOVE_TOOLS } from './move.js';
 import { SHOW_TOOLS } from './show.js';
@@ -316,7 +317,7 @@ export const BOARD_TOOLS = [
     name: 'artifact_update',
     annotations: { title: 'Change an artifact', ...RW },
     description:
-      'Change an artifact: its code, name, or ports. Read artifact_guide before you change how it looks, and do its design pass after. Test new code with artifact_test first. Whatever you leave out stays. Every change is a new version, and its cards on every board open again with it. Say with each what it is, in kind, changes and why: that note goes in the card\'s Story, for Fran and for whoever works on it next. Read it first with artifact_get, and pass the version you read as from_version: new code, ports or hosts aren\'t saved without it, or when something was saved since. Fran can edit the code too, on the desk. Meanwhile, your change to the code isn\'t saved: it waits in the editor as a suggestion, which Fran can take whole or in part (the answer says "suggested"). It also waits, on the card with a button "Use the new version", when the card can change rows Fran keeps or stands for Fran\'s items. Tell Fran so, and keep each change small, touching only the lines it needs. A cord whose port is gone is unplugged. When a cord stays but what it brings no longer fits what the card at its end states, nothing is saved and the answer names it. The answer says how new code went on the open desk, as artifact_make\'s does, and "tested" whether artifact_test has run it. After a few versions in a row with a problem, stop and ask Fran. restore_version goes back to an older version\'s code, ports and hosts.',
+      'Change an artifact: its code, name, or ports. Read artifact_guide before you change how it looks, and do its design pass after. Test new code with artifact_test first. Whatever you leave out stays. Every change is a new version, and its cards on every board open again with it. Say with each what it is, in kind, changes and why: that note goes in the card version history, for Fran and for whoever works on it next. Read it first with artifact_get, and pass the version you read as from_version: new code, ports or hosts aren\'t saved without it, or when something was saved since. Fran can edit the code too, on the desk. Meanwhile, your change to the code isn\'t saved: it waits in the editor as a suggestion, which Fran can take whole or in part (the answer says "suggested"). It also waits, on the card with a button "Use the new version", when the card can change rows Fran keeps or stands for Fran\'s items. Tell Fran so, and keep each change small, touching only the lines it needs. When a change needs new code in several cards, pass goes_with: they go in as one, or none does, and one Undo takes all of it back. Sent one by one, the first looks broken until the last is there. A cord whose port is gone is unplugged. When a cord stays but what it brings no longer fits what the card at its end states, nothing is saved and the answer names it. The answer says how new code went on the open desk, as artifact_make\'s does, and "tested" whether artifact_test has run it. After a few versions in a row with a problem, stop and ask Fran. restore_version goes back to an older version\'s code, ports and hosts.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -343,6 +344,17 @@ export const BOARD_TOOLS = [
         reasons: { ...REASONS, description: `${REASONS.description} By themselves they make no new version` },
         ...LOOK,
         restore_version: { type: 'number' },
+        goes_with: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'The ids of the other artifacts whose code changes too, when one is no use without the other: 4 at most with this one, each with one card, on one board. Send each with its own artifact_update; nothing is in use until the last is there. To correct one, send it again. An empty list takes this one out again',
+        },
+        cords: {
+          type: 'array',
+          items: CORD,
+          description: 'Only with goes_with: cords to plug in between the cards once all of their code is in',
+        },
         anyway: { type: 'boolean', description: 'true: save it though cords stop fitting, once an answer named them' },
         ...NOTE,
       },
@@ -670,6 +682,7 @@ export const BOARD_TOOLS = [
       "How busy and how full Fran's own computers are, as the Hetu app there last measured: processor, memory, disk and, where it can be read, the graphics card's load and free memory, now and over the last 24 hours, how many jobs run and wait there, and which AI models it shares. Call it when Fran asks how a computer is doing or what it could take on, and before you suggest or start something heavy there, like a render. Only computers that Fran lets share their figures are in it; the others are counted. Figures are up to five minutes old, so don't call it again and again. It reads only, and starts nothing.",
     inputSchema: { type: 'object', properties: {} },
   },
+  ...PLAN_USE_TOOLS,
   {
     name: 'computer_tools',
     annotations: { title: "See the tools on Fran's computers", ...RO },

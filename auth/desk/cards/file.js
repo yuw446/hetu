@@ -12,6 +12,7 @@ import { notYet } from './file-program.js';
 import { fileGives } from './file-gives.js';
 import { atWork, going, picked, renderRows, saysOf, show as showRender } from './file-render.js';
 import { get } from '../shared/parts.js';
+import { takeDrop } from '../shared/take-drop.js';
 import { MAX_TEXT } from '../cords/patch.js';
 import { safe, waitsHere } from '../settings/safe.js';
 
@@ -618,7 +619,7 @@ export function makeFiles(h, { set, there, told, heal, beside, gives }) {
               )
             : null,
           busy && n.problem ? el('li', {}, el('span', { class: 'bad', role: 'alert' }, n.problem)) : null,
-          busy && n.crossed ? row('The card’s file changed while it was open there. Both are under Versions.') : null,
+          busy && n.crossed ? row('The file changed meanwhile. Both are under Content version history.') : null,
           ...(busy
             ? []
             : to.map((x) =>
@@ -708,16 +709,11 @@ export function makeFiles(h, { set, there, told, heal, beside, gives }) {
 
     /** The versions of the file, over the card: a newer one can take its place, and an older one can come back. */
     function older() {
-      const button = iconButton('history', 'Versions', async () => {
+      const button = iconButton('history', 'Content version history', async () => {
         if (panel && !panel.classList.contains('file-programs')) return shut();
         closed();
-        const input = el('input', {
-          type: 'file',
-          hidden: true,
-          onchange: () => {
-            if (input.files[0]) bring(p.id, input.files[0], v.note);
-          },
-        });
+        const next = ([f]) => f && bring(p.id, f, v.note),
+          input = picker(next);
         const list = el(
           'ul',
           { class: 'card-list' },
@@ -731,6 +727,7 @@ export function makeFiles(h, { set, there, told, heal, beside, gives }) {
           list,
         ));
         look.append(mine);
+        takeDrop(mine, { most: 1, take: next });
         button.setAttribute('aria-expanded', 'true');
         const r = await call(`/notes/${v.note.id}/history`);
         if (panel !== mine) return;
@@ -791,15 +788,13 @@ export function makeFiles(h, { set, there, told, heal, beside, gives }) {
       return button;
     }
 
+    function picker(take) {
+      const input = el('input', { type: 'file', hidden: true, onchange: () => take(input.files) });
+      return input;
+    }
     /** Nothing in it yet. */
     function choose() {
-      const input = el('input', {
-        type: 'file',
-        hidden: true,
-        onchange: () => {
-          if (input.files[0]) bring(p.id, input.files[0]);
-        },
-      });
+      const input = picker(([f]) => f && bring(p.id, f));
       instead(
         'Drop a file here, or choose one: a PDF, a 3D model, a table, code, a picture, a video or a sound.',
         iconButton('upload', 'Choose a file', () => input.click(), { class: 'icon card-start' }),

@@ -9,22 +9,26 @@ import { zip, Http, readBody, readRaw, json, NEXT } from '../system/web.js';
 
 export function makeClient(hetu) {
   const {
-    agent,
-    clients,
-    drawn,
-    farGoogle,
-    given,
-    homes,
-    kept,
-    live,
-    opened,
-    performance,
-    trail,
-    xray,
-    saving,
-    showing,
-    ipOf,
-  } = hetu;
+      agent,
+      browsers,
+      clients,
+      drawn,
+      farGoogle,
+      given,
+      homes,
+      kept,
+      live,
+      opened,
+      performance,
+      planUse,
+      trail,
+      xray,
+      routines,
+      saving,
+      showing,
+      ipOf,
+    } = hetu,
+    travel = browsers?.travel;
   const unpaired = makeOpenUpdate();
   return async (req, res, url, p) => {
     // The Hetu client on someone's computer (clients.js). It has a token of its own and no cookie, and these are all it may reach.
@@ -36,10 +40,10 @@ export function makeClient(hetu) {
         else trail.refused('pairing', { ip: ipOf(req) });
         return answer(r);
       }
-      // Claude Code at work on one card (agent.js), or on a question of X-ray's (xray-agent.js), calls Hetu at its own run's address, with that run's pass. The computer asks there, with its own token, whether to go on.
+      // Claude Code at work on one card (agent.js), on a question of X-ray's (xray-agent.js) or on a routine (routine-run.js), calls Hetu at its own run's address, with that run's pass. The computer asks there, with its own token, whether to go on.
       const atWork = /^\/desk\/client\/live\/agent\/([a-f0-9]{24})$/.exec(p)?.[1];
       if (atWork && /^Bearer hetu_run_/.test(String(req.headers.authorization))) {
-        const at = [agent, xray?.agent].find((x) => x?.from(atWork, req.headers.authorization)),
+        const at = [agent, xray?.agent, routines?.agent].find((x) => x?.from(atWork, req.headers.authorization)),
           r = at?.from(atWork, req.headers.authorization);
         if (!r) throw new Http(401, 'This run is over.');
         if (req.method !== 'POST') {
@@ -75,13 +79,17 @@ export function makeClient(hetu) {
       if (p === '/desk/client/jobs' && req.method === 'GET')
         return clients.open(row, res, String(url.searchParams.get('run')).slice(0, 40));
       if (p === '/desk/client/offer' && req.method === 'POST') {
-        const r = clients.offer(row, await readBody(req));
-        return answer({ ...r, ...farGoogle?.saysOf(row) });
+        const said = await readBody(req),
+          r = clients.offer(row, said);
+        return answer({ ...r, ...farGoogle?.saysOf(row), ...travel?.offered(row, said?.travel) });
       }
+      // What a computer answers about travel mode (../system/travel.js).
+      if (travel && p === '/desk/client/travel' && req.method === 'POST')
+        return answer(travel.heard(row, await readBody(req)));
       if (agent && atWork && req.method === 'GET') {
         clients.hears(row.id);
         return answer(
-          agent.goesOn(row, atWork) || xray?.agent?.goesOn(row, atWork)
+          agent.goesOn(row, atWork) || xray?.agent?.goesOn(row, atWork) || routines?.agent.goesOn(row, atWork)
             ? { status: 200 }
             : { status: 404, error: 'That run is over.' },
         );
@@ -92,6 +100,9 @@ export function makeClient(hetu) {
       // How that computer is doing (performance.js): five figures, if someone switched that on there.
       if (performance && p === '/desk/client/figures' && req.method === 'POST')
         return answer(performance.take(row, await readBody(req)));
+      // And how much of the AI plans signed in there is used (plan-use.js), the same way.
+      if (planUse && p === '/desk/client/plans' && req.method === 'POST')
+        return answer(planUse.take(row, await readBody(req)));
       // A newer app for that computer's system: what GitHub signed, and the file itself.
       if (p === '/desk/client/update' && req.method === 'GET') {
         const u = clientUpdate(undefined, updateFor(row.system));

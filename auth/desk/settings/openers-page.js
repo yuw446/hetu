@@ -109,7 +109,7 @@ export function openersPage({ el, fill, info, hear }, files) {
         ),
       ),
       all.filter((r) => r.can.length > 1).map(typeRow),
-      row(el('span', {}, 'Everything else'), el('span', {}, 'File card')),
+      row(el('span', {}, 'Everything else'), el('span', { class: 'set-fixed' }, 'File card')),
     );
   }
   draw();

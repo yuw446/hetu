@@ -39,6 +39,7 @@ func underWay(now State, sys System) (all []thing) {
 	add(now.Using != "", name(now.Using)+" is being used by your AI.", "Update again when it’s done, or stop the tools in this menu first.")
 	add(now.Agents > 0, "Claude Code is answering in a card’s chat.", orStop)
 	add(now.Google != "", "Google is being asked for "+now.Google+".", orStop)
+	add(now.Lent != "", "A picture for "+name(now.Lent)+" is being made.", "")
 	add(now.Hand > 0, "A file for your AI is on its way to "+sys.Here+".", wait)
 	add(now.Back > 0, "Hetu is getting a file from "+sys.Here+".", wait)
 	return all

@@ -54,7 +54,7 @@ Until then the request waits. If the owner says "Not now", it fails. So show som
 ## A service that takes no key
 
 Name it in `hosts` and ask it with `hetu.fetch` in the same way. Say `none` in the comment above, so the owner isn't asked for a key.
-The card still asks the owner first, unless they chose in Settings, under Sites, to open that site for all cards. That opens reading alone: a request
+The card still asks the owner first, unless they opened that site for all cards in Settings, under Sites, or for one board in its Access, under Sites. A board can also be set to ask only its listed sites, or none, and then the card is refused there. That opens reading alone: a request
 that isn't a GET waits until the owner lets this card change things there. Some cards ask even
 then, such as one that rows of a Records card reach. A site the owner blocked can't be asked at all.
 

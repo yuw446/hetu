@@ -169,3 +169,28 @@ test('on a phone a finger’s hold carries a group into another', async (t) => {
   assert.match(await head(page, 'g1').innerText(), /3$/);
   assert.deepEqual(errors, []);
 });
+
+test('in the narrow bar the mark and the groups are evenly apart, and all letters stand on one line, three groups deep too', async (t) => {
+  const deep = [
+      g('g1', 'First', 'one', 'g3'),
+      g('g2', 'Second', 'two'),
+      g('g3', 'Third', 'three', 'g4'),
+      g('g4', 'Fourth', 'four'),
+    ],
+    { page, errors } = await withGroups(t, deep, { order: ['g1', 'g2', 'desk', 'five'] });
+  await page.locator('.bar-narrow').click();
+  await page.waitForFunction(() => document.body.matches('.side.narrow') && !document.body.matches('.folding'));
+  const { gaps, middles } = await page.evaluate(() => {
+    const box = (x) => x.getBoundingClientRect(),
+      rows = [document.querySelector('.bar .mark'), ...document.querySelectorAll('.tab-list > .tab-set')],
+      letters = [...document.querySelectorAll('.tab-list .tab-letters')].filter((x) => x.getClientRects().length);
+    return {
+      gaps: rows.slice(1).map((x, i) => Math.round(box(x).top - box(rows[i]).bottom)),
+      middles: letters.map((x) => Math.round(box(x).left + box(x).width / 2)),
+    };
+  });
+  assert.deepEqual(gaps, [8, 8]);
+  assert.ok(middles.length >= 10, String(middles));
+  assert.deepEqual([...new Set(middles)], [26]);
+  assert.deepEqual(errors, []);
+});

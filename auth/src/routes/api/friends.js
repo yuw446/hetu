@@ -27,6 +27,7 @@ function wants(b) {
     people: Array.isArray(b.people) ? b.people.slice(0, 20).map((x) => String(x).slice(0, 254)) : undefined,
     hours: Number.isInteger(b.hours) ? b.hours : undefined,
     copy: typeof b.copy === 'boolean' ? b.copy : undefined,
+    wishes: typeof b.wishes === 'boolean' ? b.wishes : undefined,
     levels:
       b.levels && typeof b.levels === 'object'
         ? Object.fromEntries(
@@ -36,6 +37,7 @@ function wants(b) {
           )
         : undefined,
     together: typeof b.together === 'boolean' ? b.together : undefined,
+    stays: typeof b.stays === 'boolean' ? b.stays : undefined,
     key: typeof b.key === 'boolean' ? b.key : undefined,
     pointers: typeof b.pointers === 'boolean' ? b.pointers : undefined,
   };
@@ -43,8 +45,16 @@ function wants(b) {
 }
 
 export function makeFriendsApi(hetu) {
-  const { atDesk, auth, desk, friends, visitors, sure, trail, mayTouch, live } = hetu;
+  const { agent, atDesk, auth, desk, friends, visitors, visitorWishes, sure, trail, mayTouch, live } = hetu;
   return async (req, res, url, p, email) => {
+    // A request that a friend left (friends/visitor-wishes.js): accepted, declined or done. It may outlast what was shown.
+    if (p === '/desk/api/visitor-wishes' && visitorWishes) {
+      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (req.method !== 'POST') throw new Http(405, 'Not that way.');
+      const { status, ...rest } = visitorWishes.press(email, await readBody(req));
+      if (status === 200) agent?.look(email);
+      return json(res, status, rest);
+    }
     if (!p.startsWith('/desk/api/friends')) return NEXT;
     const answer = ({ status, ...rest }) => json(res, status, rest);
     // What friends wrote stays after a show, so what's done with it doesn't ask whether shows are on (friends/visitors.js).
@@ -58,13 +68,29 @@ export function makeFriendsApi(hetu) {
       else if (b.do === 'back') {
         mayTouch(desk.locks.piece(email, id));
         const r = await visitors.back(email, id, b.sure === true);
-        if (r.note) live?.wrote(email, id);
+        if (r.note) {
+          live?.wrote(email, id);
+          friends?.noteSaved(email, id);
+        }
         return answer(r);
       } else throw new Http(400, 'Not like that.');
       return answer({ status: 200, wrote: visitors.state(email) });
     }
+    // Boards that others share with whoever is signed in here (friends/stays.js): the list, and a way in to one.
+    if (p === '/desk/api/friends/shared' && friends?.stays) {
+      const me = auth.sessionEmail(req); // the person, never a space or a pass
+      if (!me) throw new Http(403, 'Sign in to Hetu first.');
+      if (req.method === 'GET') return answer({ status: 200, shared: friends.stays.shared(me) });
+      if (req.method !== 'POST') throw new Http(405, 'Not that way.');
+      const id = String((await readBody(req, 1024))?.id ?? '').slice(0, 40),
+        cookie = String(req.headers.cookie || ''),
+        r = friends.stays.enter(me, id, () => auth.sessionEmail({ headers: { cookie } }) === me);
+      if (r.link) trail.tell({ do: 'show-opened', show: id, whom: me }, 'door');
+      return answer(r);
+    }
     if (!friends || !auth.isOwner(email)) throw new Http(404, 'Showing a board to friends isn’t set up here.');
-    if (p === '/desk/api/friends' && req.method === 'GET') return answer({ status: 200, now: friends.state(email) });
+    if (p === '/desk/api/friends' && req.method === 'GET')
+      return answer({ status: 200, now: friends.state(email), stays: friends.stays?.list(email) || [] });
     // Where friends point, for the page of theirs that's shown (friends/hands.js).
     if (p === '/desk/api/friends/hands' && req.method === 'GET') {
       const still = () => atDesk(req) === email,
@@ -86,6 +112,18 @@ export function makeFriendsApi(hetu) {
       return answer(
         await friends.pen(email, String(b.piece ?? '').slice(0, 64), ['keep', 'free'].includes(b.do) ? b.do : 'take'),
       );
+    // One of the boards that stay shared: end it, take somebody off, look at what they did. None of it allows more.
+    if (p === '/desk/api/friends/stay' && friends.stays) {
+      const w = wants({ cards: b.cards, writes: b.writes }),
+        text = (v, most) => String(v ?? '').slice(0, most);
+      if (b.do === 'show') return answer(await friends.stays.show(email, text(b.piece, 64)));
+      return answer(
+        friends.stays.change(email, text(b.share, 40), {
+          ...{ do: text(b.do, 10), person: text(b.person, 254), n: Number.isInteger(b.n) ? b.n : 0 },
+          ...{ cards: w.cards, writes: w.writes },
+        }),
+      );
+    }
     if (p === '/desk/api/friends/lead') return answer(friends.lead(email, b.page));
     if (p === '/desk/api/friends/pointers') return answer(friends.pointers(email, b.on === true));
     if (p === '/desk/api/friends/stop') {
@@ -107,6 +145,7 @@ export function makeFriendsApi(hetu) {
       );
       return answer(
         friends.less(email, {
+          wishes: b.wishes !== false,
           ...{ cards: w.cards, writes: w.writes, person: String(b.person || ''), key: b.key !== false },
         }),
       );
@@ -140,6 +179,7 @@ export function makeFriendsApi(hetu) {
           count: w.people?.length || 0,
           hours: w.hours || 0,
           ...(w.together ? { together: true } : {}),
+          ...(w.stays ? { stays: true } : {}),
           ...(w.key ? { link: 'anyone' } : {}),
           ...sure(req, 'show', stamp),
         },

@@ -15,6 +15,7 @@ import { boardLink } from '../shared/links.js';
 import { asksWith } from './ask-chat.js';
 import { chatOf, makeBoardTalk } from './board-talk.js';
 import { whichOf } from './card-chip.js';
+import { waiting } from './all-waits.js';
 import { drawnBy, point } from '../cords/pointing.js';
 
 export function makeChats(desk) {
@@ -106,8 +107,47 @@ export function makeChats(desk) {
       r.bottom <= s.bottom
     );
   }
+  /** A card by its id, or a board by its chat's, with how to go there. */
+  function cardOf(id) {
+    const own = boardOfChat(id);
+    if (own)
+      return {
+        name: own.name,
+        icon: 'board',
+        accent: 'var(--theme)',
+        go: () => own.id !== S.current && whoDesk.go(own.id),
+      };
+    const b = S.boards.find((x) => x.layout.panes.some((p) => p.id === id)),
+      p = b?.layout.panes.find((x) => x.id === id);
+    return p
+      ? {
+          name: b.id === S.current ? nameOn(p) : titleOf(p),
+          icon: iconOf(p),
+          accent: accentOf(p),
+          on: b.id === S.current ? '' : b.name,
+          which: whichOf(b.layout.panes, p, b.id === S.current ? nameOn : titleOf),
+          go: () => {
+            if (b.id !== S.current || !inSight(id)) whoDesk.go(b.id, id);
+            if (paneById(id) && !PHONE.matches) trace(id);
+          },
+        }
+      : null;
+  }
+  const onBoard = (id) => S.boards.find((b) => b.layout.panes.some((p) => p.id === id));
+  /** What the window of all that waits says of a chat (chat-waits.js). */
+  const waitsDesk = {
+    place(id) {
+      const own = boardOfChat(id),
+        b = own || onBoard(id),
+        p = b?.layout.panes.find((x) => x.id === id);
+      return { board: b?.name || 'A board', chat: own ? 'The board’s chat' : p ? `Chat of ${titleOf(p)}` : 'A chat' };
+    },
+    board: (id) => S.boards.find((b) => b.id === id)?.name || '',
+    here: (id) => !!paneById(id),
+    card: (id) => cardOf(id),
+  };
   const theTalks = () =>
-    get('agents/talks.js').then(({ makeTalks }) => {
+    Promise.all([get('agents/talks.js'), get('agents/chat-waits.js')]).then(([{ makeTalks }, { chatWaits }]) => {
       if (talked) return talked;
       talked = makeTalks(
         { ...helpers, icon },
@@ -213,34 +253,14 @@ export function makeChats(desk) {
               })),
             ];
           },
-          card: (id) => {
-            const own = boardOfChat(id);
-            if (own)
-              return {
-                name: own.name,
-                icon: 'board',
-                accent: 'var(--theme)',
-                go: () => own.id !== S.current && whoDesk.go(own.id),
-              };
-            const b = S.boards.find((x) => x.layout.panes.some((p) => p.id === id)),
-              p = b?.layout.panes.find((x) => x.id === id);
-            return p
-              ? {
-                  name: b.id === S.current ? nameOn(p) : titleOf(p),
-                  icon: iconOf(p),
-                  accent: accentOf(p),
-                  on: b.id === S.current ? '' : b.name,
-                  which: whichOf(b.layout.panes, p, b.id === S.current ? nameOn : titleOf),
-                  go: () => {
-                    if (b.id !== S.current || !inSight(id)) whoDesk.go(b.id, id);
-                    if (paneById(id) && !PHONE.matches) trace(id);
-                  },
-                }
-              : null;
-          },
+          card: cardOf,
         },
       );
-      talked.watch(() => boardTalk.show()); // whether a computer answers there comes with them
+      talked.watch(() => {
+        boardTalk.show(); // whether a computer answers there comes with them
+        waiting.fresh();
+      });
+      waiting.source('chats', chatWaits({ ...helpers, iconButton, icon }, talked.offers, waitsDesk));
       return talked;
     });
   /** What the chats show may be different now. */

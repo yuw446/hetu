@@ -682,7 +682,8 @@ export function makeKeys({
     if (!row) return { status: 403, error: NOT };
     if (no) return { status: 403, error: no };
     if (closed(e, row.host)) return { status: 403, error: `${row.host} is blocked in Settings, under Sites.` };
-    if (way.no(e, row.host)) return { status: 403, error: way.no(e, row.host) };
+    const shut = way.no(e, row.host, card);
+    if (shut) return { status: 403, error: shut };
     // A cord carries its own yes, for the code as it is now (keycards.js). Without one the card needs the yes from allow().
     const grant = plugged ? { stamp: stampOf?.(e, card) } : q.card.get(e, id, card);
     if (!holds(e, card, grant) || grant.stamp !== b.stamp) return { status: 403, error: NOT };

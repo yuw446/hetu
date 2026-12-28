@@ -261,7 +261,7 @@ body.phone .pane:not(.filled) .site-real {
 @container card (max-width: 260px) {
   .site-card .card-said,
   .site-shapes > .icon:not([data-shape]),
-  .site-ways:has(> .due) > button:not(.icon) {
+  .site-ways.is-due > button:not(.icon) {
     display: none !important;
   }
   .site-card .site-ways > button:not(.icon) {

@@ -1,14 +1,15 @@
 /* Far away the cards are shapes (far.js). Their layer lies over the board and moves with it; the names on it keep their size.
    Only that layer fades, over the cards: were both see-through at once, the board would flash between them. So the cards go
-   once the shapes cover them, and are back whole before the shapes leave. */
+   once the shapes cover them, and are back whole before the shapes leave. The fade is slow enough to be seen on a crowded board, where
+   a frame can take a tenth of a second: at 200ms such a board had one frame of it, and the shapes were there at once. */
 .stage.far-off .world {
   opacity: 0;
-  transition: opacity 120ms ease 140ms;
+  transition: opacity 120ms ease 340ms;
 }
 /* Once it has faded, nothing on it takes a press: clipped away, not by pointer-events, which all that's on the cards takes over, so that the browser
    works out the styles of the whole board again. The open board's chart stays, so there it has to be that way. */
 .stage.far-off:not(.with-chart) .world {
-  animation: far-away 1ms 260ms both;
+  animation: far-away 1ms 460ms both;
 }
 @keyframes far-away {
   to {
@@ -21,7 +22,7 @@
 .stage.gliding.far-off .world {
   transition:
     transform 480ms ease-in-out,
-    opacity 120ms ease 140ms;
+    opacity 120ms ease 340ms;
 }
 .stage.far-leaves:not(.gliding) .world {
   transition: none;
@@ -33,7 +34,7 @@
   opacity: 0;
 } /* the open board's chart stays */
 .stage.with-chart.far-off:not(.gliding) .world > :is(.pane, .cords) {
-  transition: opacity 120ms ease 140ms;
+  transition: opacity 120ms ease 340ms;
 }
 .far {
   position: absolute;
@@ -43,7 +44,7 @@
   will-change: transform;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity 400ms ease-in-out;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -52,7 +53,7 @@
 }
 .stage.gliding .far {
   transition:
-    opacity 200ms ease,
+    opacity 400ms ease-in-out,
     transform 480ms ease-in-out;
 }
 .stage.gliding .far :is(.far-lines, .far-card, .far-frame) {
@@ -81,7 +82,7 @@
 .far-names,
 .far-links,
 .far-blobs {
-  transition: opacity 200ms ease;
+  transition: opacity 400ms ease-in-out;
 }
 .far[data-level="1"] :is(.far-names, .far-blobs, .ties),
 .far[data-level="2"] :is(.far-shapes, .far-links:not(.ties)) {

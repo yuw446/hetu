@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { routes } from '../../desk/cords/route.js';
-import { makeSteady } from '../../desk/boards/steady.js';
-import { makeSides, MOST, shownSockets, stackSockets } from '../../desk/cords/sides.js';
+import { makeSteady, plain, stretch } from '../../desk/boards/steady.js';
+import { heldTo, makeSides, MOST, shownSockets, stackSockets } from '../../desk/cords/sides.js';
 import {
   CONTROLS,
   MAX_CONTROLS,
@@ -441,4 +441,58 @@ test('a board keeps a cord into a list, also from a page that doesn’t know lis
     'the card that steps was closed there',
   );
   assert.equal(migrate(keepLook({ ...old, v: 59 }, l)).cables.length, 0, 'a new page means it');
+});
+
+test('a cord from a part of an answer leaves to the right, and arrives from above or at a control', () => {
+  const cards = [
+      { x: 0, y: 0, w: 336, h: 288 },
+      { x: 480, y: 0, w: 336, h: 288 },
+      { x: 0, y: 400, w: 336, h: 288 },
+    ],
+    a = { x: 356, y: 105, side: true },
+    ends = [
+      { x: 504, y: 0 },
+      { x: 24, y: 400 },
+      { x: 460, y: 220, side: true },
+    ];
+  const straight = (w) => w.slice(1).forEach((q, i) => assert.ok(q.x === w[i].x || q.y === w[i].y, JSON.stringify(w)));
+  for (const b of ends) {
+    const [w] = routes(cards, [{ from: 'a', to: 'b', a, b }]);
+    assert.deepEqual(w[0], { x: a.x, y: a.y });
+    assert.ok(w[1].x > w[0].x && w[1].y === w[0].y, 'to the right');
+    straight(w);
+    for (const by of [
+      { x: 0, y: 40 },
+      { x: 7, y: -30 },
+    ]) {
+      // Its row scrolls, or its card is dragged: the way goes along, or a plain one takes its place.
+      const from = { ...a, x: a.x + by.x, y: a.y + by.y },
+        moved = stretch(w, by, { x: 0, y: 0 }) || plain(from, b);
+      assert.deepEqual([moved[0].x, moved[0].y, moved.at(-1).x, moved.at(-1).y], [from.x, from.y, b.x, b.y]);
+      assert.ok(moved[1].x > moved[0].x && moved[1].y === moved[0].y);
+      straight(moved);
+    }
+  }
+  const both = routes(
+    cards,
+    ends.map((b, i) => ({ from: 'a', to: `${i}`, a, b })),
+  );
+  const at = both.map((w) => w[0].y).sort((x, y) => x - y);
+  assert.ok(at[1] - at[0] >= 4 && at[2] - at[1] >= 4, 'side by side in one socket');
+});
+test('a socket is held at the edge of the list its row has left, and says which way it went', () => {
+  assert.deepEqual(heldTo(150, 100, 200), { at: 150, away: '' });
+  assert.deepEqual(heldTo(20, 100, 200), { at: 100, away: 'up' });
+  assert.deepEqual(heldTo(400, 100, 200), { at: 200, away: 'down' });
+});
+test('on a small map a cord from a part of an answer starts at the card’s right side', () => {
+  const l = {
+      panes: [
+        pane('a', 'api', { picks: [{ port: 'p1', name: 'temp', path: ['now', 'temp'] }] }),
+        pane('n', 'note', { piece: 'x', x: 600 }),
+      ],
+      cables: [cord('a', 'p1', 'n', 'text')],
+    },
+    [d] = cordPaths(l, l.panes, [{ from: 'a', to: 'n', out: 'a p1', in: 'n text' }]);
+  assert.equal(Number(d.match(/-?[\d.]+/)[0]), 336);
 });

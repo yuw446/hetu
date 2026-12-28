@@ -13,6 +13,7 @@ export const forGate = (desk) => ({
     if (desk.dirty.size) await desk.flush();
     return desk.dirty.size ? 'The board isn’t saved yet. Try again in a moment.' : '';
   },
+  changes: (id) => desk.made.here.seeChange(id),
   news: () => desk.lookForChanges(),
   point,
 });

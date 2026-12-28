@@ -64,7 +64,7 @@ export function openEditor({ el, fill, icon, iconButton, setIcon, openMenu }, st
     title: 'Try it in the card, without saving (Ctrl or ⌘ and Enter)',
   });
   const undo = iconButton('undo', 'Back to the saved code', busy(dropIt)),
-    old = iconButton('history', 'Versions', showPast, { 'aria-expanded': 'false' });
+    old = iconButton('history', 'Card version history', showPast, { 'aria-expanded': 'false' });
   const book = store.owner
     ? iconButton('book', 'Docs for making cards', busy(showDocs), { 'aria-expanded': 'false' })
     : null;

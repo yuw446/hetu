@@ -162,15 +162,14 @@
 .of-story .tries-fold {
   position: relative;
   width: 100%;
-  margin-top: calc(-1 * var(--s-2));
-  padding: 0 0 var(--s-1) calc(var(--s-3) * 2 + 0.75rem);
+  padding: 0 0 0 calc(var(--s-3) * 2 + 0.75rem);
 }
 .of-story .tries-fold:not(:last-child)::before {
   content: "";
   position: absolute;
   left: calc(var(--s-3) + 0.375rem);
   top: 0;
-  bottom: -0.75rem;
+  bottom: calc(-0.75rem - var(--s-2));
   border-left: var(--hair) solid var(--rule);
 }
 .of-story .s-item.tried {

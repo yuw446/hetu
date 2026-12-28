@@ -256,7 +256,7 @@ export function makeShot(
       list = el('div', { class: 'card-look text', hidden: true });
     const go = el('button', { type: 'button', class: 'card-go shot-go', onclick: () => (going() ? stop() : make()) }),
       said = el('span', { class: 'card-said', role: 'status' });
-    const back = iconButton('history', 'Past clips', () => {
+    const back = iconButton('history', 'Content version history', () => {
         past = !past;
         if (past && narrow()) open = false;
         draw();
@@ -836,7 +836,7 @@ export function makeShot(
       list.hidden = !past;
       out.hidden = past;
       if (past) drawPast();
-      setIcon(back, past ? 'back' : 'history', past ? 'Back to the clip' : 'Past clips');
+      setIcon(back, past ? 'back' : 'history', past ? 'Back to the clip' : 'Content version history');
       back.disabled = !s?.runs.length && !past;
       down.disabled = !hasClip || past;
       out.classList.toggle('stale', !!now);

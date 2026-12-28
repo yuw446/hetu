@@ -402,8 +402,8 @@ export function makeSyncing(desk) {
       } // (a part of a repo, brought up to date; a card swapped for another)
       if (!was.open !== !p.open) desk.showOpen(p);
       if (
-        JSON.stringify([p.ports, p.ways, p.blanks, p.api, p.by]) !==
-        JSON.stringify([was.ports, was.ways, was.blanks, was.api, was.by])
+        JSON.stringify([p.ports, p.ways, p.blanks, p.picks, p.api, p.by]) !==
+        JSON.stringify([was.ports, was.ways, was.blanks, was.picks, was.api, was.by])
       )
         desk.newPorts(p);
       if (p.icon !== was.icon || p.colour !== was.colour) desk.showDress(p);
@@ -444,13 +444,12 @@ export function makeSyncing(desk) {
     const known = saved(),
       since = desk.locks.turn(),
       mine = (looking = { began: performance.now(), stop: new AbortController() }),
-      late = setTimeout(() => mine.stop.abort(), 15_000),
-      { signal } = mine.stop;
+      late = setTimeout(() => mine.stop.abort(), 15_000);
     try {
       const r = await api(
         `/desk/api/changes${OPEN || !S.settings.canDev ? '' : `?tests=${safe.on() ? 'safe' : desk.made.sealed() ? 'sealed&joins' : 'open'}`}`,
         // The board in view, so that the app on their computer doesn't tell them what they see (src/agents/pings.js). Not in the address, which is logged.
-        { signal, headers: S.current && !OPEN ? { 'X-Hetu-Board': S.current } : {} },
+        { signal: mine.stop.signal, headers: S.current && !OPEN ? { 'X-Hetu-Board': S.current } : {} },
       );
       if (r.status === 401) {
         signedOut();
@@ -469,13 +468,14 @@ export function makeSyncing(desk) {
       desk.unopened.heard(now);
       desk.readouts?.heard(now.pinned);
       desk.pins?.news(now.bar);
+      desk.ui.routineRow?.heard(now.routines);
       linking.heard(now.linked, { now: lookForChanges, made: () => desk.made.here });
-      friends.news(now.friends, dirty, now.wrote);
+      friends.news(now.friends, dirty, now.wrote, now.stays);
       if (now.shots && now.shots !== clipsAt) {
         clipsAt = now.shots;
         desk.shot.refresh();
       } // an agent filled in a Video card
-      S.back = now.back || [];
+      Object.assign(S, { back: now.back || [], shared: now.shared || [] });
       if (!S.home) desk.showHome();
       if (S.home && now.home) {
         S.home = now.home;
@@ -490,7 +490,7 @@ export function makeSyncing(desk) {
       if (S.focused || document.body.classList.contains('dragging')) return; // the board itself waits
       desk.hearTour(now.tour, now.looks);
       showWorking(now.working || []);
-      hearWishes(now.wishes);
+      hearWishes(now.wishes, now.visitorWishes);
       desk.hearTalks(now.talks);
       const news = now.boards
         .filter((x) => S.boards.find((y) => y.id === x.id)?.version !== x.version)
@@ -504,7 +504,7 @@ export function makeSyncing(desk) {
       desk.redrawTalks();
       const draws = (now.draws || '') !== (S.draws || []).map((d) => `${d.as} ${d.key}`).join(); // in use, or taken back, somewhere else
       if (!news.length && !artifacts && !draws) return void hearNewer(now.newer, lookForChanges);
-      const state = await (await stateWith(news, { signal })).json();
+      const state = await (await stateWith(news, { signal: mine.stop.signal })).json();
       if (looking !== mine || S.focused || document.body.classList.contains('dragging')) return; // a card was filled or picked up meanwhile
       desk.showTrusts(state.trusts);
       S.makers = state.makers || {};

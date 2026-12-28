@@ -110,6 +110,16 @@ export function controlsFor(p) {
       x.type === 'number' ? number(x.name, x.name, x.label, x.from ?? 0, x.to ?? 1) : trigger(x.name, x.name, x.label),
     );
 }
+/**
+ * The cards of these boards that have something to press, for the agents' list: [{ b, p }]. Last come custom cards whose controls only their page knows.
+ * codeOf(pane): a custom card's code. It names controls in these words or not at all, since codeRisks refuses code that hands hetu on.
+ */
+export function pressable(boards, codeOf) {
+  const all = boards.flatMap((b) => b.layout.panes.filter((p) => PRESSED.has(p.app)).map((p) => ({ b, p }))),
+    has = ({ p }) => controlsFor(p).length > 0,
+    own = ({ p }) => p.app === 'made' && /\bhetu\s*(\?\.|\.)\s*control\b/.test(String(codeOf(p)));
+  return [...all.filter(has), ...all.filter((x) => !has(x) && own(x))];
+}
 /** A custom card's own control of this name, as its page has it: 0 to 1, or a press. */
 export const ownControl = (name) => (CONTROL.test(`at-${name}`) ? `at-${name}` : '');
 /** The inlet that a cord into this control would take. */

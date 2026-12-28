@@ -89,7 +89,12 @@ export function makeDrafts({ el, fill, iconButton }, { api, when, formatted }) {
       r = await api(`/${id}/history`);
     if (!still()) return;
     root.classList.remove('reading');
-    if (!r.ok) return fill(root, el('p', { class: 'notes-msg' }, r.error || 'Versions can’t be read just now.'), out);
+    if (!r.ok)
+      return fill(
+        root,
+        el('p', { class: 'notes-msg' }, r.error || 'The content version history can’t be read just now.'),
+        out,
+      );
     const rows = rowsOf(r.versions),
       drafts = r.versions.filter((v) => v.draft).length,
       row = (v, save) =>

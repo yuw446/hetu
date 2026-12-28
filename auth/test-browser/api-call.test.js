@@ -93,6 +93,17 @@ test('it’s filled in on the card, a part gets an outlet, and a question shows 
     async () => (await w.saved('calls')).layout.panes.find((p) => p.id === 'got').picks.map((k) => k.name),
     (n) => n.join() === 'temp,wind',
   );
+  // Its socket is there at once, and goes again with the part.
+  const wind = card('got').locator('.side-outs > [data-port="p2"]');
+  await wind.waitFor();
+  await card('got')
+    .getByRole('button', { name: /now\.wind/ })
+    .click();
+  await wind.waitFor({ state: 'detached' });
+  await card('got')
+    .getByRole('button', { name: /now\.wind/ })
+    .click();
+  await wind.waitFor();
   await card('got').getByRole('button', { name: 'More settings' }).click();
   await w.pic('1b-more');
   await card('got').getByRole('button', { name: 'More settings' }).click();

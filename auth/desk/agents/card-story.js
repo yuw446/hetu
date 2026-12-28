@@ -2,7 +2,7 @@
 // was then, run by that version's own code. Play goes through them from the first. The words are changed in the chat's Story (talks.js), and an older version is
 // brought back in the code editor.
 import { beginningText } from './beginning.js';
-import { count, foldButton, foldLine, kindWord } from './tries.js';
+import { foldButton, foldLine, kindWord, named } from './tries.js';
 import { hetuSince } from './story-hetu.js';
 import { KINDS } from './kinds-of-change.js';
 import { colourCss } from '../cards/dress.js';
@@ -113,7 +113,7 @@ export async function openCardStory({
   const list = el('div', { class: 'v-list' }, el('p', { class: 'v-quiet' }, 'Loading…')),
     panel = el('section', { class: 'v-panel', 'aria-label': 'The chosen version', tabindex: '-1' }),
     dots = el('div', { class: 's-dots', 'aria-hidden': 'true' }),
-    play = iconButton('play', 'Play the story', () => (playing ? pause() : begin()), { class: 'icon s-play' }),
+    play = iconButton('play', 'Play the versions', () => (playing ? pause() : begin()), { class: 'icon s-play' }),
     see = el('button', { type: 'button', class: 'v-plain', onclick: () => open() }, 'See its code');
   const foot = el('footer', { class: 'v-foot s-foot', hidden: true }, play, dots, see);
   const body = el('div', { class: 'v-changes' });
@@ -128,7 +128,7 @@ export async function openCardStory({
         { class: 'v-top' },
         card.badge(),
         el('h2', { id: 'card-story-title' }, card.name),
-        el('span', { class: 'v-board' }, 'Story'),
+        el('span', { class: 'v-board' }, 'Card version history'),
         iconButton('close', 'Close', () => dialog.close()),
       ),
       el('div', { class: 'v-body' }, el('div', { class: 'v-side-list' }, list), panel),
@@ -189,15 +189,23 @@ export async function openCardStory({
           return [
             item(head),
             tries.length
-              ? foldButton({ el, icon }, count(tries.length, 'earlier '), open, () => {
-                  pause();
-                  if (open) unfolded.delete(head);
-                  else unfolded.add(head);
-                  drawLine();
-                  if (tries.includes(chosen)) choose(head);
-                  else mark();
-                  buttons.get(head).nextElementSibling.focus();
-                })
+              ? foldButton(
+                  { el, icon },
+                  named(
+                    tries.map((x) => x.n),
+                    'earlier ',
+                  ),
+                  open,
+                  () => {
+                    pause();
+                    if (open) unfolded.delete(head);
+                    else unfolded.add(head);
+                    drawLine();
+                    if (tries.includes(chosen)) choose(head);
+                    else mark();
+                    buttons.get(head).nextElementSibling.focus();
+                  },
+                )
               : null,
             ...(open ? tries.map((x) => item(x, true)) : []),
           ];
@@ -243,7 +251,7 @@ export async function openCardStory({
   const back = () =>
     iconButton(
       'back',
-      'The whole story',
+      'All versions',
       () => {
         pause();
         dialog.classList.remove('v-open');
@@ -373,7 +381,7 @@ export async function openCardStory({
     clearTimeout(playing);
     playing = 0;
     play.replaceChildren(icon('play'));
-    play.ariaLabel = play.title = 'Play the story';
+    play.ariaLabel = play.title = 'Play the versions';
   }
   /** On from the version that's chosen, or from the first when that's the last. One whose code broke is left out: it's run only when it's chosen. */
   function begin() {

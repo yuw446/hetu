@@ -29,7 +29,7 @@ export const isFault = (problem) => !!problem && problem !== WAITS && !NOT_ITS_O
 
 /**
  * f: { app, wait: Start wasn't pressed, asked: it has a prompt of its own, fed: something is plugged into it, asks: it asks an AI,
- *   runs: { left, most }, who: { client, name, ready, why, gone }, lack: { on, app } from clients.js, on: the computer's name,
+ *   runs: { left, most }, who: { client, lent, name, ready, why, gone }, lack: { on, app } from clients.js, on: the computer's name,
  *   cant: what its AI can't take of what's plugged in, where that stops it (src/agents/ai-takes.js), or '',
  *   line: { on, ahead, began, usual } where it is on a computer, state, held, behind: an earlier run of its chain is held, since: when it began to wait, problem, fix: one of FIXES or '', endedAt }.
  * Answers { can, stopped: the id of the step where it stops or null, steps: [{ id, is, say, todo?, since?, at? }] }.
@@ -74,7 +74,8 @@ export function stepsOf(f) {
         { todo: 'Choose another on the card.' },
       );
     else if (!w.client) {
-      if (w.ready && !w.why) put('key', 'ok', `${w.name} has a key`);
+      if (w.lent) put('key', 'ok', `${w.name} is lent to you`);
+      else if (w.ready && !w.why) put('key', 'ok', `${w.name} has a key`);
       else
         put('key', 'no', w.why ? `It may not use the key for ${w.name}` : `${w.name} has no key`, {
           todo: w.why || 'Add one in Settings, under API keys.',

@@ -67,7 +67,7 @@ Where to find it:
 
 A card made by you or an agent can keep tests. Each one is an example: when this goes in, that should come out.
 
-- **When an agent has a new version,** it runs the card's tests. If all of them pass, the version goes in. If one fails, the version waits and you decide.
+- **When an agent has a new version,** it runs the card's tests. If one fails, the version waits and you decide. If all of them pass, it goes in where that agent may edit the board, and otherwise waits for your approval.
 - **Adding a test:** ask the agent to keep one. It can add tests, but only you can approve changing or removing one.
 - **What you save yourself** is never held up.
 - **They need an open page.** The tests run in your browser, so with no Hetu page open the version waits.

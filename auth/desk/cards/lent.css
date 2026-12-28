@@ -1,0 +1,42 @@
+/* A computer that's lent to this person, on a Picture card: lent.js */
+.card-root.lent-asks > :not(.lent-notice) {
+  display: none;
+}
+.lent-notice {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.lent-notice[hidden] {
+  display: none;
+}
+.lent-words {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.lent-words :is(h3, p) {
+  margin: 0;
+}
+.lent-words h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+.paint-where .lent-again {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}

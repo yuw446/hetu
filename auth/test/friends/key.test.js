@@ -29,7 +29,7 @@ test('the key opens it at once, without an email, and shows the same as a friend
   for (const no of ['NOTSHOWN', 'Diary', 'Noticeboard', E, key]) assert.ok(!g.raw.includes(no), no);
   assert.deepEqual(w.friends.state(E).key, { watching: 1 });
   assert.equal((await g.point('c1', 'Look')).status, 403, 'nobody knows who they are');
-  assert.match((await g.get('board.js')).text, /"points":false,"watches":true/);
+  assert.match((await g.get('board.js')).text, /"points":false,"wishes":false,"watches":true/);
   assert.ok(!JSON.stringify(w.friends.state(E)).includes(key), 'it isn’t in how things stand');
   // Typed by hand, small and without its dashes.
   assert.equal((await post(w, 'knock', { key: key.toLowerCase().replaceAll('-', ' ') })).status, 200);
@@ -66,6 +66,18 @@ test('without the tick there’s no key, and a wrong or empty one opens nothing'
   await w.begin({ key: true });
   assert.equal((await w.friends.knock(keyOf(w))).status, 404);
   assert.equal((await w.friends.knock(`key=${keyOf(w)}`)).status, 404);
+});
+
+test('who came by the key alone can neither ask nor wish, and their page doesn’t offer it', async (t) => {
+  const w = await boot(t);
+  await w.begin({ key: true, wishes: true });
+  const g = await w.byKey(keyOf(w)),
+    mira = await w.enter(0);
+  assert.match((await mira.get('board.js')).text, /"points":true,"wishes":true/);
+  assert.match((await g.get('board.js')).text, /"points":false,"wishes":false/);
+  assert.equal((await g.point('c1', 'here')).status, 403);
+  assert.equal((await g.wish('c1', 'a wish')).status, 403);
+  assert.equal((await mira.wish('c1', 'a wish')).status, 200);
 });
 
 test('taking it back closes the pages it opened at once, keeps the friends, and the next key is another', async (t) => {

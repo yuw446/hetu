@@ -8,6 +8,7 @@ import { ownName } from '../cards/dress.js';
 import { pressedIn } from '../notes/note-lines.js';
 import { safe, keyboard } from '../settings/safe.js';
 import { SAVES } from './room.js';
+import { makeDroppingIn } from './dropping-in.js';
 // What a custom card's page tells the desk, message by message.
 
 const MAX_SHOWS = 12, // pictures of notes drawn over one card
@@ -99,6 +100,11 @@ export function makeHearing(kit) {
     const { x, y } = placeOf(m);
     if (h.shaping?.()?.tell(p.id, m.own, x, y, { asked: 'stood', closed: menuGone })) turns.opened(p.id);
   }
+  const filesOver = makeDroppingIn({
+    root: v.root,
+    name: () => called.get(p.id) || p.title || 'This card',
+    flash: h.flash,
+  });
   /** What of a message counts while they're on another board: what the card gives out, what it saves, and how it keeps its pace. How it looks waits until they're back,
    *  its requests too (pass), and anything else is dropped. A new kind of message is dropped until it's named here. */
   function aside(m) {
@@ -221,6 +227,7 @@ export function makeHearing(kit) {
     }
     if (m.pinch) return pinch(v.frame, m.pinch);
     if (m.press) return up(p.id);
+    if (typeof m.files === 'string') return filesOver(m.files);
     if (m.refused) return h.clamping?.().refuse(p.id);
     if (m.sheet && typeof m.sheet === 'object') return void h.sheets()?.said(v, m.sheet);
     if (typeof m.whose === 'string') return whose(m);
@@ -275,7 +282,10 @@ export function makeHearing(kit) {
       v.looking = false;
       return;
     }
+    if (m.hears === 'changed') return void (v.hearsChanged = true);
+    if (m.took) return v.took?.(m.took);
     if (typeof m.save === 'string') {
+      if (v.telling) return; // of the state that was just replaced (made-saved.js)
       if (m.save.length > SAVES) return complain(`hetu.save: a card can save ${SAVES} characters.`);
       let next;
       try {

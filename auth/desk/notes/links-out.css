@@ -1,0 +1,26 @@
+/* ---------- asking before a link in a note opens (links-out.js) ---------- */
+.link-out {
+  padding-top: var(--s-3);
+}
+.link-out h2 {
+  font-weight: 400;
+  color: var(--dim);
+}
+.link-out p {
+  margin: 0 0 var(--s-3);
+  overflow-wrap: anywhere;
+}
+.link-out b {
+  font-size: 1rem;
+}
+.link-out span {
+  color: var(--dim);
+}
+.link-out .go {
+  display: grid;
+  place-items: center;
+  height: var(--target);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius);
+  text-decoration: none;
+}

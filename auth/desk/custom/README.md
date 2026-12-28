@@ -17,6 +17,10 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
   The choice is kept in the browser, not in the board. How the two meet: `client/CONTRACT.md`, “Drawing for another screen”.
 - A card's code uses `window.hetu`: `on(inlet, fn)`, `send(outlet, value)`, `save(value)`, `name(text)` and `ready`. Ports carry text, numbers,
   triggers or video, and plug into the built-in cards. A card that gives text to a Semantic card starts it only by a trigger cord.
+- Which of those calls stay as they are is in `desk/custom/sdk.js`, with a number for cards to read (`hetu.sdk`). `test/custom/sdk.test.js` holds a copy of what each number promised, so a
+  steady call can't go by accident. A new call goes on trial there, and into `desk/docs/sdk.md`.
+- What a card saved can change from outside (Undo, another page). Code that called `hetu.changed` goes on with it (`desk/custom/changes.js`, `tellSaved` in `desk/custom/made-saved.js`), and any
+  other starts again. Until the page answers that it heard, the desk takes no save from it, since that would be of the old state.
 - A card's data and its drawing are two parts. The data part is a `<script type="hetu/data">`: the page starts it in a worker (`src/custom/made-data.js`, put into
   `desk/custom/made-frame.js` for a card that has one), and it talks with the desk over a channel of its own (`connectData` in `desk/custom/made-port.js`), so no drawing holds it up and no browser slows it
   out of view. It hands the page one state at a time, the newest (`hetu.draw`), and hears what a hand did (`hetu.tell`). The desk checks what it gives out as it does
@@ -181,7 +185,7 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
     Hetu compares the code, keeps what the card saved as an older save first, and refuses when a socket in use would go or when Fran decides what
     the code may reach. An open page draws the card anew when its `made` changes (`desk/boards/syncing.js`).
     If the artifact it leaves came from someone else, or an agent wrote it after reading in an outside app, the card itself is marked so from then on.
-  - The Story of a card goes on into those of the cards whose place it took (`src/custom/lineage.js`): by itself after such a swap, and with `card_history` for a new card
+  - The card version history goes on into those of the cards whose place it took (`src/custom/lineage.js`): by itself after such a swap, and with `card_history` for a new card
     that was made in place of an old one, or for the parts of one that was divided. Only the link is kept. The older versions stay where they were signed, up to the one
     there was by then, and a copy with nothing of its own is one line. "See its code" brings an older card's version into the editor, where it asks before it runs and
     is saved as a new version; for a part there's no going back to the whole.
@@ -193,7 +197,7 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
       So does one for a card that can change rows, when a copy of them was made for a new version in the last 24 hours: a Records card keeps only its last 3 copies.
     - The open page shows one notice (`toastList` in `desk/shared/toast.js`) with a row for each card and Revert, for 20 seconds: the newest 3, and the rest at a press. A press on
       a card's name goes to it, and a row that was reverted stays and says so. Several versions in a row stay one row, and Revert goes to before the first.
-      It's told once in a tab, for versions of the last 10 minutes. Later, the card's Versions and "Done lately" go back.
+      It's told once in a tab, for versions of the last 10 minutes. Later, the card version history and "Done lately" go back.
     - Revert makes a new version, as undoing does (`backTo` in `src/custom/made-undo.js`). If a newer version converted what the card saved (`hetu.convert`), the data
       from before comes back too, and the converted data stays as an older save. Otherwise the data is left alone.
       Rows in Records cards never come back by it, and the notice says where their copy is.
@@ -240,7 +244,7 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
     Live cards, held code, code that's mostly somebody's held code, 3D and Hetu's own cards stay out. An outlet that gives more than 500 touches, lights or triggers a second stops the test.
 - Finding a card that's there (`src/custom/find.js`): `card_find` takes a phrase for each job and gives the closest of your custom cards, your library's and Hetu's own
   (`src/custom/find-own.js` says what those are for), by the quick search's table of words (`desk/meaning/`), so no AI is asked. `artifact_make` looks the same way first: when a card is
-  close, it makes nothing yet and shows it, and the agent uses that one or calls again with `not_these` and `why_new`, which goes in the Story. What you bring in yourself isn't asked about.
+  close, it makes nothing yet and shows it, and the agent uses that one or calls again with `not_these` and `why_new`, which goes in the card version history. What you bring in yourself isn't asked about.
   It looks through what `artifact_list` says, so a private card is never in it, nor in the count. The table takes about 10 MB for as long as it's used, and ten minutes more.
 - How cards look: `artifact_guide` hands an agent `desk/guide/guide.md` and `parts.md`, five whole cards to start from
   (`desk/guide/examples/`; the first line of each says what it's for, its ports and size) and the icons' names. Every card written for Hetu starts with `desk/guide/card.css`, which the desk uses too, and

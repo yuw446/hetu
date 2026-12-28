@@ -155,6 +155,7 @@ export function makeSigningIn(hetu) {
         apps?.allOver(email);
         drawn?.ends(email);
         asks?.signedOut(email);
+        if (f.everywhere === '1') browsers?.travel?.allOver(email);
       }
       const out = endGone(hetu, email, () => auth.signOut(req, f.everywhere === '1'));
       browsers?.look(); // the pages open on their computer

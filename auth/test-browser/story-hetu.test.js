@@ -51,7 +51,7 @@ test('a card made yours says what Hetu’s gained since', async (t) => {
   );
   const open = async () => {
     await menu();
-    const item = page.getByRole('menuitem', { name: 'Story…' });
+    const item = page.getByRole('menuitem', { name: 'Card version history…' });
     const code = page.getByRole('menuitem', { name: 'Code', exact: true });
     await item.or(code).first().waitFor();
     if (!(await item.isVisible())) await code.hover();

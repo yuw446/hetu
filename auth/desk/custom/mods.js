@@ -29,12 +29,12 @@ const KEY = 'hetu-mods',
 /** Where Hetu asks them something: a mod is away there. A card that waits for an answer is one as a whole. */
 export const ASKS = '[data-asks], .pane.asking, dialog, [role="dialog"], [role="alertdialog"]';
 
-/** What's kept: { off, list: [{ made, version, name, card }] }. disk(): where. */
-export function keptMods(disk = () => localStorage) {
+/** What's kept: { off, list: [{ made, version, name, card }] }. disk(): where. of: Work keeps its own under names of its own, so neither profile sees the other's. */
+export function keptMods(disk = () => localStorage, of = '') {
   let here = { off: false, list: [] };
   const id = (x) => typeof x === 'string' && x.length > 0 && x.length < 100;
   try {
-    const x = JSON.parse(disk().getItem(KEY));
+    const x = JSON.parse(disk().getItem(KEY + of));
     if (Array.isArray(x?.list))
       here = {
         off: !!x.off,
@@ -56,18 +56,18 @@ export function keptMods(disk = () => localStorage) {
     set(next) {
       here = next;
       try {
-        disk().setItem(KEY, JSON.stringify(next));
+        disk().setItem(KEY + of, JSON.stringify(next));
       } catch {}
     },
     busy(on) {
       try {
-        if (on) disk().setItem(BUSY, '1');
-        else disk().removeItem(BUSY);
+        if (on) disk().setItem(BUSY + of, '1');
+        else disk().removeItem(BUSY + of);
       } catch {}
     },
     hung() {
       try {
-        return !!disk().getItem(BUSY);
+        return !!disk().getItem(BUSY + of);
       } catch {
         return false;
       }
@@ -75,15 +75,15 @@ export function keptMods(disk = () => localStorage) {
     /** Whether they were told that theirs rest without developer mode, which is said once. */
     get told() {
       try {
-        return !!disk().getItem(TOLD);
+        return !!disk().getItem(TOLD + of);
       } catch {
         return true;
       }
     },
     set told(yes) {
       try {
-        if (yes) disk().setItem(TOLD, '1');
-        else disk().removeItem(TOLD);
+        if (yes) disk().setItem(TOLD + of, '1');
+        else disk().removeItem(TOLD + of);
       } catch {}
     },
   };
@@ -91,13 +91,13 @@ export function keptMods(disk = () => localStorage) {
 
 /**
  * h: the desk's helpers. safe: whether safe mode is on. dev(): whether developer mode is, now. still, dark: media queries. scheme(): the theme they chose. flash(text): say something. changed(): what's in use is others now, for the cards.
- * sealed(): whether this browser seals custom cards. heal(): start the custom cards again that one stopped. ownId(id): a card's own id. addStarter(): put the Pixel trail card on the board; answers what went wrong, or ''.
+ * sealed(): whether this browser seals custom cards. heal(): start the custom cards again that one stopped. ownId(id): a card's own id. addStarter(): put the Pixel trail card on the board; answers what went wrong, or ''. of: which profile's (keptMods).
  */
 export function makeMods(
   { el, iconButton },
-  { safe, dev = () => false, still, dark, scheme = () => '', flash, changed, heal, sealed, ownId, addStarter },
+  { safe, dev = () => false, still, dark, scheme = () => '', flash, changed, heal, sealed, ownId, addStarter, of = '' },
 ) {
-  const kept = keptMods(),
+  const kept = keptMods(undefined, of),
     running = new Map(); // artifact → { frame, port, waits, since, cursor }
   const canvas = el('canvas', { class: 'mod-marks', 'aria-hidden': 'true', hidden: true }),
     home = el('div', { hidden: true, 'aria-hidden': 'true' });

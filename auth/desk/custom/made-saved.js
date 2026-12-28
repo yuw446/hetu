@@ -2,6 +2,7 @@ import { ownId } from '../boards/nest.js';
 import { portsOf } from '../cords/patch.js';
 import { api, OPEN } from '../shared/api.js';
 import { keyboard } from '../settings/safe.js';
+import { seenIn } from '../cards/shape-rules.js';
 import { aboutToChange } from '../boards/changed.js';
 // What a custom card keeps, saved a moment later: sent, cleared, and taken back to an older time.
 
@@ -42,6 +43,7 @@ async function inParts(path, text) {
 export function makeSaved(kit) {
   const {
     cardSteps,
+    mods,
     call,
     layout,
     pane,
@@ -122,13 +124,67 @@ export function makeSaved(kit) {
     await v.flush();
     return () => mine === v.turn && v.open({ force: true });
   };
-  /** Give it back what it had (boards/card-steps.js). how(state): { state, words, kept } from what it has now, or null when that can't be done. Its code is stopped first and starts again
-   *  with it. It's a save like any other, so what it has now is kept as an older one. Answers { words, kept }, { changed: true } or { error }. */
+  /** Tell its running code that what it saved is now `state` (hetu.changed). What it still saves of the old state is dropped until it heard. get(): the state, or a promise of it,
+   *  or null when there's none. Answers whether the code took it: if not, the card has to start again. */
+  const TAKES = 1000; // ms
+  let tells = 0,
+    last = Promise.resolve();
+  const canHear = () => v.hearsChanged && !!v.port && !v.data && !v.trial && !v.silent; // a data part has the state too, and only gets it as it starts
+  const tellSaved = (get) => (last = last.then(() => tellNow(get)));
+  async function tellNow(get) {
+    const wire = v.port,
+      n = ++tells;
+    if (!canHear()) return false;
+    v.telling = n;
+    try {
+      const state = await get();
+      if (!state || v.port !== wire) return false;
+      waiting.delete('state');
+      v.shaped.replaced(state.is);
+      mods()?.saved(p.id, seenIn(v.whole));
+      return await new Promise((done) => {
+        const late = setTimeout(done, TAKES, false);
+        v.took = (m) => {
+          if (m.n !== n) return;
+          clearTimeout(late);
+          done(!!m.ok && v.port === wire);
+        };
+        wire.postMessage({ changed: { n, state: v.state } });
+      });
+    } finally {
+      v.took = null;
+      v.telling = 0;
+    }
+  }
+  /** Give it back what it had while its code goes on. Answers as putBack does, or null when the card has to start again for it. */
+  async function putBackLive(how) {
+    const mine = v.turn;
+    await v.flush(); // so that what it has now is kept as an older one
+    if (mine !== v.turn || !canHear()) return null;
+    let put; // undefined: it could no longer be told
+    const took = await tellSaved(() => {
+      put = how(v.whole) || null;
+      return put && { is: put.state };
+    });
+    if (!put) return put === null ? { changed: true } : null;
+    const r = await (sending = sending.then(() =>
+      bring(call, p.id, { state: JSON.stringify(put.state), version: v.version, by: 'you', turn: v.savedTurn }),
+    ));
+    if ((!took || !r.ok) && mine === v.turn && !v.trial) await v.open({ force: true }); // with what the server has
+    if (r.turned) return { changed: true };
+    return r.ok
+      ? { words: put.words, kept: put.kept }
+      : { error: r.error || 'That didn’t work. Try again in a moment.' };
+  }
+  /** Give it back what it had (boards/card-steps.js). how(state): { state, words, kept } from what it has now, or null when that can't be done. Code that hears of it (hetu.changed) goes on,
+   *  and any other is stopped first and starts again with it. It's a save like any other, so what it has now is kept as an older one. Answers { words, kept }, { changed: true } or { error }. */
   v.putBack = async (how) => {
     if (v.trial) return { error: 'Its code is being edited just now. Close the editor first.' };
     if (!v.port) return { error: 'The card isn’t running.' };
     if (!how(v.whole)) return { changed: true };
     aboutToChange([p.id], { mine: true });
+    const live = canHear() && (await putBackLive(how));
+    if (live) return live;
     const keys = keyboard.holds(v.frame),
       start = await v.rest(),
       put = how(v.whole),
@@ -155,7 +211,13 @@ export function makeSaved(kit) {
     if (away(p.id)) v.end();
     else if (v.frame) {
       aboutToChange([p.id]);
-      v.open({ force: true });
+      const mine = v.turn;
+      tellSaved(async () => {
+        const r = await call(`/cards/${ownId(p.id)}`);
+        return r.ok && mine === v.turn ? { is: r.state ?? null } : null;
+      }).then((took) => {
+        if (!took && mine === v.turn && !v.trial) v.open({ force: true });
+      });
     }
   };
   v.flush = () => {

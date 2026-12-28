@@ -2,7 +2,7 @@
 //
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
 import { icon } from '../shared/icons.js';
-import { api, OPEN } from '../shared/api.js';
+import { OPEN } from '../shared/api.js';
 import { SYSTEM } from '../cards/system-rules.js';
 import { colourCss, openColours } from '../cards/dress.js';
 import { asTabs, movedTo } from './carry.js';
@@ -26,6 +26,7 @@ import { makeBarFew } from './bar-few.js';
 import { makeBarPeek } from './bar-peek.js';
 import { giveWidth, keptWidth, widthRule } from './bar-width.js';
 import { get } from '../shared/parts.js';
+import { keepSetting } from '../settings/saving.js';
 
 export function makeTabbing(desk) {
   const {
@@ -71,6 +72,7 @@ export function makeTabbing(desk) {
     ui.bar.querySelector(':scope > .tab-input')?.remove();
     if (!ui.system.isConnected) ui.docsRow.before(ui.system);
     showStyle();
+    ui.routineRow?.draw();
     ui.system.hidden = !b;
     if (b) drawSystem(b, on, n);
     if (!barFew) startBar();
@@ -253,13 +255,9 @@ export function makeTabbing(desk) {
     placeTabs();
     desk.savingTabs++;
     return (tabsSaved = tabsSaved.then(async () => {
-      const r = await api('/desk/api/settings', {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tabs: next }),
-      }).catch(() => null);
+      const saved = await keepSetting({ tabs: next });
       desk.savingTabs--;
-      if (r?.ok) {
+      if (saved === true) {
         cacheSave();
         return true;
       }
@@ -267,7 +265,7 @@ export function makeTabbing(desk) {
         S.settings.tabs = was;
         placeTabs();
       }
-      return false;
+      return saved;
     }));
   }
   const tabFolds = makeTabFolds({
@@ -293,7 +291,7 @@ export function makeTabbing(desk) {
     }
     const saving = setTabs(next);
     desk.showSteps();
-    if (!(await saving)) {
+    if ((await saving) !== true) {
       tabSteps.done = tabSteps.done.filter((s) => s.now !== next);
       desk.showSteps();
       flash('The boards’ order and groups didn’t save. Try again when you’re online.');

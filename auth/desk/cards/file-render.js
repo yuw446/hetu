@@ -12,7 +12,7 @@ export const atWork = (root, r) => root.closest('.pane')?.classList.toggle('work
 export function whyNot(why, mac) {
   if (why === 'closed') return 'A private card’s file isn’t rendered, since its picture wouldn’t be private.';
   if (why === 'other')
-    return 'Only a file you picked yourself can be rendered. Press Versions, then “Replace with a new version”, and pick it on your computer.';
+    return 'Only a file you picked yourself can be rendered. Press Content version history, then “Replace with a new version”, and pick it on your computer.';
   if (why === 'pair')
     return `${mac} can’t render for Hetu yet. Update the Hetu app there, then press “Let it…” beside it in Hetu’s Settings.`;
   if (why === 'old') return `Rendering needs Blender 5.3.1 or a later 5.3 on ${mac}.`;

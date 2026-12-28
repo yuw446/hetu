@@ -38,6 +38,7 @@ export function makeTogether({ db, made, talks, code, waiting, put, view, may, n
     keep(s);
   };
   for (const s of q.cut.all().map(read)) closes(s, 'failed'); // a restart cut their runs off
+  let theirs = { lists: () => [], whole: () => [] }; // the same of AIs on the MCP: forCards of change-sets.js
   let lists = () => []; // (email) => the lists of work that were begun, the oldest first: { id, board, computer, began, state, wary, parts }
 
   /** The code of a list's parts that still waits as their runs left it: [{ card, id, version }]. Nothing while a part isn't done, when it's one card's alone, or
@@ -96,6 +97,7 @@ export function makeTogether({ db, made, talks, code, waiting, put, view, may, n
   }
   const sets = (e) => [
     ...lists(e),
+    ...theirs.lists(e),
     ...q.all
       .all(e, now() - KEPT)
       .map(read)
@@ -132,7 +134,7 @@ export function makeTogether({ db, made, talks, code, waiting, put, view, may, n
   const named = (e, card, id) => ({ card, name: code.nameOf(e, { card, id }) });
   /**
    * For the desk, by artifact, of each change that waits and goes with others: { with: [{ card, name, is, says }], look, all }.
-   * look: the board's agent still looks at how they fit. all: { id, stamp, card } of the suggestion that has all of them; more: when it changes the board too.
+   * look: the board's agent still looks at how they fit. all: { id, stamp, card } of the suggestion that has all of them, or with gate for card where it's an AI's on the MCP; first: it needs a yes of its own, so it's used on its card before the others; more: when it changes the board too.
    */
   function marks(email) {
     const e = String(email).toLowerCase(),
@@ -147,21 +149,28 @@ export function makeTogether({ db, made, talks, code, waiting, put, view, may, n
         });
         if (others.length) out[id] = { with: others, ...(['on', 'after'].includes(s.state) ? { look: true } : {}) };
       }
-    for (const r of waiting(e)) {
-      const codes = code.codesOf(e, r).filter((c) => c.waits);
+    const whole = waiting(e).map((r) => {
+      const codes = code.codesOf(e, r).filter((c) => c.waits),
+        is = codes.length < FEWEST ? null : view(e, r);
+      return {
+        ...{ codes, is },
+        all: {
+          ...{ id: r.id, card: r.card },
+          ...(is?.stamp ? { stamp: is.stamp } : {}),
+          ...(r.steps !== '[]' || r.settings ? { more: true } : {}),
+        },
+      };
+    });
+    for (const { codes, is, all } of [...whole, ...theirs.whole(e)]) {
       if (codes.length < FEWEST) continue;
-      const is = view(e, r),
-        says = (id) => is.lines.find((l) => l.do === 'code' && l.card === id)?.says ?? [];
+      const says = (id) => is.lines.find((l) => l.do === 'code' && l.card === id)?.says ?? [];
       for (const c of codes)
         out[c.id] = {
           with: codes
             .filter((x) => x !== c)
             .map((x) => ({ ...named(e, x.card, x.id), is: 'ready', says: says(x.card) })),
-          all: {
-            ...{ id: r.id, card: r.card },
-            ...(is.stamp ? { stamp: is.stamp } : {}),
-            ...(r.steps !== '[]' || r.settings ? { more: true } : {}),
-          },
+          ...(is.its?.some((x) => x.card === c.card && !x.open) ? { first: true } : {}),
+          all,
         };
     }
     return out;
@@ -173,6 +182,9 @@ export function makeTogether({ db, made, talks, code, waiting, put, view, may, n
     /** fn(email): as lists above. */
     knows: (fn) => {
       lists = fn;
+    },
+    knowsToo: (all) => {
+      theirs = all;
     },
     ...{ wrote, moves, ended, partsOf },
     tidy: () => q.old.run(now() - KEPT),

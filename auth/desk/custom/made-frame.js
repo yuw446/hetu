@@ -6,10 +6,11 @@
   const CHARTS = null; // shapes.js, for the same cards: charts people wrote themselves
   const SCHEME = null; // scheme.js: light or dark, as they chose for Hetu
   const DRIVEN = null; // driven.js: how a control shows that a cord moves it
-  const SEEN = null; // seen.js and waits.js: whether anyone can see the card, and how many of its runs wait
+  const SEEN = null; // seen.js, waits.js, changes.js and sdk.js: whether anyone can see the card, how many of its runs wait, what it saved changing elsewhere, and which calls stay
   const MARKS = null; // marks.js, for the same cards
   const SHEET = null; // sheet.js: a card that lies see-through over another
   const LIVE = null; // live-play.js: what friends see of the card while its owner uses it. visit.js comes along: a press on a Website card with its picture
+  const DROPPED = null; // dropped.js: files held over the card
   const CLAMP = null; // clamp.js: on a board whose controls are locked, no press reaches the card
   const DATA_PART = null; // src/custom/made-data.js, as text, for a card with a data part: what runs it in a worker
   const SAVED = null; // src/custom/saved-part.js, for a card that states what it saves
@@ -295,7 +296,11 @@
 
   const { port1: wire, port2: far } = new MessageChannel(),
     sight = SEEN.makeSeen((e) => say(e)),
-    waits = SEEN.makeWaits((e) => say(e));
+    waits = SEEN.makeWaits((e) => say(e)),
+    changes = SEEN.makeChanges(
+      (e) => say(e),
+      (m) => converts || wire.postMessage(m), // data of an older form is converted as the card starts
+    );
   // The desk lets a card have the keyboard after a real press or Tab in it (keyboard in safe.js). That goes on a port of its own, which the card's code can't get at.
   const farProof = (() => {
     const { port1: proof, port2: farProof } = new MessageChannel(),
@@ -509,6 +514,7 @@
     if ('brief' in data) return void document.documentElement.classList.toggle('brief', !!data.brief);
     if (data.run) return void (running = true);
     if (data.line) return waits.are(data.line);
+    if (data.changed) return changes.came(data.changed.n, (kept.value = unwrap(data.changed.state)));
     // The desk freezes this card and wants its picture, which only this page can make: seen.js.
     if (data.still)
       return sight
@@ -719,6 +725,7 @@
   const live = LIVE.makeLive({ wire, say, problem, page: window, frame: (fn) => window.requestAnimationFrame(fn) });
   const sheet = SHEET.makeSheet({ post: (m) => wire.postMessage(m), say, frame: askFrame, can: !!ICONS });
   window.hetu = Object.freeze({
+    sdk: SEEN.SDK, // sdk.js
     /** For a card with a sound socket. The sound itself never comes here. */
     sound,
     /** Resolves to what the card last saved, or null. */
@@ -784,6 +791,7 @@
     },
     whenSeen: (fn) => sight.when(fn),
     waiting: (fn) => waits.on(fn), // waits.js
+    changed: (fn) => changes.on(fn), // changes.js: what the card saved changed elsewhere, by Undo or on another page. Without it the card starts again
     /** Tell the card's data part something, like what a hand did here. */
     tell(value) {
       try {
@@ -1645,7 +1653,8 @@
     if (calm.sheet) calm.sheet.disabled = !page || page.big || page.phone;
   }
 
-  CLAMP?.makeClamp(wire); // ahead of the card's own listeners
+  const locked = CLAMP?.makeClamp(wire); // ahead of the card's own listeners
+  DROPPED?.makeDropped(wire, locked);
   // A right click in a text field: the desk draws the menu and holds the clipboard (textmenu.js). Shift gives the browser's own, and a card's own stays.
   let menus = false,
     field = null,

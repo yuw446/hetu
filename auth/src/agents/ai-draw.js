@@ -4,6 +4,16 @@ import { picturesThrough, setOff } from '../../desk/cords/patch.js';
 import { ONLY_BOXES, hasBoxes, placedFor } from './ai-places.js';
 // Cards that aren't answered by a text AI alone: a picture drawn, a chain inside a card, and a card that asks another.
 
+/** Whether this run of a card is its person's own press on it: not a step of a chain, a loop, a timer, an agent's, or one done again after a restart. */
+export const pressedOn = (chain, id) =>
+  chain.pressed === true &&
+  chain.from === id &&
+  !chain.parent &&
+  !chain.again &&
+  !chain.loops.size &&
+  !chain.ticket &&
+  !Object.hasOwn(chain.out, id);
+
 const MAX_WORDS = 32_000; // characters a picture may be described with
 
 export function makeAiDraw(ai) {
@@ -76,7 +86,7 @@ export function makeAiDraw(ai) {
       if (words.length > MAX_WORDS) throw new Trouble('That’s too much text for one picture. Plug in less.');
       if (signal.aborted) throw new Trouble('Stopped.');
       afford(chain, id);
-      const maker = { ...(await makerOf(email, pane)), email },
+      const maker = { ...(await makerOf(email, pane, pressedOn(chain, id))), email },
         later = { at: had?.at || now(), why, ask, parts: [...parts] },
         off = offFor(email, pane);
       if (off) {

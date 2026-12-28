@@ -4,8 +4,11 @@ import { makeWorkCopy } from '../../boards/work-copy.js';
 import { Http, readBody, json, NEXT } from '../../system/web.js';
 
 export function makeToWork(hetu) {
-  const { auth, desk, made, files, trail } = hetu,
-    copies = files && made ? makeWorkCopy({ desk, made, files, workOf: auth.profiles.workOf }) : null;
+  const { auth, desk, made, files, trail, sites } = hetu,
+    copies =
+      files && made
+        ? makeWorkCopy({ desk, made, files, workOf: auth.profiles.workOf, boardSites: sites?.boards })
+        : null;
   return async (req, res, url, p, email) => {
     const m = /^\/desk\/api\/boards\/([a-z0-9-]{1,40})\/work$/.exec(p);
     if (!m) return NEXT;

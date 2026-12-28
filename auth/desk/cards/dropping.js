@@ -90,7 +90,8 @@ export function makeDropping(desk) {
     const all = [...list],
       into = over?.app === 'file' && !over.piece ? over : null,
       stack = isFolder(over) ? (over.board ? null : over) : null,
-      onto = over && !into && !isFolder(over) && over.app !== 'file' && portsOf(over).in.length ? over : null,
+      near = over && !into && !isFolder(over) ? over : null, // files land above a card they were let go on, not over it
+      onto = near && near.app !== 'file' && portsOf(near).in.length ? near : null,
       home = stack?.id || (!into && over?.folder),
       made = [];
     if (into) filed.bring(into.id, all.shift());
@@ -107,8 +108,8 @@ export function makeDropping(desk) {
     const kept = []; // those that are in Hetu now: once all are, each opens in the card for its type
     let left = onto ? -1 : n;
     for (const file of all.slice(0, n)) {
-      const at = onto
-        ? { x: onto.x + onto.w / 2, y: onto.y - 48 - FILE_H / 2, free: roomsOf(board().layout) }
+      const at = near
+        ? { x: near.x + near.w / 2, y: near.y - 48 - FILE_H / 2, free: roomsOf(board().layout) }
         : made.length || into
           ? null
           : spot;

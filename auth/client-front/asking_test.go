@@ -51,13 +51,18 @@ func TestAsking(t *testing.T) {
 	}
 	say(`"do":"read"`)
 	a.Again(now)
-	later(900 * time.Millisecond)
+	if later(900 * time.Millisecond); !a.Early(now) {
+		t.Error("a key counted within a second")
+	}
 	if a.Tick(now) != "" || say(`"do":"answer","at":2`).Done {
 		t.Error("a yes counted within a second")
 	}
 	later(200 * time.Millisecond)
 	if a.Tick(now) != "hetu.let(true)" || a.Tick(now) != "" {
 		t.Error("the yes didn’t come alive once")
+	}
+	if a.Early(now) {
+		t.Error("a key doesn’t count after a second")
 	}
 	a.Front(false, now) // something else came in front
 	if a.Tick(now) != "hetu.let(false)" || say(`"do":"answer","at":1`).Done {

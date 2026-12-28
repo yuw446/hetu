@@ -19,8 +19,8 @@ export const HOWTOS = {
 - **Newest first** turns the note round; what you save goes on top.
 - In a journal, a heading that starts with a date is a block. The button over the first puts the newest on top.
 - A dropped text file opens here. **Open with** a File card saves your changes in it.
-- **Keep draft** marks a text to come back to, under **Versions**.
-- The card gives out both, so several notes can be gathered in one.`,
+- **Keep draft** marks a text in **Content version history**.
+- The card gives out both, so one note can gather several.`,
   notes: `All your notes, to search, write and read.
 - Open a note and press the pin to put it on the board as a card of its own.
 - Plug this card into an **Event trigger** to start something when a note is new.`,
@@ -114,7 +114,7 @@ export const HOWTOS = {
 - Several sounds plugged in play together.
 - Its own sound goes on to **Capture**, for a recording.
 - With a **Mic**, use headphones, or it may squeal.`,
-  pd: `Open a \`.pd\` file, together with the files it uses, and press **Play**.
+  pd: `Open a \`.pd\` file, or drop it in, together with the files it uses, and press **Play**.
 - A patch dropped on the board opens here, with those of its files that are on the board as File cards.
 - The patch’s own inlets, outlets, sliders and buttons become sockets on the card.
 - Objects from other libraries aren’t there. The card names the ones it left out.`,
@@ -130,13 +130,13 @@ export const HOWTOS = {
 - \`{{topic}}\` in the prompt makes an inlet that fills that spot.
 - The pin keeps an answer, so the cards after it can be tried without asking again.
 - **Evolve** keeps one answer and lets you chat to change it.
-- Past runs, and which AI answers, are on the card too.`,
+- **Content version history**, and which AI answers, are on the card too.`,
   paint: `Say what to show, or plug in the words, and press the button. Its figure is about what one picture costs.
 - With a picture plugged in, it changes that one. With several, up to 6, it joins them: name each, like Face or Outfit, and say in the prompt what to take from which.
 - Tap a picture to put its name in the prompt. Its arrow moves it forward, and its palette takes only its style.
 - **Style** plugs in a **Style** card, one look for all your pictures.
 - Its picture can go into a **Semantic** card, which looks at it, or another Picture card.
-- Who makes it, the shape and the detail are behind the settings button. The clock has its last 20 pictures, and what was sent for each.`,
+- Behind the settings button: shape, detail and who makes it, also a computer lent to you. The clock has its last 20 pictures, and what was sent.`,
   shot: `Add pictures of who and what is in the clip, say what happens, and press **Make**. Its figure is about what the clip costs.
 - Tap a picture to put its tag in the prompt, so Google knows which one you mean.
 - Behind the settings button: length, shape, your limit a day, and **Pictures are**, to have the clip start and end with yours instead.
@@ -219,9 +219,9 @@ export const HOWTOS = {
 - What would run an AI, send something out or change rows asks you here first, each time, since an AI could start it just by calling a tool.
 - It keeps the newest calls only, and none of what was said.`,
   guide: `A few short pages on how a board works. The arrows turn them. If it’s gone, **Show the guide** in the Hetu menu brings it back, with a board to try things on.`,
-  step: `One step of how agents work on your wishes. It belongs on the board **How agents work**, which you open from the list of connected AIs.
-- What you write here is what an agent is told at this step. A job keeps the words it started with.
-- The cord from **Then** goes to the next step, and **If not** says where to go back to. A card that isn’t plugged in isn’t given to agents.
+  step: `One step of how agents carry out your work orders. It belongs on the board **How agents work**, which you open from the list of connected AIs.
+- What you write here is the agent’s instructions for this step. Edits apply to new jobs.
+- Connect **Next** to the next step, and **On failure** to the step to return to. Agents don’t get a card that isn’t connected.
 - Only you can change these cards. No step can give a permission.`,
   told: `What the agent of a board is told, for the board’s own **Chat**. It belongs on the board **How agents work**. Plug an instruction’s **Told** into **A board’s agent**, which shows the very text. The next message goes by it. Plugged into **Every AI I connect**, it goes to the AIs you connected, as they connect. Only you can change these cards, and none of them can give a permission. Don’t write a secret in them.`,
   terms: `What Hetu does with your data, in short. The two rows open the whole privacy notice and the user agreement. They’re also in Settings, under **Privacy**.`,
@@ -229,7 +229,7 @@ export const HOWTOS = {
 - Short sounds, Pd patches and text open in their own cards. **Open with** in the menu changes that, or **Files** in Settings.
 - Drag a 3D model to turn it.
 - Its sockets give out the **Text**, **Picture**, **Video** or **Sound** in it, and the **File** itself.
-- **Versions** puts a newer file in its place, and brings an older one back. **Share** hands it to another app.
+- Drop a newer file on **Content version history**, or bring an older one back. **Share** hands it to another app.
 - **Open in a program** uses Blender, Preview or a slicer on your Mac, through the Hetu app. Tap it when grey to see why. It also **renders** a .blend.
 - The file stays in a note when the card goes.`,
   repo: `Type a GitHub repo’s name, look at what’s in it, and make a board of its parts.`,
@@ -266,7 +266,7 @@ export const HOWTOS = {
   inventory: `Your own boxes and items, kept by Hetu. Only you can see them, and they have nothing to do with the Invento app.
 - Four cards show it: **Boxes**, **My items**, **One item** and **Add an item**. Closing one loses nothing.
 - Pick a box and its items show. Pick an item and it opens. The cords say which card follows which.
-- To add one, take a photo, give it tags, and press **Add**. A name can stay empty: it’s then called by its tags.
+- To add one, take a photo or drop some in, give it tags, and press **Add**. A name can stay empty: it’s then called by its tags.
 - Everything on **One item** saves as you type. Pieces down to 0 ask whether to remove it.
 - Removing a box keeps what’s in it. A removed box or item can be put back from the card you removed it on.`,
   tasks: `The to-do app’s tasks. What you change here changes there, and the other way round.

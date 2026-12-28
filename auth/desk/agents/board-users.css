@@ -181,20 +181,6 @@
   flex: none;
   width: 7rem;
 }
-.u-pick {
-  height: var(--target);
-  padding: 0 1.75rem 0 0.625rem;
-  border: 0;
-  border-radius: calc(var(--radius) - 2px);
-  appearance: none;
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--t--1);
-  background:
-    linear-gradient(45deg, transparent 50%, var(--dim) 50%) calc(100% - 14px) 55% / 5px 5px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--dim) 50%) calc(100% - 9px) 55% / 5px 5px no-repeat,
-    var(--tint);
-}
 /* What it may read stands by itself, with who that lets in under it. */
 .u-reads > .v-quiet {
   margin-block: var(--s-1);

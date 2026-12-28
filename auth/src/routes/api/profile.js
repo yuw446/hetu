@@ -66,7 +66,7 @@ export function makeProfile(hetu) {
         boards: desk.look(space),
         shut: shutFor(space),
         makers: {},
-        settings: { ...desk.settings(space), dev: false, canDev: false },
+        settings: { ...desk.settings(space), canDev: false }, // Developer mode is Work's own; what it opens for an owner goes by canDev
         made: made?.list(space) || [],
         keys: keysFor(space),
         notes: notesFor(space),

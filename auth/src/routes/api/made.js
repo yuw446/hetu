@@ -20,6 +20,7 @@ export function makeCustom(hetu) {
     trail,
     trust,
     guestTurns,
+    histories,
     undoing,
     keptTests,
     hetuStory,
@@ -162,6 +163,17 @@ export function makeCustom(hetu) {
                 ),
               },
         );
+      }
+      // Which agents may read those (agents/histories.js), and their yes or no for one, from that window. An owner's only.
+      const readers = /^\/desk\/api\/made\/cards\/([a-z0-9-]{1,40})\/readers$/.exec(p);
+      if (readers) {
+        if (!auth.isOwner(email) || !histories) throw new Http(403, 'Not for you.');
+        if (!['GET', 'PUT'].includes(req.method)) throw new Http(404, 'Not found');
+        const { status = 200, ...rest } =
+          req.method === 'GET'
+            ? histories.forCard(email, readers[1])
+            : histories.set(email, readers[1], await readBody(req));
+        return json(res, status, rest);
       }
       // A card's Versions window: its older saves, one of them, going back to it and deleting it.
       const past = /^\/desk\/api\/made\/cards\/([a-z0-9-]{1,40})\/saved(?:\/(\d{1,9}|changed))?(\/back)?$/.exec(p);

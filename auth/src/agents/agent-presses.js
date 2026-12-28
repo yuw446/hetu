@@ -6,7 +6,7 @@ const OFFERED = ['apply', 'cancel', 'undo', 'away', 'go', 'leave'];
 
 /** All of it is agent.js's own. Answers act(email, { do, … }): { status }, or a promise of it when code has to be got first. */
 export function makePresses(kit) {
-  const { q, may, offers, shares, notes, passOn, picks, talks, trail, halted, now, No } = kit,
+  const { q, may, offers, shares, notes, saves, passOn, picks, talks, trail, halted, now, No } = kit,
     { lower, of, cleared, moved, stop, waiting, agentFor, takes, look, showDay } = kit;
   function press(e, a) {
     if (!may(e)) throw new No('Not here.', 403);
@@ -18,6 +18,7 @@ export function makePresses(kit) {
     }
     if (a?.do === 'no-note') return (notes.drop(e, a.card) && moved(e), {});
     if (['send-on', 'take-back'].includes(a?.do)) return (passOn.press(e, a), moved(e), {});
+    if (['let-read', 'no-read'].includes(a?.do)) return (saves.press(e, a), moved(e), {});
     if (a?.do === 'day') return showDay(e, a.card);
     if (a?.do === 'pick') {
       if (!talks.at(e, a.card)) throw new No('That card isn’t there any more.', 404);

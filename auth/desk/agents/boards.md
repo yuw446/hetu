@@ -68,6 +68,13 @@ How an agent makes a board, sends a whole one, moves the view, and learns whatâ€
   - It's a drawing, not a photo of the screen, and the answer says so. It names what couldn't be drawn: another page in the card, or an empty or black canvas, as 3D has that stands still.
     3D that's paused but drawn again now and then is caught: the picture waits up to 1.2 seconds for it. Safari gives none.
   - "Let AIs see your view" in Settings turns it off too.
+- What a custom card had in it before, its older saves (`card_saves`, `src/agents/histories.js`): the list, one of them in parts of 24,000 characters, or `ask: true` with why.
+  - A yes is for one card, one connection and one artifact, up to the time the question named. A save counts by its time, never by its number, since saves within two minutes share a row. For newer ones Hetu asks again, when the agent wants them and not at every save.
+  - Never in it: what the card had before it last became open to AIs (`src/boards/opened-again.js`), a closed or sensitive card, a stranger's, or one on a board that friends may see: in a live show, or one that stays shared, also while that's paused or held (`shownBoards` in `src/friends/stays.js`). A closed card is refused in the same words as by any other tool.
+    For cards from before this was kept, the question says that Hetu can't tell.
+  - It ends when it's taken back (What's allowed, or the card's own window), when the connection ends, when the card was closed since, or is emptied, or its older content is deleted. A copy of a card starts without one.
+  - Reading counts as from outside, as a web page does, also for the run in a Work chat. Keys of the owner's are taken out before the text is cut. One connection reads at most 1,000,000 characters a day.
+  - Everything is looked at in the same step as the read. The trail has the card and the version's number, never what's in it.
 - A file from a card or a note (`src/agents/given-files.js`): with `file_get` a text comes as text, up to 20,000 characters, and any other file as an address under `/given/` with a command that
   downloads it and looks at its SHA-256. It works in the cloud and on a computer, and large files don't go through the MCP.
   - The first time an AI asks, Hetu asks them once, with a fresh check (`src/agents/fetchers.js`). The yes is for that connection, and is in What's allowed.

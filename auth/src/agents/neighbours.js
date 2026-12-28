@@ -17,6 +17,7 @@ import { docsFor } from '../system/docs.js';
 import { chatOf } from './board-chat.js';
 import { SETTINGS, line, withoutKeys } from './xray.js';
 import { NO_WEBS } from './websites.js';
+import { VISITOR, visitorWrote } from './handed.js';
 
 const MOST = 40,
   FEW = 12,
@@ -415,9 +416,12 @@ export function makeNeighbours({
   }
   /** Where a message came from, when it was handed on from another card or from X-ray. */
   function came(e, m) {
-    const c = talks.cameWith(e, m.id);
+    const c = talks.cameWith(e, m.id),
+      theirs = talks.handed.visitor(e, m.id);
+    if (c?.part === VISITOR) return visitorWrote(theirs);
     if (c?.part === 'plan' && c.found)
       return {
+        ...(theirs ? visitorWrote(theirs) : {}),
         agreed_plan: {
           from: c.from.startsWith(chatOf('')) ? 'the chat of another board' : `card ${c.from}`,
           plan: c.found,
@@ -428,6 +432,7 @@ export function makeNeighbours({
       };
     return c
       ? {
+          ...(theirs ? visitorWrote(theirs) : {}),
           handed_on: {
             from:
               c.from === 'xray'
@@ -452,7 +457,7 @@ export function makeNeighbours({
         .cards.filter((x) => x.problem)
         .map((x) => x.card);
     noted(e, at, wrong);
-    return [...wrong, ...(c?.found ? [c.from, ...c.looked].filter((id) => id !== 'xray') : [])];
+    return [...wrong, ...(c?.found ? [c.from, ...c.looked].filter((id) => id !== 'xray' && id !== VISITOR) : [])];
   }
   return {
     ROOM,

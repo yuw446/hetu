@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -26,6 +27,9 @@ func saysTooMuch(mark string) {
 	_, _ = io.Copy(io.Discard, os.Stdin)
 }
 
+// toldAt names the file that the stand-in writes in.
+const toldAt = "HETU_TEST_TOLD"
+
 func TestMain(m *testing.M) {
 	if mark := os.Getenv("HETU_TEST_SAYS"); mark != "" {
 		saysTooMuch(mark)
@@ -38,7 +42,7 @@ func TestMain(m *testing.M) {
 		fmt.Println(`{"state":"removed"}`)
 		return
 	}
-	if told := os.Getenv("HETU_TEST_TOLD"); told != "" {
+	if told := os.Getenv(toldAt); told != "" {
 		if len(os.Args) > 2 && os.Args[1] == "models" {
 			b, _ := os.ReadFile(told + ".list")
 			_, _ = os.Stdout.Write(b)
@@ -109,12 +113,13 @@ func aList() List {
 			panic(err)
 		}
 	}
-	must(`{"paired":true,"name":"PC","hetu":"https://hetu.example","daily":40,"pictures":100,"browses":true,"draws":true,"mayDraw":true,"mayOpen":true,"mayLight":true,"mayAgent":true,"mayTool":true,
+	must(`{"paired":true,"name":"PC","hetu":"https://hetu.example","daily":40,"pictures":100,"browses":true,"browser":true,"travel":{"keys":1,"until":"2027-01-04","opened":[{"at":"Dec 30, 9:12 PM","device":"iPad","host":"news.example"}]},"draws":true,"mayDraw":true,"mayOpen":true,"mayLight":true,"mayAgent":true,"mayTool":true,"awake":{"asked":true},
 	"opens":[{"id":"blender","name":"Blender"}],
 	"models":[{"place":"Ollama","model":"gemma","on":true},{"place":"Claude Code","model":"Claude Sonnet","on":true,"shared":true},{"place":"Ollama","model":"far","on":true,"away":true}],
 	"others":[{"host":"b.example","address":"https://b.example","on":true,"daily":200,"models":[{"model":"gemma"}]}],
 	"render":{"why":"","pictures":"/r","scenes":[{"name":"Light bar","first":1,"last":9,"wide":100,"high":50}]},
 	"hands":{"on":true,"folder":"/h","files":[{"called":"Plan 3.pdf","name":"file-ab.pdf","size":"3 KB"}]},
+	"lend":{"on":true,"why":"","most":30,"used":3,"kept":2,"folder":"/f"},
 	"agent":{"models":[{"id":"sonnet","name":"Claude Sonnet"}],"chats":40,"looks":10},
 	"google":{"on":true,"code":"AB","pictures":5,"texts":5,"clips":1},
 	"lights":{"bridge":"X","lamps":[{"id":"1","name":"Desk","on":true},{"id":"2","name":"Hall"}],"most":80,"cards":[{"id":"c1","name":"Mood"}]},
@@ -124,14 +129,19 @@ func aList() List {
 }
 
 func anApp(t *testing.T) (*App, *fakeUI, func() []string) {
-	told := filepath.Join(t.TempDir(), "told")
-	t.Setenv("HETU_TEST_TOLD", told)
+	dir, err := os.MkdirTemp("", "front")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) }) // t.TempDir would fail the test if a program that's still running wrote in it just then
+	told := filepath.Join(dir, "told")
 	b, _ := json.Marshal(aList())
 	_ = os.WriteFile(told+".list", b, 0o600)
 	u := &fakeUI{t: t, work: make(chan func(), 50), yes: true}
 	a := &App{UI: u, System: System{Here: "this PC"}}
 	a.Boards = &fakeBoards{}
-	a.Service = &Service{Path: os.Args[0], Changed: func() {}}
+	// Its programs get the file's name from it alone. From this process's own environment, one that a test before this one left running would write in here.
+	a.Service = &Service{Path: os.Args[0], Changed: func() {}, Prepare: func(c *exec.Cmd) { c.Env = append(os.Environ(), toldAt+"="+told) }}
 	a.Service.list = aList()
 	a.Service.now = State{State: "connected", Name: "PC"}
 	a.Service.wanted = true
@@ -166,14 +176,14 @@ func everyRow(p Page) (all []Row) {
 }
 
 func TestEveryRowDoesSomething(t *testing.T) {
-	quiet := []string{"rendered", "handed", "login", "press ask"} // nothing the service is told by a command
-	for _, r := range everyRow(Window(State{State: "connected", Held: true}, aList(), true, System{Here: "this PC", Offline: true})) {
+	quiet := []string{"rendered", "handed", "lentfolder", "login", "press ask"} // nothing the service is told by a command
+	for _, r := range everyRow(Window(State{State: "connected", Held: true}, aList(), true, System{Here: "this PC", Offline: true, Browser: true})) {
 		if r.Do == "" || slices.Contains(quiet, r.Do) {
 			continue
 		}
 		t.Run(r.Do, func(t *testing.T) {
 			a, u, told := anApp(t)
-			a.System.Offline = true
+			a.System.Offline, a.System.Browser = true, true
 			a.Draw()
 			u.typed = map[string]string{"another": "ABCD-EFGH --at https://c.example", "scene add": "/x/y.blend"}[r.Do]
 			if u.typed == "" {
@@ -273,12 +283,14 @@ func TestMoreIsAsked(t *testing.T) {
 	}{
 		{"share gemma", -1, false}, {"share far", -1, true}, {"unshare Claude Sonnet", -1, false},
 		{"daily", 41, true}, {"daily", 10, false}, {"lights most", 90, true}, {"lights most", 10, false}, {"strip blocks", 90, false},
-		{"browser on", -1, true}, {"cards on", -1, true}, {"opens blender on", -1, true}, {"agent on sonnet", -1, true}, {"figures on", -1, true}, {"render send on", -1, true}, {"google off", -1, false},
+		{"browser off", -1, false}, {"travel on", -1, true}, {"travel end", -1, false}, {"travel off", -1, false}, {"cards on", -1, true}, {"opens blender on", -1, true}, {"agent on sonnet", -1, true}, {"figures on", -1, true}, {"plans on", -1, true}, {"awake on", -1, false}, {"render send on", -1, true}, {"google off", -1, false},
 		{"other b.example share gemma", -1, true}, {"other b.example off", -1, false}, {"otherdaily b.example", 201, true},
 		{"tools use s.b on", -1, true}, {"tools free s.a on", -1, true}, {"tools use s.a off", -1, false},
 		{"lights lamp 2 on", -1, true}, {"lights lamp 1 off", -1, false},
 	} {
 		a, u, _ := anApp(t)
+		a.System.Browser = true
+		a.Draw()
 		u.yes = false
 		if !a.page.May(x.do, x.value) {
 			t.Errorf("%s %d isn’t in the window", x.do, x.value)
@@ -428,7 +440,7 @@ func TestOfflineIsAlwaysInTheMenu(t *testing.T) {
 	if a, b := names(mac), names(pc); !slices.Equal(a, b) {
 		t.Errorf("Settings differ:\n%q\n%q", a, b)
 	}
-	if pc.May("boards on", -1) || pc.May("browser on", -1) || mac.May("scene add", -1) {
+	if pc.May("boards on", -1) || pc.May("travel on", -1) || pc.May("browser on", -1) || mac.May("scene add", -1) {
 		t.Error("what a system can’t do can be pressed")
 	}
 }
@@ -452,6 +464,37 @@ func TestPicturesWithTheCard(t *testing.T) {
 	l.Models[len(l.Models)-1].On, l.Painters[0].Why = false, "gone"
 	if p := part(l); p.Rows[0].Note != "gone" || !p.Rows[0].Warn || len(p.Rows) != 2 {
 		t.Errorf("shared, and its files are gone: %+v", p.Rows)
+	}
+}
+
+func TestFriends(t *testing.T) {
+	l := aList()
+	if p := friends(l)[0]; len(p.Rows) != 4 || p.Rows[0].Do != "lend off" || p.Rows[1].Note != "3 so far today, for all of them" || p.Rows[2].Do != "lentfolder" {
+		t.Errorf("%+v", p.Rows)
+	}
+	l.Lend.On = false
+	if p := friends(l)[0]; len(p.Rows) != 3 || p.Rows[0].Do != "lend on" || p.Rows[1].Do != "lentfolder" {
+		t.Errorf("off, and what’s kept can’t be opened: %+v", p.Rows)
+	}
+	l.Lend.Why, l.Lend.Kept = "Its files aren’t here, or were changed", 0
+	if p := friends(l)[0]; len(p.Rows) != 1 || p.Rows[0].Do != "" || !p.Rows[0].Warn {
+		t.Errorf("without the model: %+v", p.Rows)
+	}
+	if l.Lend = nil; friends(l) != nil {
+		t.Error("where it can’t be done")
+	}
+	stops := []string{}
+	now := State{State: "connected", Lent: "Mei\u202e"}
+	for _, x := range Menu(now, aList(), true, false, System{Here: "this PC"}) {
+		if x.Title == "Stop This Picture" || x.Title == "Stop Lending" {
+			stops = append(stops, x.Do)
+		}
+		if strings.Contains(x.Title, "\u202e") {
+			t.Error("a name that turns the words around it")
+		}
+	}
+	if !slices.Equal(stops, []string{"press lent", "lend off"}) || Leaving(now, System{}) == "" || Busy(now, System{}) != "" {
+		t.Error(stops)
 	}
 }
 

@@ -102,7 +102,7 @@
   min-width: 5rem;
   min-height: var(--target);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .copy-row button:hover {
@@ -128,7 +128,7 @@
   min-height: var(--target);
   padding: var(--s-1) var(--s-2);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--bg);
   color: inherit;
   font: inherit;
@@ -154,7 +154,7 @@
   overflow: auto;
   padding: var(--s-2);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--bg);
   height: 14rem;
   max-height: 40dvh;
@@ -186,7 +186,7 @@
   min-height: var(--target);
   padding: 0 var(--s-3);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .settings .plain:hover {
@@ -228,7 +228,7 @@
   width: 100%;
   padding: var(--s-2);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--bg);
   color: inherit;
   font:
@@ -242,7 +242,7 @@
   min-height: var(--target);
   padding: 0 var(--s-2);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--bg);
   color: inherit;
   font: inherit;
@@ -257,7 +257,7 @@
   margin-right: var(--s-2);
   padding: 0 var(--s-2);
   border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: var(--surface);
   color: inherit;
   font: inherit;

@@ -86,7 +86,7 @@ export const BY_KIND = {
   made: 'code',
   listen: 'mic',
   ai: (p) => (p.who === 'client' ? ['ai', 'computer'] : 'ai'),
-  paint: (p) => (p.who === 'client' ? ['ai', 'computer'] : 'ai'),
+  paint: (p) => (['client', 'lent'].includes(p.who) ? ['ai', 'computer'] : 'ai'),
   shot: 'ai',
   job: () => ['ai', 'computer'],
   style: 'ai',

@@ -8,6 +8,8 @@ import { makeGpu } from './gpu.js';
 import { fitted, MAX_SIDE, stillFrom } from './still.js';
 import { PROBLEMS, SOURCES } from './words.js';
 import { get } from '../shared/parts.js';
+import { takeDrop } from '../shared/take-drop.js';
+import { kindOf } from '../cards/file-ends.js';
 import { sameFor } from '../shared/same.js';
 import { GLSL as FRAMING, PLAIN, SHAPES, dragged, framingOf, keptFraming, planOf } from './framing.js';
 
@@ -623,6 +625,12 @@ export function makeVideo(
       id: p.id,
       root: el('div', { class: 'card-root video-card' }, el('div', { class: 'video-screen' }, video, still, note), bar),
     };
+    if (p.app === 'media')
+      takeDrop(view.root, {
+        fits: (type, name) => /^(image\/(?!svg)|video\/)/.test(type) || ['image', 'video'].includes(kindOf(name)),
+        most: 1,
+        take: ([f]) => openFile(p.id, f),
+      });
     video.autoplay = false;
     // The card's own picture rests while nobody sees it. The chain takes its video from another player, which goes on.
     view.sight = (seen) => {

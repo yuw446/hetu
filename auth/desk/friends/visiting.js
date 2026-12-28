@@ -16,12 +16,12 @@ const answer = (status, body) =>
 const newId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => n.toString(16).padStart(2, '0')).join('');
 
-/** What the page wants to hear of: say(text), look() when the board or a card is new, fresh(note) when a note is, over() when it's ended, room(about) as it stands. */
+/** What the page wants to hear of: say(text), look() when the board or a card is new, fresh(note) when a note is, over(why) when it's ended, room(about) as it stands. */
 const page = { say() {}, look() {}, fresh() {}, over() {}, room() {} };
 export const hello = (on) => {
   Object.assign(page, on);
   if (now.room) page.room(now.room);
-  if (now.over) page.over();
+  if (now.over) page.over(now.why);
 };
 const now = { room: null, over: false };
 
@@ -30,7 +30,7 @@ async function post(at, body) {
     const r = await fetch(at, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, show: now.room?.show }),
       signal: AbortSignal.timeout(15_000),
     });
     return { ...(await r.json().catch(() => ({}))), status: r.status };
@@ -108,13 +108,14 @@ export async function makeVisiting() {
   }
 
   // ---------- what comes in ----------
-  const live = new EventSource('live');
-  function over() {
+  const live = new EventSource(`live?show=${encodeURIComponent(room.show)}`);
+  function over(why = '') {
     live.close();
     now.over = true;
+    now.why = why;
     caret.end();
     notes.end();
-    page.over();
+    page.over(why);
   }
   live.onmessage = (e) => {
     const m = JSON.parse(e.data);
@@ -131,6 +132,8 @@ export async function makeVisiting() {
       () => null,
     );
     if (me && !me.in) over();
+    else if (me && me.show !== room.show)
+      over('You opened another board in this browser since. Open this one again from Shared with me.');
     else if (me?.full) page.say(String(me.full));
     else setTimeout(() => now.over || location.reload(), 5000);
   };

@@ -3,12 +3,12 @@
 **Share live…** in the menu of a card, a stack or a board lets friends watch cards while you use them, and try a copy of their own. Owners only, and off until `FRIENDS_HOST` is
 set, once that name leads to the server (`../../../deploy/nginx-friends.conf`). It takes the rules of the websites (`src/cards/site-board.js`), so `SITES_HOST` must be set too, and email.
 
-In this folder, for both ways: `friends.js` (the menu's item, the pill in the bar, which of your pages is shown), `friends-window.js` (the window), `along.js` (what a ticked card takes along), `watch-picks.js` (the ticks for Present), `ways.js` (Present or Work together, and each friend's level), `friend-link.js` (a friend's link and QR code in it), `leading.js` (what the shown page sends), `pointing.js` and `pointers.js` (everybody's pointers),
+In this folder, for both ways: `friends.js` (the menu's item, the pill in the bar, which of your pages is shown), `friends-window.js` (the window), `card-list.js` (the cards in it, and which are ticked), `along.js` (what a ticked card takes along), `staying.js` and `with-me.js` (a board that stays shared, on both sides), `watch-picks.js` (the ticks for Present), `visitor-wishes.js` (the wishes friends leave), `ways.js` (Present or Work together, and each friend's level), `friend-link.js` (a friend's link and QR code in it), `leading.js` (what the shown page sends), `pointing.js` and `pointers.js` (everybody's pointers),
 `my-hold.js` (which card is in your hands), `holds.js` (the line round a card in somebody's hands, here and on a friend's page), `my-caret.js` and `carets.js` (where a friend's caret is in your note: what their page says, and how yours draws it) and
 `wrote.js` (the line on a note that a friend writes or wrote in, what changed, and the line on a card that waits).
-On the server, `src/friends/`: `open.js` (puts it together), `shows.js` (what's shown and by whom), `door.js` (links, codes, the key, cookies), `offering.js` (what the window offers and what was asked), `words.js`, `filter.js` (what may go out), `streams.js` and `watching.js` (the open pages, and how many), `hands.js` (where friends point), `holding.js` (whose hands are on which card), `carets.js` (where friends' carets are in notes), `writing.js` (who has the pen, and each save),
+On the server, `src/friends/`: `open.js` (puts it together), `shows.js` (what's shown and by whom), `door.js` (links, codes, the key, cookies), `offering.js` (what the window offers and what was asked), `words.js`, `filter.js` (what may go out), `stays.js` (boards that stay shared), `ending.js` (what ends by itself), `streams.js` and `watching.js` (the open pages, and how many), `hands.js` (where friends point), `holding.js` (whose hands are on which card), `carets.js` (where friends' carets are in notes), `writing.js` (who has the pen, and each save),
 `lines.js` (the lines a friend gets of a note, and back), `notes.js` (those rules for all that a note's words reach), `visitors.js` (what's kept about who wrote, and which cards wait), and the friend's page:
-`page.html`, `enter.js` (the door), `reading.js` (how a note is drawn), `write.js` (notes), `follow.js`, `moves.js` (moving around, with the desk's own camera, wheel and pinch), `meet.js` (everybody's pointers) and `point.js`, on top of the websites' player `src/site/board.js`.
+`page.html`, `enter.js` (the door), `reading.js` (how a note is drawn), `write.js` (notes), `follow.js`, `moves.js` (moving around, with the desk's own camera, wheel and pinch), `meet.js` (everybody's pointers) and `point.js` (asking and wishing, with `point.css`), on top of the websites' player `src/site/board.js`.
 
 ## Two ways to share
 
@@ -32,6 +32,23 @@ How it goes: `src/friends/room.js` sends the desk's page and only the files it n
 board. A save is turned into small steps (`steps.js`), which go to `src/friends/doing.js`, the one way in. Notes go by `their-notes.js` and the rules below. `with-them.js` is the bar (with a link to Hetu's privacy notice, where it has one),
 `no-keeping.js` keeps their browser empty, and `did.js` is the list under a friend's name.
 
+### Until you end it
+
+**When I end it**, under Ends in Work together, keeps a board shared, also while you're away and over a restart (`src/friends/stays.js`). It isn't today's show: several boards can be shared this way at once, each with its own people, beside one show.
+
+- **Only for people with an account here**, never by a key or an emailed link. They find it in their own Hetu's menu under **Shared with me** (`with-me.js`). Opening it asks their Hetu for a ticket that counts once, for a minute,
+  and gives the friends' page a cookie for 12 hours at most, which ends with their sign-in, their invitation or the share.
+- **One browser has one such page.** The page names its share with all it sends (`show`), so after another board was opened it says so and does nothing there.
+- What's kept is what you approved: the cards and their versions of code, who may come, what each did (30 days), and never an address beside it or a note's words. After a restart no more comes back than was approved.
+  A card that was closed, made private or got new code stays out until **Update**, and the window says so.
+- **What an agent, an app or another board writes in a shared note waits** until you write on in it, or press **Let them see it** at its foot. Only your own page's words and friends' go out by themselves.
+- The bar says **Shared**, with how many changes are new since you last opened the window. There each has **Take back**, and **Keep it** takes it off the list.
+- **Taking somebody off** ends their page, ticket, cookie, level and any change on its way, in one step. Cutting somebody off in People does the same, and inviting them anew doesn't bring them back.
+- It pauses when you haven't opened Hetu for 30 days. At most 20 boards, 60 open pages for all of them, and 40 new cards a day for each person.
+- For whatever has to leave a board alone while friends may see it, `friends.seenBy(email, board, card)` says `now` for today's show and `stays` for a board that stays shared, also while that's paused. By that, agents press no harmless control on such a board (`src/agents/harmless.js`), whether anyone is on it or not. Friends leave no wishes there either, since their limits count for one show.
+- You don't see friends' carets, pointers or held cards here yet, only in a show (`lookers` in `hands.js` belongs to that one).
+- The window lists every other board that's shared this way, with who can come in and one press to end it.
+
 ## What a friend can do while you present
 
 - **Follow** (at first): their cards hear what yours hear and take over what yours save, so they show the same. Their view glides to the cards you have in sight once you stay there, never larger than on the desk. They can move and zoom the board
@@ -43,9 +60,11 @@ board. A save is turned into small steps (`steps.js`), which go to `src/friends/
 - **Notes** show what you write as soon as it's saved. The cards a note leads to get its words, as on your board. In a copy of their own friends can change the words, which reaches nobody.
 - **Ask … to look**: they press a card and may add a few words, and you're asked to come and look at it (`src/friends/point.js`, `pointing.js`; the question is in `src/boards/looks.js`).
   They hear whether you went there, or not now. In a preview the server says no.
-- **Write in a note** that has the second tick. That and asking are the only things they can send. See below.
+- **Leave a request**: they press a card and write up to 300 characters. See below. The window can leave requests out, which counts at once.
+- **Write in a note** that has the second tick. That, asking to look and requests are the only things they can send. See below.
+- Whoever came by the key alone can't ask or leave a request: they have no address, so the limits for each friend wouldn't hold them. There are no requests in Work together yet.
 - **Privacy**, in the corner across from the zoom buttons and at the door too, opens Hetu's privacy notice in a tab of its own, since whoever has a key has no account to find it in. It's there only while Hetu has a notice
-  (`src/people/terms.js`). On a phone it stands over those buttons.
+  (`src/people/terms.js`). On a phone it stands over those buttons. Request and Look here stand beside them, as an icon over a word.
 - They see how many are watching, but not who, except by a name that friend typed. You see each address, in the window.
 - **Pointers**: while they follow, you and the other friends see where each one points, as an arrow in a colour of their own with that name, or “Friend 2” without one. You see the start of
   their address until they type a name. Who came by the key is “Guest 2” for everybody, and “Guest” stays before a name they type. A finger is a ring for a second. Nobody's shows while they try a copy. **Friends’ pointers** in the window switches it off for everybody at once, and
@@ -54,6 +73,23 @@ board. A save is turned into small steps (`steps.js`), which go to `src/friends/
 - **Whose hands are on a card**: a line round it in that person's pointer colour, with their name. Yours is there while you press in it, and while it has the keyboard. An AI's is the same line in the agents' violet and says
   “AI”, while it's marked as working on that card: friends never hear which one, or what it says it does. Which control it is, and what's typed, isn't sent. A friend's is there while they
   have the pen in a note (`src/friends/writing.js`): their page can't claim a card by itself. You see friends' alone, as an AI has its ring on your desk already.
+
+## Requests
+
+In the code, the addresses and the saved data they're called wishes.
+
+- A request waits in a table of its own (`src/friends/visitor-wishes.js`), and on the desk as a tag on its card (`visitor-wishes.js`). It makes no sound. **No agent hears of it**: no tool reads that
+  table. One a minute, 5 an hour and 10 a show for each friend, also when they come back, with 5 waiting for each and 30 in all.
+- **Accept** makes it a message in that card's chat. Your own words, if you add any, are yours (`fran_wrote`). Theirs go beside them, unchanged and without their address, as `visitor_wrote`
+  (part `visitor` in `src/agents/handed.js`), and are never said to be your instruction.
+- **Only Claude Code on your own computer gets them**, so it has to be on in the chats. An agent on the MCP and a Claude that Hetu calls hear at most that a visitor's request waits there, and can't take it
+  (`wish_take` in `src/agents/wishes.js`, `place` in `src/agents/talks.js`): nothing would hold them to the next line.
+- Theirs count as text from outside. The message and its chat are marked at your press (`src/agents/heard.js`), before a run begins and until the chat is emptied, so with Auto allow on, too, what's
+  suggested there waits for your press.
+- **Decline** deletes it, and the friend isn't told. One that nobody answers goes after 30 days, and at once when you take that friend off or cut them off. Cutting them off also takes them off what's shown (`forget` in `door.js`). One that was accepted stays as long as its message in the chat. Whose it was is
+  shown until it's done.
+- The friend hears that you accepted it. When an agent is done, the chat has **Tell the visitor it's done**, while what you showed is still on.
+
 
 ## What goes out
 
@@ -89,12 +125,12 @@ board. A save is turned into small steps (`steps.js`), which go to `src/friends/
   link stays where it was. A friend's own lines go through the same rules, so they can't make links in your graph.
 - **Nothing written is lost.** A save names the version it was made on, and the pieces service compares and writes in one step. If the note changed meanwhile, the friend's words stay beside it on
   their page, with "Add them at the end" and "Drop them". Each turn is a version of the note.
-- Versions carry an id for the friend (`visitor:…`), never the address. The address is kept once, in `desk_friends`. You see it in the note's Versions; agents and AIs see "a visitor".
+- Versions carry an id for the friend (`visitor:…`), never the address. The address is kept once, in `desk_friends`. You see it in the note's content version history; agents and AIs see "a visitor".
 - The note says who wrote there, with **Go back**, **Changes** and a cross that keeps it. Go back asks first when someone wrote after them, and keeps what was there as a version.
 - **No card starts because of a friend's words.** Any run that they reach along the cords stops, whatever would have started it: a chain, a loop, a timer, a tool, a webhook, a key, lights (`one()` in
   `src/agents/ai-one.js`, `keys.js`, `outlets.js`). The card says so, and only a press on that card counts, for the words as they are then.
 - At most 40 saves a minute, 60 turns an hour, 20,000 characters a note and 10 MB of versions a show. The log has who, which note and when, never the words.
-- A website that updates itself, or a board shared with others, would show a friend's words to more people. Neither exists yet. Whoever builds one has to refuse notes with this tick.
+- A website that updates itself would show a friend's words to more people. It doesn't exist yet. Whoever builds one has to refuse notes with this tick. A show and a board that stays shared refuse each other's notes where the people differ (`elsewhere` in `stays.js`).
 
 ## Who gets in, and when it ends
 
@@ -105,7 +141,7 @@ board. A save is turned into small steps (`steps.js`), which go to `src/friends/
 - While it's on, the window has each friend's link too, with Copy, Share and a QR code to scan or save. It's the one from the email, so whoever has it still needs the code sent to that
   friend. The server keeps it in memory, tells it to a signed-in owner's page alone when the window asks (`/desk/api/friends/link`), and neither logs it nor puts it in how things stand.
 - It has an address of its own, where a sign-in to Hetu counts for nothing (`../../../deploy/nginx-friends.conf`), and Hetu's own address answers 404 for it.
-- It ends after 1 to 24 hours, when you stop it, sign out or are cut off, and **when Hetu starts anew, also for an update**: nothing of it is in the database. Open pages close at once. An hour
+- It ends after 1 to 24 hours, when you stop it, sign out or are cut off, and **when Hetu starts anew, also for an update**: nothing of it is in the database. (A board that stays shared is another matter, see above.) Open pages close at once. An hour
   after your page was last there, what it last said is dropped.
 - The log has when it began and ended, with how many cards and people, and who came in. The addresses of those who came are kept there for a
   year, and those of all who were invited for 30 days with the emails. Never a link, a code or what a card said.

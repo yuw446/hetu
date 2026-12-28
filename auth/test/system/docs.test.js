@@ -101,9 +101,9 @@ test('the steps of a card test are ones it takes', () => {
 test('every call in window.hetu has its place on the page', () => {
   const frame = fs.readFileSync(new URL('../../desk/custom/made-frame.js', import.meta.url), 'utf8'),
     block = /window\.hetu = Object\.freeze\(\{([\s\S]*?)\n  \}\);/.exec(frame)[1];
-  const calls = [...block.matchAll(/^    (\w+)(?:\(|,$)/gm)].map((m) => m[1]);
+  const calls = [...block.matchAll(/^    (?:get |async )?(\w+)(?:\(|,$|: )/gm)].map((m) => m[1]);
   assert.ok(calls.length >= 7, calls.join());
-  for (const c of calls) assert.match(page('api'), new RegExp(`^## .*hetu\\.${c}\\b`, 'm'), c);
+  for (const c of calls) if (c !== 'sdk') assert.match(page('api'), new RegExp(`^(## .*|.*\`)hetu\\.${c}\\b`, 'm'), c);
 });
 test('the list of cards calls each kind what the desk does', () => {
   const desk = wholeDesk(),

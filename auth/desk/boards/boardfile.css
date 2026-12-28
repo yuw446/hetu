@@ -103,7 +103,7 @@
   min-height: var(--row-one);
   padding: 0 var(--s-2);
   border: 0;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -116,7 +116,7 @@
   background: var(--tint);
 }
 .share-row[aria-current="true"] {
-  background: color-mix(in oklab, var(--fg) 11%, transparent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
 }
 .share-list .out .share-row {
   opacity: 0.5;
@@ -261,16 +261,8 @@
   height: auto;
   min-height: 6rem;
 }
-.share-page select,
-.set-row > select {
-  min-height: var(--target);
+.share-page select {
   max-width: 14rem;
-  padding: 0 var(--s-2);
-  border: var(--hair) solid var(--rule);
-  border-radius: calc(var(--radius) - 2px);
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
 }
 .share-tick {
   display: flex;

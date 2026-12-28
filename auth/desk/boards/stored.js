@@ -19,7 +19,7 @@ const PARTS = {
   refs: ['Pictures it was given', 'picture'],
   frozen: ['The picture of it, frozen'],
   answers: ['Runs of its AI', 'run'],
-  story: ['Its story', 'entry', 'entries'],
+  story: ['Notes in its card version history', 'entry', 'entries'],
   chat: ['Its chat', 'message'],
   'chat-files': ['Files in its chat', 'file'],
 };

@@ -64,6 +64,7 @@ export function makeBarEdge(desk, { place, focused, fold }) {
     kind: KIND,
     what: 'the side bar',
     class: 'edge-grip bar-edge',
+    edge: true,
     now: () => [pulled ? width : ui.bar.offsetWidth, ui.bar.offsetHeight],
     reach: () => [1, 0],
     show,

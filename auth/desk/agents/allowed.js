@@ -4,6 +4,7 @@
 import { api } from '../shared/api.js';
 import { icon } from '../shared/icons.js';
 import { endHere, readHere, readLive } from '../custom/allowed-here.js';
+import { covers, endsAt } from './up-to.js';
 
 const HOLD = 600; // ms after something was drawn in which a press was meant for what stood there before
 const EVERY = 'Everything else',
@@ -41,14 +42,6 @@ export function grouped(rows, here, nameOf) {
     });
   return [...all.values()].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
 }
-
-/** When something ends: the time, with the day when that isn't today. at: by this computer's clock. */
-export const endsAt = (at, now = Date.now()) =>
-  new Date(at).toLocaleString([], {
-    ...(new Date(at).toDateString() === new Date(now).toDateString() ? {} : { month: 'short', day: 'numeric' }),
-    hour: 'numeric',
-    minute: '2-digit',
-  });
 
 /** skew(): how far the server's clock is ahead. nameOf: as above. settings(page): opens Settings there. ended({ backs, trusts }): something was taken back, so the cards look again at what they may. */
 export function makeAllowedList({ el, fill }, { skew, nameOf, settings, ended }) {
@@ -114,7 +107,13 @@ export function makeAllowedList({ el, fill }, { skew, nameOf, settings, ended })
         { class: r.over ? 'over' : null },
         el('span', {}, r.what),
         button || el('span', { class: 'undone' }, 'Taken back'),
-        el('small', {}, [r.says, r.until ? `Ends ${endsAt(r.until - skew())}.` : ''].filter(Boolean).join(' ')),
+        el(
+          'small',
+          {},
+          [r.says, r.until ? `Ends ${endsAt(r.until - skew())}.` : '', r.up_to ? covers(r.up_to - skew()) : '']
+            .filter(Boolean)
+            .join(' '),
+        ),
       );
     };
     const n = rows.filter((r) => !r.over).length + (here?.length || 0),

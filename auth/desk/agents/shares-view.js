@@ -59,6 +59,39 @@ export function makeSharesView({ el, icon }, desk) {
         p.why ? el('p', { class: 'talk-why' }, p.why) : null,
       ),
     );
+  const titleOf = (x) => `Claude Code would hand work to ${many(x.parts.length)}`;
+  /** Under the list, before Start: why, what the runs may read, and what they cost. */
+  const about = (x) => [
+    x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
+    mayLine(el, icon, x.may, 'Each card’s run'),
+    x.wary
+      ? el(
+          'p',
+          { class: 'talk-reach' },
+          icon('info'),
+          el(
+            'span',
+            {},
+            `Text from outside Hetu or from another board${x.from ? ` (${listed(x.from)})` : ''} was read for this. Look at each card’s details before you start it.`,
+          ),
+        )
+      : null,
+    el(
+      'p',
+      { class: 'talk-reach' },
+      icon('info'),
+      el(
+        'span',
+        {},
+        x.stamp
+          ? `Takes ${x.runs} runs of Claude Code. ${x.today} of the usual 20 a day ${x.today === 1 ? 'is' : 'are'} used. Each card’s change waits for you.`
+          : 'A card in it was closed or is gone, or it’s too old by now, so it can’t be started. Ask again if you still want it.',
+      ),
+    ),
+  ];
+  /** what: 'start' or 'drop'. Answers what went wrong, or ''. */
+  const answer = async (x, what, told) =>
+    (what === 'start' && (await desk.saved())) || (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
   function view(card, told, tell) {
     const x = of(card);
     if (!x) {
@@ -80,9 +113,7 @@ export function makeSharesView({ el, icon }, desk) {
             late(async () => {
               const both = [...e.currentTarget.parentNode.children];
               for (const b of both) b.disabled = true;
-              const no =
-                (what === 'start' && (await desk.saved())) ||
-                (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
+              const no = await answer(x, what, told);
               tell(no, true);
               if (no) for (const b of both) b.disabled = false;
             }, since)(e),
@@ -123,45 +154,14 @@ export function makeSharesView({ el, icon }, desk) {
       el(
         'b',
         {},
-        waits
-          ? `Claude Code would hand work to ${many(n)}`
-          : x.state === 'after'
-            ? 'All cards are done. It’s looking them over'
-            : `Work in ${many(n)}`,
+        waits ? titleOf(x) : x.state === 'after' ? 'All cards are done. It’s looking them over' : `Work in ${many(n)}`,
       ),
       el(
         'ol',
         {},
         x.parts.map((p) => row(x, p, !waits)),
       ),
-      waits && x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
-      waits ? mayLine(el, icon, x.may, 'Each card’s run') : null,
-      waits && x.wary
-        ? el(
-            'p',
-            { class: 'talk-reach' },
-            icon('info'),
-            el(
-              'span',
-              {},
-              `Text from outside Hetu or from another board${x.from ? ` (${listed(x.from)})` : ''} was read for this. Look at each card’s details before you start it.`,
-            ),
-          )
-        : null,
-      waits
-        ? el(
-            'p',
-            { class: 'talk-reach' },
-            icon('info'),
-            el(
-              'span',
-              {},
-              x.stamp
-                ? `Takes ${x.runs} runs of Claude Code. ${x.today} of the usual 20 a day ${x.today === 1 ? 'is' : 'are'} used. Each card’s change waits for you.`
-                : 'A card in it was closed or is gone, or it’s too old by now, so it can’t be started. Ask again if you still want it.',
-            ),
-          )
-        : null,
+      waits ? about(x) : null,
       el(
         'div',
         { class: 'talk-yes' },
@@ -175,6 +175,17 @@ export function makeSharesView({ el, icon }, desk) {
       all = list || [];
     },
     of,
+    waits: () => all.filter((x) => x.state === 'waits'),
+    says: (x) => [
+      el(
+        'ol',
+        {},
+        x.parts.map((p) => row(x, p, false)),
+      ),
+      ...about(x),
+    ],
+    titleOf,
+    answer,
     view,
   };
 }

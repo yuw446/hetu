@@ -3,6 +3,7 @@
 
 import { fadeAway } from './fading.js';
 import { showWindow } from './typing.js';
+import { inShape, onShift } from './ratio.js';
 
 /** Its usual width and the space between it and its card, in the board's own units. As in desk.css. */
 export const LEAF = { w: 360, gap: 24 };
@@ -286,16 +287,42 @@ export function sizeOf(kind) {
  * By hand or with the arrow keys; pressed twice, or with Enter, it gives back the usual size.
  * kind: what its size is kept as. what: its name in a sentence. now(): [width, height] as it is. show(size, tall): give it one, or the usual one for null; tall: they're
  * changing its height too. reach(): how much [wider, higher] it gets for each pixel to the right and down. loose: its height is its own until they pull it up or down.
+ * edge: it's pulled one way only. A corner keeps the shape it had while Shift is down.
  * done(): it was let go, or a key gave it its size, and that's kept.
  */
-export function sizeGrip({ el, kind, what, class: name, now, show, reach, loose = false, done = () => {} }) {
+export function sizeGrip({
+  el,
+  kind,
+  what,
+  class: name,
+  now,
+  show,
+  reach,
+  loose = false,
+  edge = false,
+  done = () => {},
+}) {
   let from = null,
     tapped = -Infinity;
   const start = () => ({ size: now(), high: sizeOf(kind)?.[1] ?? null, by: reach(), tall: !loose });
-  const pull = (s, dx, dy) => show([s.size[0] + dx * s.by[0], s.tall ? s.size[1] + dy * s.by[1] : s.high], s.tall);
+  const pull = (s, dx, dy) => {
+    const to = [s.size[0] + dx * s.by[0], s.size[1] + dy * s.by[1]];
+    if (!s.inShape) return show([to[0], s.tall ? to[1] : s.high], s.tall);
+    const like = inShape(s.size, to);
+    show(like, true);
+    // The styles say how small and large it gets. Where they stopped one side, the other goes no further either.
+    const got = now(),
+      times = got.map((v, i) => v / s.size[i]);
+    if (got.every((v, i) => Math.abs(v - like[i]) <= 1)) return;
+    const t = got.some((v, i) => v < like[i] - 1) ? Math.min(...times) : Math.max(...times);
+    show(
+      s.size.map((v) => v * t),
+      true,
+    );
+  };
   const keep = (s) => {
     const [w, h] = now();
-    keepSize(kind, [w, s.tall ? h : s.high]);
+    keepSize(kind, [w, s.tall || s.inShape ? h : s.high]);
     done();
   };
   const usual = () => {
@@ -307,6 +334,7 @@ export function sizeGrip({ el, kind, what, class: name, now, show, reach, loose 
     if (e.pointerId !== from?.id) return;
     const was = from;
     from = null;
+    was.deaf?.();
     if (was.moved) {
       tapped = -Infinity;
       return keep(was);
@@ -321,11 +349,22 @@ export function sizeGrip({ el, kind, what, class: name, now, show, reach, loose 
     type: 'button',
     class: name,
     'aria-label': `Resize ${what} with the arrow keys, or press Enter for its usual size`,
-    title: 'Drag to resize, double-click for the usual size',
+    title: edge
+      ? 'Drag to resize, double-click for the usual size'
+      : 'Drag to resize, with Shift to keep its shape. Double-click for the usual size',
+    onmousedown: (e) => {
+      if (e.shiftKey) e.preventDefault(); // or the browser selects the words up to here
+    },
     onpointerdown: (e) => {
       if (e.button !== 0 || from) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      from = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, ...start() };
+      from = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, inShape: false, last: [0, 0], ...start() };
+      if (edge) return;
+      const mine = from;
+      mine.deaf = onShift((on) => {
+        mine.inShape = on;
+        if (mine.moved) pull(mine, ...mine.last);
+      });
     },
     onpointermove: (e) => {
       if (e.pointerId !== from?.id) return;
@@ -334,6 +373,8 @@ export function sizeGrip({ el, kind, what, class: name, now, show, reach, loose 
       if (!from.moved && Math.hypot(dx, dy) < 3) return;
       from.moved = true;
       from.tall ||= Math.abs(dy) >= MEANT;
+      from.inShape = !edge && e.shiftKey;
+      from.last = [dx, dy];
       pull(from, dx, dy);
     },
     onpointerup: end,

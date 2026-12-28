@@ -8,12 +8,14 @@ import { keepStill } from './still.js';
 import { makeTwice, makeWheel, wireHand, scrollsIn } from './wheel.js';
 import { makeHand } from '../shared/hand.js';
 import { GRID, snap } from './space.js';
+import { inShape, landInShape, onShift } from '../shared/ratio.js';
 import { isFolder, coverOf, frameAt, raisedBy } from './folder.js';
 import { OPEN } from '../shared/api.js';
 import { adds } from './tabs.js';
 import { isRingOpen, quickOn } from './ring.js';
 import { isBoardCard, wayOf } from './nest.js';
 import { onFoot } from '../cards/foot.js';
+import { slideTo, endSlides, SETTLE } from './slides.js';
 
 export function makeGestures(desk) {
   const {
@@ -65,7 +67,6 @@ export function makeGestures(desk) {
     dropFiles,
     hushSocket,
     notePort,
-    matchFoot,
     nameSockets,
     keySockets,
     peek,
@@ -150,14 +151,18 @@ export function makeGestures(desk) {
   /** Whether two fingers zoom the board: not in the phone's column, while a card fills the window, or while the whole page is magnified. */
   const zooms = () => !S.focused && !PHONE.matches && !magnified();
   /** stays: when a second finger comes down, what this did isn't put back (panning). */
-  function drag(e, onMove, onEnd, { stays = false } = {}) {
+  /** shape: onMove is told too whether Shift is down, also when only that changes. */
+  function drag(e, onMove, onEnd, { stays = false, shape = false } = {}) {
     if (e.button !== 1) e.preventDefault(); // the middle button's own ways are stopped by its mousedown (wheel.js), which this would hold back
     const sx = e.clientX,
       sy = e.clientY,
       id = e.pointerId;
+    let last = [0, 0];
+    const deaf = shape && onShift((on) => onMove(...last, on));
     document.body.classList.add('dragging'); // shields the frames, so they don't swallow the pointer
     const over = () => {
       holds.delete(hold);
+      if (deaf) deaf();
       ui.stage.removeEventListener('pointermove', move);
       ui.stage.removeEventListener('pointerup', end);
       ui.stage.removeEventListener('pointercancel', end);
@@ -178,7 +183,9 @@ export function makeGestures(desk) {
       const dx = ev.clientX - sx,
         dy = ev.clientY - sy;
       hold.far ||= !stays && Math.hypot(dx, dy) > GRID;
-      onMove(dx, dy);
+      last = [dx, dy];
+      if (shape) onMove(dx, dy, ev.shiftKey);
+      else onMove(dx, dy);
     };
     const end = (ev) => {
       if (ev.pointerId !== id) return;
@@ -217,7 +224,8 @@ export function makeGestures(desk) {
         .map(([n]) => [n, stands(n), n.classList.contains('settling')]);
     if (!may.some(([n]) => n === node)) node.classList.remove('settling');
     for (const [n] of may) n.classList.add('settling'); // before they're placed, which can make the page work out its styles
-    place(node, p);
+    const slides = STILL.matches ? [] : [node, ...may.map(([n]) => n)].filter((n) => !fading.has(n));
+    slideTo(slides, () => place(node, p), SETTLE);
     // Most stay where they are when a stack opens. Those don't glide, so that they aren't all restyled twice.
     const gliding = may.filter(([n, was]) => stands(n) !== was).map(([n]) => n);
     for (const [n, , had] of may) if (!had && !gliding.includes(n)) n.classList.remove('settling');
@@ -329,8 +337,13 @@ export function makeGestures(desk) {
       },
       { passive: false },
     );
+    const handFirst = () => {
+      if (!ui.stage.classList.contains('gliding')) return;
+      ui.stage.classList.remove('gliding');
+      endSlides();
+    };
     for (const type of ['pointerdown', 'wheel'])
-      ui.stage.addEventListener(type, () => ui.stage.classList.remove('gliding'), { capture: true, passive: true }); // the hand goes first
+      ui.stage.addEventListener(type, handFirst, { capture: true, passive: true });
     // The cords were drawn while the cards were still arriving, each on a layer of its own: once more when they stand still.
     ui.world.addEventListener('animationend', (e) => {
       if (e.animationName === 'arrive' && !PHONE.matches) drawCordsNext();
@@ -410,19 +423,25 @@ export function makeGestures(desk) {
           const w0 = p.w,
             h0 = p.h,
             was = roomNow(p.id),
-            passing = desk.sounds?.over(w0, -h0, GRID); // pulled down, the card grows and the ticks go up
+            passing = desk.sounds?.over(w0, -h0, GRID), // pulled down, the card grows and the ticks go up
+            least = [narrowest(p), MIN_H];
+          let inIts = false, // shape: Shift is down
+            pulled = false;
           return drag(
             e,
-            (dx, dy) => {
-              p.w = Math.max(narrowest(p), w0 + dx / cam.scale);
-              p.h = Math.max(MIN_H, h0 + dy / cam.scale);
+            (dx, dy, shift) => {
+              inIts = !!shift;
+              pulled = Math.hypot(dx, dy) >= 3;
+              const to = [w0 + dx / cam.scale, h0 + dy / cam.scale];
+              [p.w, p.h] = inIts ? inShape([w0, h0], to, least) : to.map((v, i) => Math.max(least[i], v));
               passing?.(p.w, -p.h);
               place(node, p);
               drawCordsSoon();
             },
             () => {
-              p.w = Math.max(narrowest(p), snap(p.w));
-              p.h = Math.max(MIN_H, snap(p.h));
+              if (!pulled) [p.w, p.h] = [w0, h0];
+              else if (inIts) [p.w, p.h] = landInShape([w0, h0], [p.w, p.h], least, snap);
+              else [p.w, p.h] = [p.w, p.h].map((v, i) => Math.max(least[i], snap(v)));
               settle(node, p);
               if (p.w !== w0 || p.h !== h0) delete p.fits;
               if (p.w !== w0 || p.h !== h0) makeWay(p.id, { was, did: 'resized' });
@@ -433,6 +452,7 @@ export function makeGestures(desk) {
               gripped = twice || p.w !== w0 || p.h !== h0 ? null : { id: p.id, at: e.timeStamp };
               if (twice && p.app === 'made') fitThese([p.id]);
             },
+            { shape: true },
           );
         }
         if (onBar && (e.shiftKey || adds(e))) noChoice(p.id);
@@ -695,8 +715,6 @@ export function makeGestures(desk) {
       'focusin',
       (e) => {
         if (e.target !== desk.typedIn) desk.typedIn = null;
-        const stack = e.target.closest?.('.port.out')?.closest('.windowed');
-        if (stack) matchFoot(stack);
       },
       true,
     );
@@ -726,6 +744,11 @@ export function makeGestures(desk) {
         PHONE.matches ? null : toBoard({ x: e.clientX, y: e.clientY }),
         paneById(e.target.closest('.pane')?.dataset.id),
       );
+    });
+    // What a card that took a file had no room for (shared/take-drop.js).
+    ui.stage.addEventListener('files-left', (e) => {
+      const p = paneById(e.target.closest('.pane')?.dataset.id);
+      if (p && S.notes && !OPEN && !S.home) dropFiles(e.detail, { x: p.x + p.w + 240, y: p.y + 168 }, null);
     });
     ui.stage.addEventListener('dblclick', (e) => {
       const bar = pressedOnBar && !S.focused && paneById(pressedOnBar);

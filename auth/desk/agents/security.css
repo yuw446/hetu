@@ -1,0 +1,92 @@
+/* What the security check found (security-view.js), in the Routines window. The lists are drawn as a routine's changes are (routines.css). */
+.found-note {
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.win .found-set > section > h4 {
+  display: block;
+}
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 var(--s-2);
+  min-height: var(--row-two);
+  padding-block: var(--s-1);
+}
+.routine-set .found > label {
+  align-items: start;
+  grid-template-columns: 1.125rem 1.125rem minmax(0, 1fr);
+}
+.found > label > :is(input, .routine-mark) {
+  margin-top: 0.125rem;
+}
+.found-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.found-words > b {
+  display: block;
+  font-weight: 500;
+}
+.found-words > small,
+.found-shut {
+  display: block;
+  color: var(--dim);
+  font-size: var(--t--1);
+  line-height: 1.35;
+}
+.found > .plain {
+  margin-right: calc(-1 * var(--s-2));
+}
+.routine-set .found-code {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--s-1) calc(2.25rem + 2 * var(--s-2));
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius);
+  background: var(--well);
+  list-style: none;
+  font-size: var(--t--1);
+}
+.found-code > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-2);
+  line-height: 1.6;
+}
+.found-code span {
+  color: var(--dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.found-code code {
+  font-size: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.found-left > summary {
+  width: fit-content;
+  min-height: var(--row-one);
+  align-content: center;
+  color: var(--dim);
+  font-size: var(--t--1);
+  cursor: default;
+}
+.found-left li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--row-one);
+}
+.found-left .plain {
+  flex: none;
+  margin-right: calc(-1 * var(--s-2));
+}
+@media (max-width: 700px) {
+  .routine-set .found-code {
+    margin-left: 0;
+  }
+}

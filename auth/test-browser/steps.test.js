@@ -16,11 +16,13 @@ test('the board opens from the list of AIs, Fran’s words reach the next agent,
   await page.locator('.step-card').nth(5).waitFor();
   const side = page.locator('.steps-side'),
     power = side.getByRole('checkbox');
+  const face = await page.locator('.who-face').first().boundingBox();
+  assert.equal((await side.boundingBox()).y - face.y - face.height, 8, 'right under who’s here');
   assert.equal(await power.isChecked(), false);
   await power.check();
-  await page.getByLabel('Refuse code without a plan').check();
-  await page.getByLabel('Refuse untested code on a board').check();
-  const words = page.getByLabel('Plan the cards: what the agent is told');
+  await page.getByLabel('Block code without a plan').check();
+  await page.getByLabel('Block untested or failing code on a board').check();
+  const words = page.getByLabel('Plan cards: instructions');
   await words.fill('Three cards at most.');
   await words.blur();
   const id = await until(
@@ -54,13 +56,13 @@ test('the board opens from the list of AIs, Fran’s words reach the next agent,
   assert.equal(ran.went, 'without an error', JSON.stringify(ran).slice(0, 600));
   assert.ok((await make()).artifact);
   await side.getByText('A clock that shows the tide').waitFor();
-  await side.getByText('Stopped: code without a plan').waitFor();
-  await page.getByText('Stopped 1 time: code without a plan').waitFor();
-  await page.getByText('Seen in 1 of 1 job').nth(4).waitFor();
+  await side.getByText('Blocked: code without a plan').waitFor();
+  await page.getByText('Blocked 1 time: code without a plan').waitFor();
+  await page.getByText('Recorded in 1 of 1 job').nth(4).waitFor();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}.png` });
   if (process.env.SHOT) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await side.getByRole('button', { name: 'Fold' }).click();
+    await side.getByRole('button', { name: 'How agents work' }).click();
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${process.env.SHOT}-phone.png` });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -92,5 +94,43 @@ test('a browser that seals cards tests one without asking, on a board that has n
     20_000,
   );
   assert.equal(ran?.went, 'without an error', JSON.stringify(ran).slice(0, 600));
+  assert.deepEqual(errors, []);
+});
+
+test('a box ticked while another is being saved stays ticked, and is saved so', async (t) => {
+  const { page, errors, base } = await openDesk(t, [['own', 'Own', { panes: [], deck: [] }]], { ai: true });
+  await page.locator('.who-face.agent').first().click();
+  await page.getByRole('button', { name: 'All AIs' }).click();
+  await page.getByRole('button', { name: 'How agents work' }).click();
+  await page.locator('.step-card').nth(5).waitFor();
+  const asks = []; // each answer waits here until the test lets it go
+  await page.route('**/desk/api/steps', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    const response = await route.fetch();
+    await new Promise((go) => asks.push(go));
+    await route.fulfill({ response });
+  });
+  const power = page.locator('.steps-side').getByRole('checkbox'),
+    plan = page.getByLabel('Block code without a plan');
+  await power.check();
+  await until(
+    'the first tick is saved',
+    () => asks.length,
+    (n) => n === 1,
+  );
+  await plan.check();
+  await until(
+    'the second is, too',
+    () => asks.length,
+    (n) => n === 2,
+  );
+  asks[0]();
+  await page.waitForTimeout(300);
+  assert.equal(await plan.isChecked(), true, 'the answer to the first tick leaves the second alone');
+  asks[1]();
+  await page.waitForTimeout(300);
+  assert.deepEqual([await power.isChecked(), await plan.isChecked()], [true, true]);
+  const now = await (await page.request.get(`${base}/desk/api/steps`)).json();
+  assert.deepEqual([now.on, now.stops], [true, ['plan']]);
   assert.deepEqual(errors, []);
 });

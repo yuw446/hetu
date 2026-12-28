@@ -18,6 +18,7 @@ For every card, Hetu's own and agents'. The styles named here are in every card 
 5. **Hide what rarely changes** behind the `tune` icon, or a long text behind a tab on the left.
 6. **Say little, and only words for people** ("1 game", "2 games"). No heading that repeats the card's name (its title bar shows it), no instructions (they go in
    `howto`). When it shows one thing out of many, like a herb, it takes that name: `hetu.name(text)`. An explanation or small print goes behind the `info` icon, in the same row as the button it's about.
+   Use the usual professional term ("Completed", "Blocked", "Reset to default"), one for each thing. A status says only what's known.
    Text that comes in may be Markdown: use its marks (`##` starts a part, whose name is a heading), and don't show them.
 7. **Draw every state:** empty, off, working, done and gone wrong. A card is never blank.
 8. **Every press answers at once, and every failure speaks.** Set `aria-busy="true"` on a button the moment it's pressed,
@@ -27,8 +28,8 @@ For every card, Hetu's own and agents'. The styles named here are in every card 
 9. **Use the colours and sizes below**, never your own, except inside a drawing. `--accent` marks what's live or on, not
    decoration. No gradients, shadows, emoji, or boxes inside the box: the card is the box.
 10. **What comes or goes fades**, in and out, and nothing jumps while it does. Toggle `hidden` on the parts below; no
-   other movement for show. The desk itself also grows and shrinks things in "Dynamic"; whatever is added there needs a fade for "Less Motion" (`calm()` in `desk.js`). People who ask for less motion get none. In a
-   `card-look`, text replaced all at once (`textContent`, `replaceChildren`) fades over by itself.
+   other movement for show. People who ask for less motion get none. In a `card-look`, text replaced all at once
+   (`textContent`, `replaceChildren`) fades over by itself.
 11. **Fit from 240px wide**, in light and dark. Ask the card's width with `@container card`, never `@media`.
 12. **Data flows in.** A card that shows how something is gets it from its source, down a cord or with `hetu.fetch`, and is never filled
    in by hand. What it works out goes on by an outlet, as data, not a picture of it. Out of view the card may stop drawing, but

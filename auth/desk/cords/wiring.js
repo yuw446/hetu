@@ -26,6 +26,7 @@ import { makeAnother } from './another.js';
 import { makeDrives } from './drives.js';
 import { get } from '../shared/parts.js';
 import { routes, roundPath } from './route.js';
+import { boxOf } from './boxes.js';
 import { alongWay, closestTo, tubeOf } from './strands.js';
 import { build, makeFollowing } from './keep.js';
 import { freeSpot } from '../boards/space.js';
@@ -81,7 +82,6 @@ export function makeWiring(desk) {
     keyOff,
     made,
     aboutPort,
-    matchFoot,
     nameSockets,
     peek,
     onTop,
@@ -138,11 +138,14 @@ export function makeWiring(desk) {
       return;
     } // it fades, and waits there in case they come back
     const beside = port.matches('.side, .side-tab'),
-      side = beside ? 'in' : port.dataset.side,
+      side = port.dataset.side || 'in',
+      right = beside && side === 'out',
       others = cords.map((c) => paneById(side === 'out' ? c.to : c.from)),
       one = others.length === 1 ? others[0] : null;
     const text = one ? nameOn(one) : `${others.length} cards`,
-      x = beside ? port.offsetLeft : parseFloat(port.style.getPropertyValue('--c')) + stub,
+      x = beside
+        ? port.offsetLeft + (right ? port.offsetWidth : 0)
+        : parseFloat(port.style.getPropertyValue('--c')) + stub,
       y = beside ? port.offsetTop + port.offsetHeight / 2 + stub : 0;
     // Its name has the room up to the next port that something is plugged into, or to the card's edge.
     const node = port.closest('.pane'),
@@ -166,7 +169,7 @@ export function makeWiring(desk) {
       tags.set(port, tag);
       port.after(tag);
     }
-    tag.className = `air ${beside ? 'left' : side}${liveCord(cords[0]) ? ' live' : ''}${room < 60 ? ' tight' : ''}${stub ? ' beside' : ''}`;
+    tag.className = `air ${right ? 'right' : beside ? 'left' : side}${liveCord(cords[0]) ? ' live' : ''}${room < 60 ? ' tight' : ''}${stub ? ' beside' : ''}`;
     tag.cords = cords;
     if (tag.dataset.key === key) return;
     tag.dataset.key = key;
@@ -622,19 +625,21 @@ export function makeWiring(desk) {
     };
     const spotAt = (pid, at) => {
       const node = paneEls.get(pid),
-        x = at.x - node?.offsetLeft - node?.clientLeft,
-        y = at.y - node?.offsetTop - node?.clientTop;
+        box = node && boxOf(node),
+        x = at.x - box?.x - node?.clientLeft,
+        y = at.y - box?.y - node?.clientTop;
       for (const [port, r] of spots.get(pid) || [])
         if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return port;
       return null;
     };
     const pointAt = (way) => {
       const r = way.spot && spots.get(way.card)?.get(way.port),
-        node = r && paneEls.get(way.card);
+        node = r && paneEls.get(way.card),
+        box = r && boxOf(node);
       return r
         ? {
-            x: node.offsetLeft + node.clientLeft + r.x + r.w / 2,
-            y: node.offsetTop + node.clientTop + r.y + r.h / 2,
+            x: box.x + node.clientLeft + r.x + r.w / 2,
+            y: box.y + node.clientTop + r.y + r.h / 2,
             side: true,
           }
         : portPoint(way.card, other, way.port === VIA ? 'image' : way.port, asTool && other === 'out');
@@ -643,13 +648,12 @@ export function makeWiring(desk) {
     const portOf = (pid, w) =>
       w.spot && spots.get(pid)?.has(w.port)
         ? spots.get(pid).get(w.port).node
-        : other === 'in' && controlAt(w.port) && paneEls.get(pid)
-          ? sides.end(paneEls.get(pid), w.port)
-          : asTool && other === 'out'
+        : (paneEls.get(pid) && !isFolder(paneById(pid)) && sides.end(paneEls.get(pid), other, w.port)) ||
+          (asTool && other === 'out'
             ? paneEls.get(pid)?.querySelector(':scope > .agent-point')
             : [...(paneEls.get(pid)?.querySelectorAll(`.port.${other}`) || [])].find(
                 (x) => x.dataset.port === (w.port === VIA ? 'image' : w.port) && ownerOf(x) === w.card,
-              );
+              ));
     let aimed = null;
     const aimAt = (x) => {
       if (x === aimed) return;
@@ -691,8 +695,7 @@ export function makeWiring(desk) {
     const SUNK = 8,
       short = (points) => {
         const w = points.map((p) => ({ ...p }));
-        if (way && !(asTool && other === 'out') && !way.spot && !(other === 'in' && controlAt(way.port)))
-          tipOf(w).y += other === 'in' ? -SUNK : SUNK;
+        if (way && !(asTool && other === 'out') && !pointAt(way)?.side) tipOf(w).y += other === 'in' ? -SUNK : SUNK;
         return w;
       };
     let over = null,
@@ -727,7 +730,6 @@ export function makeWiring(desk) {
       for (const pid of open.keys()) {
         const node = paneEls.get(pid);
         if (node) {
-          if (on && other === 'out' && node.matches('.windowed')) matchFoot(node);
           node.classList.toggle('takes', on);
           node.dataset.takes = other;
         }

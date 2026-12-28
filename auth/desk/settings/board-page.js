@@ -3,6 +3,7 @@ import { heldLine } from './mode-pick.js';
 import { icon } from '../shared/icons.js';
 import { slots, withMore, FAR } from '../boards/ring.js';
 import { WHEELS } from '../boards/wheel.js';
+import { ASKS } from '../notes/links-out.js';
 
 const soundRows = ({ el, settingRow }, sounds) => {
   const slider = el('input', {
@@ -140,6 +141,7 @@ export function boardPage(kit, has) {
     setSide,
     peek = null,
     wheel = null,
+    links = null,
     sounds = null,
     safe = null,
   } = has;
@@ -300,6 +302,20 @@ export function boardPage(kit, has) {
               })
             : null,
         ),
+        group(
+          'Notes',
+          links
+            ? choiceRow({
+                id: 'set-links',
+                name: 'Confirm links',
+                about:
+                  'Hetu says where a link in a note goes before it opens in a new tab. “External” leaves out your own apps, which are under the same domain as Hetu. A link to a card or a thing that opens here never asks.',
+                all: ASKS,
+                now: links.now(),
+                set: links.set,
+              })
+            : null,
+        ),
         sounds ? group('Sound', soundRows(kit, sounds)) : null,
       ),
     ),
@@ -373,14 +389,15 @@ export function quickPage({ el, fill, iconButton, badge, info, line, knob }, qui
     show();
     // One after another, so the last press is what's kept.
     last = last.then(async () => {
-      if (await quick.save(same(next, quick.usual) ? null : next)) {
+      const ok = await quick.save(same(next, quick.usual) ? null : next);
+      if (ok === true) {
         saved = next;
         return;
       }
       if (now === next) {
         now = saved;
         show();
-        say('That didn’t save. Try again in a moment.', { bad: true });
+        say(ok, { bad: true });
       }
     });
   }

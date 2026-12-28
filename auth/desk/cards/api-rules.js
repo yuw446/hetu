@@ -268,6 +268,31 @@ export function partAt(is, path) {
 export const saidPath = (path) =>
   path.map((k, i) => (typeof k === 'number' ? `[${k}]` : `${i ? '.' : ''}${line(k, 40)}`)).join('');
 
+/** Whether this part of an answer only says what the others are counted in, as current_units does in some. */
+const isUnits = (path) => path.slice(0, -1).some((k) => /units?$/i.test(k));
+/** The parts of an answer under what they're in: [{ of, rows }], as they came, but those that only name units last. */
+export function grouped(rows) {
+  const all = new Map();
+  for (const r of rows) {
+    const of = saidPath(r.path.slice(0, -1));
+    if (!all.has(of)) all.set(of, { of, rows: [], units: isUnits(r.path) });
+    all.get(of).rows.push(r);
+  }
+  return [...all.values()].sort((a, b) => a.units - b.units).map(({ of, rows }) => ({ of, rows }));
+}
+/** What a part is called on its outlet: its own name, with what it's in when that's taken, or a number after it. */
+export function pickName(path, picks = []) {
+  const last = [...path].reverse().find((k) => typeof k === 'string') || saidPath(path),
+    own = isUnits(path) ? `${last.slice(0, 21)} unit` : last.slice(0, 26),
+    taken = (n) => picks.some((k) => k.name === n),
+    whole = saidPath(path);
+  if (!taken(own)) return own;
+  if (whole.length <= 26 && !taken(whole)) return whole;
+  let n = 2;
+  while (taken(`${own} ${n}`)) n++;
+  return `${own} ${n}`;
+}
+
 // ---------- as the board keeps it ----------
 /** An API call card's own fields, made safe (layout.js). */
 export function apiFields(p) {

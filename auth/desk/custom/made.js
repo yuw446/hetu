@@ -1061,12 +1061,10 @@ export function makeMade(
       see,
       away,
       whole,
+      boards,
       el,
       fill,
-      sitesCall,
-      loadSites,
-      keysCall,
-      loadKeys,
+      ...{ sitesCall, loadSites, keysCall, loadKeys },
       waitsSoon,
       UNSAVED,
       fedOfOne,
@@ -1118,9 +1116,9 @@ export function makeMade(
     v.started = () => {
       if (said.textContent === WAITS) said.textContent = said.title = v.no = '';
     };
-
     const { waiting, later } = makeSaved({
       cardSteps,
+      mods,
       complain,
       call,
       layout,
@@ -1417,6 +1415,7 @@ export function makeMade(
   /** For a card's Versions window: what the server says of its older saves, going back to one, and deleting one. */
   const older = {
     call: (id, path, method) => call(`/cards/${ownId(id)}/saved${path}`, method),
+    readers: (id, body) => call(`/cards/${ownId(id)}/readers`, body ? 'PUT' : 'GET', body),
     look: (id) => of(id)?.sight() ?? null,
     story: (id) => call(`/${pane(id)?.made}/story`),
     goBack: async (id, n, code) => (await of(id)?.goBack(n, code)) ?? { error: 'That card isn’t here any more.' },

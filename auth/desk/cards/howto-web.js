@@ -11,7 +11,7 @@ export const FROM = { web_page: 'web', web_search: 'search' };
 export const WEB_PAGE = `Follows a public web page. Paste its address and press **Check now**, then plug a **Timer** into **Check** and turn that on. It looks with the page closed too.
 - When nothing changed, nothing after it runs.
 - **News** is what came and what went, in words, for a note, a **Semantic** card or **Records**. **Data** is all the text on the page.
-- It reads text only: nothing behind a sign-in, and nothing that a page’s own scripts put there. Some sites ask not to be read by programs, and then it doesn’t.
+- It reads text only: nothing behind a sign-in, and nothing that a page’s own scripts put there. Some sites refuse programs (403) or ask them to stay away, and checking again won’t change that. Try the site’s feed (RSS), or another page.
 - By a timer it reads a page every 30 minutes at most. 10 pages and 200 looks a day are the most for one person.
 - An address that an AI put there is read only once you press **Allow**.`;
 export const WEB_SEARCH = `Searches the web for the same words again and again. Type them and press **Check now**, then plug a **Timer** into **Check** and turn that on. It looks with the page closed too.

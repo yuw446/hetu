@@ -219,7 +219,7 @@ everything from before, and Work, which begins empty (`src/people/profiles.js`).
   with its boards and sends it with everything it asks (`desk/shared/whose.js` does it for the whole page). When the mark isn't that of the space that's open, the server
   answers 409 and does nothing (`another`), and the page keeps what it hadn't sent on the device, under whose it is, and loads again. The mark is only
   compared. It also stops a tab from before someone else signed in. A page that sends none can't change anything in Work.
-- **Work answers only what's on a list** (`IN_WORK`): boards, copying and moving cards between them, settings without Developer mode, notes with their files, cards with code, AI cards, connected AIs, keys, and the sites cards may ask. Everything
+- **Work answers only what's on a list** (`IN_WORK`): boards, copying and moving cards between them, settings with a Developer mode of its own (it lists no staging copies and has no YOLO mode, which go by `canDev` and connected apps), notes with their files, cards with code, AI cards, connected AIs, keys, and the sites cards may ask. Everything
   else isn't there, new addresses too. Before adding a line, look at what that address tells, and what it starts.
 - **Work isn't an owner**, so what's only for one stays shut. Notes, cards with code, keys and sites ask `auth.profiles.makes(space)` instead of `isOwner`: an owner's Personal and their Work.
   Change an `isOwner` to it one place at a time, once Work may have that. On the desk it's `S.makes` beside `S.owner`.

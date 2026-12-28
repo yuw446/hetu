@@ -4,13 +4,17 @@ What a person sees of the client: a short menu, a Settings window with five grou
 service in `../client-go` does the work and holds every limit; this part shows what it says and sends it the presses. The Windows app (`win/`) and the Mac's
 (`../client-mac`) draw it.
 
+- `travel.go` has the rows for travel mode and the words of its question.
 - `service.go` runs the service and reads its lines. `busy.go` says what is under way. `page.go` and `page_more.go` decide what each group of Settings holds, `menu.go` what the menu holds,
   `question.go` and `words.go` the questions, and `app.go` what a press does. None of them needs Windows: `go test .` presses every row on any system.
 - `mine.go` has the boards that live on this computer without an account: their rows, and what a press on them does. The app hands it the program that opens them
   (`Boards`); one without it, such as the Windows app, shows the way in grey.
 - `news.go` has the words of a notification, what a press on it opens, and its part of General.
+- Pictures for friends (`friends` in `page_more.go`): the switch, the most a day for all of them, and the folder with their words and pictures. Whom it's lent to is chosen in Hetu.
 - `page/` has the two pages that are built into the program: the Settings window (`page.*`) and a question (`ask.*`). They load nothing from anywhere.
   Settings can only name a row that was drawn, and a question only the place of a button.
+- `awake.go` has the row that keeps the computer awake, and the question that offers it once: after a press that lets Hetu use this computer, or when someone opens
+  Settings where Hetu already may. It never comes by itself.
 - `aside.go` opens Settings at the number of answers in chats when a chat asked for it, without the keyboard and never later. How often is counted in `../client-go/day.go`. Only the Mac's UI can.
 - `asking.go` decides when an answer to a question counts. Every system uses it, so the rules below hold on all of them.
 - `outcome.go` says how an update or an installation ended: that the new version runs, or the step, the error and what to do, with a button that copies that.
@@ -34,6 +38,8 @@ those for a Hetu, and ticking one list never changes the other.
 - Whatever lets Hetu do more is asked again in a window of its own, which the Settings page can't draw, fill or press.
 - A question counts one answer, with the random word it was given. A yes counts only once the end of its text was in sight and the window was in front for a
   second, by the app's own clock; the second starts again when it moves or comes back to the front. Return, Escape and closing are a no, unless Tab went to a yes.
+- A question from Hetu is over all other windows, also while another app is in use or Settings is minimized. On Windows its button in the taskbar blinks until
+  it's in front. Coming up answers nothing: a yes waits for its second, and a key counts for nothing in the first one, not even as a no.
 - One question at a time. Names and values from a card, an AI, a file or a tool stand in a box, apart from Hetu's own words. The link to the card is made by
   the app and never by the page, and following it answers nothing.
 - The look helps to recognise a question and proves nothing, as anyone can draw such a window. So it never asks for a password or a code.

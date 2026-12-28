@@ -33,7 +33,7 @@ func programs(now State, l List, sys System) []Part {
 	if len(p.Rows) == 0 {
 		return nil
 	}
-	return []Part{p}
+	return append([]Part{p}, travel(l, sys)...)
 }
 
 func renders(l List, sys System) []Part {
@@ -207,6 +207,37 @@ func copies(l List, sys System) []Part {
 	}
 	return parts
 }
+
+// friends is pictures made here for friends. What's kept can be opened and deleted also while it's off.
+func friends(l List) []Part {
+	x := l.Lend
+	if x == nil {
+		return nil
+	}
+	p := Part{Title: "Friends", Tip: "Your own jobs and games come first: a friend’s picture stops when you need the graphics card."}
+	r := tick("Lend pictures to friends", "lend", x.On)
+	r.Note = "Only to the people you choose in Hetu’s Settings, under Computers"
+	if x.Why != "" {
+		r.Note, r.Warn = lendsWith+": "+x.Why, true
+		if !x.On {
+			r.Do = ""
+		}
+	}
+	p.Rows = append(p.Rows, r)
+	if x.On {
+		limit := daily("Pictures for friends", "lendday", x.Used, x.Most)
+		limit.Note += ", for all of them"
+		p.Rows = append(p.Rows, limit)
+	}
+	if x.Kept > 0 {
+		open := button("Open their words and pictures", "lentfolder", "folder")
+		open.Note = "Kept here for 7 days, then deleted"
+		p.Rows = append(p.Rows, open, button("Delete them now…", "lentclear", "trash"))
+	}
+	return []Part{p}
+}
+
+const lendsWith = "FLUX.2 klein 4B" // the only model that's lent: ../client-go/lent.go
 
 // hands is the files that are put here for an AI.
 func hands(l List) []Part {

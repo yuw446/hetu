@@ -54,9 +54,10 @@ export function openWaiting(desk, { name, rows, part: drawn, at, restore, closed
         '',
       ),
     no = button('plain', 'no'),
+    also = button('plain', 'also'),
     yes = button('card-go', 'yes'),
     scroll = el('div', { class: 'win-rows' }, el('div', { class: 'waits-head' }, title, when), body, bad),
-    foot = el('div', { class: 'win-foot' }, left, says, el('span', { class: 'win-gap' }), no, yes),
+    foot = el('div', { class: 'win-foot' }, left, says, el('span', { class: 'win-gap' }), no, also, yes),
     none = el('div', { class: 'waits-none' }, icon('check'), el('p', {}, 'Nothing waits for you.'));
   w.page.append(scroll, foot);
   w.page.after(none);
@@ -124,6 +125,7 @@ export function openWaiting(desk, { name, rows, part: drawn, at, restore, closed
     says.textContent = f.says || '';
     for (const [b, x] of [
       [no, f.no],
+      [also, f.also],
       [yes, f.yes],
     ]) {
       b.hidden = !x;

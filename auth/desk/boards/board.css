@@ -60,26 +60,26 @@
 /* Zoomed out, a line of 1px is less than a pixel of the screen: it fades, on some sides more than on others. So lines get wider on the board
    as it gets smaller (lineAt in camera.js), and nothing in a card moves for it: the card's own edge stays 1px, with a wider one over it that
    grows outward. Only what draws a line is told how wide, not all that's in a card, or each step would work every card out anew. */
-.world[data-line="1.25"] :is(.port, .side-tab, .edge),
+.world[data-line="1.25"] :is(.port, .port-row, .side-tab, .edge),
 .world[data-line="1.25"] .pane::before {
   --line: 1.25px;
 }
-.world[data-line="1.6"] .edge,
+.world[data-line="1.6"] :is(.edge, .port-row),
 .world:is([data-line="1.6"], [data-line="2"], [data-line="2.5"], [data-line="3"]) :is(.port, .side-tab) {
   --line: 1.6px;
 } /* no wider on a socket: it's full of colour as it is, and close to the next */
 .world[data-line="1.6"] .pane::before {
   --line: 1.6px;
 }
-.world[data-line="2"] .edge,
+.world[data-line="2"] :is(.edge, .port-row),
 .world[data-line="2"] .pane::before {
   --line: 2px;
 }
-.world[data-line="2.5"] .edge,
+.world[data-line="2.5"] :is(.edge, .port-row),
 .world[data-line="2.5"] .pane::before {
   --line: 2.5px;
 }
-.world[data-line="3"] .edge,
+.world[data-line="3"] :is(.edge, .port-row),
 .world[data-line="3"] .pane::before {
   --line: 3px;
 }
@@ -97,21 +97,14 @@
 .pane.lifted {
   box-shadow: var(--lift);
 }
+/* To another place it glides by slides.js, in the same time: left and top here would lay the whole board out again in each frame. */
 .pane.settling {
   transition:
     opacity var(--fade),
-    left 240ms var(--settle),
-    top 240ms var(--settle),
     width 240ms var(--settle),
     height 240ms var(--settle);
 }
-/* Tidying up: every card glides to its place, and the view with them. Fading in place of that when less motion is asked for. */
-.stage.gliding .pane {
-  transition:
-    opacity var(--fade),
-    left 480ms ease-in-out,
-    top 480ms ease-in-out;
-}
+/* Tidying up: every card glides to its place (slides.js), and the view with them. Fading in place of that when less motion is asked for. */
 .stage.gliding .world {
   transition: transform 480ms ease-in-out;
 }

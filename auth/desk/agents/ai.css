@@ -262,6 +262,10 @@
   color: var(--go-fg);
   font-weight: 600;
 }
+/* The answers to a question stand at the right, yes at the very end. In the code yes comes first, as in a card's bar. */
+.ai-asking .ai-bar {
+  flex-direction: row-reverse;
+}
 .ai-asking button {
   display: inline-flex;
   align-items: center;

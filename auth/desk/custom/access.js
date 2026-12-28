@@ -7,12 +7,13 @@ import { labelsOf } from './labels.js';
 import { makeWhole } from './access-all.js';
 import { makeStanding, makeLine } from './pressing.js';
 import { makeRow } from './access-row.js';
+import { makeActs, makeSites, sitesLine } from './access-sites.js';
 
 /** The tab: { list, panel, load(), changed(), gone() }. about(id): what made.js knows of a custom card (accessOf), or null. does: { toRun(only), start(list), trust(list, off: not these), notNow(id) }.
  * panes(): the board's cards, also those inside boards and stacks on it. feeds(pane): the cards that reach one, however far. at: the card to open first, or ''. */
 export function accessPart(
   frame,
-  { el, fill, icon, iconButton, board, panes, about, does, nameOf, badgeOf, kindOf, feeds, at = '' },
+  { el, fill, icon, iconButton, board, panes, about, does, nameOf, badgeOf, kindOf, feeds, rules = null, at = '' },
 ) {
   let chosen = at || 'all',
     drawn = { list: '', panel: '' },
@@ -62,6 +63,7 @@ export function accessPart(
       } catch {
         no = 'That didn’t work. Try again.';
       }
+      await rules?.load(); // a yes on a card can have changed the board's lists too
       // What went wrong stays until they press something else, also when others in the line went well.
       if (no || (!bad && on === chosen)) told = no || fine;
       bad ||= !!no;
@@ -111,7 +113,7 @@ export function accessPart(
   function cards() {
     const all = panes()
       .map((p) => {
-        const a = p.app === 'made' ? about(p.id) : null;
+        const a = about(p.id);
         return { p, a, labels: labels([p]) };
       })
       .filter((c) => c.a?.run || c.a?.needs.length || c.a?.allowed.length || c.labels.length);
@@ -121,7 +123,9 @@ export function accessPart(
   const waits = (c) => !!(c.a?.run || c.a?.ticks || c.a?.hears || c.a?.needs.some((x) => x.counts));
   /** How a question is drawn: one for room in Hetu, or one that lets something out to a site. */
   const signOf = (x) =>
-    x.room ? { icon: 'disk', name: `Storage, up to ${x.room} MB` } : { icon: 'globe', out: true, name: x.host };
+    x.room
+      ? { icon: 'disk', name: `Storage, up to ${x.room} MB` }
+      : { icon: x.icon || 'globe', out: true, name: x.host };
   /** A waiting card shows what it asks for, in its own colour, in place of its icon. */
   const badge = (c) => {
     const at = badgeOf(c.p);
@@ -142,8 +146,8 @@ export function accessPart(
         : c.a?.hears
           ? 'To use the microphone'
           : waits(c)
-            ? yesesOf([c]).length
-              ? signOf(c.a.needs.find((x) => x.counts)).name
+            ? yesesOf([c]).length || c.a.needs.some((x) => x.link)
+              ? [signOf(c.a.needs.find((x) => x.counts)).name].map((x) => (x === nameOf(c.p.id) ? kindOf(c.p) : x))[0]
               : `Needs a key for ${c.a.needs.find((x) => x.counts).host}`
             : c.a?.allowed.length
               ? c.a.allowed.map((x) => x.name).join(', ')
@@ -184,12 +188,13 @@ export function accessPart(
     frame.open(false);
     list.querySelector('[aria-current]')?.focus();
   };
-  const head = (name, under) =>
+  const head = (name, under, ...more) =>
     el(
       'header',
       { class: 'v-head' },
       iconButton('back', 'All cards', back, { class: 'icon v-back' }),
       el('div', {}, el('h3', {}, name), el('small', {}, under)),
+      more,
     );
   const says = () => (told ? el('p', { class: bad ? 'v-told bad' : 'v-told', role: 'status' }, told) : null);
 
@@ -225,7 +230,7 @@ export function accessPart(
     going: (text, key) => line.has(`${chosen} ${text} ${key}`),
   });
   function trusting() {
-    const only = chosen === 'all' ? '' : chosen,
+    const only = ['all', 'sites'].includes(chosen) ? '' : chosen,
       { list: queue, writer } = does.toRun(only);
     if (!writer) {
       code = null;
@@ -264,6 +269,18 @@ export function accessPart(
       ),
     ];
   }
+  const actsOf = makeActs({ button, askKey, notNow, press, close: () => frame.close() });
+  const takeBack = ({ p }, x) =>
+    x.back
+      ? button('Take back', () => press(x.back, 'Taken back. It asks again if it needs it.'), 'v-plain', {
+          key: `${p.id} ${x.id}`,
+          'aria-label': `Take back: ${x.name}`,
+        })
+      : null;
+  const sites = makeSites({
+    ...{ el, icon, iconButton, head, says, section, nameOf, kindOf, takeBack, redraw, board, button, press, rules },
+    acts: actsOf,
+  });
   function one(c) {
     const { p, a } = c,
       { run } = a || {},
@@ -322,23 +339,7 @@ export function accessPart(
                 why: x.why,
                 says: [x.says, ...x.acts.map((y) => y.says)].filter(Boolean).join(' '),
               },
-              x.refused || !x.counts
-                ? null
-                : button('Not now', () => notNow(p.id), 'v-plain', { key: askKey({ ...x, card: p.id }) }),
-              ...x.acts
-                .map((y) => ({ y, main: !!y.yes }))
-                .sort((m, n) => m.main - n.main)
-                .map(({ y, main }) =>
-                  button(
-                    y.label,
-                    () => {
-                      if (y.leaves) frame.close();
-                      return press(y.go, '', p.id);
-                    },
-                    main ? 'v-go' : 'v-plain',
-                    { key: askKey({ ...x, card: p.id }) },
-                  ),
-                ),
+              ...actsOf(c, x),
             ),
           ),
         ];
@@ -348,10 +349,10 @@ export function accessPart(
           l.key === 'site' &&
           (a?.allowed.some((x) => x.id.endsWith(` ${l.host}`)) ||
             [...(a?.needs || []), ...(a?.next || [])].some((x) => x.host === l.host))
-        ) && !(l.key === 'code' && a),
+        ) && !(a && (a.made ? ['code'] : ['asks', 'site', 'seek']).includes(l.key)),
     );
     return [
-      head(nameOf(p.id), `${kindOf(p)}${a && a.name !== nameOf(p.id) ? `, “${a.name}”` : ''}`),
+      head(nameOf(p.id), `${kindOf(p)}${a?.name && a.name !== nameOf(p.id) ? `, “${a.name}”` : ''}`),
       el(
         'div',
         { class: 'v-changes' },
@@ -359,23 +360,13 @@ export function accessPart(
         section('Asks now', asks),
         section(
           'Allowed',
-          (a?.allowed || []).map((x) =>
-            row(
-              x,
-              x.back
-                ? button('Take back', () => press(x.back, 'Taken back. It asks again if it needs it.'), 'v-plain', {
-                    key: `${p.id} ${x.id}`,
-                    'aria-label': `Take back: ${x.name}`,
-                  })
-                : null,
-            ),
-          ),
+          (a?.allowed || []).map((x) => row(x, takeBack(c, x))),
         ),
         section(
           'Can use',
           uses.map((l) => row(l)),
         ),
-        a
+        a?.reaches
           ? section(
               'What reaches it',
               a.reaches.length
@@ -404,9 +395,10 @@ export function accessPart(
   function draw(hers = false) {
     if (!hers && (down || line.busy())) return;
     const all = cards(),
+      said = sitesLine(all, rules),
       key = (c) => [c.p.id, nameOf(c.p.id), waits(c), small(c), c.a?.run?.why],
-      its = JSON.stringify([chosen, all.map(key)]);
-    if (chosen !== 'all' && !all.some((c) => c.p.id === chosen)) {
+      its = JSON.stringify([chosen, said, all.map(key)]);
+    if (chosen !== 'all' && !(chosen === 'sites' && said) && !all.some((c) => c.p.id === chosen)) {
       chosen = 'all';
       return draw(hers);
     }
@@ -435,6 +427,9 @@ export function accessPart(
             'Everything it asks for',
             false,
           ),
+          said
+            ? item('sites', el('span', { class: 'badge' }, icon('globe')), 'Sites', said, /\d wait/.test(said))
+            : null,
         ),
         group('Waiting for you', all.filter(waits), true),
         group(
@@ -456,6 +451,7 @@ export function accessPart(
       yesesOf(all),
       told,
       code,
+      chosen === 'sites' && [rules?.all(), all.map(({ a }) => a && [a.needs, a.allowed])],
       c
         ? [key(c), c.labels, c.a && { ...c.a, run: c.a.run?.words }]
         : [queue.map((w) => [w.id, w.stamp, w.fed, about(w.id)?.notNow]), writer?.name, labels(panes()), all.map(key)],
@@ -464,13 +460,17 @@ export function accessPart(
     drawn.panel = face;
     const was = panel.querySelector('.v-changes')?.scrollTop || 0,
       focus = panel.contains(document.activeElement),
+      typing = focus && document.activeElement.matches('input') && document.activeElement,
       held = buttons.find((b) => b.node === document.activeElement)?.key;
     buttons = [];
     lists = [];
-    fill(panel, ...(code === 'trust' ? trusting() : c ? one(c) : whole(all)));
+    fill(panel, ...(code === 'trust' ? trusting() : c ? one(c) : chosen === 'sites' ? sites(all) : whole(all)));
     const box = panel.querySelector('.v-changes');
     if (box) box.scrollTop = was;
-    if (focus) (buttons.find((b) => b.key === held)?.node || panel).focus({ preventScroll: true });
+    if (focus)
+      (typing?.isConnected ? typing : buttons.find((b) => b.key === held)?.node || panel).focus({
+        preventScroll: true,
+      });
     standing.drawn(
       buttons.map(({ key, node }) => {
         const r = node.getBoundingClientRect();
@@ -485,6 +485,7 @@ export function accessPart(
     panel,
     load() {
       draw(true);
+      rules?.load().then(() => draw());
       if (at) frame.open(true);
     },
     changed: () => draw(),

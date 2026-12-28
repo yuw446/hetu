@@ -14,7 +14,7 @@ const board = (app) => [
 ];
 async function open(page) {
   await card(page, 'one').locator('.pane-bar .title').first().click({ button: 'right' });
-  const item = page.getByRole('menuitem', { name: 'Story…' });
+  const item = page.getByRole('menuitem', { name: 'Card version history…' });
   if (!(await item.isVisible())) await page.getByRole('menuitem', { name: 'More', exact: true }).click();
   await item.click();
   const win = page.locator('dialog.hetu-story');

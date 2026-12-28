@@ -5,47 +5,51 @@ import { cleanName } from '../cards/dress.js';
 /** The steps, in the order the board starts with. says: what an agent is told until Fran writes something else. notes: what Hetu can see of it. */
 export const STEPS = {
   read: {
-    name: 'Read the wish',
-    says: 'Read the wish and look at the board it’s on. If something is unclear that would change what you make, ask Fran one question before you start.',
-    notes: 'An agent took a wish',
+    name: 'Read work order',
+    says: 'Read the work order and look at the board it’s on. If something is unclear that would change what you make, ask Fran one question before you start.',
+    notes: 'takes a work order',
   },
   plan: {
-    name: 'Plan the cards',
-    says: 'Look for cards that do this already, with card_find and board_get, and at what each card on the board is for. If the wish belongs in one of them, plan a change to that one. If the jobs would have to be divided differently, say why, show before and after, and ask Fran first. Otherwise split the wish into as few cards as it needs, each good at one thing, and send the plan with wish_plan.',
-    notes: 'It sent a plan',
+    name: 'Plan cards',
+    says: 'Look for cards that do this already, with card_find and board_get, and at what each card on the board is for. If the work belongs in one of them, plan a change to that one. If the jobs would have to be divided differently, say why, show before and after, and ask Fran first. Otherwise split the work into as few cards as it needs, each good at one thing, and send the plan with wish_plan.',
+    notes: 'sends a plan',
   },
   code: {
-    name: 'Write the code',
+    name: 'Write code',
     says: 'Make one card of the plan at a time, and only cards that are in it. Read artifact_guide first. Keep the code short.',
-    notes: 'It saved a card’s code',
+    notes: 'saves a card’s code',
   },
   test: {
-    name: 'Test it',
+    name: 'Test',
     says: 'Test the very code you hand over with artifact_test, with values that could break it, and look at the picture. If it fails, fix the code and test again. After three failed tries, stop and tell Fran what’s wrong.',
-    notes: 'It tested a card on the open desk',
+    notes: 'tests a card while Hetu is open',
   },
   ask: {
-    name: 'Ask for access',
+    name: 'Request access',
     says: 'If a card needs a site, a key or anything else that’s Fran’s to allow, ask once, and say what each is for. Don’t look for a way round a no.',
-    notes: 'It asked with access_ask',
+    notes: 'requests access',
   },
   put: {
-    name: 'Put it on the board',
-    says: 'Put the card where the wish is, plug in every cord the wish needs, and call wish_done. Don’t leave cords to Fran. Tell Fran what you made, and what you couldn’t test.',
-    notes: 'It put a card on a board, or said the wish is done',
+    name: 'Add to board',
+    says: 'Put the card where the work order is, plug in every cord it needs, and call wish_done. Don’t leave cords to Fran. Tell Fran what you made, and what you couldn’t test.',
+    notes: 'adds a card to a board or completes the work order',
   },
 };
 export const ORDER = Object.keys(STEPS);
 /** What Hetu notes and, where Fran turned that on, refuses: by the step whose rule it breaks. */
 export const STOPS = {
-  unplanned: { step: 'plan', says: 'code without a plan', rule: 'Refuse code without a plan' },
+  unplanned: { step: 'plan', says: 'code without a plan', rule: 'Block code without a plan' },
   outside: {
     step: 'code',
-    says: 'code for a card that isn’t in the plan',
-    rule: 'Refuse cards that aren’t in the plan',
+    says: 'code for a card outside the plan',
+    rule: 'Block code for cards outside the plan',
   },
-  tries: { step: 'test', says: 'a test after three that failed', rule: 'Refuse a fourth try after three failed tests' },
-  untested: { step: 'put', says: 'code that wasn’t tested, or failed', rule: 'Refuse untested code on a board' },
+  tries: { step: 'test', says: 'a fourth test after three failures', rule: 'Block a fourth test after three failures' },
+  untested: {
+    step: 'put',
+    says: 'untested or failing code on a board',
+    rule: 'Block untested or failing code on a board',
+  },
 };
 /** The rule a step has, by its name in STOPS, or ''. Off, Hetu only notes; on, it refuses (src/agents/gates.js). */
 export const ruleOf = (step) => Object.keys(STOPS).find((k) => STOPS[k].step === step) || '';
@@ -62,8 +66,8 @@ export function stepOf(p) {
 export const saysOf = (p) => (typeof p?.says === 'string' ? p.says : own(p?.step) ? STEPS[p.step].says : '');
 
 /**
- * The steps in the order their cords give: from the first card that nothing leads on to, along the cords from “Then”. A card that isn't on that way
- * isn't part of it. Answers [{ card, step, says, back }], back being the step that “If not” leads to, or ''.
+ * The steps in the order their cords give: from the first card that nothing leads on to, along the cords from “Next”. A card that isn't on that way
+ * isn't part of it. Answers [{ card, step, says, back }], back being the step that “On failure” leads to, or ''.
  */
 export function wayOf(layout) {
   const cards = new Map(layout.panes.filter((p) => p.app === 'step' && own(p.step)).map((p) => [p.id, p])),

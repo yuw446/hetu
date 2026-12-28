@@ -1,6 +1,7 @@
 // How the desk looks and works for this person, as they chose in Settings: showing each choice, and keeping it.
 //
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
+import { keepSetting } from './saving.js';
 import { isFolder, OUT } from '../boards/folder.js';
 import { api, OPEN } from '../shared/api.js';
 import { isBoardCard } from '../boards/nest.js';
@@ -95,16 +96,12 @@ export function makeChoices(desk) {
     S.settings.marks = on;
     showMarks();
     desk.drawCords();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ marks: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ marks: on });
+    if (saved !== true) {
       S.settings.marks = was;
       showMarks();
       desk.drawCords();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -115,15 +112,11 @@ export function makeChoices(desk) {
     const was = S.settings.strongBorders;
     S.settings.strongBorders = on;
     showStrong();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ strongBorders: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ strongBorders: on });
+    if (saved !== true) {
       S.settings.strongBorders = was;
       showStrong();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -137,15 +130,11 @@ export function makeChoices(desk) {
     const was = S.settings.lessMotion;
     S.settings.lessMotion = on;
     showMotion();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ lessMotion: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ lessMotion: on });
+    if (saved !== true) {
       S.settings.lessMotion = was;
       showMotion();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -217,15 +206,11 @@ export function makeChoices(desk) {
     const was = S.settings.boardLoad;
     S.settings.boardLoad = on;
     showLoad();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ boardLoad: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ boardLoad: on });
+    if (saved !== true) {
       S.settings.boardLoad = was;
       showLoad();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -314,15 +299,11 @@ export function makeChoices(desk) {
     const was = S.settings.scheme;
     S.settings.scheme = scheme;
     crossFade(showScheme);
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ scheme: scheme || null }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ scheme: scheme || null });
+    if (saved !== true) {
       S.settings.scheme = was;
       crossFade(showScheme);
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -336,15 +317,11 @@ export function makeChoices(desk) {
     const was = S.settings.stableLayout;
     S.settings.stableLayout = on;
     closeUp();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ stableLayout: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ stableLayout: on });
+    if (saved !== true) {
       S.settings.stableLayout = was;
       closeUp();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -355,15 +332,11 @@ export function makeChoices(desk) {
     const was = S.settings.edge;
     S.settings.edge = on;
     desk.ais.again();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ edge: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ edge: on });
+    if (saved !== true) {
       S.settings.edge = was;
       desk.ais.again();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -372,26 +345,18 @@ export function makeChoices(desk) {
   async function setSee(on) {
     const was = S.settings.seeView;
     S.settings.seeView = on;
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ seeView: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ seeView: on });
+    if (saved !== true) {
       S.settings.seeView = was;
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
   }
   /** Save which cards are in the quick menu, by key; null for the usual ones. */
   async function setQuick(keys) {
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ quick: keys }),
-    }).catch(() => null);
-    if (!r?.ok) return false;
+    const saved = await keepSetting({ quick: keys });
+    if (saved !== true) return saved;
     S.settings.quick = keys;
     cacheSave();
     return true;
@@ -401,15 +366,11 @@ export function makeChoices(desk) {
     const was = S.settings.quickMenu;
     S.settings.quickMenu = on;
     desk.showEmpty();
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ quickMenu: on }),
-    }).catch(() => null);
-    if (!r?.ok) {
+    const saved = await keepSetting({ quickMenu: on });
+    if (saved !== true) {
       S.settings.quickMenu = was;
       desk.showEmpty();
-      return false;
+      return saved;
     }
     cacheSave();
     return true;
@@ -420,12 +381,8 @@ export function makeChoices(desk) {
     if (on && modes.holds('dev')) modes.change('dev', null);
     clearTimeout(desk.saveTimer);
     await flush().catch(() => {});
-    const r = await api('/desk/api/settings', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ dev: on }),
-    }).catch(() => null);
-    if (!r?.ok) return false;
+    const saved = await keepSetting({ dev: on });
+    if (saved !== true) return saved;
     S.settings.dev = on;
     cacheSave();
     try {

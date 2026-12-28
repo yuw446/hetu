@@ -9,7 +9,9 @@ import {
   LIMITS,
   blanksOf,
   freePick,
+  grouped,
   inletsFor,
+  pickName,
   readAt,
   readHeads,
   saidPath,
@@ -140,7 +142,7 @@ export function apiView(h, x, p) {
     'Add its key',
   );
   const fields = el('div', { class: 'card-fields' }),
-    out = el('div', { class: 'ai-out api-out' }),
+    out = el('div', { class: 'ai-out api-out', 'data-outlets': '' }),
     asks = el('div', { class: 'api-asks', tabindex: '0' });
   const form = el('div', { class: 'api-form' }, el('div', { class: 'api-at' }, does, at), sends, fields, keyRow, give);
 
@@ -275,10 +277,7 @@ export function apiView(h, x, p) {
       view.trouble = `A card has ${LIMITS.picks} outlets for parts. Press one to take it back.`;
       return view.refresh();
     }
-    const last = [...path].reverse().find((k) => typeof k === 'string') || saidPath(path);
-    let name = last.slice(0, 26);
-    for (let n = 2; picks.some((k) => k.name === name); n++) name = `${last.slice(0, 26)} ${n}`;
-    keep({ picks: [...picks, { port, name, path }] }, 0);
+    keep({ picks: [...picks, { port, name: pickName(path, picks), path }] }, 0);
   }
 
   // ---------- drawing ----------
@@ -372,16 +371,27 @@ export function apiView(h, x, p) {
         el(
           'div',
           { class: 'card-pick' },
-          rows.map(({ path, value }) => {
-            const on = picks.some((k) => same(k.path, path)),
-              said = saidPath(path);
-            return el(
-              'button',
-              { type: 'button', 'aria-pressed': String(on), title: said, onclick: () => take(path) },
-              el('span', {}, said),
-              el('small', {}, exactly(value)),
-            );
-          }),
+          grouped(rows).flatMap(({ of, rows }) => [
+            of ? el('p', { class: 'api-of' }, of) : null,
+            ...rows.map(({ path, value }) => {
+              const pick = picks.find((k) => same(k.path, path)),
+                said = saidPath(path);
+              return el(
+                'button',
+                {
+                  type: 'button',
+                  'aria-pressed': String(!!pick),
+                  'aria-label': `${said}: ${value}`,
+                  title: said,
+                  ...(pick ? { 'data-outlet': pick.port } : {}),
+                  onclick: () => take(path),
+                },
+                el('span', {}, saidPath(path.slice(-1))),
+                el('small', {}, exactly(value)),
+                icon(pick ? 'cord' : 'plus'),
+              );
+            }),
+          ]),
         ),
       );
     fill(

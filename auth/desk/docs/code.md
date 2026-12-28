@@ -61,6 +61,8 @@ A small card needs no more than this. Leave out a part that would be empty.
   doesn't say it all gets one line above it, `/** … */`: what it takes and what it gives.
 - **One thing on a line.** Steps go under each other, not after each other behind semicolons, and a function does one job and fits on a screen.
 - **What's no longer true goes.** Change the comments and the lines on top in the same version as the code, and take out code that's no longer used.
+- **The kit answers the mouse.** Write no `:hover` for its parts: what has a ground or an edge gets a grey tint, a link a thicker line, a field a darker edge, a slider a ring, and by finger there is none of it.
+  What you drew yourself needs its own. What's chosen of several has the accent colour at 14%, never the grey of what's under the mouse.
 
 | Instead of | Write |
 | --- | --- |

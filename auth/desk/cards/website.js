@@ -171,6 +171,7 @@ export function makeWebsite(h, { watch, made, layout, page, open, flash, here, f
       ways.forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === real.on)));
       again.hidden = !real.on;
       again.classList.toggle('due', real.changed); // a narrow card has room for it only then
+      kinds.classList.toggle('is-due', real.changed);
       fill(
         said,
         ...(real.changed

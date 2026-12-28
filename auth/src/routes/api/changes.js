@@ -7,6 +7,8 @@ export const backFor = (kept, email) => {
   return waits.length ? { back: waits } : {};
 };
 
+const some = (name, list) => (list?.length ? { [name]: list } : {});
+
 export function makeChanges(hetu) {
   const {
     agent,
@@ -27,10 +29,13 @@ export function makeChanges(hetu) {
     pings,
     pinned,
     records,
+    routines,
+    safety,
     shots,
     talks,
     tour,
     looks,
+    visitorWishes,
     trust,
     tryouts,
     undoing,
@@ -49,6 +54,7 @@ export function makeChanges(hetu) {
       const quiet = url.searchParams.has('quiet'),
         asks = quiet ? null : tour?.heard(email),
         toSee = looks && auth.isOwner(email) ? looks.heard(email, quiet) : [],
+        wished = visitorWishes && auth.isOwner(email) ? visitorWishes.list(email) : [],
         test =
           !quiet && tryouts && auth.isOwner(email) && url.searchParams.has('tests')
             ? tryouts.offer(
@@ -99,11 +105,17 @@ export function makeChanges(hetu) {
         ...(records ? { records: records.stamps(email) } : {}),
         ...(pinned && auth.isOwner(email) && pinned.rev(email) ? { pinned: pinned.rev(email) } : {}),
         ...(friends && auth.isOwner(email) && friends.state(email) ? { friends: friends.state(email) } : {}),
+        ...(friends?.stays && auth.isOwner(email) ? some('stays', friends.stays.about(email)) : {}),
+        ...(friends?.stays && some('shared', friends.stays.shared(auth.sessionEmail(req)))),
         ...(visitors && auth.isOwner(email) && visitors.state(email) ? { wrote: visitors.state(email) } : {}),
+        ...(routines && auth.isOwner(email)
+          ? { routines: safety ? safety.brief(email, routines.brief(email)) : routines.brief(email) }
+          : {}),
         ...(linked?.rev(email) ? { linked: linked.rev(email) } : {}),
         ...(bar?.rev(email) ? { bar: bar.rev(email) } : {}),
         ...(asks ? { tour: asks } : {}),
         ...(toSee.length ? { looks: toSee } : {}),
+        ...(wished.length ? { visitorWishes: wished } : {}),
         ...(atWork.length ? { working: atWork } : {}),
         ...(wishes && (auth.isOwner(email) || liveFor(email)) && wishes.rev(email)
           ? { wishes: wishes.rev(email) }

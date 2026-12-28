@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { goesFor } from '../../src/custom/made-tries.js';
-import { folded, foldLine, suggestion } from '../../desk/agents/tries.js';
+import { folded, foldLine, named, suggestion } from '../../desk/agents/tries.js';
 import { boot, E } from '../agents/agent-boot.js';
 
 const range = (from, to, saved) => Array.from({ length: to - from + 1 }, (_, i) => ({ n: from + i, saved }));
@@ -161,4 +161,14 @@ test('tries fold under the version they led to, in the Story and in its window',
       [1, []],
     ],
   );
+});
+
+test('folded tries say which versions they are', () => {
+  assert.equal(named([8, 6, 7], 'earlier '), '3 earlier tries, versions 6 to 8');
+  assert.equal(named([4, 3], 'earlier '), '2 earlier tries, versions 3 and 4');
+  assert.equal(named([2], 'earlier '), '1 earlier try, version 2');
+  assert.equal(named([2]), '1 try, version 2');
+  assert.equal(named([2, 5, 6, 7]), '4 tries, versions 2 and 5 to 7');
+  assert.equal(named([1, 3, 5, 7], 'earlier '), '4 earlier tries', 'too scattered to name');
+  assert.equal(named([0, 0]), '2 tries', 'their numbers aren’t known');
 });

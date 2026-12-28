@@ -75,9 +75,6 @@
 .picked-way:disabled .way {
   opacity: 0.5;
 }
-.picked:has(> .sr-only + .picked-way) {
-  padding-left: var(--s-1);
-}
 .cord.up {
   --side: var(--up);
 }
@@ -97,7 +94,7 @@
 .picked {
   position: fixed;
   z-index: 45;
-  left: var(--board-mid);
+  left: var(--stand-at, var(--board-mid)); /* standBars (bars.js) */
   bottom: calc(var(--s-3) + (var(--dock) - var(--target) - 2 * var(--s-1) - 2px) / 2);
   transform: translateX(-50%);
   display: flex;
@@ -131,6 +128,46 @@
   text-overflow: ellipsis;
   max-width: 16rem;
 }
+/* The bar of a card, a cord or chosen cards goes where they put it (movable.js): by the grip, or by anything on it. */
+.picked:has(> .picked-grip) {
+  padding-left: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.picked.carried,
+.picked.carried * {
+  cursor: grabbing;
+}
+.picked.glides {
+  transition:
+    opacity var(--fade),
+    display var(--fade) allow-discrete,
+    translate var(--fade) ease-out;
+}
+.picked-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: var(--target);
+  margin-right: calc(-1 * var(--s-2));
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: none;
+  color: var(--dim);
+  cursor: inherit;
+}
+.picked:hover > .picked-grip {
+  color: var(--fg);
+}
+.picked-grip svg {
+  width: 1rem;
+  height: 1rem;
+}
 .picked.undo {
   z-index: 44;
 }
@@ -157,13 +194,13 @@
 .picked:not([hidden], .undo) ~ :is(.rewired, .news-bar) {
   display: none;
 }
-/* What was undone stands above another bar. */
-.picked:not([hidden], .undo) ~ .picked.undo,
-.picked.undo:has(~ .picked:not([hidden])) {
+/* What was undone stands above another bar, unless that one was put elsewhere. */
+.picked:not([hidden], .undo, .moved) ~ .picked.undo,
+.picked.undo:has(~ .picked:not([hidden], .moved)) {
   bottom: var(--over);
 }
-.picked.above:not([hidden], .undo) ~ .picked.undo,
-.picked.undo:has(~ .picked.above:not([hidden])) {
+.picked.above:not([hidden], .undo, .moved) ~ .picked.undo,
+.picked.undo:has(~ .picked.above:not([hidden], .moved)) {
   bottom: calc(var(--over) + var(--target) + 2 * var(--s-1) + 2px + var(--s-2));
 }
 /* ---------- the quick search (search.js): the same size whatever it finds ---------- */

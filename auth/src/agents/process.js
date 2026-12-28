@@ -352,13 +352,13 @@ export function makeProcess({
     }
     if (typeof body?.on === 'boolean') {
       if (body.on && !wayOf(b.layout).length)
-        return { status: 400, error: 'No steps are joined up. Plug one Step card into the next, from Then.' };
+        return { status: 400, error: 'No steps are connected. Connect one Step card to the next, from Next.' };
       q.put.run(e, b.id, body.on ? 1 : 0);
     }
     if (body?.stop !== undefined) {
       const { step, on: is } = body.stop || {};
       if (!ORDER.includes(step) || !ruleOf(step) || typeof is !== 'boolean')
-        return { status: 400, error: 'That step has nothing to refuse.' };
+        return { status: 400, error: 'That step has nothing to block.' };
       const all = switches(e).filter((x) => x !== step);
       q.stops.run(JSON.stringify(is ? [...all, step] : all), e);
     }
@@ -371,7 +371,7 @@ export function makeProcess({
     }
     if (body?.again !== undefined) {
       const j = read(q.job.get(e, String(body.again)));
-      if (!j || j.done_at) return { status: 404, error: 'That job is over.' };
+      if (!j || j.done_at) return { status: 404, error: 'That job is completed.' };
       j.notes.fails = 0;
       save(j);
     }

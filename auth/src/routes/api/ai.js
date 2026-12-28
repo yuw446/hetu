@@ -149,6 +149,7 @@ export function makeAiCards(hetu) {
       }
       // The yes to the address on a Web page card (cards/web-page.js). Only this page gives it: no tool of an agent's can.
       const web = /^\/desk\/api\/ai\/cards\/([a-z0-9-]{1,40})\/page$/.exec(p);
+      if (web && req.method === 'DELETE') return answer(webbed.pages.takeBack(email, web[1]));
       if (web && req.method === 'PUT') {
         const b = (await readBody(req)) || {};
         mayTouch(desk.locks.card(email, web[1]));
@@ -156,6 +157,7 @@ export function makeAiCards(hetu) {
       }
       // The yes to the words on a Search card, and to a Semantic card choosing its own (cards/web-search.js). Only this page gives these too.
       const seek = /^\/desk\/api\/ai\/cards\/([a-z0-9-]{1,40})\/search$/.exec(p);
+      if (seek && webbed && req.method === 'DELETE') return answer(webbed.searches.takeBack(email, seek[1]));
       if (seek && webbed && req.method === 'PUT') {
         const b = (await readBody(req)) || {};
         mayTouch(desk.locks.card(email, seek[1]));

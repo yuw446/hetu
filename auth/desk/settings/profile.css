@@ -20,10 +20,14 @@
   background: var(--profile);
   color: var(--surface);
 }
+/* Under the mouse it keeps its colour, a shade stronger. A plain row's grey would leave its light words unreadable. */
+.profile-pick :is([data-profile="work"][aria-checked="true"], .profile-go):hover {
+  background: color-mix(in oklab, var(--fg) 14%, var(--profile));
+}
 .profile-pick :is([data-profile="work"][aria-checked="true"], .profile-go) > svg {
   color: inherit;
 }
-.profile-pick > :is(p, .profile-keep) {
+.profile-pick > :is(p, .profile-keep, .menu-ask) {
   grid-column: 1 / -1;
 }
 .profile-pick > .profile-keep {

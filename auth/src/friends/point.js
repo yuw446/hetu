@@ -1,21 +1,25 @@
-/* global ABOUT, CARDS */
-/* On a friend's page, after follow.js: they press one of the cards, and its owner is asked to come and look at it (pointing.js). */
+/* global ABOUT, CARDS, POINT_ICONS */
+/* On a friend's page, after follow.js: they press one of the cards, and its owner is asked to come and look at it, or gets a request for it (pointing.js). */
 (() => {
-  if (!ABOUT.points) return;
+  if (!ABOUT.points && !ABOUT.wishes) return;
   const bar = document.getElementById('point'),
-    stage = document.querySelector('main'),
     name = ABOUT.by || 'your friend',
     Name = ABOUT.by || 'Your friend',
     SAID = {
       went: `${Name} went to look`,
       'not now': `${Name} can’t look just now`,
       gone: 'That card isn’t there any more',
+      taken: `${Name} accepted your request`,
+      granted: 'Your request is done',
     },
+    LONGEST = 300, // of a request, as in visitor-wishes.js
     STAYS = 6000;
   let timer = 0,
     over = false,
-    covers = [],
-    was = null; // what couldn't be pressed before, to have it so again
+    wishes = ABOUT.wishes,
+    news = '', // heard while something was being written
+    draft = '',
+    covers = [];
   const el = (tag, more = {}, ...inside) => {
     const n = Object.assign(document.createElement(tag), more);
     n.append(...inside);
@@ -23,28 +27,32 @@
   };
   const button = (text, onclick, className = '') =>
     el('button', { type: 'button', textContent: text, onclick, className });
+  const drawn = (what) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+      path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', POINT_ICONS[what]);
+    svg.append(path);
+    return svg;
+  };
   const says = (text, role = 'status') => {
     const p = el('p', { textContent: text });
     p.setAttribute('role', role);
     return p;
   };
   /** Over each card a button, as large as the card, while one is to be chosen. */
-  function choosing(on) {
+  function choosing(then) {
     for (const [cover, rest] of covers) {
       cover.remove();
       for (const n of rest) n.inert = false;
     }
+    if (covers.length) dispatchEvent(new Event('hetu:chosen')); // follow.js has the rest still again
     covers = [];
-    if (!on) {
-      if (was !== null) dispatchEvent(new Event('hetu:chosen')); // follow.js has the rest still again
-      was = null;
-      return;
-    }
-    was = stage.inert;
-    stage.inert = false;
+    if (!then) return;
     covers = CARDS.filter((c) => !c.pane.hidden).map((c) => {
       const rest = [...c.pane.children],
-        cover = button('', () => ask(c), 'cover');
+        cover = button('', () => then(c), 'cover');
       cover.setAttribute('aria-label', c.name);
       cover.addEventListener('pointerdown', (e) => e.stopPropagation());
       for (const n of rest) n.inert = true;
@@ -55,42 +63,101 @@
   function show(...inside) {
     if (over) return;
     clearTimeout(timer);
+    bar.className = '';
     bar.replaceChildren(...inside);
     bar.hidden = false;
   }
   function rest() {
-    choosing(false);
+    choosing(null);
     bar.onsubmit = null;
-    show(button(`Ask ${name} to look`, choose, 'ask'));
+    if (news) {
+      const text = news;
+      news = '';
+      return done(text);
+    }
+    const start = (what, text, long, go) => {
+      const b = el(
+        'button',
+        { type: 'button', onclick: go, className: 'ask' },
+        drawn(what),
+        el('span', { textContent: text }),
+      );
+      b.setAttribute('aria-label', long);
+      b.title = long;
+      return b;
+    };
+    const all = [
+      wishes && start('wish', 'Request', 'Leave a request', () => choose('Press the card your request is for', wish)),
+      ABOUT.points &&
+        start('look', 'Look here', `Ask ${name} to look`, () => choose(`Press the card ${name} should look at`, ask)),
+    ].filter(Boolean);
+    show(...all);
+    bar.className = 'rests';
+    bar.hidden = !all.length;
   }
-  function choose() {
-    choosing(true);
-    show(says(`Press the card ${name} should look at`), button('Cancel', rest));
+  function choose(text, then) {
+    choosing(then);
+    show(says(text), button('Cancel', rest));
+  }
+  /** Answers what's wrong, or ''. */
+  const send = (path, body) =>
+    fetch(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, show: ABOUT.show }),
+    }).then(
+      async (x) => (x.ok ? '' : (await x.json().catch(() => ({}))).error || 'That didn’t work. Try again.'),
+      () => 'This page can’t reach Hetu. Are you offline?',
+    );
+  /** What they ask for on a card (a wish, in the code and the saved data). What's written stays until it's sent, also when it can't be just now. */
+  function wish(c) {
+    choosing(null);
+    const words = el('textarea', {
+        maxLength: LONGEST,
+        rows: 3,
+        value: draft,
+        placeholder: 'What would you like changed or added?',
+      }),
+      note = el('small', { textContent: `${Name} reads it first, with your email address.` }),
+      go = el('button', { textContent: 'Send', className: 'press' }),
+      head = says(`A request for “${c.name}”`);
+    note.setAttribute('role', 'status');
+    words.setAttribute('aria-label', `Your request for ${c.name}`);
+    words.oninput = () => (draft = words.value);
+    head.prepend(drawn('wish'));
+    bar.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!words.value.trim()) return words.focus();
+      go.disabled = true;
+      const no = await send('wish', { card: c.id, words: words.value });
+      go.disabled = false;
+      if (!no) {
+        draft = '';
+        return done(`${Name} has your request`);
+      }
+      note.textContent = no;
+      note.className = 'bad';
+    };
+    show(head, words, note, el('span', { className: 'foot' }, button('Cancel', rest), go));
+    bar.className = 'writes';
+    words.focus();
   }
   function ask(c) {
-    choosing(false);
+    choosing(null);
     const words = el('input', {
         type: 'text',
         maxLength: 80,
         placeholder: 'Why? You can leave this empty',
         autocomplete: 'off',
       }),
-      send = el('button', { textContent: 'Ask', className: 'press' });
+      go = el('button', { textContent: 'Ask', className: 'press' });
     words.setAttribute('aria-label', `Why ${name} should look at ${c.name}`);
     bar.onsubmit = async (e) => {
       e.preventDefault();
-      send.disabled = true;
-      const r = await fetch('point', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ card: c.id, why: words.value }),
-      }).then(
-        async (x) => ({ ok: x.ok, ...(await x.json().catch(() => ({}))) }),
-        () => ({ error: 'This page can’t reach Hetu. Are you offline?' }),
-      );
-      done(r.ok ? `${Name} was asked to look at “${c.name}”` : r.error || 'That didn’t work. Try again.');
+      go.disabled = true;
+      done((await send('point', { card: c.id, why: words.value })) || `${Name} was asked to look at “${c.name}”`);
     };
-    show(says(`“${c.name}”`), words, button('Cancel', rest), send);
+    show(says(`“${c.name}”`), words, button('Cancel', rest), go);
     words.focus();
   }
   function done(text) {
@@ -98,17 +165,25 @@
     show(says(text));
     timer = setTimeout(rest, STAYS);
   }
-  addEventListener('hetu:asked', (e) => {
-    if (SAID[e.detail] && !covers.length && !bar.querySelector('input')) done(SAID[e.detail]);
+  const busy = () => covers.length > 0 || !!bar.querySelector('input, textarea');
+  for (const type of ['hetu:asked', 'hetu:wished'])
+    addEventListener(type, (e) => {
+      if (!SAID[e.detail]) return;
+      if (busy()) news = SAID[e.detail];
+      else done(SAID[e.detail]);
+    });
+  addEventListener('hetu:wishes', (e) => {
+    wishes = e.detail === true;
+    if (!busy() || bar.className === 'writes') rest();
   });
   addEventListener('hetu:over', () => {
     over = true;
-    choosing(false);
+    choosing(null);
     clearTimeout(timer);
     bar.hidden = true;
   });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (covers.length || bar.querySelector('input'))) rest();
+    if (e.key === 'Escape' && busy()) rest();
   });
   // Another way to look starts the cards anew, so a choice under way is over.
   document.querySelector('.mode').addEventListener('click', rest);

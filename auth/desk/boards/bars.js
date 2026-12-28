@@ -88,7 +88,7 @@ export function makeBars(desk) {
 
   /**
    * The bars at the bottom (Start for new cards, chosen cards, a cord, what was undone, …) stand on the row of the zoom buttons and the +: in the middle of the board, or
-   * as near it as the two leave room. The zoom buttons count as open, so a bar never moves when they open. One that doesn't fit stands above.
+   * as near it as the two leave room (--stand-at). The zoom buttons count as open, so a bar never moves when they open. One that doesn't fit stands above.
    */
   function standBars() {
     const bars = [ui.starts, ui.undo, ui.picked, ui.traced, ui.tidied, ui.rewired, ui.news, ui.updates],
@@ -103,7 +103,7 @@ export function makeBars(desk) {
       );
       for (const bar of bars) {
         if (PHONE.matches || !r.width) {
-          bar.style.left = '';
+          bar.style.removeProperty('--stand-at');
           bar.classList.remove('above');
           continue;
         }
@@ -114,7 +114,7 @@ export function makeBars(desk) {
           mid = r.left + r.width / 2,
           fits = from <= to;
         bar.classList.toggle('above', !fits);
-        bar.style.left = `${Math.round(fits ? Math.min(to, Math.max(from, mid)) : mid)}px`;
+        bar.style.setProperty('--stand-at', `${Math.round(fits ? Math.min(to, Math.max(from, mid)) : mid)}px`);
       }
     };
     const seen = new ResizeObserver(stand);

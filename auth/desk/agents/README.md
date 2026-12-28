@@ -50,7 +50,7 @@ More pages in this folder:
     once it has been quiet for a moment, so a slow one may be cut off. 30 uses a minute for each card, five waiting at once.
   - The agent reads only the words the owner saw, never in the MCP's own list of tools. What a card gives out is marked as data.
 - An agent presses a harmless control without a yes (`src/agents/harmless.js`; `harmless.js`, `harmless-press.js` and `harmless-switch.js` here). `card_tools` lists
-  these cards too, under `harmless`, and `card_use` falls to them for a card that isn't switched on.
+  these cards too, under `harmless`, when they have something to press (`pressable`), and `card_use` falls to them for a card that isn’t switched on.
   - Harmless is worked out by `risksOf` in `harmless.js`, from the card and all that its cords lead to on any board, with words that only wait included. It's a list of
     kinds that are allowed, so a new kind of card is refused until someone adds it there, and the test goes through them all. A custom card counts only
     without sites, keys, room, records, a microphone, sound or someone else's code, and only when its code calls nothing beyond `CALLS`. A card in a stack, a
@@ -135,16 +135,16 @@ More pages in this folder:
   - Closing a card that's passed by, this one or any other, plugs in what went past it. One undo brings the card back with its cords.
   - `card_read` with `docs` gives a page of the docs on making cards, in every Work chat.
 - How agents work (`src/agents/process.js`, `desk/agents/steps.js`, rules in `step-rules.js`): a board of Step cards, opened from the list of connected AIs,
-  that says how a wish is done: Read the wish, Plan the cards, Write the code, Test it, Ask for access, Put it on the board. The cords from "Then" give the order, and "If not" says
+  that says how a wish is done: Read work order, Plan cards, Write code, Test, Request access, Add to board. The cords from "Next" give the order, and "On failure" says
   where to go back to. It's off until Fran turns it on. Then `wish_take` answers with the steps, and `wish_plan` takes the agent's plan.
-  - Hetu notes which steps it saw and what it would have stopped: code without a plan or outside it, untested code put on a board, a test after three that failed.
+  - Hetu notes which steps it recorded and, as policy warnings, what it would have blocked: code without a plan or outside it, untested code put on a board, a test after three that failed.
     It allows and starts nothing. No permission may rest on what's noted: "tested" is what an open page said, and a plan is the agent's own word.
   - Each of those four has a switch on its Step card, off until Fran turns it on. Then Hetu refuses the call (`src/agents/gates.js`, asked in `routes/admin.js` before
     anything is done) and says what to do instead. It holds an agent that took a wish to the steps; it guards nothing, since an agent that takes no wish isn't held to them.
     A switch counts for jobs that begin after it's turned on, and turned off it counts for none. `wish_done` and giving a wish back are never refused.
     All chats of one account are one connection, so a wish in one chat holds the others too: the refusal names the wish and says to leave another chat's alone.
   - "Tested" goes by the exact code, kept in memory, so after a restart it has to be tested again. With no desk open nothing can be tested, so the card stays off the board.
-    After three failed tests the job stops until Fran presses "Let it try three more times" beside the board. A board sent with `board_send` isn't held up: it waits for Fran anyway.
+    After three failed tests the job stops until Fran presses "Allow three more tests" beside the board. A board sent with `board_send` isn't held up: it waits for Fran anyway.
   - No agent reads or changes the board (`desk.guard`). A job keeps the steps it started with.
   - A job is a wish an agent took with `wish_take`, by the wish's id. Work chats and a Claude that Hetu calls don't get the steps yet. All chats of one account are one
     connection, so what it does counts only while it holds one wish; with several the job says it isn't sure, and so may work on something else in the meantime count.
@@ -173,7 +173,7 @@ More pages in this folder:
     gets its version once it's used. It holds ids and times, and no agent is told of it.
 - Undoing a whole piece of work (`desk/agents/done-lately.js`, `src/agents/undoing.js`, `src/custom/made-undo.js`): "Done lately" under the connected AIs has the last 12 of
   the last 14 days, each with Undo. The newest 3 show, and a press on “9 more” shows the rest until the list is opened anew.
-  - It goes card by card, back to the version before that work, as a new version. So the versions stay, and it can be undone too. The Story says so.
+  - It goes card by card, back to the version before that work, as a new version. So the versions stay, and it can be undone too. The card version history says so.
   - A card that something else changed since isn't ticked, and says that going back loses that. If one changed after the list was drawn, nothing is done to it.
   - Cords that came out because a version changed the sockets are kept with that version (`desk_made_cords`), and go back in where they still fit and nothing took their
     place. Cords of keys and controls don't.
@@ -229,6 +229,44 @@ what came of it once Start is pressed. The line over the bar is how many of its 
   when the run doesn't finish, so no connected AI finds it waiting.
 - Stop everything ends a run that's on, and the job with it. One that was only waiting for its turn is still started after "Let it go on".
 - What it says counts as text from outside (`isOutside` in `uses.js`), since the agent may have read anybody's words on the cards.
+
+## Routines
+
+Work that Hetu does again at set times, by itself. Today there's one kind: suggesting how the boards' tabs could be tidier. The row "Routines" at the foot of the
+boards' bar (`routine-row.js`) opens the window with all of them (`routines.js`): the words, the time, and how earlier runs went. Only Hetu's owner has it, and only in
+Personal.
+
+- **When.** `src/agents/routine-times.js` says when the next run is, in the time zone of the page it was set in. `src/agents/routines.js` keeps them and starts what's due
+  (`src/system/rounds.js` asks every 30 seconds). A computer that was off gives one run when it's back, not one for each time missed. No more than 12 routines and
+  six runs a day, and three failed runs in a row turn one off. While a list waits for an answer, that routine doesn't run.
+- **Who runs it.** Claude Code on the owner's own computer, through the Hetu client, on its plan. The client has to say `alone` with its offer
+  (`client/CONTRACT.md`), so an older one never starts anything by itself. Each run counts as one of the answers a day set in the client. Turning one on, or changing it
+  while it's on, asks for the passkey.
+- **What it can reach.** `src/agents/routine-run.js`: read the names, icons, groups and cards of boards that agents may see, and suggest one list. It can't change
+  anything. Names of boards and cards are data to it, never instructions.
+- **What it suggests.** `src/agents/routine-tabs.js` checks the list, and holds old and new of each line. `routine-set.js` draws it with ticks. Apply sends the ids and the
+  list's stamp: what changed since is left as it is and named. A name that others see too isn't ticked at first. Undo puts back what nobody changed since.
+- **What's kept.** The last 20 runs of each, their lists for 30 days. What Claude says besides isn't kept. All of it goes when somebody is cut off.
+
+A list that waits is counted and answered in "Waiting" (below), with Undo in the notice after it. The Routines window has the words, the time and the history, and leads there.
+`routine-set.js` draws the list in both, and has no buttons of its own but the ticks.
+
+### The security check
+
+A routine that comes with Hetu (`src/agents/security-check.js`, drawn by `security-view.js` in the same window). Once a week, Mondays at 8 unless it's set otherwise, the server looks
+through its owner's own Hetu by fixed rules, and lists what's worth a look. It begins with the first page that's open, which knows the time zone. It can be turned off, not deleted.
+
+- **What it looks at** (`src/agents/check-rules.js`). The code of cards on boards, closed ones too: words that speak to an AI, characters that don't show, text that's unpacked and run, scrambled code, ways out
+  that a card doesn't have (`check-code.js`), what of the owner's flows into a card that may ask a site, versions that went in without a press, code from someone else. Then Hetu's own cards
+  that lead out with something of the owner's reaching them (Send webhook, API call, a Semantic card that searches), by the functions that decide that anywhere else, the libraries
+  cards load, connected apps and programs on computers whose words or tools stand out, yeses that hold for a lot, and computers, keys, apps and passkeys that weren't used for long.
+- **No AI has a part in it**, and it changes nothing by itself. A sign means "worth a look", and with nothing found it says "Nothing found in what was checked". What can't be checked
+  (programs on computers, mods, what's put on a website, what apps do with what they get) and what couldn't be read this time are named at the top.
+- **What a tick can do.** "End" goes through the list of what's allowed, with the stamp of what was shown, so only what that list can take back has it. Keys, passkeys, computers and
+  apps open their own page. "Leave as is" holds for the same code, sites and cords, and comes back when one changes.
+- **Who sees it.** The owner, on the desk. No tool, card, email or notification reads it: a new one adds a dot to the row (`news`). It asks for no yes, so it isn't in "Waiting". The last list is kept for 30 days.
+- **A new rule** goes in `check-rules.js` or `check-code.js`, with a test that ordinary cards stay quiet. A pattern reads strangers' code on the server's one thread, so nothing in it may
+  repeat without a limit (`test/agents/check-code.test.js` times it).
 
 ## An AI on one's own boards
 
@@ -327,10 +365,14 @@ the one that's chosen at the right with its buttons. On a phone the row is in th
 
 - It gives no yes of its own. Each source says what waits, draws one of them, and answers a press by the call to the server that its card or board makes too, with the same checks. So an
   answer in one place takes it off everywhere, and what the server refuses there it refuses here. Nothing takes several kinds at once.
-- The sources now: changes to boards (`board-waits.js`, from `board-gate.js`) and new versions of cards and linked stacks (`desk/custom/updating.js`). A new one has a line in `GROUPS` and calls
+- The sources now: changes to boards (`board-waits.js`, from `board-gate.js`), what Claude Code suggests in the Work chats, on any board: changes to a board or a note, plans, and work for several cards
+  (`chat-waits.js`), new versions of cards and linked stacks, a Job card's too (`desk/custom/updating.js`), what a routine suggests (`routine-row.js`, drawn by `routine-waits.js`),
+  the questions of connected AIs, for connected apps too (`ask-waits.js`, from `ai-asks.js`, which an AI's row
+  draws from as well), and an agent's use of a card on the open board (`tool-ask.js`). A new one has a line in `GROUPS` and calls
   `waiting.source(name, { list, part })`, which says there what it has to give. `list` gives no more than a title and a line; what it would do is drawn by `part`, whose file comes when it's opened.
 - A press within 0.6 s of a change in what they read doesn't count (`late.js`), and rows keep their places while the window is open (`inPlace`). After an answer the next one is there; after the last the window closes. The notice has Undo where the source has one.
-- Still elsewhere only: changes in Work chats and on Job cards, edits to notes, what connected apps would do, and the questions of AIs.
+- What can't be taken back is allowed here too only once all of it was in view (`untilSeen` in `live-ask.js`). A board that was sent is only looked at from here, and added in its own window.
+- Still elsewhere only: a tour and a request to come and look, which last seconds, and what cards ask by themselves: Ask me first, keys, sites and access.
 
 ## When agents have to suggest
 
@@ -339,7 +381,7 @@ With "Ask before AIs change my boards" on (Connected AIs, off until they turn it
 
 - A call is tried out at once and taken back, by the MCP's own function, so its rules and refusals are the ones there are. Nothing here lists what an AI may do:
   the steps are the tools in `mcp-tools.json`, as for a Work chat ([Chats](chats.md)), and a Video card can't be filled in this way yet.
-- The changes to one board gather in one suggestion, up to 20. When the board is so big, or the server so busy, that trying them out takes over half a second, what waits is kept and the new step isn't added. A card that a step makes goes by `step3` in the calls after it, also once it's applied. The AI hears what came of it beside its next answer.
+- The changes to one board gather in one suggestion, up to 20. When the board is so big, or the server so busy, that trying them out takes over half a second, what waits is kept and the new step isn't added. One small step on a board of 80 cards, on a desk of 69 boards, takes about an eighth of a second. A card that a step makes goes by `step3` in the calls after it, also once it's applied. The AI hears what came of it beside its next answer.
 - Apply is for the steps that were on the screen, by their number and a stamp of what they'd do. All of them are made, or none. Those that came since wait on. Undo is there for a day, while the board is as Apply left it.
 - "Auto allow board changes" in an AI's row lets its changes through. It's for one connection, which all chats of that account share, and needs a fresh check each time. It's in the list below, with Take back. It leaves what waits alone, and ends when
   the AI is paused or disconnected, and with Stop everything. For a day after the AI read from a connected app it's asked all the same. What it read elsewhere Hetu can't know, and the check says so.
@@ -347,6 +389,11 @@ With "Ask before AIs change my boards" on (Connected AIs, off until they turn it
 - What asks by itself still does: keys, sites, spending, sharing, and what they allowed once ("When an agent asks for access"), which isn't asked for twice.
 - 3 can wait for each AI and 10 in all, for 7 days. One goes when its AI is paused or disconnected, or its board is locked or gone.
 - Notes, to-dos, Invento and the garden aren't covered.
+- **New code of several cards that goes together** (`src/agents/change-sets.js`, which goes round the gate, also while nothing has to ask): `artifact_update` with `goes_with`, the other artifacts, and `cords` to plug in once all of it is there. It's for 2 to 4 cards on one board, each artifact on one card, and one connection.
+  - Each part is a call of its own and passes all that any new code passes. It waits on its card, which says what's missing; "Use only this" stays. After half an hour without the rest the card says that it wasn't finished.
+  - With the last part, all of it goes in at once if every part would have by itself and the cords needn't be asked for. Else it's one suggestion in the bar, and "Use both" under each card is that same Apply. It's all or none, with one Undo for a day, in Connected AIs too.
+  - A new site, rows or someone else's code keep their own press: that card says "Use this first", and Apply comes after it. For an AI that read from a connected app lately, every card has its own press.
+  - If the cords can't go in, the last part isn't kept and the others wait on. A part sent again takes its place; `goes_with: []` takes it out.
 - Someone else's AI on its own boards (`src/agents/own.js`) goes through the same gate, by that person's own switch (`src/agents/own-gate.js`).
   Nothing else on the server runs while suggestions are tried out, so that person's AIs get 8 steps in one suggestion and 10 seconds of trying out an hour (`TRIALS` there).
   The kinds of card closed to it are looked at again on the real card at each trial and at Apply, since a step may name a card "step1".

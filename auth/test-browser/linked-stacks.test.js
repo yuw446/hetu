@@ -73,6 +73,8 @@ test('a stack is copied as linked, follows, and keeps what’s its own', async (
   await page.keyboard.press('Escape');
   await tab(page, 'one').click();
   await set(a.card, ['ArrowLeft']);
+  const now = await says(a.card); // the click comes down near the middle, a step more or less
+  assert.match(now, /^Bloom 0\.(4|5)\d?$/);
   await page.waitForTimeout(3000);
   await mark(stack).click();
   await page.getByRole('menuitem', { name: /Projects page.*1 of its own/ }).waitFor();
@@ -83,7 +85,7 @@ test('a stack is copied as linked, follows, and keeps what’s its own', async (
   // And gives it back, on the open board.
   await mark(copy).click();
   await page.getByRole('menuitem', { name: /Bloom/ }).click();
-  await until('it’s the original’s again', () => says(cam).catch(() => ''), (x) => x === 'Bloom 0.49'); // prettier-ignore
+  await until('it’s the original’s again', () => says(cam).catch(() => ''), (x) => x === now); // prettier-ignore
   // What an agent changes in the original waits for a press here.
   const did = await agent('board_stack', { board: 'one', stack, shows: b.card });
   assert.ok(!did.error, JSON.stringify(did));

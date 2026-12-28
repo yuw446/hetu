@@ -16,7 +16,7 @@ import { No } from './board-play.js';
 
 const says = (r) => Object.assign(new No(r.error), { says: true });
 
-/** heard: heard.js. cardOf(email, id): a card for a line. */
+/** heard: heard.js. A suggestion of an AI on the MCP has its connection as conn, and also as its card (change-sets.js). cardOf(email, id): a card for a line. */
 export function makeBoardCodes({ made, talks, heard, trail = NO_TRAIL, cardOf }) {
   let hooks = {};
   const codeOf = (e, id) => ({ version: made.get(e, id)?.version, waits: made.waitsOn(e, id)?.id || '' });
@@ -54,7 +54,7 @@ export function makeBoardCodes({ made, talks, heard, trail = NO_TRAIL, cardOf })
     if (heard.has(e, r.card)) return [];
     return codes.flatMap((c) => {
       const o = c.waits && c.offer === c.waits && !heard.has(e, c.card) && made.waitsOn(e, c.id),
-        at = o && o.conn === CONN && talks.at(e, c.card),
+        at = o && o.conn === (r.conn ?? CONN) && talks.at(e, c.card),
         a = at && made.get(e, c.id);
       if (o?.joins) return []; // only the window beside Hetu's own card takes it (custom/join-agent.js)
       if (!a || a.given || made.foreign(e, at) || made.cardsOf(e, c.id).length !== 1) return [];

@@ -464,9 +464,11 @@ export function makeFraming(desk) {
               at: px(x, '--c') - 1,
               wide: px(x, '--w') || portWidth(0),
             })),
-            ...[...node.querySelectorAll(':scope > .side-sockets > *')]
-              .filter(shows)
-              .map((x) => ({ side: 'left', at: px(x, 'top') + px(x, 'height') / 2, wide: px(x, 'height') })),
+            ...[...node.querySelectorAll(':scope > .side-sockets > *')].filter(shows).map((x) => ({
+              side: x.dataset.side === 'out' ? 'right' : 'left',
+              at: px(x, 'top') + px(x, 'height') / 2,
+              wide: px(x, 'height'),
+            })),
           ];
     fitEdge(
       node,

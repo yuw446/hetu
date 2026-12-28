@@ -1,7 +1,7 @@
 import { ownId } from '../boards/nest.js';
 import { readBefore } from '../agents/read-for.js';
 import { KEY_IN } from '../cords/patch.js';
-import { standing, ownYes } from './sites.js';
+import { standing, thereOf, ownYes } from './sites.js';
 import { SERVICES } from './services.js';
 import { whyLine, whyOf } from './why.js';
 import { safe, openToAll, forAll as toAll } from '../settings/safe.js';
@@ -21,6 +21,7 @@ export function makeNeeds(kit) {
     see,
     away,
     whole,
+    boards = () => [],
     el,
     fill,
     sitesCall,
@@ -71,13 +72,15 @@ export function makeNeeds(kit) {
     const x = byKey(host),
       says = v.ways[host]?.how,
       me = { id: ownId(p.id), stamp: v.stamp, lean: v.lean },
-      is = kit.sites ? standing(kit.sites, host, me, changes) : null;
+      there = kit.sites ? thereOf(kit.sites, host, me.id, boards()) : '',
+      is = kit.sites ? standing(kit.sites, host, me, changes, there) : null;
     if (is === 'blocked') return { host, blocked: true, ok: false };
+    if (['shut', 'none', 'unlisted'].includes(is)) return { host, blocked: true, there: is, ok: false };
     if (!is || x.ok || x.via || (says ? says !== 'none' : x.key || KEYED.includes(host))) return x;
     if (is === 'open')
       return v.locked.has(host) && !x.key
         ? { ...x, locked: true }
-        : { host, ok: true, bare: true, own: ownYes(kit.sites, host, me) };
+        : { host, ok: true, bare: true, own: ownYes(kit.sites, host, me), here: there === 'open' };
     return { ...x, ask: true, change: is === 'change', none: says === 'none' };
   };
   v.changing = new Set(); // sites it has tried to change something at
@@ -132,6 +135,16 @@ export function makeNeeds(kit) {
             [],
             false,
           );
+        if (need.there)
+          return row(
+            {
+              shut: `${name} asks ${host}, which is blocked on this board.`,
+              none: `${name} asks ${host}, and cards on this board ask nothing on the internet.`,
+              unlisted: `${name} asks ${host}, which isn’t on this board’s list.`,
+            }[need.there] + ' That’s set in Access, under Sites.',
+            [],
+            false,
+          );
         if (need.blocked) return row(`${name} asks ${host}, which is blocked in Settings, under Sites.`, [], false);
         const only = () => sitesCall(`/cards/${card}/${host}`, 'PUT', { stamp, fed });
         if (need.change)
@@ -143,8 +156,9 @@ export function makeNeeds(kit) {
             ].filter(Boolean),
           );
         if (need.ask) {
-          const forAll =
-            kit.sites.mode === 'list' && !v.lean && !kit.sites.alone.includes(card) && !v.changing.has(host);
+          const shares = !v.lean && !kit.sites.alone.includes(card) && !v.changing.has(host),
+            forAll = shares && kit.sites.mode === 'list',
+            board = shares && boards().find((b) => b.layout.panes.some((x) => x.id === card))?.id;
           return row(
             `Let ${name} read and change things at ${host}? What’s in it and what’s plugged into it can be sent there.${open}${readBefore(v.read)} You’ll be asked again if its code changes.`,
             [
@@ -153,6 +167,14 @@ export function makeNeeds(kit) {
                 yes: true,
                 go: yes(only),
               },
+              board
+                ? {
+                    label: 'For this board',
+                    board: true,
+                    says: '“For this board” puts it on the board’s list.', // what that means stands below, by the field (access-board.js)
+                    go: yes(() => sitesCall(`/boards/${board}/open`, 'POST', { host }), true, host),
+                  }
+                : null,
               forAll
                 ? {
                     label: 'For all cards',

@@ -4,7 +4,7 @@ import { NO_TRAIL } from '../system/trail.js';
 
 const MOST_TEXT = 3000; // characters in one command: a command is 16 KB at most, and one character can take five bytes
 
-export function clientBrowser({ clients, trail = NO_TRAIL, by = () => null }) {
+export function clientBrowser({ clients, travel = null, trail = NO_TRAIL, by = () => null }) {
   /** The computer whose browser can be used now: { id, name }, or null. One that was chosen before stays chosen while it can. */
   const chosen = new Map();
   function there(email) {
@@ -19,6 +19,7 @@ export function clientBrowser({ clients, trail = NO_TRAIL, by = () => null }) {
       pc,
       name: clients.computers(email).find((c) => c.id === pc)?.name || 'your computer',
       reads: !!o.reads,
+      until: travel?.until(email, pc) || '',
     };
   }
   /** Whether agents may read pages there, once let on the card: '' when they may, or what has to be done there first. */
@@ -30,14 +31,14 @@ export function clientBrowser({ clients, trail = NO_TRAIL, by = () => null }) {
       ? `First switch on “Let your AI read a page there” in the Hetu app on ${at.name}, in its Settings under Programs.`
       : `First update the Hetu app on ${at.name}, then press “Let it…” beside it in Hetu’s Settings, Computers.`;
   }
-  async function open(email, { card = '', onFrame, onEvent, onAsks }) {
+  async function open(email, { card = '', proof = null, onFrame, onEvent, onAsks }) {
     const at = there(email);
     if (!at) throw new Error('no computer');
     const ended = () => trail.tell({ do: 'browser-closed', who: email, computer: at.pc });
     const line = await clients.live(
       email,
       at.id,
-      {},
+      proof ? { travel: proof } : {}, // signed on the device it's opened from: that computer checks it (../system/travel.js)
       {
         engine: 'browser',
         by: by(email, card),
@@ -50,7 +51,7 @@ export function clientBrowser({ clients, trail = NO_TRAIL, by = () => null }) {
         },
       },
     );
-    trail.tell({ do: 'browser-opened', who: email, computer: at.pc });
+    trail.tell({ do: 'browser-opened', who: email, computer: at.pc, ...(proof ? { travel: true } : {}) });
     const pass = (what) => {
       if (!line.do(what)) throw new Error('it didn’t go');
     };
@@ -71,5 +72,7 @@ export function clientBrowser({ clients, trail = NO_TRAIL, by = () => null }) {
       },
     };
   }
-  return { most: 1, where: (email) => there(email)?.name || null, readsNot, open };
+  /** While travel mode is on there: which computer signs are for. */
+  const travels = (email) => ((at) => (at?.until ? at.pc : ''))(there(email));
+  return { most: 1, where: (email) => there(email)?.name || null, travels, readsNot, open };
 }

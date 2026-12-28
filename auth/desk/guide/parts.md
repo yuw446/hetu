@@ -26,7 +26,7 @@ The ready-made parts, icons, colours and sizes. How to put them together is in `
   <div class="card-look">…</div>
   <div class="card-bar">
     <button class="icon card-go" type="button" data-icon="play" aria-label="Run"></button>
-    <button class="icon" type="button" data-icon="history" aria-label="Past runs"></button>
+    <button class="icon" type="button" data-icon="history" aria-label="Version history"></button>
     <label><span>Speed</span><input type="range" min="0" max="1" step="0.01"></label>
     <span class="card-said" role="status">6:46 PM</span>
   </div>

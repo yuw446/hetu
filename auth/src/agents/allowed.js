@@ -5,13 +5,17 @@
 // - It isn't everything. What a browser keeps is added by the page (desk/custom/allowed-here.js), and the page names what else there is and where.
 // - No row has a secret: no key or part of one, no address with a token. Names are other people's and programs' words, so they stand in quotation marks.
 // - Looking needs no fresh check, and neither does taking back: that only ever allows less. No tool of an agent's reaches this.
+import { CHAT } from './histories.js';
 import { HARMLESS_YES } from './harmless.js';
 import crypto from 'node:crypto';
 import { ALL, GROUP, GROUPS_PEOPLE, PERSON } from '../../desk/agents/user-levels.js';
 import { MB } from '../../desk/custom/room.js';
 import { codeBack } from '../custom/code-back.js';
+import { TRAVEL } from '../system/travel.js';
+import { loanKind } from './allowed-loans.js';
 import { readerRows } from './allowed-readers.js';
 import { plain } from './live.js';
+import { ALLOWED as routine } from './routines.js';
 import { ONLINE } from './allowed-online.js';
 
 const quoted = (v, max = 60) => `“${plain(plain(v, max).replace(/["“”„‟«»]/g, ' '), max) || 'no name'}”`;
@@ -24,6 +28,7 @@ const dollars = (n) => `$${n.toFixed(2)}`;
  * for a store that writes none itself.
  */
 export const KINDS = {
+  routine,
   trust: {
     rows: ({ trust }, e) =>
       trust.list(e).map((t) => ({
@@ -244,6 +249,22 @@ export const KINDS = {
       })),
     end: ({ fetchers }, e, r) => fetchers.takeBack(e, r.conn),
   },
+  history: {
+    rows: ({ histories }, e) =>
+      (histories?.list(e) ?? []).map(({ card, conn, name, upTo, at }) => ({
+        id: `${card} ${conn}`,
+        is: [upTo, at],
+        ...(conn === CHAT ? {} : { conn }),
+        at,
+        what: `${conn === CHAT ? 'Claude Code, in the card’s chat, reads' : 'Reads'} what ${name} had in it before`,
+        up_to: upTo,
+        says: '',
+      })),
+    end({ histories }, e, r) {
+      const [card, conn] = r.id.split(' ');
+      return histories.takeBack(e, card, conn);
+    },
+  },
   use: {
     rows({ uses, auth }, e) {
       if (!uses || !auth.isOwner(e)) return [];
@@ -282,6 +303,7 @@ export const KINDS = {
       return uses.set(e, card, { on: false, ...(caller ? { caller } : {}) });
     },
   },
+  loan: loanKind(quoted),
   harmless: HARMLESS_YES,
   judge: {
     rows({ judge, auth }, e) {
@@ -408,6 +430,7 @@ export const KINDS = {
       })),
     end: ({ browsers }, e, r) => browsers.takeBack(e, r.id),
   },
+  travel: TRAVEL,
 };
 
 /** hetu: the server's parts by their names there. What isn't set up has no rows. */

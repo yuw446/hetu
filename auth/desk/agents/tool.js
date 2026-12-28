@@ -3,11 +3,10 @@
 // it opens what an agent would read about the card, and the switch. While a card is on, this page waits for uses and does them.
 import { api } from '../shared/api.js';
 import { toolOf, toolsOf, setsOff, unasked, workers, MAX_ABOUT } from './uses.js';
-import { goesTo, untilSeen } from './live-ask.js';
+import { makeToolAsks } from './tool-ask.js';
 import { openBeside } from '../cards/dress.js';
 import { isItemCard } from '../cards/items-rules.js';
 import { startIn } from '../shared/typing.js';
-import { riskList, riskRows } from '../cards/risk-marks.js';
 
 const WAYS = { text: 'text', list: 'as a list', number: 'a number from 0 to 1', trigger: 'a trigger' };
 
@@ -24,7 +23,6 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
     turn = 0,
     timer = 0;
   const log = new Map(); // card → the last uses, for its panel
-  const asks = []; // { id, n (which question about it), card, name, by (the Semantic card that asks, if it's one), inputs, offs }
   const send = async (path, method, body, signal) => {
     try {
       const r = await api(`/desk/api/uses${path}`, {
@@ -106,8 +104,7 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
       turn++;
       call?.abort();
       board = '';
-      asks.length = 0;
-      showAsk();
+      asks.clear();
     }
     if (wanted && board !== at) {
       board = at;
@@ -146,6 +143,7 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
       .filter(Boolean)
       .join(', and ');
   };
+  const asks = makeToolAsks({ el, fill, icon }, desk, { send, lit, what, called });
   /** caller: the Semantic card this is plugged into as a tool, whose yes is its own; none is for connected agents. */
   async function open(id, caller = '') {
     await desk.flush();
@@ -444,37 +442,8 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
     startIn(t.on ? go : name, pop.root);
   }
 
-  // ---------- the question ----------
-  const bar = el('div', {
-    class: 'tour tool-ask',
-    'data-asks': '',
-    hidden: true,
-    role: 'region',
-    'aria-label': 'An agent asks to use a card',
-  });
-  const late = (fn) => {
-    const drawn = performance.now();
-    return () => {
-      if (performance.now() - drawn > 600) return fn();
-    };
-  };
-  /** What it would put in, or the rows it would delete, each in a block of its own: an agent's words can't pass for Hetu's. */
-  const block = (label, text, all = false) =>
-    el(
-      'blockquote',
-      { class: 'tool-gives' },
-      label ? el('b', {}, label) : null,
-      !all && text.length > 600 ? `${text.slice(0, 600)}… (${text.length} characters)` : text,
-    );
-  /** What could send rows out or steer a card with tools is shown whole: the server holds it to a length that fits. */
-  const whole = (a) => a.offs.some((o) => ['rows', 'agent', 'live'].includes(o.why));
-  const blocks = (a) => [
-    ...a.offs.flatMap((o) => o.names || []).map((n) => block('', n)),
-    ...(a.offs.some((o) => o.only)
-      ? []
-      : Object.entries(a.inputs).map(([k, v]) => block(k, v === true ? 'set off' : String(v), whole(a)))),
-  ];
-  /** The same in a line, for the card's own list of uses. */
+  // ---------- doing it ----------
+  /** What it put in, in a line, for the card's own list of uses. */
   const given = (inputs) =>
     Object.entries(inputs)
       .map(([k, v]) =>
@@ -483,81 +452,6 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
           : `${k}: ${typeof v === 'number' ? Math.round(v * 100) / 100 : `“${v.length > 600 ? `${v.slice(0, 600)}…” (${v.length} characters)` : `${v}”`}`}`,
       )
       .join(', ');
-  function showAsk() {
-    const a = asks[0],
-      was = bar.dataset.use;
-    for (const node of document.querySelectorAll('.tool-asked')) node.classList.remove('tool-asked');
-    if (!a) {
-      bar.hidden = true;
-      delete bar.dataset.use;
-      return;
-    }
-    lit(a.card, 'tool-asked', true);
-    if (was === `${a.id} ${a.n}`) return;
-    bar.dataset.use = `${a.id} ${a.n}`;
-    bar.dataset.state = 'asked';
-    bar.classList.toggle(
-      'to-live',
-      a.offs.some((o) => o.why === 'live'),
-    );
-    const press = (yes) =>
-      late(async () => {
-        for (const b of bar.querySelectorAll('button')) b.disabled = true;
-        const r = await send('/press', 'POST', { id: a.id, n: a.n, yes });
-        if (r.status && !r.cancelled) drop(a.id, a.n);
-        else for (const b of bar.querySelectorAll('button')) b.disabled = false;
-      });
-    const live = a.offs.some((o) => o.why === 'live'),
-      sends = live && a.offs.some((o) => o.why === 'live' && o.to?.length),
-      all = el(
-        'div',
-        { class: 'tool-block', ...(live ? { tabindex: '0', 'aria-label': 'All of it' } : {}) },
-        blocks(a),
-      ),
-      no = el(
-        'button',
-        { type: 'button', class: 'tour-word', onclick: press(false) },
-        sends ? 'Don’t send' : 'Not now',
-      ),
-      yes = el(
-        'button',
-        { type: 'button', class: 'tour-main', onclick: press(true) },
-        sends ? 'Send this once' : 'Run it once',
-      );
-    fill(
-      bar,
-      icon('pointer'),
-      el(
-        'div',
-        { class: 'tour-says', role: 'status' },
-        el('strong', {}, `${a.by ? `“${desk.title(a.by)}”` : 'An agent'} wants to use “${a.name}”`),
-        el('span', {}, `It ${what(a.offs)}.${a.offs.some((o) => o.only) ? '' : ' It would put in:'}`),
-        all,
-        riskList(
-          el,
-          riskRows(a.risks || [{ kind: 'unknown', by: a.card, why: '' }], (x) =>
-            x === a.card ? '' : called({ card: x }),
-          ),
-          a.together,
-        ),
-        goesTo(el, a.offs),
-      ),
-      no,
-      yes,
-    );
-    bar.hidden = false;
-    if (!live) return;
-    untilSeen(el, all, yes);
-    if (document.activeElement === document.body) no.focus({ preventScroll: true }); // never away from where they type
-  }
-  /** n: only that question about it, and not one that came since. */
-  function drop(id, n = null) {
-    const i = asks.findIndex((a) => a.id === id && (n === null || a.n === n));
-    if (i >= 0) asks.splice(i, 1);
-    showAsk();
-  }
-
-  // ---------- doing it ----------
   async function run({ id, card, inputs, offs: agreed }) {
     const { layout } = desk.board(),
       tool = toolOf(layout, card),
@@ -608,16 +502,11 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
       tries = 0;
       done = null;
       if (r.ask) {
-        const i = asks.findIndex((a) => a.id === r.ask.id);
-        if (i < 0) {
-          asks.push(r.ask);
-          desk.rang();
-        } else asks[i] = r.ask;
-        showAsk();
+        if (asks.heard(r.ask)) desk.rang();
       }
-      if (r.over) drop(r.over);
+      if (r.over) asks.drop(r.over);
       if (r.run) {
-        drop(r.run.id);
+        asks.drop(r.run.id);
         done = await run(r.run);
       }
     }
@@ -644,6 +533,6 @@ export function makeTool({ el, fill, iconButton, icon }, desk) {
         barred: c?.barred || '',
       };
     });
-  const self = { bar, refresh, soon, draw, open, toolsFor, usable };
+  const self = { bar: asks.bar, refresh, soon, draw, open, toolsFor, usable };
   return self;
 }

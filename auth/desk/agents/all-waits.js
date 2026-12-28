@@ -7,7 +7,14 @@
 import { icon } from '../shared/icons.js';
 
 /** The sources, in the order they're listed, each with its heading. A new one has a line here, and calls waiting.source(). */
-const GROUPS = { boards: 'Changes', cards: 'Changes' };
+const GROUPS = {
+  boards: 'Changes',
+  chats: 'Changes',
+  cards: 'Changes',
+  routines: 'Changes',
+  asks: 'Questions',
+  uses: 'Questions',
+};
 const NAME = 'Waiting for you';
 
 const sources = {};
@@ -42,8 +49,8 @@ export const waiting = {
   },
   /**
    * list(): what waits there, [{ id, icon, title, line }], with no more of it than those words. part(row, frame): draws one, or a promise of that:
-   * { node, head(): { title, when }, foot(): { left, says, no, yes }, fresh(row): it's this now; answers whether what they read is another }.
-   * no and yes: { label, title, off, go() }, where go answers what went wrong in words, or ''. frame: { changed(): read head and foot again, close(), kept: a Map for as long as the window is open }.
+   * { node, head(): { title, when }, foot(): { left, says, no, also, yes }, fresh(row): it's this now; answers whether what they read is another }.
+   * no, yes and also, another yes: { label, title, off, go() }, where go answers what went wrong in words, or ''. frame: { changed(): read head and foot again, close(), kept: a Map for as long as the window is open }.
    */
   source(name, { list, part }) {
     sources[name] = { list, part };

@@ -81,8 +81,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.card-root .invites-tree > button:is(:hover, [aria-selected="true"]) {
+.card-root .invites-tree > button:hover {
   background: var(--tint);
+}
+.card-root .invites-tree > button[aria-selected="true"] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
 }
 .invites-tree > button.on {
   font-weight: 600;

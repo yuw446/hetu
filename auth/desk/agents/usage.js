@@ -2,6 +2,7 @@
 // bar with a list behind it, and the Usage card, which sets off other cards at a limit. The counting is done on the server
 // (src/agents/usage.js), and so is setting off (src/agents/ai.js), so both go on with this page closed.
 import { METERS, watches } from '../cords/patch.js';
+import { makePlanUse } from './plan-use.js';
 import { icon } from '../shared/icons.js';
 
 const SPANS = { day: 'Last 24 hours', week: 'Last 7 days', month: 'Last 30 days' };
@@ -19,6 +20,8 @@ export const short = (n) => {
 };
 export const dollars = (n) =>
   n > 0 && n < 0.01 ? 'under $0.01' : `$${n >= 1000 ? Math.round(n).toLocaleString('en-US') : n.toFixed(2)}`;
+const SMALL_PRINT =
+  'Your plan and local models cost nothing extra. Amounts are estimates from list prices; the bill is with the service itself. “Runs left” counts any 24 hours, on all boards.';
 const tokensOf = (u) => u.in + u.out;
 const some = (n, one, more = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : more}`;
 /** The tokens that were paid for one by one, with an API key: all but those a plan includes, a computer's own, and those Hetu can't tell. */
@@ -59,7 +62,7 @@ export const ways = (u) =>
       name: 'Subscription',
       tokens: u.plan || 0,
       says: 'included',
-      more: `In your plan’s flat price${u.worth ? `. Metered, it would be about ${dollars(u.worth)}` : ''}`,
+      more: u.worth ? `Metered, it would be about ${dollars(u.worth)}` : '',
     },
     { name: 'Local', tokens: u.local || 0, says: 'free', more: 'On your own computer' },
     {
@@ -111,7 +114,7 @@ export const together = (cards, ids) =>
  * h: the desk's helpers. pane(id), set(id, change), flush(), refresh(): as in ai.js; tell and power are its own.
  * cards(): the board's cards, [{ id, title, accent, node, inside }]: node is the card on the page, inside the ids of a folder's cards.
  * allow(): their yes to more AI runs. button: the total in the top bar. panel: the list it opens. boardName(). addCard(): put a Usage card on the board.
- * taken(): whether they took the total out of the bar; it's there all the same once the day's runs are used up. With nothing used it's away by itself, and the pin stays. pin(): the button for that, or null.
+ * taken(): whether they took the total out of the bar; it's there all the same once the day's runs are used up. With nothing used it's away by itself, and the pin stays. pin(): the button for that, or null. owner(): whether an owner looks, for the AI plans.
  */
 export function makeUsage(
   h,
@@ -130,12 +133,30 @@ export function makeUsage(
     addCard,
     taken = () => false,
     pin = () => null,
+    owner = () => false,
   },
 ) {
   const { el, fill, iconButton } = h,
     views = new Set();
   let last = null,
     span = 'day'; // what the server last said: { usage, meters, left, moreRuns }
+  /** Small print behind an info icon. */
+  const tipOf = (id, text) =>
+    el(
+      'span',
+      { class: 'card-info' },
+      iconButton('info', 'About', null, { 'aria-expanded': 'false', 'aria-describedby': id }),
+      el('span', { class: 'card-tip', id, role: 'tooltip' }, text),
+    );
+  const plans = makePlanUse(h, {
+    hers: owner,
+    changed: () => {
+      if (last) show(last);
+      const at = panel().querySelector('.spend-plans');
+      if (at && !panel().hidden && at.matches('.are-known') !== plans.any()) toggle(true);
+      else plans.fillIn(at);
+    },
+  });
   let given = 0; // how many runs they just allowed, said in the question's place until the list closes
   let shows = (() => {
     try {
@@ -150,8 +171,9 @@ export function makeUsage(
     last = state?.usage ? state : null;
     marks();
     const out = !!last?.moreRuns; // the day's runs are used up, and it's theirs to allow more
-    const has = !!last && (out || tokensOf(last.usage.all.month) > 0);
-    button().hidden = !has || (!out && (taken() || !tokensOf(last.usage.total.day))); // a 0 says nothing, so then the row isn't there
+    const has = !!last && (out || plans.any() || tokensOf(last.usage.all.month) > 0),
+      none = has && !tokensOf(last.usage.total.day); // then it says how the plans are, if any
+    button().hidden = !has || (!out && (taken() || (none && !plans.any()))); // a 0 says nothing, so then the row isn't there
     button().toggleAttribute('data-has', has);
     button().classList.toggle('used-up', out);
     if (last) {
@@ -160,14 +182,19 @@ export function makeUsage(
       fill(
         button(),
         icon('tokens'),
-        out ? null : el('span', { class: 'spent-name' }, 'Tokens used'),
-        el('span', { class: 'spent-sum' }, out ? 'AI runs used up' : short(tokensOf(u))),
+        out ? null : el('span', { class: 'spent-name' }, none ? 'AI plans' : 'Tokens used'),
+        el('span', { class: 'spent-sum' }, out ? 'AI runs used up' : none ? plans.most() : short(tokensOf(u))),
         cost && !out ? el('span', { class: 'spent-cost' }, `· ${brief(cost)}`) : null,
       );
       button().title = out
         ? `${last.moreRuns.n} AI runs in 24 hours, as many as may run without asking you. Press to allow more.`
-        : `${boardName()}: ${about(last.usage.total)}`;
-      button().setAttribute('aria-label', `${out ? 'AI runs used up' : 'Tokens used'}. ${button().title}`);
+        : none
+          ? plans.says()
+          : `${boardName()}: ${about(last.usage.total)}`;
+      button().setAttribute(
+        'aria-label',
+        `${out ? 'AI runs used up' : none ? 'AI plans' : 'Tokens used'}. ${button().title}`,
+      );
       if (!out) button().removeAttribute('title'); // the quick look says it
     }
     if (!has) toggle(false);
@@ -235,13 +262,15 @@ export function makeUsage(
       el('option', { value: 'each' }, 'Average per run'),
     );
     show.value = shows;
+    const known = plans.any(), // then they stand first, and the tokens under a head of their own
+      tokens = [el('h2', {}, 'Tokens used'), pick],
+      its = el('div', { class: `spend-plans${known ? ' are-known' : ''}` });
     fill(
       panel(),
       el(
         'div',
         { class: 'spend-head' },
-        el('h2', {}, 'Tokens used'),
-        pick,
+        known ? el('h2', {}, 'AI plans') : tokens,
         pin() || '',
         iconButton('close', 'Close', () => {
           toggle(false);
@@ -249,7 +278,9 @@ export function makeUsage(
         }),
       ),
       el('div', { class: 'spend-more' }),
+      known ? [its, el('div', { class: 'spend-head' }, tokens)] : '',
       el('div', { class: 'spend-body' }),
+      known ? '' : its,
       el('label', { class: 'spend-shows' }, 'On the cards', show),
       el(
         'div',
@@ -267,15 +298,14 @@ export function makeUsage(
           icon('plus'),
           'Usage card',
         ),
-        el(
-          'p',
-          {},
-          'Only metered tokens cost money by the token. The amounts are estimates from list prices, and the bill is with the service itself.',
-        ),
+        el('p', {}, 'Only metered use costs.'),
+        tipOf('spend-tip', SMALL_PRINT),
       ),
     );
+    plans.fillIn(its);
+    plans.load();
     list();
-    pick.focus();
+    pick.focus({ preventScroll: true });
     panel().onkeydown = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -399,10 +429,13 @@ export function makeUsage(
     if (gone && tokensOf(gone)) rows.push({ title: 'Cards no longer here', accent: 'var(--dim)', u: gone });
     rows.sort((a, b) => tokensOf(b.u) - tokensOf(a.u));
     const most = Math.max(1, ...rows.map((r) => tokensOf(r.u))),
+      // How they were paid for is said once, above the cards, unless it was in more than one way.
+      split = (u, of) => (ways(of).length > 1 ? others(u) : []),
+      everywhere = usage.all[span],
       line = (u, one = false) =>
         [
           costOf(u),
-          ...(one ? others(u) : []),
+          ...(one ? split(u, total) : []),
           `${some(u.runs, 'run')}${one && u.runs > 1 && tokensOf(u) ? ` of ${short(tokensOf(u) / u.runs)}` : ''}`,
           u.failed ? `${u.failed} failed` : '',
         ]
@@ -426,7 +459,7 @@ export function makeUsage(
                 {},
                 el('span', { class: 'name' }, w.name),
                 el('span', { class: 'figure' }, `${short(w.tokens)} · ${w.says}`),
-                el('small', {}, w.more),
+                w.more ? el('small', {}, w.more) : null,
               ),
             ),
           )
@@ -453,9 +486,8 @@ export function makeUsage(
       el(
         'p',
         { class: 'spend-all' },
-        `All boards: ${short(tokensOf(usage.all[span]))} · ${[costOf(usage.all[span]), ...others(usage.all[span]), some(usage.all[span].runs, 'run')].filter(Boolean).join(' · ')}`,
+        `All boards: ${[short(tokensOf(everywhere)), costOf(everywhere), ...split(everywhere, everywhere), some(everywhere.runs, 'run'), `${some(left, 'run')} left`].filter(Boolean).join(' · ')}`,
       ),
-      el('p', { class: 'spend-all' }, `${some(left, 'AI run')} left in these 24 hours`),
       total.unpriced && costOf(total)
         ? el(
             'p',
@@ -480,6 +512,7 @@ export function makeUsage(
       .sort((a, b) => tokensOf(each[b.id].day) - tokensOf(each[a.id].day))
       .slice(0, 3);
     return [
+      ...plans.lists(),
       el('h2', {}, 'Tokens used'),
       el(
         'p',
@@ -582,26 +615,9 @@ export function makeUsage(
       { 'aria-expanded': 'false' },
     );
     const tip = `tip-${p.id}`,
-      info = el(
-        'span',
-        { class: 'card-info' },
-        el(
-          'button',
-          {
-            class: 'icon',
-            type: 'button',
-            'data-icon': 'info',
-            'aria-label': 'About',
-            'aria-expanded': 'false',
-            'aria-describedby': tip,
-          },
-          icon('info'),
-        ),
-        el(
-          'span',
-          { class: 'card-tip', id: tip, role: 'tooltip' },
-          'It goes off when the limit is reached, at most once an hour, also with this page closed. What the cards it sets off use isn’t counted here, so it can’t set itself off. Cost is what your API keys are charged for. What a subscription includes isn’t in it.',
-        ),
+      info = tipOf(
+        tip,
+        'It goes off when the limit is reached, at most once an hour, also with this page closed. What the cards it sets off use isn’t counted here, so it can’t set itself off. Cost is what your API keys are charged for. What a subscription includes isn’t in it.',
       );
     const big = el('p', { class: 'card-big' }),
       bar = el('span', { class: 'card-fill' }),

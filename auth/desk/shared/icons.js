@@ -17,6 +17,7 @@ export const ICONS = {
   back: 'M15 5l-7 7 7 7',
   into: 'M9 5l7 7-7 7',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', // what a bar is carried by
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
   fit: 'M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4',

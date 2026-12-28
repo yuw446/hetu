@@ -30,9 +30,11 @@ import { makeRunSteps } from './run-steps.js';
 import { makeBoardAlong } from './board-along.js';
 import { makeAgentBoard } from './agent-board.js';
 import { makeHetuCode } from './agent-code.js';
+import { makeOlder, partOf } from './agent-older.js';
 import { makeTold } from './agent-told.js';
 import { makeNotes } from './agent-note.js';
 import { makeNextSteps } from './next-step.js';
+import { makeChatSaves } from './chat-saves.js';
 import { makePassOn } from './pass-on.js';
 import { line } from './xray.js';
 
@@ -41,8 +43,7 @@ export { SYSTEM };
 export const CONN = 'agent';
 const SEC = 1000,
   DAY = 86_400_000,
-  ANSWER = 4000,
-  PART = 48_000;
+  ANSWER = 4000;
 export const LIMITS = { atOnce: 2, tries: 3, rest: 20 * SEC, saved: 29 * DAY, talk: 30 * DAY, calls: 120, moves: 3 }; // tries: when the computer goes away; saved: the client deletes a conversation after 30 days; calls: of tools in one run; moves: to another card in one run
 class No extends Error {
   constructor(message, status = 400) {
@@ -79,6 +80,7 @@ export function makeAgent({
   feedback = null,
   around = null,
   code = null,
+  histories = null,
   may = () => true,
   trail = NO_TRAIL,
   told = () => {},
@@ -92,8 +94,10 @@ export function makeAgent({
     near = makeNeighbours({ talks, wishes, made, story, values, textOf, webs, elsewhere, No }),
     board = makeAgentBoard({ offers, slow, webs, trail, made, talks, near, elsewhere, No, told: (e) => moved(e) }),
     hetuCode = makeHetuCode({ code, board, No }),
+    older = makeOlder({ made, No }),
     notes = makeNotes({ db, talks, made, No, outside: (r, any) => board.saw(r, [], any), keep: L.talk, now }),
     nexts = makeNextSteps({ db, talks, No }),
+    saves = makeChatSaves({ db, histories, talks, saw: (r) => board.saw(r, [], true), No, now }),
     passOn = makePassOn({ db, talks, made, feedback, No, outside: (r) => board.saw(r), now }),
     { card, wordsFor } = makeTold({ talks, made, near, news, board, story, files, along, notes }),
     picks = makePicks({ db, clients, now }),
@@ -157,14 +161,13 @@ export function makeAgent({
 
   // ---------- which conversation a card's chat has ----------
   const stampOf = (e, at) => (at?.p.made ? hash(made.get(e, at.p.made)?.code ?? '').slice(0, 16) : '');
-  /** Delete a saved conversation: here at once, there when that computer has heard of it. */
+  /** A conversation is deleted on its computer once that has heard of it: now, or when it's back. */
+  const forgets = (computer, chat) => (q.forget.run(computer, chat, now()), clients.forget(computer, [chat]));
   function drop(e, card) {
     const c = q.chat.get(e, card);
     if (!c) return false;
-    q.forget.run(c.computer, c.chat, now());
     q.dropChat.run(e, card);
-    clients.forget(c.computer, [c.chat]);
-    return true;
+    return (forgets(c.computer, c.chat), true);
   }
   clients.onMet((row) => {
     const all = q.forgets.all(row.id).map((r) => r.chat);
@@ -334,7 +337,7 @@ export function makeAgent({
       const sent = along.of(e, m.id, at);
       r.saw([...near.toldOf(e, at, m), ...(news?.of(e, at.p.id).map((x) => x.card) ?? []), ...sent.cards]);
       shares.began(e);
-      if (sent.linked || duty?.share?.wary) board.saw(r, [], true); // names from other apps: what it suggests waits for the owner
+      if (sent.linked || duty?.share?.wary || talks.handed.visitor(e, m.id)) board.saw(r, [], true); // words of others: what it suggests waits
       if (begins) notes.given(r);
       return {
         for: 'card',
@@ -519,7 +522,7 @@ export function makeAgent({
 
   // ---------- for the desk ----------
   const act = makePresses({
-    ...{ q, may, offers, shares, notes, passOn, picks, talks, trail, halted, now, No },
+    ...{ q, may, offers, shares, notes, saves, passOn, picks, talks, trail, halted, now, No },
     ...{ lower, of, cleared, moved, stop, waiting, agentFor, takes, look, showDay },
   });
   const standing = makeStands({
@@ -670,10 +673,12 @@ export function makeAgent({
   const DOES = {
     async card_read(r, at, a, res) {
       const e = r.email;
+      if (a.saved === true) return saves.read(r, at, a);
       if (a.slow === true || a.website !== undefined) return board.aside(r, at, a);
       if (a.board === true || a.elsewhere !== undefined) return board.read(r, at, a.elsewhere);
       if (a.docs !== undefined) return near.docs(a.docs);
       if (a.hetu_code !== undefined) return hetuCode(r, a.hetu_code);
+      if (a.version !== undefined) return older(r, at, a);
       if (a.values === true) return near.carries(r, at, a.card);
       if (a.card !== undefined && a.card !== r.card) return near.read(r, at, a);
       if (a.files === true) {
@@ -698,11 +703,7 @@ export function makeAgent({
       }
       const joins = a.from_line > 1 ? null : made.own?.joinFor(e, at.p.id),
         { got, code, ports, hosts, own: waits } = codeNow(e, own),
-        lines = code.split('\n'),
-        from = Number.isInteger(a.from_line) ? Math.min(Math.max(1, a.from_line), lines.length) : 1;
-      let to = from - 1,
-        size = 0;
-      while (to < lines.length && (to < from || size + lines[to].length < PART)) size += lines[to++].length + 1;
+        { from, ...part } = partOf(code, a.from_line);
       const problem = got.cards.find((c) => c.card === at.p.id)?.problem;
       r.read = hash(`${own.version} ${code}`);
       return {
@@ -714,6 +715,8 @@ export function makeAgent({
               inlets: ports.in,
               outlets: ports.out,
               hosts,
+              version: own.version,
+              versions_kept: got.versions.map((v) => v.version).join(', '),
               ...(joins ? { join: joins } : {}),
               ...(problem ? { problem } : {}),
               ...(waits
@@ -724,9 +727,7 @@ export function makeAgent({
                     }
                   : {}),
             }),
-        lines: `${from} to ${to} of ${lines.length}`,
-        code: lines.slice(from - 1, to).join('\n'),
-        ...(to < lines.length ? { next: `card_read with from_line: ${to + 1} gives the rest.` } : {}),
+        ...part,
       };
     },
     async card_test(r, at, a) {
@@ -922,18 +923,12 @@ export function makeAgent({
     doing,
     offers,
     allow,
-    along,
-    shares,
-    notes,
-    nexts,
-    passOn,
+    ...{ along, shares, notes, nexts, saves, passOn },
     watch,
     work,
     endRun,
     takeBack,
-    look,
-    tick,
-    act,
+    ...{ look, tick, act },
     stopAll,
     standing,
     place,
@@ -942,6 +937,7 @@ export function makeAgent({
     cleared,
     tidy,
     forgot,
+    forgets,
     goesOn,
     from,
     handle,

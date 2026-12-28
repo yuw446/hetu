@@ -11,8 +11,8 @@ Each is one file in `desk/basics/`, written like any custom card, against `windo
   module (`src/basics/basics.js`): `/desk/basics/card-slider.js`. Only Hetu’s own files run that way. No board, file or agent has a say in it.
 - **Changed**, that one card is a custom card like any other, sealed in its own page.
 
-The code gets the same from both, but a few things differ. `hetu.changed(fn)` exists only on the desk: it’s called with what the card keeps when that changed
-elsewhere, like by undo. A sealed card starts again then. And `hetu.ends` does nothing on the desk, which reads the ends from the board.
+The code gets the same from both, but a few things differ. `hetu.ends` does nothing on the desk, which reads the ends from the board. And the desk has only the calls that these five use, so not
+all the steady ones (`desk/custom/sdk.js`) and no `hetu.sdk`. Open cards use steady calls only: `test/custom/sdk.test.js` checks it.
 
 A picture that comes into a **Filter** is a real one when it’s sealed. In the desk it only has a width and a height, since all filters there share one
 graphics context and the picture stays on it from card to card (`desk/video/filter-card.js`). So its code may only give it to `hetu.effects`. The desk also writes
@@ -41,7 +41,7 @@ page then changes the card on the board: same place, size, name, settings and co
 
 ## Yours beside Hetu’s
 
-**Compare with Hetu’s**, under More and in the card's Story (`desk/basics/comparing.js`). Yours is a branch, and Hetu’s file is main. `src/custom/joining.js` holds three texts together: what both
+**Compare with Hetu’s**, under More and in the card version history (`desk/basics/comparing.js`). Yours is a branch, and Hetu’s file is main. `src/custom/joining.js` holds three texts together: what both
 began as, yours, and Hetu’s of now.
 
 - The window shows the cards themselves (yours, Hetu’s, joined), sealed, with a copy of the settings and without cords, sites or sound. Only Hetu’s starts by itself. A private or

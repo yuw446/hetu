@@ -46,6 +46,7 @@ import { patchFiles, readPatch } from '../../desk/sound/pd-patch.js';
 import { groupsOf } from '../../desk/boards/stack.js';
 import { running } from '../../desk/agents/board-ai.js';
 import { CARD_ICONS, COLOURS, dressOf, MAX_CALLED, TITLED, cleanName } from '../../desk/cards/dress.js';
+import { WAYS } from '../../desk/custom/board-sites.js';
 import { HOST } from '../people/keys.js';
 import { MINDS, deciderOf } from '../../desk/agents/minds.js';
 import { PAINTERS } from '../cards/painters.js';
@@ -65,7 +66,7 @@ import { isPlace } from '../../desk/cards/source-rules.js';
 import { namesOf } from '../../desk/cords/joined.js';
 
 export const FORMAT = 'hetu-board',
-  VERSION = 23; // 2 added howto to a custom card, 3 what a card saved, 4 the tags and versions of origin.js, 5 the Loop card, 6 a card's border, 7 the controls that cords go into, 8 a folder's front, 9 what a socket is for, 10 the name somebody gave a card, 11 the lists that steps go into, 12 what the text in a socket is, 13 the forms a socket knows, 14 that a card is private, 15 a Switch’s question and up to 24 options, and a card that lies over another on a front, 16 how many cords a socket takes, 17 the Website card, 18 how far a Slider and a socket's numbers go, 19 the shapes of screen a Website card is tuned for, and the Picture boxes card, 20 what a Source card reads, 21 one that searches the web, 22 when a website asks before a link opens, and the API call card, 23 a custom card’s File socket, with the endings it opens. Older files still install.
+  VERSION = 24; // 2 added howto to a custom card, 3 what a card saved, 4 the tags and versions of origin.js, 5 the Loop card, 6 a card's border, 7 the controls that cords go into, 8 a folder's front, 9 what a socket is for, 10 the name somebody gave a card, 11 the lists that steps go into, 12 what the text in a socket is, 13 the forms a socket knows, 14 that a card is private, 15 a Switch’s question and up to 24 options, and a card that lies over another on a front, 16 how many cords a socket takes, 17 the Website card, 18 how far a Slider and a socket's numbers go, 19 the shapes of screen a Website card is tuned for, and the Picture boxes card, 20 what a Source card reads, 21 one that searches the web, 22 when a website asks before a link opens, and the API call card, 23 a custom card’s File socket, with the endings it opens, 24 which sites a board lets its cards ask. Older files still install.
 export const MAX_FILE = 4_000_000; // characters
 const MAX_BOARDS = 8,
   MAX_NAME = 60,
@@ -235,6 +236,7 @@ export function makeBoardFiles({
   keys = null,
   sends = null,
   sent = () => null, // the boards that agents sent (sent.js)
+  boardSites = null, // which sites a board lets its cards ask (custom/board-sites.js): its setting goes in a file, and never the lists
   sources = () => [],
   isOwner = () => true,
   connects = isOwner,
@@ -245,6 +247,8 @@ export function makeBoardFiles({
     marks = makeFileMarks({ desk });
 
   // ---------- out ----------
+  const sitesOf = (email, board) =>
+    ((way) => (way === 'usual' ? {} : { sites: way }))(boardSites?.wayOf(email, board) || 'usual');
   /** The whole board as a file, every card in it, with what their page says about each card. leave: cards to leave out, saved: those whose
    *  saved contents go along, ticked: the private ones that go in (null: all, to show them), hints: all by their id here, since those in the file count on. Of every card that could, saves has them: { text, stamp, stop, looks }. */
   function gather(
@@ -306,7 +310,7 @@ export function makeBoardFiles({
         throw new No(`Its chains run on more than ${MAX_BOARDS - 1} other boards. That’s too many for one file.`);
       const at = `b${boards.length + 1}`,
         { layout } = b,
-        doc = { id: at, name: shut.name(b), ...dressOf(layout), cards: [], cords: [] };
+        doc = { id: at, name: shut.name(b), ...dressOf(layout), ...sitesOf(email, boardId), cards: [], cords: [] };
       known.set(boardId, at);
       boards.push(doc);
       const ids = new Map(),
@@ -770,7 +774,22 @@ export function makeBoardFiles({
       const at = `board ${i + 1}`;
       const tagged = doc.version > 3,
         tags = new Set();
-      only(b, ['id', 'name', 'icon', 'colour', ...(tagged ? ['origin'] : []), 'cards', 'cords'], at);
+      only(
+        b,
+        [
+          'id',
+          'name',
+          'icon',
+          'colour',
+          ...(tagged ? ['origin'] : []),
+          ...(doc.version > 22 ? ['sites'] : []),
+          'cards',
+          'cords',
+        ],
+        at,
+      );
+      if (b.sites !== undefined && !(b.sites !== 'usual' && WAYS.includes(b.sites)))
+        sayAt(at, 'has a setting for sites that this Hetu doesn’t know.');
       if (tagged && origin(b.origin, `where ${at} comes from`, ['from']).from !== undefined)
         origin(b.origin.from, `what ${at} was made from`);
       if (b.id !== `b${i + 1}`) sayAt(at, 'is out of order.');
@@ -1338,6 +1357,10 @@ export function makeBoardFiles({
         // Prompts and patches first, so the board's first version has them.
         for (const [card, ask] of Object.entries(x.asks)) done(ai.save(email, cardIds.get(card), { ask }));
         done(desk.put(email, boardIds.get(x.id), { name: x.name, position: ++position, layout }));
+        boardSites?.came(email, boardIds.get(x.id), {
+          way: file.doc.boards.find((d) => d.id === x.id).sites,
+          blocked: copy?.blocked?.get(x.id),
+        });
         for (const [card, patch] of Object.entries(x.patches)) done(patches.put(email, cardIds.get(card), patch));
         for (const [card, state] of Object.entries(x.saved)) done(made.keep(email, cardIds.get(card), { state }));
       }

@@ -62,7 +62,11 @@ func (a *app) over() uintptr {
 func (a *app) ask(ask front.Ask, hetu bool) (int, bool) {
 	q := &question{Asking: front.NewAsking(ask), hetu: hetu}
 	below := a.over()
-	if !q.open(below) {
+	owner := below
+	if hetu { // on its own, with a button in the taskbar: Windows hides a window whose owner is minimized
+		owner = 0
+	}
+	if !q.open(owner) {
 		return 0, false
 	}
 	asks = append(asks, q)
@@ -107,7 +111,7 @@ func (a *app) ask(ask front.Ask, hetu bool) (int, bool) {
 	return q.answer, q.done
 }
 
-func (q *question) open(below uintptr) bool {
+func (q *question) open(owner uintptr) bool {
 	if !askKnown {
 		class := windowClass{Proc: syscall.NewCallback(askHeard), Instance: module(), Name: utf(askClassName)}
 		class.Cursor, _, _ = loadCursor.Call(0, 32512)
@@ -121,7 +125,7 @@ func (q *question) open(below uintptr) bool {
 	if err != nil {
 		return false
 	}
-	h, _, _ := createWindow.Call(askLook, uintptr(unsafe.Pointer(utf(askClassName))), uintptr(unsafe.Pointer(utf(title))), askFrame, 0, 0, 100, 100, below, 0, module(), 0)
+	h, _, _ := createWindow.Call(askLook, uintptr(unsafe.Pointer(utf(askClassName))), uintptr(unsafe.Pointer(utf(title))), askFrame, 0, 0, 100, 100, owner, 0, module(), 0)
 	if h == 0 {
 		return false
 	}
@@ -191,13 +195,15 @@ func (q *question) heard(text string) {
 	case h.High > 0:
 		q.seen = true
 		q.size(h.High)
+		if q.hetu {
+			onTop(q.hwnd)
+		}
 		_, _, _ = showWindow.Call(q.hwnd, 1)
 		q.view.visible()
-		if q.hetu { // in front of everything
-			const topmost, noMove, noSize = ^uintptr(0), 2, 1
-			_, _, _ = setWindowPos.Call(q.hwnd, topmost, 0, 0, 0, 0, noMove|noSize)
-		}
 		_, _, _ = setForeground.Call(q.hwnd)
+		if q.hetu && !inFront(q.hwnd) {
+			flash(q.hwnd)
+		}
 		q.view.focus()
 	case h.Link:
 		link := q.Link
@@ -231,7 +237,7 @@ func askHeard(hwnd, msg, w, l uintptr) uintptr {
 			q.done, q.answer = true, 0
 			return 0
 		case wmKeyDown: // while the page doesn't have the keyboard
-			if w == 0x0D || w == 0x1B {
+			if (w == 0x0D || w == 0x1B) && !q.Early(time.Now()) {
 				q.done, q.answer = true, 0
 				return 0
 			}

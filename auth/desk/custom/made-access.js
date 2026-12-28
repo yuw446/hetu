@@ -85,6 +85,7 @@ export function makeMadeAccess(kit) {
           icon: 'globe',
           out: true,
           name: `Asks ${c.host}`,
+          site: c.host,
           at: when(c.at),
           says: 'What’s plugged into it can be sent there.',
           back: back('', () => sitesCall(`/cards/${card}/${c.host}`, 'DELETE')),
@@ -97,6 +98,7 @@ export function makeMadeAccess(kit) {
             icon: 'key',
             out: true,
             name: `Uses your ${k.name} key`,
+            site: k.host,
             at: when(c.at),
             says: `What’s plugged into it can be sent to ${k.host}.`,
             back: back('', () => keysCall(`/${k.id}/cards/${card}`, 'DELETE')),
@@ -120,8 +122,11 @@ export function makeMadeAccess(kit) {
             icon: 'globe',
             out: true,
             name: `Asks ${host}`,
+            site: host,
             at: 0,
-            says: 'Settings opens it to all your cards, under Sites.',
+            says: x.here
+              ? 'This board’s list opens it to its custom cards, to read.'
+              : 'Settings opens it to all your cards, under Sites.',
           });
       }
     if (v.room.most)

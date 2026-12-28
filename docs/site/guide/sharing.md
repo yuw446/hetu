@@ -33,6 +33,8 @@ Before it's installed, Hetu lists every card and what it asks for. API keys are 
 | **Your computers** | You, and only the models and programs you switched on there | The Hetu app on that computer |
 | **A PC's image generator** | One person you lend it to, for 30 days, with a limit for each day. You can stop it at any time | Settings, once lending is switched on at that PC |
 
+These rules hold back what an agent does through Hetu. An agent with a shell or browser of its own, such as Claude Code on your computer, isn't held by them there.
+
 Whoever borrows a PC sees first that their words and pictures go through it, and has to agree. Lending works for pictures on Windows so far.
 
 ## Not in a self-hosted Hetu yet

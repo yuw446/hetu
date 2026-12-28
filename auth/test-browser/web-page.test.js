@@ -56,6 +56,11 @@ test('a page an AI put there waits for a yes, one typed here doesn’t', async (
   await asks.waitFor({ state: 'hidden' });
   await card('p-asks').locator('.card-said.bad, .bad').first().waitFor();
   assert.equal(await allowed('p-asks'), true);
+  // For a moment the old line is there beside the new one.
+  await card('p-asks')
+    .locator('.card-empty')
+    .filter({ hasText: /try the site’s feed \(RSS\), or another page/ })
+    .waitFor();
 
   const field = card('p-new').getByRole('textbox');
   await field.fill('localhost');

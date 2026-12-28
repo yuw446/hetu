@@ -23,7 +23,7 @@ export const KINDS = {
   'note-versions': ['Notes, old versions', 'version'],
   files: ['Files in notes', 'file'],
   chats: ['Chats and messages on boards', 'message'],
-  stories: ['Stories of cards', 'entry'],
+  stories: ['Notes in card version histories', 'entry'],
   tables: ['Tables, with their earlier copies', 'row'],
   'slow-times': ['When boards ran slow', 'time'],
   patches: ['Pure Data patches', 'patch'],

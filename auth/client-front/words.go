@@ -43,6 +43,8 @@ func gives(do string, value int, l List, sys System) (title, words string) {
 	switch {
 	case do == "browser on":
 		return "Let Browser cards open a browser here?", "Hetu can then ask to open one on " + sys.Here + ". You’re asked each time, unless you allow it until midnight."
+	case do == "travel on":
+		return "Get " + sys.Here + " ready to travel?", travelWords(l, sys)
 	case do == "cards on":
 		return "Draw heavy cards here for another screen?", "Hetu can then ask to draw one of your cards on " + sys.Here + " and send its picture straight to your iPad or another screen on the same network. The card’s code runs here in a sealed browser. You’re asked each time, unless you allow it until midnight."
 	case do == "browser reads on":
@@ -51,8 +53,12 @@ func gives(do string, value int, l List, sys System) (title, words string) {
 		return "Ask Google through this computer?", "What your boards ask Google then goes out from " + sys.Here + ", with the key you saved in Hetu. It starts once you allow this computer’s code in Hetu’s Settings."
 	case do == "figures on":
 		return "Show how this computer is doing in Hetu?", "Every 5 minutes, your Hetu hears how busy its processor is, and how full its memory and disk are."
+	case do == "plans on":
+		return "Show your AI plans in Hetu?", "Every 10 minutes, your Hetu hears how much of your plans is used and when their limits start again. Claude Code and Codex on " + sys.Here + " say it, if they’re signed in. Asking uses nothing of a plan.\n\nThe AIs you connected to Hetu can read it too. Your sign-in and what you wrote stay here."
 	case do == "hand on":
 		return "Let your AI have files on " + sys.Here + "?", "An AI you connected to Hetu can then have files from your cards and notes put in the folder “Hetu files” here, once you let it in Hetu’s Settings. They’re deleted after a day, and Hetu Client never opens them.\n\nA file can hold words that try to mislead an AI. So let only an AI read them that asks you before it acts."
+	case do == "lend on":
+		return "Lend pictures to friends?", "The people you choose in Hetu’s Settings can then have pictures made on " + sys.Here + ", with their words and the pictures they add.\n\nThose and what’s made stay in a folder here for 7 days, where you can look. Nothing checks them first, so choose adults you trust. They can tell when your computer is on or busy."
 	case do == "render send on":
 		return "Let pictures of renders go to your Hetu?", "The AI that asked for a render can then put its finished pictures into your notes in Hetu. You’re still asked about each render, and a render you allowed before this sends nothing."
 	case what == "opens" && strings.HasSuffix(with, " on"):
@@ -99,6 +105,10 @@ func limit(do string, l List) (is int, unit string) {
 		return l.Daily, "answers a day from your Claude plan"
 	case "pictures":
 		return l.Pictures, "pictures a day"
+	case "lendday":
+		if l.Lend != nil {
+			return l.Lend.Most, "pictures a day, for all friends together"
+		}
 	case "otherdaily":
 		o, _ := theOther(l, with)
 		return o.Daily, "answers a day for " + name(with)

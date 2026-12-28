@@ -147,7 +147,7 @@ export function makeHistory({ No, artifact, desk, lineage }) {
       artifact: it.id,
       before: { artifact: old.id, name: old.name, versions: old.version },
       joined: true,
-      next: `The Story of ${it.name} now goes on into ${old.name}’s. No code changed. undo: true takes it apart.`,
+      next: `The card version history of ${it.name} now goes on into ${old.name}’s. No code changed. undo: true takes it apart.`,
     };
   }
   return { card_history };

@@ -189,6 +189,18 @@ export async function writer(
     files: files.add ? (list, at) => body.put(list, at) : null,
   });
   const { editor } = box;
+  // ⌘ or Ctrl and a press opens a link, unless Hetu asks first (links-out.js).
+  editor.setOptions({
+    editorProps: {
+      ...editor.options.editorProps,
+      handleClick: (_, at, e) => {
+        const a = (e.metaKey || e.ctrlKey) && e.target.closest?.('a[href]');
+        if (a && a.dispatchEvent(new CustomEvent('note-link', { bubbles: true, cancelable: true })))
+          window.open(a.href, '_blank', 'noopener,noreferrer');
+        return !!a;
+      },
+    },
+  });
   was.blocks.forEach((b, i) => {
     b.node = box.opened[i];
   });

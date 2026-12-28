@@ -27,13 +27,17 @@ Files, web pages, rows, items, tasks, the garden, lights, sources, and the cards
     - The file is something that reaches the card (`hersIn` in `desk/agents/uses.js`): a question for a site or a key names it, and a yes that didn't show it is refused.
     - A file no AI may read isn't opened as a note, since until the board is saved nothing would close that note. The desk doesn't offer it, and the server refuses to make one (`of` in `src/routes/api/notes.js`).
   - A file let go on a card with sockets lands above it and is plugged into the first free one that fits (`wayIn`). If none does, the desk says so. On a stack it goes in the stack.
-    Notes, Sample, Style and Video cards take a dropped file themselves.
+  - Some cards take a dropped file themselves: Notes, chats, Picture, Video and Style, and by `takeDrop` in `desk/shared/take-drop.js` Sample, Image or video, Pd patch, the
+    inventory's One item and Add an item, and a File card's content version history. A new card with a file button calls `takeDrop` too. It draws the line round the card and takes what fits.
+    What doesn't fit is the board's, as is what's over the most it takes (`files-left`).
+  - A custom card's page gets what's dragged over it, not the desk. `desk/custom/dropped.js` there puts it in the card's file field. A card without one says so, and lets the drag
+    through to the board (`desk/custom/dropping-in.js`), so the browser gives the desk the files and a card's code can never hand it any.
   - PDFs and 3D models are read by PDF.js and three.js, in a sealed page (`src/cards/viewers.js`) that gets the bytes over a channel and
     may load its one script and nothing more. `libs/viewers` builds both, with pinned versions, and sets what a file may ask for:
     how much it unpacks to, how many points, parts, pages and pixels. Several of those checks sit inside three.js's loaders, put there by
     `build.mjs`, so that they see what the loader sees. A page that stops answering is taken away, together with the other sealed
     cards that don't answer, since they may share a process; those open again. A file that didn't finish opening last time waits for a press. Look for new holes in the two libraries at each release (`npm audit` there).
-  - Versions, in the card's bar, lists the note's versions. "Replace with a new version" saves the new file as the next one, so the
+  - Content version history, in the card's bar, lists the note's versions. "Replace with a new version" saves the new file as the next one, so the
     older files stay (and count towards the room files may take) and any of them can come back. Share hands the file to another app
     by the device's own list of apps (`navigator.share`), and shows only where the browser says it takes that kind of file.
   - Open in a program (`src/cards/opened.js`): a .blend, PNG, JPEG or STL opens in Blender, Preview or a slicer on the owner's own Mac, where the
@@ -68,6 +72,7 @@ Files, web pages, rows, items, tasks, the garden, lights, sources, and the cards
 - A page whose site refuses frames can open in the browser of the owner's own computer (`src/cards/browsers.js`, `src/cards/client-browser.js`, `desk/cards/browser.js`,
   the Hetu client's `browser.go`), for owners only. The browser never runs on this server, which only passes on pictures of the page and what's pressed.
   - It's off until switched on at that computer, which also asks each time or until midnight. It has none of the owner's sign-ins, and can't reach the home network.
+  - In travel mode (`src/system/travel.js`) no one there is asked: the owner's device signs for each opening (`desk/settings/travel-key.js`), and the computer checks that. A page opened this way can't be let to agents, and closes when another device takes it.
   - Only the page of the desk that opened it sees it. Another device says so, and shows it after a press.
   - No tool of the MCP opens it or types in it, and none sees it but `web_page_read`, once they let it (below). The board keeps the address typed last. What's typed into a page is passed on, and never kept or logged; the
     trail notes that a browser opened, closed or was taken over by another device, and on which computer, but not where it went.
@@ -102,7 +107,7 @@ Files, web pages, rows, items, tasks, the garden, lights, sources, and the cards
   - Offline, or when Hetu doesn't answer, changes wait on the page, which says so, and are sent again until they arrive.
   - Its Rows outlet gives a custom card all rows as JSON, `[{ "id": "…", "Name": "Rice", "Done": false }]`, and Table gives a note or a
     Semantic card a Markdown table. Its inlet takes changes as text: `{ "log": [{ "n": "…", "put": { "id": "rice", "Done": true } }, { "n": "…",
-    "drop": "rice" }] }`. A cord carries only the latest text, and sometimes twice. So a sender keeps its last changes in the log, each with an
+"drop": "rice" }] }`. A cord carries only the latest text, and sometimes twice. So a sender keeps its last changes in the log, each with an
     `n` of its own, and the server makes each `n` once (it remembers the last 5,000). They're only taken in while the board is open on a page.
   - What comes in stops there: what goes out is what it holds. So a cord may lead back into it (`passing` in `desk/cords/patch.js`), though not into
     any other card, and it sets nothing off. It takes at most 60 texts a minute from cords, so two cards that answer each other can't run away.
@@ -176,7 +181,7 @@ Files, web pages, rows, items, tasks, the garden, lights, sources, and the cards
   - When nothing changed, the chain ends there. Data gives out everything as JSON, News only what's new, in words, and Failed what went wrong, once: the same
     failure again stays on the card.
   - From `web` it's a Web page card (`src/cards/web-page.js`, its rules at the top; `page-text.js` makes text of the page): one public page, for everyone who's signed in. Its News is the lines that
-    came and went. An address is read only with a yes to all of it, which typing it on the card is and an agent's setting it isn't (`allow`, `PUT /desk/api/ai/cards/<id>/page`).
+    came and went. An address is read only with a yes to all of it, which typing it on the card is and an agent's setting it isn't (`allow`, `PUT /desk/api/ai/cards/<id>/page`). `DELETE` there takes it back, as Access and "What's allowed" do.
     By a trigger it looks every 30 minutes at most, and 10 pages and 200 looks a day are one person's. The counts are in memory, so a restart begins them anew. An owner can turn all of it off in Settings, Sites (`PUT /desk/api/web`), which also stops what's being read. Agents call it `web_page`, and see its address up to the `?`.
   - From `search` it's a Web search card (`src/cards/web-search.js`, its rules at the top): fixed words, sent to Brave Search with a key from Settings. The words go out only with a
     yes to them, as with a page's address. Its News is the results it hadn't found before. What it found is forgotten after a day (`holds`), but for fingerprints of the addresses. By a trigger it searches every 30 minutes at most. A person has 10 such cards and 50 searches a day, and a key

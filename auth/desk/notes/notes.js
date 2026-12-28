@@ -864,7 +864,7 @@ export function notesView(
             pin(note.id);
           })
         : null,
-      OPEN ? null : iconButton('history', 'Versions', () => history(note.id)),
+      OPEN ? null : iconButton('history', 'Content version history', () => history(note.id)),
       orderEl(async (b) => {
         b.setAttribute('aria-busy', 'true');
         await flushNow();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ME, openDesk } from './open.js';
-import { card, tab, until } from './use.js';
+import { atRest, card, tab, until } from './use.js';
 import { makePieces } from '../test/pieces.js';
 import { DETAILS } from '../src/people/terms.js';
 
@@ -134,7 +134,8 @@ test('a friend moves a card, sets a slider, writes in a note, adds one and plugs
     of = async (id) => (await board()).panes.find((p) => p.id === id);
 
   // They move a card: it's moved on the owner's board, on the page too.
-  const bar = await pane('Text speed').locator('.pane-bar').boundingBox();
+  await pane('Text speed').locator('.pane-bar').waitFor(); // the board is back, after the phone's list
+  const bar = await atRest(pane('Text speed').locator('.pane-bar')); // and has glided to its place
   await friend.mouse.move(bar.x + 60, bar.y + 12);
   await friend.mouse.down();
   await friend.mouse.move(bar.x + 160, bar.y + 180, { steps: 8 });

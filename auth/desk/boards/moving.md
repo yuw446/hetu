@@ -27,7 +27,7 @@ Zooming, going from place to place, finding a card, and what shows from far away
   them (`preventDefault`); the apps' own frames, PDFs and 3D models keep theirs.
 - What's drawn over the board, X-ray's map and the inside of a repo's part, moves the same way (`makeRoam` in `desk/boards/roam.js`): the wheel, a pinch, the middle button, a drag that may begin on a
   card, the arrows, +, - and 0, and a zoom bar. It uses the board's own `pinch.js`, `wheel.js` and `camera.js`, so change how the board moves there and these follow.
-- Far away (`desk/boards/far.js`): under 40% nothing on a card can be read, so what's drawn changes, as on a map. Zooming out, the cards stay down to 34%, and zooming in they're back at 40%, so a pinch that wavers doesn't flip between the two; the shapes fade over the cards, which are never see-through at the same time. First each card is a shape
+- Far away (`desk/boards/far.js`): under 40% nothing on a card can be read, so what's drawn changes, as on a map. Zooming out, the cards stay down to 34%, and zooming in they're back at 40%, so a pinch that wavers doesn't flip between the two; the shapes fade over the cards, which are never see-through at the same time. The board's dots don't change at once either: every second one fades from 58% on, and is gone at 37.5%, where they'd be too close (`dotsAt` in `desk/boards/camera.js`). First each card is a shape
   with its icon and name, and an open stack is a frame round its shapes; under about 17%, an open stack, or cards joined by cords, are one
   shape with one name and how many cards it has. A group without a stack is named after its first and last card. Cords between
   the same two shapes are one line, thicker for more; wireless ones aren't drawn. They run as on the board, from socket to socket and round the cards
@@ -96,7 +96,7 @@ Zooming, going from place to place, finding a card, and what shows from far away
   doesn't fit then, as on an upright tablet, stands above the row.
 - Shift and ⌘ for fingers (`desk/boards/holdkeys.js`): on a tablet a small pad at the board's edge has the two keys. Held, the other hand taps or
   drags; tapped, a key stays on until the next tap. With Shift a tap on title bars, or on shapes far away, chooses cards, a drag on the empty board draws the
-  box, and two fingers still move the board; with ⌘ cards and boards are chosen one by one. What's pressed meanwhile is given
+  box, a corner resizes in proportion, and two fingers still move the board; with ⌘ cards and boards are chosen one by one. What's pressed meanwhile is given
   `shiftKey` or `metaKey` before anything else hears it, so a new use of either works from the pad by itself. The pad's keyboard button
   folds it, and dragged, moves it to another height or the other side, kept on the device. The keys let go when the board changes, a card fills the
   window or Hetu goes out of sight. The pad isn't there on a phone, in play mode, or once a real keyboard's key is pressed. The keys

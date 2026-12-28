@@ -186,9 +186,14 @@ type client struct {
 	stills   stills     // one picture of a card's file: still.go
 	graphics sync.Mutex // a picture that is made and one that is rendered don't share the graphics card
 
+	friends lending // a picture for a friend, which gives way to all of the person's own: lent.go
+
 	copying chan struct{} // one file at a time comes in, and so many parts go back: keep.go
 	giving  chan struct{}
 	handing chan struct{} // one file for an AI at a time: hand.go
+
+	numbers  travelNumbers // for travel mode: travel.go
+	travelIs string
 
 	agents agents // Claude Code at work for cards
 	day    showing
@@ -256,6 +261,8 @@ type State struct {
 	Scene     *SceneAsked `json:"scene,omitempty"`
 	Rendering string      `json:"rendering,omitempty"` // what Blender renders now, in words: "Valley, 12 of 40 frames". "render" stops it
 
+	Lent string `json:"lent,omitempty"` // whom a picture is made for now, as the person here calls them. "lent" stops it
+
 	Google string `json:"google,omitempty"` // what Google is asked for now: "a picture"
 	Agreed bool   `json:"agreed,omitempty"` // someone said yes to this computer's code in Hetu's Settings
 
@@ -269,6 +276,8 @@ type State struct {
 	Last   string   `json:"last,omitempty"`   // the last one that opened without a question
 
 	Others []Other `json:"others,omitempty"` // other Hetus that get this computer's models
+
+	Travel string `json:"travel,omitempty"` // the last day of travel mode, while it's on
 
 	News []News `json:"news,omitempty"` // the last things to show a notification for: news.go
 }
@@ -311,7 +320,7 @@ func (c *client) counts(j *job, in func(*State) *int) {
 //
 // tell hears each change of state. halt takes what someone pressed: "stop" stops the answer under way, "close" closes a browser that is open,
 // "tools" ends the use of a tool and keeps the tools stopped,
-// "agents" stops Claude Code in cards’ chats, "cards" stops drawing a card for another screen, "render" stops the render or picture being rendered, "lights" gives the lamps and the LED strip back and keeps them so, "asleep" does it until "awake", "ask" takes back "today" and lets Hetu ask again, "end" with a job ends a file that is open in a program,
+// "agents" stops Claude Code in cards’ chats, "cards" stops drawing a card for another screen, "lent" stops a friend's picture, "render" stops the render or picture being rendered, "lights" gives the lamps and the LED strip back and keeps them so, "asleep" does it until "awake", "ask" takes back "today" and lets Hetu ask again, "end" with a job ends a file that is open in a program,
 // "shows" says that the front can open its Settings when State.Show asks, "shut" that the window it opened for that was closed,
 // and "once", "today" and "no" with a number answer a question. Both may be nil. Without a front, write shows a question in a plain window,
 // and what halt takes is what was typed there. It's nil where nobody could see it.
@@ -335,8 +344,10 @@ func stay(ctx context.Context, s Settings, log func(format string, a ...any), te
 	go c.watchHome(mineDir, true)
 	go c.watchMore()
 	go c.watchFigures()
+	go c.watchPlans()
 	c.busy.Go(c.keepChatsShort)
 	c.busy.Go(c.keepHandsShort)
+	c.busy.Go(c.keepLentShort)
 	c.busy.Go(func() { lights.wake(c.ctx, s) })
 	c.busy.Go(func() { strips.wake(c.ctx, s) })
 	c.opener.busy.Go(c.opener.watch)
@@ -373,6 +384,8 @@ func stay(ctx context.Context, s Settings, log func(format string, a ...any), te
 				case "render":
 					c.renders.halt()
 					c.haltStill("Stopped at that computer.")
+				case "lent":
+					c.friends.halt()
 				case "agents":
 					c.agents.halt(Trouble{"Stopped at that computer.", false}, nil)
 				case "ask":
@@ -543,6 +556,8 @@ func (c *client) hold(run string) (up bool) {
 				c.takeKeep(j)
 			} else if d.Engine == kindHand && c == c.main {
 				c.takeHand(j)
+			} else if d.Engine == kindLent && c == c.main {
+				c.takeLent(j)
 			} else {
 				c.take(j)
 			}
@@ -553,6 +568,10 @@ func (c *client) hold(run string) (up bool) {
 		case "forget":
 			if c == c.main {
 				c.busy.Go(func() { c.forgetThese(d.Chats) })
+			}
+		case "travel":
+			if c == c.main {
+				c.busy.Go(func() { c.takeTravel(d.Job, d.Do) })
 			}
 		case "show":
 			if c == c.main && d.What == "agent-day" {
@@ -634,6 +653,7 @@ func (c *client) work() {
 }
 
 func (c *client) do(j *job) {
+	defer c.main.friends.mine()()
 	start, what := time.Now(), j.engine
 	most, long := maxText, maxTime
 	if c.another() {
@@ -917,18 +937,27 @@ func (c *client) offer(always bool) {
 		offers = append(offers, offersOfAgent(c.ctx, s, c.shows())...)
 		offers = append(offers, offerOfCopies(s)...)
 		offers = append(offers, offerOfHand(s)...)
+		offers = append(offers, offerOfLent(s)...)
 	}
 	keeps, news := s.Boards && c == c.main, c.newsFor(s)
 	now, _ := json.Marshal(offers)
+	if c == c.main {
+		travel, _ := json.Marshal(offerOfTravel(s))
+		now = append(now, travel...)
+	}
 	if !always && string(now) == c.told && keeps == c.toldKeeps && slices.Equal(news, c.toldNews) {
 		return
 	}
 	is := map[string]any{"version": version, "offers": offers, "keeps": keeps}
 	if c == c.main {
 		is["can"], is["news"] = abilities, news
+		is["travel"] = offerOfTravel(s) // always, so that Hetu knows this client can
 	}
 	body, _ := json.Marshal(is)
-	var r struct{ Google string }
+	var r struct {
+		Google   string
+		Passkeys []string // that are still in Hetu
+	}
 	status, err := post(c.ctx, c.to.Hetu+"/desk/client/offer", c.to.Token, body, &r)
 	if status == http.StatusUnauthorized {
 		c.end(errRemoved)
@@ -938,9 +967,10 @@ func (c *client) offer(always bool) {
 	}
 	if c == c.main {
 		c.change(func(s *State) { s.Agreed = r.Google == "agreed" })
+		c.keepTravel(s, r.Passkeys)
 	}
 	offers = slices.DeleteFunc(offers, func(o Offer) bool {
-		return slices.Contains([]string{kindRender, kindTool, kindGoogle, kindKeep, kindHand, kindStrip, kindAgent}, o.Engine)
+		return slices.Contains([]string{kindRender, kindTool, kindGoogle, kindKeep, kindHand, kindStrip, kindAgent, kindLent}, o.Engine)
 	})
 	models, _ := json.Marshal(offers)
 	if c.told != "" && c.models != string(models) {
@@ -991,6 +1021,8 @@ func (c *client) watchShared() {
 				boards = s.Boards
 				c.kept.soon()
 			}
+		} else if c == c.main && c.lookTravel(s) {
+			c.offer(false)
 		} else if today := time.Now().Format(time.DateOnly); today != day {
 			day = today
 			c.offer(false) // what was used up isn't any more

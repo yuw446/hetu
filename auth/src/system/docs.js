@@ -17,6 +17,7 @@ const WRITTEN = [
   'code',
   'kinds',
   'api',
+  'sdk',
   'ports',
   'setting-off',
   'sliders',

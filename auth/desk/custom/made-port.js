@@ -157,6 +157,7 @@ export function makePort(kit) {
     v.port?.close();
     forgetEnds(p.id);
     v.port = both(probe ? probe.tap(p.id, port) : port);
+    v.hearsChanged = false; // made-saved.js
     v.looking = false;
     v.slow = false;
     v.framed = '';

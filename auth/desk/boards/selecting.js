@@ -5,24 +5,12 @@ import { screenToWorld } from './camera.js';
 import { roomOf } from './space.js';
 import { coverOf, frameOf, OUT } from './folder.js';
 import { icon } from '../shared/icons.js';
+import { fillBar } from './movable.js';
 import { fadeAway } from '../shared/fading.js';
 
 export function makeSelecting(desk) {
-  const {
-    fill,
-    el,
-    iconButton,
-    S,
-    board,
-    ui,
-    keepCards,
-    duplicate,
-    paneEls,
-    selected,
-    edgeCards,
-    paneById,
-    foldCards,
-  } = desk;
+  const { el, iconButton, S, board, ui, keepCards, duplicate, paneEls, selected, edgeCards, paneById, foldCards } =
+    desk;
   // ---------- choosing cards: a press on the bar of one without cords, Shift and a press on several, or Shift and a drag across them. By finger, from a card's menu ----------
   function clearSelected() {
     if (selected.size) {
@@ -50,7 +38,7 @@ export function makeSelecting(desk) {
       ui.tidied.hidden = true;
     } else desk.choosing = false;
     if (selected.size)
-      fill(
+      fillBar(
         ui.picked,
         el(
           'span',

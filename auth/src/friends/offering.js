@@ -33,7 +33,7 @@ export function makeOffering({ desk, boards, writing, origin, levels = null, sho
   };
   /** What each friend may do from the start, where the window said so: { address: 'edit' or 'look' }. One who has a line of their own on this board keeps that (agents/board-people.js). */
   const levelsFor = (w) =>
-    w.together && levels
+    (w.together || w.stays) && levels
       ? Object.fromEntries(
           (w.people || []).map(low).flatMap((who) => {
             if (w.levels?.[who]) return [[who, w.levels[who]]];
@@ -42,7 +42,7 @@ export function makeOffering({ desk, boards, writing, origin, levels = null, sho
           }),
         )
       : {};
-  /** What was asked, with only what counts: { board, behind, cards, writes, saved, knew, title, by, people, key, hours, copy }. */
+  /** What was asked, with only what counts: { board, behind, cards, writes, saved, knew, title, by, people, key, hours, copy, wishes }. */
   const asked = (w) => ({
     ...w,
     title: w.title || `${w.by || 'A friend'}’s board`,
@@ -51,8 +51,10 @@ export function makeOffering({ desk, boards, writing, origin, levels = null, sho
     hours: HOURS.includes(w.hours) ? w.hours : 2,
     copy: w.copy !== false,
     pointers: w.pointers !== false,
-    key: w.key === true,
-    together: w.together === true,
+    key: w.key === true && w.stays !== true, // never for one that stays
+    wishes: w.wishes !== false,
+    together: w.together === true || w.stays === true,
+    stays: w.stays === true,
     levels: levelsFor(w),
     writes: (w.writes || []).filter((id) => w.cards?.includes(id)),
   });
@@ -67,7 +69,9 @@ export function makeOffering({ desk, boards, writing, origin, levels = null, sho
         w.hours,
         w.copy,
         w.key,
+        w.wishes,
         w.together,
+        w.stays,
         Object.entries(w.levels).sort(),
         w.together && levels ? levels.stamp(w.email, w.board, w.people) : '',
         w.writes.toSorted(),

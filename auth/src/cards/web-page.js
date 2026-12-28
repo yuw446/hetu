@@ -182,8 +182,8 @@ export function webPages({
     off: db.prepare('SELECT 1 FROM desk_web_off'),
     setOff: db.prepare('INSERT OR IGNORE INTO desk_web_off (one, at) VALUES (1, ?)'),
     setOn: db.prepare('DELETE FROM desk_web_off'),
-    get: db.prepare('SELECT url FROM desk_web_pages WHERE email = ? AND card = ?'),
-    all: db.prepare('SELECT card FROM desk_web_pages WHERE email = ?'),
+    get: db.prepare('SELECT url, at FROM desk_web_pages WHERE email = ? AND card = ?'),
+    all: db.prepare('SELECT card, url, at FROM desk_web_pages WHERE email = ?'),
     put: db.prepare('INSERT OR REPLACE INTO desk_web_pages (email, card, url, at) VALUES (?, ?, ?, ?)'),
     drop: db.prepare('DELETE FROM desk_web_pages WHERE email = ? AND card = ?'),
   };
@@ -230,6 +230,16 @@ export function webPages({
     return { status: 200 };
   }
 
+  /** The yeses that count now: [{ card, url, at }]. One to another address than the card has now isn't one. */
+  const yeses = (email) => q.all.all(who(email)).filter((r) => cardAt(who(email), r.card)?.url === r.url);
+  /** Take a yes back. What's being read just then still comes in, and nothing after it. */
+  function takeBack(email, card) {
+    const e = who(email);
+    if (q.get.get(e, card)) trail.tell({ do: 'web-off', by: 'person', who: e, card }, 'grant');
+    q.drop.run(e, card);
+    return { status: 200 };
+  }
+
   // ---------- how often ----------
   const looks = new Map(); // a person, a site, or everyone → when
   const latest = new Map(); // person and address → when it was read last
@@ -259,13 +269,13 @@ export function webPages({
   const known = new Map(); // host → { at, rules } of its robots.txt
   const to = strangerLookup(home, lookup);
   /** Get an address, going where it leads as long as that's the same site. ok(url): asked before each. Answers { url, got }. */
-  async function follow(e, start, bytes, signal, ok = async () => {}) {
+  async function follow(e, card, start, bytes, signal, ok = async () => {}) {
     let url = start;
     for (let hop = 0; ; hop++) {
       if (isOurs(new URL(url).hostname)) throw new Trouble('That’s Hetu’s own server. A card never reads from it.');
       await ok(url);
       if (isOff()) throw new Trouble(OFF);
-      const shut = way.no(e, new URL(url).hostname);
+      const shut = way.no(e, new URL(url).hostname, card);
       if (shut) throw new Trouble(shut);
       const got = await get(url, { bytes, signal, lookup: to });
       if (isOff()) throw new Trouble(OFF);
@@ -282,11 +292,11 @@ export function webPages({
       url = next;
     }
   }
-  async function mayRead(e, url, signal) {
+  async function mayRead(e, card, url, signal) {
     const u = new URL(url);
     let r = known.get(u.hostname);
     if (!r || r.at <= now() - DAY) {
-      const { got } = await follow(e, `https://${u.hostname}/robots.txt`, L.robots, signal);
+      const { got } = await follow(e, card, `https://${u.hostname}/robots.txt`, L.robots, signal);
       if (got.status >= 500 || got.status === 429)
         throw new Trouble(`${u.hostname} can’t say just now whether it may be read (${got.status}).`);
       // Each rule is a copy: a piece of a text keeps all of it in memory.
@@ -299,17 +309,19 @@ export function webPages({
       if (rules.reduce((n, x) => n + x.rule.length + 40, 0) <= L.rules) known.set(u.hostname, r);
     }
     if (!robotsAllow(r.rules, u.pathname + u.search))
-      throw new Trouble(`${u.hostname} asks programs not to read this page (robots.txt).`);
+      throw new Trouble(
+        `${u.hostname} asks programs not to read this page (robots.txt), so checking again won’t help.`,
+      );
   }
-  async function fetched(e, url) {
+  async function fetched(e, card, url) {
     const stop = new AbortController(),
       signal = AbortSignal.any([stop.signal, AbortSignal.timeout(L.ms)]),
       host = new URL(url).hostname;
     reading.add(stop);
     try {
-      const { got } = await follow(e, url, L.bytes, signal, (at) => mayRead(e, at, signal));
+      const { got } = await follow(e, card, url, L.bytes, signal, (at) => mayRead(e, card, at, signal));
       if ([401, 403].includes(got.status))
-        throw new Trouble(`${host} doesn’t let Hetu read this page (${got.status}).`);
+        throw new Trouble(`${host} doesn’t let Hetu read this page (${got.status}), so checking again won’t help.`);
       if ([404, 410].includes(got.status)) throw new Trouble(`There’s no page at this address (${got.status}).`);
       if (got.status !== 200) throw new Trouble(`${host} didn’t give the page (${got.status}).`);
       const is = got.packed ? null : pageText(lettersOf(got), got.type);
@@ -346,7 +358,7 @@ export function webPages({
     }
     let ended = 'failed';
     try {
-      const is = await fetched(e, url);
+      const is = await fetched(e, card, url);
       ended = 'done';
       return is;
     } finally {
@@ -364,8 +376,13 @@ export function webPages({
     },
     news: newsOf,
     same: (was, is) => !newsOf(was, is).length,
-    about: (email, pane) => ({ allowed: allowed(email, pane) }),
+    about: (email, pane) => {
+      const is = allowed(email, pane);
+      return { allowed: is, ...(is ? { allowedAt: q.get.get(who(email), pane.id).at } : {}) };
+    },
     allow,
+    yeses,
+    takeBack,
     isOff,
     setAll,
     isOurs,

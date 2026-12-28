@@ -28,6 +28,7 @@ export function makeBarFew(desk, folds) {
         { title: 'New', icon: (x) => x && icon(x), restore: add, up: true },
       );
     }),
+    routines = iconButton('clock', 'Routines', () => ui.routineRow.open(routines), { 'aria-haspopup': 'dialog' }),
     system = iconButton('vitals', 'System', () => ui.system.click(), { class: 'icon few-system' }),
     docs = iconButton('book', '洛书 Docs', () => ui.docs.click()),
     icons = el(
@@ -36,6 +37,7 @@ export function makeBarFew(desk, folds) {
       find,
       add,
       ui.fewWaits,
+      routines,
       system,
       docs,
     ),
@@ -92,6 +94,9 @@ export function makeBarFew(desk, folds) {
     add.hidden = !plus;
     if (row('.tab-new-set')) add.setAttribute('aria-haspopup', 'menu');
     else add.removeAttribute('aria-haspopup');
+    routines.hidden = !ui.routineRow || ui.routineRow.node.hidden;
+    routines.classList.toggle('asks', !!ui.routineRow?.news());
+    if (!routines.hidden) same(routines, ui.routineRow.node, 'aria-label', 'title');
     ui.fewWaits.hidden = !ui.waits.isConnected; // none on a board without a sign-in
     system.hidden = ui.system.hidden;
     if (!ui.system.hidden) {

@@ -44,7 +44,7 @@ test('a Website card tells every update, and goes back to one with the owner’s
       await card(page, 'web')
         .locator('.pane-bar')
         .click({ button: 'right', position: { x: 60, y: 10 } });
-      await page.getByRole('menuitem', { name: 'Story…' }).click();
+      await page.getByRole('menuitem', { name: 'Website version history…' }).click();
       await win.waitFor();
     };
   await story();
@@ -91,7 +91,7 @@ test('a Website card tells every update, and goes back to one with the owner’s
   await shot('publish');
 
   // From the window that publishes it opens too, on top of it.
-  await publish.getByRole('button', { name: 'Story', exact: true }).click();
+  await publish.getByRole('button', { name: 'Version history', exact: true }).click();
   await win.locator('.v-item').first().waitFor();
   await page.keyboard.press('Escape');
   await win.waitFor({ state: 'detached' });

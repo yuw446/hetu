@@ -29,6 +29,9 @@ export function makeVisitors({ db, desk, editNote = null, told = () => {}, now =
     put: db.prepare(
       'INSERT OR REPLACE INTO desk_friend_notes (email, piece, friend, first, last, at, seen, kept) VALUES (?, ?, ?, ?, ?, ?, 0, ?)',
     ),
+    let: db.prepare(
+      'DELETE FROM desk_friends WHERE email = ? AND address = ? AND id NOT IN (SELECT friend FROM desk_friend_notes)',
+    ),
     since: db.prepare('SELECT DISTINCT piece FROM desk_friend_notes WHERE email = ? AND at > ?'),
     unseen: db.prepare('SELECT * FROM desk_friend_notes WHERE email = ? AND seen = 0 ORDER BY at DESC LIMIT ?'),
     onNote: db.prepare('SELECT * FROM desk_friend_notes WHERE email = ? AND piece = ? AND seen = 0 ORDER BY at DESC'),
@@ -53,6 +56,8 @@ export function makeVisitors({ db, desk, editNote = null, told = () => {}, now =
     q.add.run(id, e, a);
     return id;
   }
+  /** They're not on any board with this owner any more: their address goes, unless words of theirs are in a note, whose versions say who wrote them. */
+  const letGo = (email, address) => void q.let.run(low(email), low(address));
   /** Whom an id in a version stands for, for its owner alone. */
   const nameOf = (email, id) => q.who.get(String(id), low(email))?.address || 'A visitor';
   /** A friend's words were saved: on top of version from, as version to. */
@@ -143,5 +148,5 @@ export function makeVisitors({ db, desk, editNote = null, told = () => {}, now =
       cards = Object.fromEntries([...(stopped.get(e) ?? [])].slice(0, MOST));
     return Object.keys(notes).length || Object.keys(cards).length ? { notes, stopped: cards } : null;
   }
-  return { idOf, nameOf, wrote, marked, stop, answer, saw, back, onNote, state };
+  return { idOf, letGo, nameOf, wrote, marked, stop, answer, saw, back, onNote, state };
 }

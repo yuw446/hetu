@@ -135,6 +135,7 @@ export function edgeGrip(el, root, low) {
     kind,
     what: 'X-ray',
     class: `edge-grip xray-grip${low ? ' is-low' : ''}`,
+    edge: true,
     now: () => [root.offsetWidth, root.offsetHeight],
     reach: () => (low ? [0, -1] : [-1, 0]),
     show: give,

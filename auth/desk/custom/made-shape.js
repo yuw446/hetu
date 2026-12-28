@@ -39,6 +39,12 @@ export function makeShape({ v, cardSteps, at }) {
       v.state = seen(v.shape);
     },
     mark,
+    /** What it keeps was replaced, and it goes on with that: state is all of it. */
+    replaced(state) {
+      v.whole = state;
+      v.state = seen(v.shape);
+      mark();
+    },
     /** Its page says what its settings are called there. That's the card's own word, so only text counts, and little of it. */
     named(said) {
       names = said && typeof said === 'object' ? said : {};

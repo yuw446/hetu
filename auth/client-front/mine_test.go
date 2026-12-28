@@ -109,10 +109,12 @@ func TestWithoutAnAccount(t *testing.T) {
 }
 
 func TestPressesWithoutAnAccount(t *testing.T) {
+	told := "" // where the newest app's service writes
 	try := func(l List, state string, running bool) (*App, *fakeUI, *fakeBoards) {
 		a, u, _ := anApp(t)
 		b, _ := json.Marshal(l)
-		_ = os.WriteFile(os.Getenv("HETU_TEST_TOLD")+".list", b, 0o600)
+		told = toldFile(a)
+		_ = os.WriteFile(told+".list", b, 0o600)
 		a.System.Offline = true
 		a.Service.list, a.Service.now, a.Service.wanted = l, State{State: state}, running
 		a.Draw()
@@ -130,7 +132,7 @@ func TestPressesWithoutAnAccount(t *testing.T) {
 		}
 	}
 	lines := func() []string {
-		b, _ := os.ReadFile(os.Getenv("HETU_TEST_TOLD"))
+		b, _ := os.ReadFile(told)
 		return strings.Split(string(b), "\n")
 	}
 	page := func(a *App, do string) { a.FromPage(a.page.N, do, -1) }

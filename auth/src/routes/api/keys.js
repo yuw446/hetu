@@ -111,6 +111,7 @@ export function makeKeysAndSites(hetu) {
       if (p === '/desk/api/sites' && req.method === 'GET')
         return json(res, 200, {
           ...sites.state(email),
+          boards: sites.boards?.state(email) ?? {},
           paused: !!way?.paused(email),
           calls: (auth.isOwner(email) && calls?.yeses(email)) || [],
           waiting: (auth.isOwner(email) && ai?.waiting(email)) || [],

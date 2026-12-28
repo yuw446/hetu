@@ -1,0 +1,8 @@
+{
+  "cards": {
+    "media": "new: Drop a picture or a video on it.",
+    "pd": "new: Drop a patch on it, with the files it uses.",
+    "inventory": "new: Drop photos on an item, or on the card that adds one.",
+    "file": "new: With the content version history open, a file dropped on the list becomes the next version."
+  }
+}

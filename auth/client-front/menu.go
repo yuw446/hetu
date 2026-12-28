@@ -106,6 +106,10 @@ func underWayItems(now State) (items []Item) {
 		}
 		add("blue", words, "Stop This Answer", "press stop")
 	}
+	if now.Lent != "" {
+		add("blue", "Making a Picture for "+name(now.Lent), "Stop This Picture", "press lent")
+		items = append(items, Item{Title: "Stop Lending", Do: "lend off"})
+	}
 	if now.Rendering != "" {
 		add("blue", "Rendering "+now.Rendering, "Stop the Render", "press render")
 	}
@@ -149,6 +153,9 @@ func underWayItems(now State) (items []Item) {
 	}
 	if now.Unsent > 0 {
 		add("orange", fmt.Sprintf("%d saved %s that Hetu doesn’t have", now.Unsent, many(now.Unsent, "file")), "Show…", "files")
+	}
+	if now.Travel != "" {
+		add("blue", "Travel Mode Is On Until "+dayWords(now.Travel), "End Travel Mode", "travel end")
 	}
 	if now.Held {
 		add("orange", "Hetu Asked Too Often", "Let It Ask Again", "press ask")

@@ -8,6 +8,25 @@ export function makePlansView({ el, icon }) {
   let all = [];
   const seen = new Map(), // the plan of a chat: { id, at: since when it shows, node, top }
     of = (card) => all.find((x) => x.card === card);
+  const boardOf = (x, h) => x.to && (h.board(x.to) || 'the other board'),
+    yesOf = (x) => (x.to ? 'Go on there' : 'Go on with the board');
+  /** What one says, over its buttons. */
+  const says = (x, h) => [
+    h.words(x.plan),
+    mayLine(el, icon, x.may, 'It'),
+    el(
+      'p',
+      { class: 'talk-reach' },
+      icon('info'),
+      el(
+        'span',
+        {},
+        boardOf(x, h)
+          ? 'It goes on in that board’s chat. The press alone changes nothing there.'
+          : 'It goes on in the board’s chat. The press alone changes no card.',
+      ),
+    ),
+  ];
   /** h: { words(text): the plan as an answer's words show, link(card): a button to that chat, open(card): open it, board(id): its name }. */
   function view(card, told, tell, h) {
     const x = of(card);
@@ -19,7 +38,7 @@ export function makePlansView({ el, icon }) {
     const had = seen.get(card),
       now = had?.id === x.id && had.node.isConnected ? had : { id: x.id, at: performance.now() };
     seen.set(card, now);
-    const its = x.to && (h.board(x.to) || 'the other board');
+    const its = boardOf(x, h);
     const button = (name, what, kind) =>
       el(
         'button',
@@ -42,26 +61,8 @@ export function makePlansView({ el, icon }) {
       'section',
       { class: 'card-root talk-next talk-plan', 'data-asks': '', 'aria-label': `A plan for ${its || 'the board'}` },
       el('b', {}, `Claude Code’s plan for ${its || 'the board'}`),
-      h.words(x.plan),
-      mayLine(el, icon, x.may, 'It'),
-      el(
-        'p',
-        { class: 'talk-reach' },
-        icon('info'),
-        el(
-          'span',
-          {},
-          its
-            ? 'It goes on in that board’s chat. The press alone changes nothing there.'
-            : 'It goes on in the board’s chat. The press alone changes no card.',
-        ),
-      ),
-      el(
-        'div',
-        { class: 'talk-yes' },
-        button('Leave it', 'leave', 'plain'),
-        button(its ? 'Go on there' : 'Go on with the board', 'go', 'card-go'),
-      ),
+      says(x, h),
+      el('div', { class: 'talk-yes' }, button('Leave it', 'leave', 'plain'), button(yesOf(x), 'go', 'card-go')),
     );
     // Drawn again in another place, the buttons take no press for a moment either.
     requestAnimationFrame(() => {
@@ -76,6 +77,9 @@ export function makePlansView({ el, icon }) {
       all = list || [];
     },
     of,
+    waits: () => all.filter((x) => !x.went),
+    says,
+    yesOf,
     view,
   };
 }

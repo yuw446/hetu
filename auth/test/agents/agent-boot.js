@@ -34,6 +34,8 @@ export async function boot(
     webs = null,
     code = null,
     editNote = null,
+    env = {},
+    site: more = {},
   } = {},
 ) {
   const box = {},
@@ -65,10 +67,11 @@ export async function boot(
     ].map((k) => [k, (...a) => box.c[k](...a)]),
   );
   const site = await bootAuth(t, {
+    ...more,
     clients,
     records,
     adminToken: 'a'.repeat(40),
-    env: { SIGNIN_EMAILS: 'fran@example.com,friend@example.com', OWNER_EMAILS: E, APP_HETU_EMAILS: E },
+    env: { SIGNIN_EMAILS: 'fran@example.com,friend@example.com', OWNER_EMAILS: E, APP_HETU_EMAILS: E, ...env },
     agented: ({
       db,
       desk,
@@ -83,6 +86,7 @@ export async function boot(
       jobs,
       news,
       feedback,
+      histories,
     }) => {
       box.c = makeClients({ db, allowed: (e) => e === E, grace: 40, ...opts });
       const story = makeStory({
@@ -137,6 +141,7 @@ export async function boot(
             mayNote: () => box.rule?.notes !== 'no',
             outside: (e) => (box.uses ??= makeUses({ db, desk, made })).outsideOf(e),
           }),
+          histories,
           values: cordValues,
           around,
           code,

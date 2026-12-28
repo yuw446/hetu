@@ -465,7 +465,9 @@ body.deck-open .panel {
   .pane.tucked.settling,
   .port,
   .port .kind,
-  .port-row {
+  .port-row,
+  .port-row::before,
+  .port-row span {
     transition: none;
   }
   .pane.leaving {

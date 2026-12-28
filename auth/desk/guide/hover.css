@@ -1,0 +1,60 @@
+/* What answers the mouse, for whatever has no answer of its own. For the desk and for the cards written for Hetu, which get this after card.css. Three cues, by
+   what a thing looks like: what has a ground or an edge gets a tint over it (a filled one a stronger one), words get their full colour or a line under them,
+   and a field gets a darker edge. What's chosen already, of several, stays as it is: a press on it does nothing. A shadow inside lies under the words and over
+   any ground, so they stay as easy to read. All of it is weak (:where), so a part's own look wins. Not for a finger, which would leave it behind. */
+:root {
+  --on: color-mix(in oklab, var(--fg) 7%, transparent);
+  --on-filled: color-mix(in oklab, var(--fg) 15%, transparent);
+}
+@media (hover: hover) {
+  /* A field to type in. */
+  :where(
+    :is(
+        input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]),
+        textarea,
+        .chat-field
+      ):hover:not(:focus, :disabled, [readonly], .code-text, .search-box *, .tries-note *)
+  ) {
+    outline: var(--hair) solid var(--dim);
+    outline-offset: calc(-1 * var(--hair));
+  }
+  /* A choice in a card. In the strip at its foot it's flat, and has its own (card.css). */
+  :where(.pane-body, .card-root) :where(select:hover:not(:disabled, :focus-visible, .card-bar *)) {
+    box-shadow: inset 0 0 0 100vmax var(--on);
+  }
+  /* A slider: a ring round what's held. */
+  :where(input[type="range"]:hover:not(:disabled))::-webkit-slider-thumb {
+    box-shadow: 0 0 0 0.25rem color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  :where(input[type="range"]:hover:not(:disabled))::-moz-range-thumb {
+    box-shadow: 0 0 0 0.25rem color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  /* A page that is open, a tick or a frozen picture that is on can be closed or turned off again. */
+  :where(.icon.held, .card-tab[aria-expanded="true"], .card-pick button[aria-pressed="true"]):hover {
+    box-shadow: inset 0 0 0 100vmax var(--on);
+  }
+  :where(.card-press:hover:not(:disabled)) {
+    box-shadow: inset 0 0 0 100vmax var(--on-filled);
+  }
+  :where(.card-go.on:hover:not(:disabled)) {
+    box-shadow: inset 0 0 0 100vmax var(--on);
+  }
+  /* A small picture covers any tint, so it gets the edge of a field. */
+  :where(.card-thumb > button:not(.icon, [aria-pressed="true"]):hover:not(:disabled)) {
+    outline: var(--hair) solid var(--dim);
+  }
+  :where(
+    :root:not(.own-ticks) :is(input[type="checkbox"]:hover, label:hover > input[type="checkbox"]):checked:not(:disabled)
+  ) {
+    box-shadow: inset 0 0 0 100vmax var(--on-filled);
+  }
+  /* Rows that open, and links. */
+  :where(summary:hover, .notes-view a:hover) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+  }
+  :where(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+}

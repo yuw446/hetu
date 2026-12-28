@@ -18,6 +18,7 @@ import { makeStrangers } from './strangers.js';
 import { makeAway } from './away.js';
 import { makeClosed } from './closed.js';
 import { makeFolded } from './folded.js';
+import { makeNoteLinks } from './note-links.js';
 import { keptTabs } from './tabs-kept.js';
 import { makePinsKept } from './pins-kept.js';
 import { makeMakers } from './makers.js';
@@ -85,7 +86,9 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     const e = String(email).toLowerCase();
     hidden.note(e, look(e), real(e), more);
     filmed.now(e, more);
+    closing(e);
   };
+  let closing = () => {}; // hears of all that can close a card to AIs, or open it again (opened-again.js)
   const q = {
     list: db.prepare('SELECT * FROM desk_boards WHERE email = ? ORDER BY position, updated_at'),
     get: db.prepare('SELECT * FROM desk_boards WHERE email = ? AND id = ?'),
@@ -175,6 +178,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     'INSERT INTO desk_settings (email, board_load, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET board_load = excluded.board_load, updated_at = excluded.updated_at',
   );
   const folded = makeFolded(db, now),
+    noteLinks = makeNoteLinks(db, now),
     everywhere = makeWhoRuns(db, now), // who runs the AI on every board that follows it
     openers = makeOpeners(db, now),
     pins = makePinsKept(db, now, (email) => stamps(email).map((b) => b.id));
@@ -219,7 +223,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
   const away = makeAway({ db, now }); // boards that were closed, to bring back
 
   /** Which cards are marked as sensitive, and whether one may be changed now (locks.js). */
-  const locks = makeLocks({ db, now, boards: (email) => all(email) });
+  const locks = makeLocks({ db, now, boards: (email) => all(email), told: (e) => closing(e) });
 
   // Every board's versions (history.js). A board that has none yet, from before they were kept, starts with one of how it is.
   const closed = makeClosed({
@@ -234,7 +238,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
   const filmed = makeFilmed({ db, boards: (email) => all(email) });
   const { hear, onChange, trying, asOne } = makeEars({
     db,
-    rules: (e) => [spread.now(e), filmed.now(e)],
+    rules: (e) => [spread.now(e), filmed.now(e), closing(e)],
     forget: (e) => looked.delete(e),
   });
   const history = makeHistory({
@@ -603,10 +607,10 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
           .map((p) => p.id)
       : [];
   }
-  let atSave = () => '';
-  /** fn(email, board): why the agent whose call it is may not change that board, or '' (agents/board-users.js). */
+  let last = () => '';
+  /** fn(email, board, was, next): why the agent whose call it is may not change that board so, or '' (agents/board-users.js, custom/board-sites.js). was, next: its layouts. */
   const lastLook = (fn) => {
-    atSave = fn;
+    last = fn;
   };
   function change(email, id, fn, keys = {}) {
     const r = q.get.get(String(email).toLowerCase(), String(id));
@@ -622,7 +626,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
         aisKept(was, b.layout) ||
         lampsKept(r.email, { id: r.id, layout: b.layout });
     const save = () =>
-        ((no) => (no ? { status: 400, error: no } : put(email, b.id, b, 'claude')))(atSave(r.email, b.id)),
+        ((no) => (no ? { status: 400, error: no } : put(email, b.id, b, 'claude')))(last(r.email, b.id, was, b.layout)),
       all = list(r.email);
     return held
       ? { status: 400, error: held }
@@ -633,8 +637,8 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
   function changeBoth(email, was, next, save) {
     const e = String(email).toLowerCase(),
       all = list(e),
-      no = (b, i) =>
-        shutTo(e, b.id) || atSave(e, b.id) || keysKept(b.layout, next[i].layout) || aisKept(b.layout, next[i].layout);
+      no = ({ id, layout: l }, i, _, to = next[i].layout) =>
+        shutTo(e, id) || last(e, id, l, to) || keysKept(l, to) || aisKept(l, to);
     const held = was.map(no).find(Boolean) || lampsKept(e, next);
     return held ? { status: 400, error: held } : fed(e, all, withBoard(all, next), save);
   }
@@ -849,6 +853,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
       ...(s?.scheme ? { scheme: s.scheme } : {}),
       ...worn(s?.look),
       ...folded.of(email),
+      ...noteLinks.of(email),
       ...{ ...pins.of(email), ...openers.of(email) },
       ...(s?.locked ? { locked: JSON.parse(s.locked) } : {}),
       ...(s?.clamped ? { clamped: JSON.parse(s.clamped) } : {}),
@@ -859,15 +864,9 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     return settings(email);
   };
   /** Turn someone's own developer mode on or off. */
-  function setDev(email, on) {
-    q.setDev.run(String(email).toLowerCase(), on ? 1 : 0, now());
-    return settings(email);
-  }
+  const setDev = onOff(q.setDev);
   /** Show the marks in sockets, or hide them. */
-  function setMarks(email, on) {
-    q.setMarks.run(String(email).toLowerCase(), on ? 1 : 0, now());
-    return settings(email);
-  }
+  const setMarks = onOff(q.setMarks);
   const setStableLayout = onOff(q.setStable);
   const setLessMotion = onOff(q.setCalm);
   /** Show how much a board asks of the device, or don't. */
@@ -929,6 +928,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     return settings(email);
   }
 
+  const setNoteLinks = (email, choice) => (noteLinks.set(email, choice) ? settings(email) : null);
   const setFolded = (email, change) => (folded.set(email, change) ? settings(email) : null);
   /** Every board with a card that starts chains by itself, whoever's it is: { email, id, layout }, its cards as they run. */
   const timed = db.prepare('SELECT email, id, layout, ai FROM desk_boards WHERE layout LIKE \'%"on":true%\'');
@@ -975,6 +975,9 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     allowMore,
     lastLook,
     onChange,
+    onClosing: (fn) => {
+      closing = fn;
+    },
     follow,
     guard: guarded.guard,
     onShut: guarded.onShut,
@@ -1012,6 +1015,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     setMarks,
     setStrongBorders,
     setLessMotion,
+    setNoteLinks,
     setBoardLoad,
     setScheme,
     setLook,

@@ -7,15 +7,19 @@ import { KEY_IN, KEY_OUT } from '../../desk/cords/patch.js';
 import { okKey, tickKey, yesesHere } from '../../desk/custom/allowed-here.js';
 import { makeMoreRuns } from '../../src/agents/ai-more.js';
 import { KINDS, makeAllowed } from '../../src/agents/allowed.js';
+import { makeTravel } from '../../src/system/travel.js';
 import { stampOf } from '../../src/agents/app-gate.js';
 import { makeBoardOffers } from '../../src/agents/board-offers.js';
+import { makeRoutines } from '../../src/agents/routines.js';
 import { makeHarmless } from '../../src/agents/harmless.js';
 import { makeLeave } from '../../src/agents/leave.js';
 import { makeUses } from '../../src/agents/uses.js';
+import { makeLoans } from '../../src/system/loans.js';
 import { makeCalls } from '../../src/cards/api-calls.js';
+import { makeWeb } from '../../src/cards/web.js';
 import { makeBrowsers } from '../../src/cards/browsers.js';
 import { makeSites } from '../../src/custom/sites.js';
-import { GRAPH, POLICY_ENV, bootAuth } from '../helpers.js';
+import { oldSave, GRAPH, POLICY_ENV, bootAuth } from '../helpers.js';
 
 const FRAN = 'fran@example.com',
   HOST = 'api.open-meteo.com',
@@ -69,10 +73,12 @@ async function world(t) {
       pane('k', 'key', 3, { key }),
       pane('ai', 'ai', 4),
       pane('service', 'api', 5, { does: 'GET', at: 'api.example.com/now' }),
+      pane('news', 'source', 6, { from: 'web', url: 'https://news.example.com/today?token=not-to-be-shown' }),
+      pane('seek', 'source', 7, { from: 'search', words: 'new bridges' }),
     ],
     [{ from: 'k', out: KEY_OUT, to: 'ai', in: KEY_IN }],
   );
-  const sites = makeSites({ db: w.db, art: w.made.artOf, stampOf: w.made.stampOf }),
+  const sites = makeSites({ db: w.db, desk: w.desk, art: w.made.artOf, stampOf: w.made.stampOf }),
     clips = { spent: 1.5, busy: [] },
     shots = {
       leave: makeLeave({
@@ -88,6 +94,19 @@ async function world(t) {
   w.db.exec(
     `CREATE TABLE desk_ai (email, card, problem, updated_at); CREATE TABLE desk_ai_runs (email, card, at, counts, by_loop)`,
   );
+  const lent = {
+      computer: 'pc-0123abcd',
+      name: 'PC',
+      on: true,
+      offers: [{ id: 'flux', name: 'FLUX', term: 'a'.repeat(32) }],
+    },
+    loans = makeLoans({
+      db: w.db,
+      clients: { lending: () => [lent] },
+      isOwner: (e) => e === FRAN,
+      may: () => true,
+      trail,
+    });
   const ai = { runsGiven: makeMoreRuns({ db: w.db, usage: { metered: () => [] } }) };
   const harmless = makeHarmless({ db: w.db, desk: w.desk, made: w.made, trail, allowed: w.auth.isOwner });
   harmless.set(FRAN, { on: false }); // it's on until someone turns it off
@@ -106,16 +125,42 @@ async function world(t) {
     },
   });
   t.after(browsers.close);
+  const PC = { id: 'pc-0a1b2c3d', name: 'Studio Mac', on: true, email: FRAN };
+  w.db.exec('CREATE TABLE IF NOT EXISTS desk_computers (id TEXT PRIMARY KEY)');
+  w.db.prepare('INSERT INTO desk_computers (id) VALUES (?)').run(PC.id);
+  const travel = makeTravel({
+    db: w.db,
+    clients: { hears: () => {}, computers: (e) => (e === FRAN ? [PC] : []), tellOne: () => false },
+    keysOf: () => ({ passkeys: [] }),
+    trail,
+  });
+  browsers.travel = travel;
+  const routines = makeRoutines({
+    ...{ db: w.db, desk: w.desk, made: w.made, trail, may: (e) => e === FRAN },
+    clients: {
+      agentFor: () => ({ id: 'mac/claude', computer: 'mac', name: 'Mac', on: true, alone: true }),
+      agents: () => [],
+    },
+  });
   const hetu = {
       ...w,
       harmless,
       browsers,
+      routines,
       apps: w.linked,
       sites,
       shots,
       judge,
       calls: makeCalls({ db: w.db, desk: w.desk, trail }),
+      webbed: makeWeb({
+        ...{ db: w.db, desk: w.desk, auth: w.auth, keys: w.keys, sites, trail },
+        way: { no: () => '' },
+        ours: { home: 'hetu.example.org', site: 'example.org' },
+        askOf: () => '',
+        tokenFor: () => '',
+      }),
       ai,
+      clients: { loans },
       trail,
       agent: {
         offers: makeBoardOffers({
@@ -127,6 +172,13 @@ async function world(t) {
     allowed = makeAllowed(hetu);
   /** One yes of each kind, given the way it's given on the desk where that's short. */
   const give = {
+    routine() {
+      const { id } = routines.act(FRAN, {
+        ...{ do: 'save', name: 'Tidy', words: 'Tidy the tabs' },
+        ...{ often: 'day', time: '08:00', tz: 'UTC' },
+      });
+      return routines.act(FRAN, { do: 'on', id });
+    },
     trust: () => w.trust.give(FRAN, conn),
     clips: () => shots.leave.give(FRAN, { conn, most: 5, hours: 1 }),
     yolo: () => w.linked.yolo(FRAN, true),
@@ -164,11 +216,29 @@ async function world(t) {
       w.fetchers.ask(FRAN, conn);
       return w.asks.answer(FRAN, { id: w.asks.list(FRAN).find((x) => /fetch files/.test(x.asks)).id, yes: true }, true);
     },
+    history() {
+      const { made } = w.desk
+        .look(FRAN)
+        .flatMap((b) => b.layout.panes)
+        .find((p) => p.id === 'asks');
+      oldSave(w.db, { email: FRAN, card: 'asks', made });
+      return w.histories.set(FRAN, 'asks', { conn, on: true, up_to: Date.now() });
+    },
     use() {
       const s = w.uses.state(FRAN, 'room').tools.dial;
       return w.uses.set(FRAN, 'dial', { on: true, name: s.name, about: s.about, seen: s.stamp });
     },
+    travel: () => travel.offered(PC, { ready: true, until: '2099-01-04' }) && null,
     'new-versions': () => w.undoing.set(FRAN, true),
+    loan: () =>
+      loans.lend(FRAN, {
+        computer: lent.computer,
+        model: 'flux',
+        to: 'ana@example.com',
+        called: 'Ana',
+        most: 10,
+        adds: true,
+      }),
     judge: () => judge.set(FRAN, { mode: 'decide' }),
     harmless: () => harmless.set(FRAN, { on: true }),
     more: () => w.db.prepare('INSERT INTO more_given VALUES (?, ?, 5, ?)').run(FRAN, 'boards', Date.now()),
@@ -179,7 +249,10 @@ async function world(t) {
     },
     site: () => sites.allow(FRAN, 'asks', HOST, w.made.stampOf(FRAN, 'asks')),
     api: () => hetu.calls.allow(FRAN, 'service', 'as it was shown'),
+    web: () => hetu.webbed.pages.allow(FRAN, 'news', 'https://news.example.com/today?token=not-to-be-shown'),
+    search: () => hetu.webbed.searches.source.allow(FRAN, 'seek', 'new bridges'),
     sites: () => sites.setMode(FRAN, 'any'),
+    'board-sites': () => sites.boards.add(FRAN, 'room', 'board.example.org', 'open'),
     key: () => w.keys.allow(FRAN, key, 'keyed', { title: 'x', stamp: w.made.stampOf(FRAN, 'keyed') }),
     cord: () => w.gate.allow(FRAN, 'room', { via: 'k', card: 'ai', key }, 'api.anthropic.com'),
     room: () => w.made.room.give(FRAN, 'asks', 3, asks),
@@ -210,6 +283,7 @@ test('every kind of yes is on the list, once, and nothing secret is', async (t) 
   for (const r of rows) assert.ok(r.what && r.id && /^[\w-]{22}$/.test(r.stamp), r.kind);
   const said = JSON.stringify(rows);
   assert.doesNotMatch(said, /sk-ant|7788/, 'no key, nor its end');
+  assert.doesNotMatch(said, /not-to-be-shown/, 'nor what an address carries');
   assert.doesNotMatch(
     said,
     new RegExp(w.made.stampOf(FRAN, 'asks')),

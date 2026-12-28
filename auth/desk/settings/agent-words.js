@@ -58,7 +58,7 @@ export function agentWords({ el, fill, info, words, shut, board, flash, docs, in
       'Change',
       () => lead((b) => b.tell('', 'door')),
     ),
-    row('Steps for a wish', given, 'Open', () => lead((b) => b.open())),
+    row('Steps for a work order', given, 'Open', () => lead((b) => b.open())),
     row(
       [el('span', { lang: 'zh' }, '洛书'), '\u00a0Docs'],
       el('small', { class: 'set-about' }, 'How agents make cards that fit in with Hetu.'),
@@ -82,7 +82,7 @@ export function agentWords({ el, fill, info, words, shut, board, flash, docs, in
     const [told, way] = await Promise.all([read('?told='), read('')]);
     given.textContent = way
       ? way.on
-        ? 'On. An agent gets them with each wish it takes.'
+        ? 'On. Agents get them with each work order.'
         : 'Off, so agents don’t get them.'
       : 'Couldn’t be read just now.';
     from.textContent = told ? WHY[told.why] || 'These are your own words.' : 'Couldn’t be read just now.';

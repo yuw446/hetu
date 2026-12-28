@@ -64,9 +64,7 @@ func (a *app) ask(ask front.Ask, hetu bool) (got int, ok bool) {
 
 // show puts it in front of everything, in the middle of the screen the mouse is on.
 func (q *question) show() {
-	const modalPanel, activeSpace, besideFullScreen = 8, 1 << 1, 1 << 8
-	q.window.Send(sel("setLevel:"), modalPanel)
-	q.window.Send(sel("setCollectionBehavior:"), uint(activeSpace|besideFullScreen))
+	onTop(q.window)
 	screen := q.window.Send(sel("screen"))
 	mouse, all := objc.Send[point](class("NSEvent"), sel("mouseLocation")), class("NSScreen").Send(sel("screens"))
 	for i := range objc.Send[int](all, sel("count")) {
@@ -89,7 +87,15 @@ func (q *question) show() {
 	q.at = objc.Send[rect](q.window, sel("frame"))
 	it.ns.Send(sel("activateIgnoringOtherApps:"), true)
 	q.window.Send(sel("makeKeyAndOrderFront:"), objc.ID(0))
+	q.window.Send(sel("orderFrontRegardless")) // macOS may leave another app the active one
 	q.window.Send(sel("makeFirstResponder:"), q.view.web)
+}
+
+// onTop is for a window that stays over those of other apps, on the space in use and beside an app that fills the screen.
+func onTop(window objc.ID) {
+	const modalPanel, activeSpace, besideFullScreen = 8, 1 << 1, 1 << 8
+	window.Send(sel("setLevel:"), modalPanel)
+	window.Send(sel("setCollectionBehavior:"), uint(activeSpace|besideFullScreen))
 }
 
 // ticks looks at the window ten times a second for as long as the question is there.

@@ -11,6 +11,10 @@ const SLOW = 500; // everything else on the server waits while steps are tried o
 export class No extends Error {}
 /** They take too long to try out just now, which says nothing against them: the server may be busy. */
 export class Slow extends No {}
+const SLOW_STEPS =
+    'Hetu took too long to check these steps just now, so nothing was suggested and nothing changed. That says nothing against them. Call again with fewer steps at once.',
+  SLOW_ONE =
+    'Hetu was too slow to check this just now, so nothing was suggested and nothing changed. That says nothing against it. Call again with the same in a moment. If that fails too, tell Fran that Hetu was too slow for this change, and to ask you again later. Don’t give Fran the change to make by hand.';
 export const BUSY = 'Hetu is too busy to check this just now, so nothing was done. Try again in a moment.';
 /** Lines by their ids alone: a name on a card may be a closed one's. */
 export const plainly = (lines) =>
@@ -32,6 +36,11 @@ export function makeBoardPlay({
 }) {
   const linesOf = makeBoardLines({ made, boardNamed: (e, v) => desk.look(e).find((b) => b.id === v)?.name }),
     boardOf = (e, id) => desk.look(e).find((b) => b.id === id);
+  /** The same as it is right now, for all the cards of a board: asked card by card it goes over every board each time. */
+  const shutNow = (e) => {
+    const shut = shutFor(e);
+    return shut.now ?? shut;
+  };
   /** What the owner can't see in the lines and an Apply stands for all the same: what the cards in them are, and what feeds them. In the order of nameOf(id), since a card comes to the front with a press. */
   function reach(e, lines, layout, nameOf) {
     const ids = new Set(
@@ -43,7 +52,7 @@ export function makeBoardPlay({
               : [l.card, ...(l.cards || []).map((c) => c.card)],
         ),
       ),
-      shut = shutFor(e);
+      shut = shutNow(e);
     return layout.panes
       .filter((p) => ids.has(p.id))
       .sort((a, b) => (nameOf(a.id) < nameOf(b.id) ? -1 : 1))
@@ -67,7 +76,7 @@ export function makeBoardPlay({
     if (!was) throw new No('That board isn’t there any more.');
     const shut = shutFor(e),
       refused = refuses(e),
-      closed = was.panes.filter((p) => shut(p)).map((p) => p.id);
+      closed = was.panes.filter(shutNow(e)).map((p) => p.id);
     // A card that a step made → "step1", by which later steps name it. Its id is another one each time. before: how many steps went before these.
     const fresh = new Map(),
       { before = 0, known: earlier = {} } = r;
@@ -115,8 +124,7 @@ export function makeBoardPlay({
       if (does.some((l) => l.do === 'other')) throw new No(`Step ${i + 1} changes more than Hetu can show Fran yet.`);
       lines.push(...does.map((l) => ({ step: i + 1, ...l })));
       was = is;
-      if (performance.now() - since > slow())
-        throw new Slow('That takes too long to try out. Suggest fewer steps at once.');
+      if (performance.now() - since > slow()) throw new Slow(steps.length > 1 ? SLOW_STEPS : SLOW_ONE);
     }
     const at = (id) => was.panes.find((p) => p.id === id),
       moved = moves

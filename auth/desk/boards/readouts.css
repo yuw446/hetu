@@ -20,6 +20,7 @@ body:not(.side, .phone) .bar-docs {
   margin-left: auto;
   padding: 0;
 }
+body:not(.side, .phone) .bar-routines:not([hidden]) + .bar-system,
 body:not(.side, .phone) .bar-system:not([hidden]) + .foot-row > .bar-docs {
   margin-left: 0;
 }

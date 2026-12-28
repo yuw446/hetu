@@ -70,8 +70,11 @@ const WORDS = {
   sites: 'This lets cards ask more sites without asking you.',
   ai: 'This AI may do more in Hetu again.',
   computer: 'This lets a computer of yours work for Hetu, or do more for it.',
+  lend: 'Someone else can then have pictures made on your computer.',
   clips: 'This lets more be spent on clips with your Google key.',
   job: 'Claude Code will work on this by itself, up to the runs you set.',
+  routine:
+    'Claude Code then does this by itself at the times you set, on that computer and on your Claude plan. What it suggests waits for you.',
   runs: 'This lets AIs run more than usual, which may cost money.',
   invite: 'You’re about to let someone in.',
   ask: 'You’re about to say yes to what an AI asked for.',

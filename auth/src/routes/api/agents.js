@@ -22,6 +22,7 @@ export function makeAgents(hetu) {
     story,
     tour,
     looks,
+    visitorWishes,
     trail,
     tryouts,
     uses,
@@ -92,7 +93,9 @@ export function makeAgents(hetu) {
         ...(live ? { connected: live.state(email).connections.length > 0 } : {}),
         ...(caller?.standing(email) ? { calls: caller.standing(email) } : {}),
         ...(agent?.standing(email) ? { agent: agent.standing(email) } : {}),
-        ...(agent?.notes ? { notes: agent.notes.list(email), nexts: agent.nexts.list(email) } : {}),
+        ...(agent?.notes
+          ? { notes: agent.notes.list(email), nexts: agent.nexts.list(email), saves: agent.saves.list(email) }
+          : {}),
         ...(agent?.passOn ? { passed: agent.passOn.list(email) } : {}),
         ...(agent?.offers
           ? {
@@ -105,6 +108,7 @@ export function makeAgents(hetu) {
         ...(boardGate ? { levels: boardGate.users.chatLevels(email) } : {}),
         ...(agent ? { along: agent.along.list(email), shares: agent.shares.list(email) } : {}),
         keys: sentOnce.keys(email),
+        ...((x) => (x?.length ? { canHear: x } : {}))(visitorWishes?.canHear(email)),
         ...(story ? { story: story.list(email) } : {}),
         ...(made ? { oldest: made.oldest(email), tries: made.saving.list(email) } : {}),
       });

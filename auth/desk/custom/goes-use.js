@@ -2,11 +2,11 @@
 // Apply, or the Cancel, of the suggestion that holds them (src/agents/board-offers.js).
 import { listed } from '../agents/read-for.js';
 import { api } from '../shared/api.js';
-import { pressOf } from './goes-with.js';
+import { pressAt, pressOf } from './goes-with.js';
 import { toastList } from '../shared/toast.js';
 
-const press = async (body) => {
-  const r = await api('/desk/api/agent', {
+const press = async (goes, body) => {
+  const r = await api(`/desk/api/${pressAt(goes)}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -49,15 +49,15 @@ export function makeGoes(kit, desk) {
     if (desk.dirty.size) await desk.flush();
     return desk.dirty.size ? 'The board isn’t saved yet. Try again in a moment.' : '';
   };
-  const sends = async (body, first = saved) => {
-    const no = (await first()) || (await press(body));
+  const sends = async (goes, body, first = saved) => {
+    const no = (await first()) || (await press(goes, body));
     desk.lookForChanges();
     return { ok: !no, error: no };
   };
   /** All of them, as one, without a word: "Update all" (updates.js) says it with what else it took. */
-  const take = (goes) => sends(pressOf(goes, 'POST'));
+  const take = (goes) => sends(goes, pressOf(goes, 'POST'));
   /** The versions from before, for all of them. */
-  const back = (goes) => sends({ do: 'undo', id: goes.all.id });
+  const back = (goes) => sends(goes, { do: 'undo', id: goes.all.id });
   return {
     ...{ take, back },
     /** All of them, as one. name: this card's. */
@@ -67,6 +67,6 @@ export function makeGoes(kit, desk) {
       return r;
     },
     /** None of them. */
-    leave: (goes) => sends(pressOf(goes, 'DELETE'), () => ''),
+    leave: (goes) => sends(goes, pressOf(goes, 'DELETE'), () => ''),
   };
 }

@@ -56,9 +56,13 @@ func help() string {
   quick on|off        answer without thinking first: faster, weaker on hard questions (Ollama)
   boards on|off       keep copies here of the boards you choose in Hetu, to open them offline
   figures on|off      tell Hetu every 5 minutes how busy its processor is, and how full its memory and disk are
+  plans on|off        tell Hetu every 10 minutes how much of your Claude and ChatGPT plans is used, from Claude Code and Codex here
+  awake on|off        keep this computer from going to sleep by itself while the client runs and it’s plugged in (Mac and Windows)
   news <kind> on|off  show a notification in the app: yes (something needs yours), done (something long is over) or answer
+  travel on|off       get ready to open Browser cards here from afar, with your passkey. "travel end" ends the days that are on
   files on|off        keep copies here of the large files in your notes. "files on 50" is at most 50 GB
   hand on|off         let the AI you connected to Hetu have files from your cards put here for a day (Mac and Windows). "hand clear" deletes them
+  lend on|off         make pictures here for friends you choose in Hetu (Windows). "lend 30" is the most a day, "lend clear" deletes what’s kept
   open <program> on|off   let File cards open files in blender, preview, prusaslicer, orcaslicer or bambustudio
   strip               let Real light cards play on an LED strip with WLED: "strip" alone says how
   lights              let Lights cards change your Hue lamps: "lights" alone says how
@@ -174,16 +178,24 @@ func command(args []string) error {
 		return keepsBoards(s, args)
 	case "figures":
 		return sendsFigures(s, args)
+	case "plans":
+		return sendsPlans(s, args)
+	case "awake":
+		return setAwake(s, args)
 	case "news":
 		return setNews(s, args)
 	case "files":
 		return setCopies(s, args)
 	case "hand":
 		return setHand(s, args)
+	case "lend":
+		return setLend(s, args)
 	case "update":
 		return update(ctx, s, args)
 	case "browser":
 		return letBrowser(s, args)
+	case "travel":
+		return setTravel(s, args)
 	case "cards":
 		return letCards(s, args)
 	case "open":
@@ -286,6 +298,7 @@ func pair(ctx context.Context, s Settings, args []string) error {
 		return nil
 	}
 	s.Hetu, s.ID, s.Name, s.Token, s.May = hetu, r.ID, r.Name, r.Token, may
+	s.Lend = nil // lent again only by a new yes
 	if err := save(s); err != nil {
 		return err
 	}
@@ -547,6 +560,7 @@ func modelsForFront(ctx context.Context, s Settings) error {
 			rows = append(rows, row{Place: "not running", Model: plain(x.Model), Sees: x.Sees, Shared: true, Makes: x.Kind == kindPicture})
 		}
 	}
+	_ = sweepLent(false)  // the app asks for this also while the service rests
 	plan, _ := loadPlan() // one that can't be read gives no answers, and says so then
 	home, err := homeDir()
 	if err != nil {
@@ -579,7 +593,7 @@ func modelsForFront(ctx context.Context, s Settings) error {
 	if err != nil {
 		return err
 	}
-	return json.NewEncoder(os.Stdout).Encode(map[string]any{"mine": own, "hands": hands, "paired": s.Token != "", "name": plain(s.Name), "hetu": s.Hetu, "others": othersForFront(more, there), "keep": s.Keep, "quick": s.Quick, "browser": s.Browser, "browses": browses(s), "browserReads": s.BrowserReads, "mayRead": slices.Contains(s.May, kindRead), "cards": s.Cards, "draws": drawsHere(), "mayDraw": slices.Contains(s.May, kindDraw), "opens": can, "mayOpen": slices.Contains(s.May, "open"), "lights": s.lightsForFront(), "strip": s.stripForFront(), "mayLight": slices.Contains(s.May, "light"), "render": s.rendersForFront(), "tools": s.toolsForFront(), "mayTool": slices.Contains(s.May, kindTool), "files": files, "boards": s.Boards, "figures": s.Figures, "news": s.News, "copies": s.Copies, "google": s.googleForFront(plan), "agent": s.agentForFront(plan), "mayAgent": slices.Contains(s.May, kindAgent), "lacks": s.lacks(), "kept": keptBoards(), "unsent": unsent(), "home": home, "daily": s.daily(), "used": plan.Used, "full": plan.Full, "pictures": s.pictures(), "made": plan.Pictures, "painters": paintersForFront(), "models": rows})
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{"mine": own, "travel": s.travelForFront(), "hands": hands, "lend": s.lendForFront(plan), "paired": s.Token != "", "name": plain(s.Name), "hetu": s.Hetu, "others": othersForFront(more, there), "keep": s.Keep, "quick": s.Quick, "browser": s.Browser, "browses": browses(s), "browserReads": s.BrowserReads, "mayRead": slices.Contains(s.May, kindRead), "cards": s.Cards, "draws": drawsHere(), "mayDraw": slices.Contains(s.May, kindDraw), "opens": can, "mayOpen": slices.Contains(s.May, "open"), "lights": s.lightsForFront(), "strip": s.stripForFront(), "mayLight": slices.Contains(s.May, "light"), "render": s.rendersForFront(), "tools": s.toolsForFront(), "mayTool": slices.Contains(s.May, kindTool), "files": files, "boards": s.Boards, "figures": s.Figures, "plans": s.Plans, "awake": s.awakeForFront(), "news": s.News, "copies": s.Copies, "google": s.googleForFront(plan), "agent": s.agentForFront(plan), "mayAgent": slices.Contains(s.May, kindAgent), "lacks": s.lacks(), "kept": keptBoards(), "unsent": unsent(), "home": home, "daily": s.daily(), "used": plan.Used, "full": plan.Full, "pictures": s.pictures(), "made": plan.Pictures, "painters": paintersForFront(), "models": rows})
 }
 
 func share(ctx context.Context, s Settings, names []string) error {
@@ -716,6 +730,7 @@ func start(ctx context.Context, s Settings, front, take, alone bool) error {
 		return err
 	}
 	defer release()
+	defer keepsAwake(ctx)()
 	say, flush := aside(func(text string) { show("%s", text) })
 	defer flush()
 	log := func(format string, a ...any) { say(time.Now().Format("15:04") + "  " + fmt.Sprintf(format, a...)) }
@@ -772,7 +787,7 @@ func start(ctx context.Context, s Settings, front, take, alone bool) error {
 	}
 	switch {
 	case errors.Is(why, errRemoved):
-		if err := errors.Join(forgetBoards(), forgetOpened(), forgetGoogle(), forgetChats(), dropHands(true)); err != nil {
+		if err := errors.Join(forgetTravel(), forgetBoards(), forgetOpened(), forgetGoogle(), forgetChats(), dropHands(true), sweepLent(true)); err != nil {
 			return err
 		}
 		return errors.New("This computer was removed in Hetu’s Settings, so the client stopped. To use it again: forget, then pair.")
@@ -819,7 +834,7 @@ func forget(s Settings, others bool) error {
 	if err != nil {
 		return err
 	}
-	if err := errors.Join(forgetBoards(), forgetOpened(), forgetLights(), dropWhiteNote(), forgetToolsLog(), forgetScenes(), forgetGoogle(), forgetChats(), dropHands(true)); err != nil {
+	if err := errors.Join(forgetTravel(), forgetBoards(), forgetOpened(), forgetLights(), dropWhiteNote(), forgetToolsLog(), forgetScenes(), forgetGoogle(), forgetChats(), dropHands(true), sweepLent(true)); err != nil {
 		return err
 	}
 	more := []Another{}

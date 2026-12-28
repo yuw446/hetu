@@ -196,7 +196,12 @@ export function makeBoardMenu(desk, items) {
           closedItem(from),
           OPEN
             ? null
-            : { label: 'Versions…', icon: 'history', disabled: S.offline, onSelect: () => openVersions(from) },
+            : {
+                label: 'Board version history…',
+                icon: 'history',
+                disabled: S.offline,
+                onSelect: () => openVersions(from),
+              },
           ofRepo(b)
             ? { label: 'Look for new code…', icon: 'code', disabled: S.offline, onSelect: () => seeRepo(true) }
             : null,

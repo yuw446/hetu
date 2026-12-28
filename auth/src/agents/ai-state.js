@@ -256,7 +256,13 @@ export function makeAiState(ai) {
             who:
               id === 'client'
                 ? { client: true, name: shared?.name, gone: !shared }
-                : { name: known?.name, ready: known?.ready, why: c.keyNo || '', gone: !known },
+                : {
+                    ...(id === 'lent' ? { lent: true } : {}),
+                    name: known?.name,
+                    ready: known?.ready,
+                    why: c.keyNo || '',
+                    gone: !known,
+                  },
             lack: shared && !shared.on ? lacksFor(e, pane) : null,
             on: id === 'client' ? clients.nameOf(e, String(pane.model).split('/')[0]) : '',
           }

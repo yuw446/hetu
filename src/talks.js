@@ -8,7 +8,7 @@ export const TALK_TOOLS = [
     name: 'card_chat',
     annotations: { title: "Read a card's chat", ...RO },
     description:
-      "The chat of one card on Fran's desk, its last 20 messages: what Fran wrote there, and what AIs answered or changed. With it comes the card's story, if it has one: what changed in its versions and why. Read it before you go on with a card that others worked on. What waits for an answer, on every card, is in pending_messages. A message may have pictures or files, named in attached: call this again with file to see one. To go through what was said lately, leave card out and give since: you get which cards' chats have something new, without the words. A board's own chat is only in it where Fran lets you read what they typed there.",
+      "The chat of one card on Fran's desk, its last 20 messages: what Fran wrote there, and what AIs answered or changed. With it comes the card version history as story, if it has one: what changed in its versions and why. Read it before you go on with a card that others worked on. What waits for an answer, on every card, is in pending_messages. A message may have pictures or files, named in attached: call this again with file to see one. To go through what was said lately, leave card out and give since: you get which cards' chats have something new, without the words. A board's own chat is only in it where Fran lets you read what they typed there.",
     inputSchema: {
       type: 'object',
       properties: {

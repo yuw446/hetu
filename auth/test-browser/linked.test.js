@@ -434,9 +434,16 @@ test('a yes for a session shows in the agent’s row, with what was changed, unt
   // Another, which is on the list of what's allowed too. Take back there ends it here.
   const again = agent('app_use', { tool: `${id}/add_food`, inputs: { what: 'Oats' } });
   await page.locator('.ai-sends', { hasText: 'Oats' }).waitFor();
+  await page.locator('.bar-waits').click();
+  const waits = page.locator('dialog.waiting');
+  await waits.locator('.ai-sends', { hasText: 'Oats' }).waitFor();
+  await waits.getByRole('button', { name: 'Only this once' }).waitFor();
+  await pic('question-waiting');
   await page.waitForTimeout(700);
-  await page.getByRole('button', { name: 'Allow for this session' }).click();
+  await waits.getByRole('button', { name: 'Allow for this session' }).click();
+  await waits.waitFor({ state: 'detached' });
   await again;
+  await page.locator('.who-face.agent').first().click(); // the window took the place of the AI's row
   await row.waitFor();
   const list = page.locator('.allowed');
   await page.getByRole('button', { name: 'All AIs' }).click();

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { broughtIn } from '../../desk/boards/roam.js';
-import { among } from '../../desk/boards/camera.js';
+import { among, dotsAt } from '../../desk/boards/camera.js';
 import { mayShow } from '../../desk/agents/xray-picture.js';
 import { CARD, GAP, HEAD, colsOf, rowsOf, wayBetween } from '../../desk/agents/xray-places.js';
 
@@ -46,4 +46,31 @@ test('no picture of a sensitive card, one in a sensitive stack, or a stack itsel
   assert.equal(may(inside), true);
   assert.equal(may(inside, 'f'), false);
   assert.equal(may(folder), false);
+});
+test('zooming out, no dot of the board comes, goes or moves at once', () => {
+  // What's drawn, as the share of colour at places on the board: the four layers of dotsAt, each a dot in the middle of its square.
+  const seen = (scale) => {
+    const cam = { x: 130, y: -70, scale },
+      at = dotsAt(cam),
+      apart = parseFloat(at.backgroundSize) / 2,
+      all = at.backgroundImage.split(/, (?=radial)/),
+      strong = all.map((x) => (/ (\d+)%/.exec(x)?.[1] ?? 100) / 100);
+    const dots = at.backgroundPosition.split(', ').map((p, i) => {
+      const [x, y] = p.split(' ').map(parseFloat);
+      return { x: (x + apart - cam.x) / scale, y: (y + apart - cam.y) / scale, strong: strong[i] };
+    });
+    const every = (2 * apart) / scale,
+      off = (a, b) => Math.abs((a - b) / every - Math.round((a - b) / every)) < 1e-6;
+    return (x, y) => dots.reduce((sum, d) => sum + (off(x, d.x) && off(y, d.y) ? d.strong : 0), 0);
+  };
+  const places = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [0, 1, 2, 3].map((j) => [12 + 24 * i, 12 + 24 * j]));
+  for (let s = 1.5; s > 0.05; s *= 0.995) {
+    const [a, b] = [seen(s), seen(s * 0.995)];
+    for (const [x, y] of places) assert.ok(Math.abs(a(x, y) - b(x, y)) < 0.04, `a dot changes at once at ${s}`);
+  }
+  assert.ok(
+    places.every(([x, y]) => seen(1)(x, y) === 1),
+    'near by, one in the middle of each square',
+  );
+  assert.equal(places.filter(([x, y]) => seen(0.376)(x, y) > 0.05).length, places.length / 4);
 });

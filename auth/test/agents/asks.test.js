@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { LONGEST, MOST_ALL, MOST_EACH, makeAsks } from '../../src/agents/asks.js';
 import { endFor } from '../../src/agents/endings.js';
-import { GRAPH, POLICY_ENV, bootAuth } from '../helpers.js';
+import { oldSave, GRAPH, POLICY_ENV, bootAuth } from '../helpers.js';
 
 const FRAN = 'fran@example.com',
   C = (n) => `c-${String(n).padStart(16, '0')}`,
@@ -282,6 +282,17 @@ test('every real kind is tried through the desk, and a disconnect ends its yes',
       w.fetchers.ask(FRAN, conn);
       return w.asks.list(FRAN).find((x) => /fetch files/.test(x.asks))?.id;
     },
+    history: () => {
+      const { card, artifact } = w.made.tool(FRAN, 'artifact_make', {
+        name: 'Old',
+        code: '<p>x</p>',
+        about: 'x',
+        board,
+      });
+      oldSave(w.db, { email: FRAN, card, made: artifact });
+      assert.equal(w.histories.ask(FRAN, conn, card, 'x').waiting, true);
+      return w.asks.list(FRAN).find((x) => /had in it before/.test(x.asks))?.id;
+    },
     access: () => {
       const refusal = w.access.refused(FRAN, conn, { rule: 'place', board, kind: 'happen' });
       return w.access.tool(FRAN, { refusal, why: 'x' }, conn).asked;
@@ -305,8 +316,9 @@ test('every real kind is tried through the desk, and a disconnect ends its yes',
     assert.ok(id, name);
     assert.equal(w.asks.answer(FRAN, { id, yes: true }, true).status, 200, name);
   }
-  // A yes to files counts from then on and isn't used up, so it's kept in a list of its own (fetchers.js).
-  assert.equal(w.asks.allowed(FRAN).length, Object.keys(ask).length - 1);
+  // A yes to files, and one to older content, counts from then on and isn't used up, so each is kept in a list of its own (fetchers.js, histories.js).
+  assert.equal(w.asks.allowed(FRAN).length, Object.keys(ask).length - 2);
+  assert.equal(w.histories.list(FRAN).length, 1);
   assert.deepEqual(
     w.fetchers.list(FRAN).map((x) => x.conn),
     [conn],
@@ -320,7 +332,14 @@ test('every real kind is tried through the desk, and a disconnect ends its yes',
   assert.equal(out.status, 200);
   assert.deepEqual(w.asks.allowed(FRAN), []);
   assert.deepEqual(w.fetchers.list(FRAN), []);
-  for (const table of ['desk_fetchers_asked', 'desk_access', 'desk_live_asks', 'desk_live_cords'])
+  assert.deepEqual(w.histories.list(FRAN), []);
+  for (const table of [
+    'desk_fetchers_asked',
+    'desk_histories_asked',
+    'desk_access',
+    'desk_live_asks',
+    'desk_live_cords',
+  ])
     assert.equal(w.db.prepare(`SELECT count(*) n FROM ${table} WHERE state IN ('waits', 'yes')`).get().n, 0);
   assert.deepEqual(w.trust.list(FRAN), []);
 });

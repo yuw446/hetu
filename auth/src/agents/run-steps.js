@@ -43,13 +43,19 @@ export function stepOf(name, a, own) {
       };
     }
     const near = typeof a.card === 'string' && a.card !== own ? { card: a.card.slice(0, 64) } : {};
+    if (a.saved === true)
+      return {
+        do: 'older',
+        note: Number.isInteger(a.version) ? `version ${a.version}` : a.ask === true ? 'asks first' : 'the list',
+      };
     if (a.slow === true) return { do: 'slow' };
     if (typeof a.website === 'string') return { do: 'web', note: cut(a.website, 40) };
     if (typeof a.elsewhere === 'string') return { do: 'far', card: chatOf(a.elsewhere.slice(0, 64)) };
     if (a.board === true) return { do: 'all' };
     if (a.values === true) return { do: 'values', ...near };
     if (near.card) return { do: 'near', ...near };
-    return a.files === true ? { do: 'files' } : { do: 'read' };
+    if (a.files === true) return { do: 'files' };
+    return Number.isSafeInteger(a.version) ? { do: 'read', note: `version ${a.version}` } : { do: 'read' };
   }
   if (name === 'card_suggest' && a.move_to !== undefined)
     return { do: 'move', card: String(a.move_to).slice(0, 64), more: cut(a.found, MORE) };
@@ -93,7 +99,7 @@ function wentHow(step, out, refused) {
   if (refused || (out.problem && ['test', 'suggest'].includes(step.do)))
     return { bad: true, note: '', why: cut(out.problem, WHY) };
   if (step.do === 'docs' && out.title) return { note: out.title };
-  if (step.do === 'read' && out.lines) return { note: `lines ${out.lines}` };
+  if (step.do === 'read' && out.lines) return { note: `${step.note ? `${step.note}, ` : ''}lines ${out.lines}` };
   if (step.do !== 'test') return {};
   if (out.state === 'waiting') return { waits: true };
   if (out.state === 'not_tested') return { bad: true, note: 'not run', more: out.next };

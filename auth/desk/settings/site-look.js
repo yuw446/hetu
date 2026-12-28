@@ -97,5 +97,5 @@ export const siteWays = ({ el }, preview, open) =>
     'div',
     { class: 'site-ways' },
     preview,
-    open ? el('button', { type: 'button', class: 'plain site-play', onclick: open }, 'Story') : null,
+    open ? el('button', { type: 'button', class: 'plain site-play', onclick: open }, 'Version history') : null,
   );

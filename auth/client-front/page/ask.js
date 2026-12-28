@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id);
   let key = '',
     over = false,
+    since = Infinity, // when the question came to the front
     settled = false; // the window has the size for these words
 
   const send = (x) =>
@@ -81,7 +82,10 @@
       const high =
         document.querySelector('header').offsetHeight + words + document.querySelector('footer').offsetHeight;
       send({ do: 'shown', high: Math.ceil(high * devicePixelRatio) });
-      drawn(() => send({ do: 'drawn' }));
+      drawn(() => {
+        since = performance.now();
+        send({ do: 'drawn' });
+      });
       setTimeout(() => ((settled = true), size()), 150);
     },
     /** Whether a yes can be pressed now. The app holds it for a second each time the window comes to the front. */
@@ -91,11 +95,15 @@
     },
   };
   $('no').addEventListener('click', () => say(0));
+  addEventListener('focus', () => since < Infinity && (since = performance.now()));
+  // A key in the first second was likely meant for the window that was in front before, so it says nothing, not even no.
+  const early = () => performance.now() - since < 1000;
   // Escape says no, and so does Return until Tab has gone to another button. A key that is held down never says yes.
   addEventListener(
     'keydown',
     (e) => {
       const at = [...$('yes').children].indexOf(e.target.closest?.('button'));
+      if (['Escape', 'Enter', ' '].includes(e.key) && early()) return e.preventDefault();
       if (e.key === 'Escape') say(0);
       else if (e.key !== 'Enter' && e.key !== ' ') return;
       else if (at >= 0) {

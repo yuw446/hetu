@@ -260,6 +260,7 @@ export function makeAi(
       for (const c of r.cards) if (c.wants) answerWant(c.card, c.wants);
     }
     if (r.ok) answered();
+    dispatchEvent(new Event('hetu:cards')); // for what waits for a yes (custom/access-links.js)
     show();
     // A Job card's own state is idle all along: its run is on the owner's computer.
     const atWork = (c) => c.state !== 'idle' || c.job?.on || c.job?.waits;
@@ -815,6 +816,7 @@ export function makeAi(
       ),
     ],
     onPlan,
+    state: (id) => cards.get(id),
     /** One of their yeses to use a card began or ended: what a card's AI gets may be another now. */
     allowed: () => refresh(),
     textOf,

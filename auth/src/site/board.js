@@ -152,7 +152,7 @@ function socketAt(c, side, name) {
     s = all.find((x) => x.name === name),
     i = all.filter((x) => !x.side === !s.side).indexOf(s);
   return s.side
-    ? { x: 0, y: Math.min(HEAD + GRID * (1 + 2 * i), c.h - 8), side: true }
+    ? { x: side === 'in' ? 0 : c.w, y: Math.min(HEAD + GRID * (1 + 2 * i), c.h - 8), side: true }
     : { x: GRID * (1 + 2 * i), y: side === 'in' ? 0 : c.h };
 }
 const setPlace = (c) =>

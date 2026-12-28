@@ -67,6 +67,6 @@
   });
   hetu.ready.then((saved) => {
     take(saved);
-    hetu.changed?.(take);     // Hetu's own card hears it when its settings change elsewhere. Changed, it starts again
+    hetu.changed(take);       // Undo, or another page: go on with that
   });
 </script>

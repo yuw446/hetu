@@ -193,7 +193,7 @@ func offersOfAgent(ctx context.Context, s Settings, opens bool) (offers []Offer)
 	}
 	for _, m := range agentModels {
 		if _, on := s.agentOf(m.ID); on {
-			offers = append(offers, Offer{Engine: kindAgent, ID: m.ID, Name: m.Name, On: needs == "", Needs: needs, Away: true, Plan: true, Day: day})
+			offers = append(offers, Offer{Engine: kindAgent, ID: m.ID, Name: m.Name, On: needs == "", Needs: needs, Away: true, Plan: true, Day: day, Alone: true})
 		}
 	}
 	return offers
@@ -1015,7 +1015,7 @@ func sayAgent(s Settings) error {
 		return nil
 	}
 	show("Claude Code may answer in your cards’ chats with %s, %d answers a day at most, and about a board %d a day. They count against your Claude plan.", strings.Join(names, ", "), s.agentDaily("card"), s.agentDaily("look"))
-	show("It gets only that card’s tools in Hetu, and none of your files. The conversations are kept here as plain text, in .claude in your home folder, for 30 days after the last message or until you delete the chat or switch this off.")
+	show("It gets only that card’s tools in Hetu, and none of your files. A routine that you turn on in Hetu starts it by itself at the times you set there, for your boards’ tabs, and counts as an answer in a chat. The conversations are kept here as plain text, in .claude in your home folder, for 30 days after the last message or until you delete the chat or switch this off.")
 	return nil
 }
 

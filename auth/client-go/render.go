@@ -399,8 +399,10 @@ func (c *client) beginRender(use context.Context, x Scene, size string, first, l
 	}
 	w := &capped{w: log, left: mostLogged}
 	cmd.Stdout, cmd.Stderr = w, w
+	card := c.friends.mine()
 	release, err := startTied(cmd)
 	if err != nil {
+		card()
 		stop(nil)
 		end()
 		log.Close()
@@ -414,6 +416,7 @@ func (c *client) beginRender(use context.Context, x Scene, size string, first, l
 	c.renders.mu.Unlock()
 	c.change(func(s *State) { s.Rendering = how })
 	c.busy.Go(func() {
+		defer card()
 		defer stop(nil)
 		defer end()
 		defer log.Close()

@@ -99,6 +99,28 @@ body:not(.side, .phone) .bar-waits .waits {
 .waits-none p {
   margin: 0;
 }
+/* What an AI asks, and what a chat suggests, drawn as in its own place but without a frame. */
+.waits-one > :is(.waits-ask, .waits-chat) {
+  display: grid;
+  gap: var(--s-2);
+}
+.waits-ask > * {
+  margin-block: 0;
+}
+.waits-ask > .tool-block {
+  max-height: min(14rem, 32dvh);
+}
+.waits-chat > .talk-why {
+  margin: 0;
+  color: var(--dim);
+}
+.waits-chat > .talk-reach {
+  margin: 0;
+}
+/* The heading says which board it is. */
+.waits-chat > ol .talk-card small {
+  display: none;
+}
 @media (max-width: 640px) {
   .waiting .win-body {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);

@@ -39,9 +39,11 @@ export const wide = (selector) => {
 };
 /** What a board has hundreds of: a rule that ends in one of these alone costs nearly as much as one that ends in "anything". */
 const MANY = /^(\.icon|\.port|\.kind|\.bump|\.pane|span|button|svg|path|\[data-act[^\]]*\])(:[^.[]*)?$/;
+/** What a part isn't doesn't narrow it down: the browser goes over every button for button:not(.icon). */
+const bare = (part) => part.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
 export const common = (selector) => {
   const parts = split(selector, /[\s>+~]/);
-  return parts.slice(0, -1).some((p) => p.includes(':has(')) && MANY.test(parts.at(-1));
+  return parts.slice(0, -1).some((p) => p.includes(':has(')) && MANY.test(bare(parts.at(-1)));
 };
 
 test('no style rule ends in "anything", or in what a board is full of, after a :has()', () => {
@@ -49,6 +51,7 @@ test('no style rule ends in "anything", or in what a board is full of, after a :
   assert.ok(wide('.a:has(> output) > :first-child'));
   assert.ok(!wide('.a > :first-child:has(~ output)'));
   assert.ok(common('.a:has(.b) > .icon') && common('.a:has(.b) [data-act="more"]:hover'));
+  assert.ok(common('.a:has(> .b) > button:not(.icon)') && !common('.a:has(> .b) > .c:not(.icon)'));
   assert.ok(!common('.a:has(.b) > .icon.icon-folded') && !common('.a > .icon'));
   const found = [];
   for (const file of globSync('**/*.css', { cwd: DESK })) {

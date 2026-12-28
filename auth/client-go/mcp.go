@@ -71,6 +71,9 @@ var errServerGone = errors.New("the server ended")
 
 // startServer runs the program in an empty folder of its own, without this client's surroundings. It can still do whatever this person can.
 func startServer(ctx context.Context, command []string) (*mcpServer, error) {
+	if holdsLent(command) {
+		return nil, Trouble{"That server was given a folder with friends’ pictures in it, so it isn’t started. Give it a smaller folder.", true}
+	}
 	dir, err := os.MkdirTemp("", "hetu-")
 	if err != nil {
 		return nil, err

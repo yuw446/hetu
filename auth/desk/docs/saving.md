@@ -14,11 +14,11 @@ another, name by name, and an `id` then stays with its own card.
 - It goes with the board to another device. It's in the nightly backup.
 - Over 16,000 characters, `artifact_get` gives only how it begins (`state_begins`), and Hetu refuses it when the person's room is used up: the card says so. AI cards also read only the first 16,000 characters of a text a card sends.
 - All of it is sent and drawn into the page each time, so save when something ends, like letting go of a slider, not on each step of it.
-- Hetu keeps some older saves of each card, fewer when they're large. Someone can look at them and go back to one, alone or with the code that saved it, under "Versions…" in the
-  card's menu. The card then opens again with that data. Agents can't see them or go back to them.
+- Hetu keeps some older saves of each card, fewer when they're large. Someone can look at them and go back to one, alone or with the code that saved it, under "Content version history…" in the
+  card's menu. The card then opens again with that data. Agents only read them, if allowed: `card_saves`.
 - To show an older save, the card is opened with it once more, next to the one on the board, and hears what's plugged into that one: `save` keeps nothing there,
   `hetu.fetch` fails and `send` goes nowhere. Someone can also have it drawn by the older code that saved it.
-- Hetu notes the names in what a card saves and what kind each is, so its "Versions…" can say that an older save may not fit the newest code. Keep a name's kind the same,
+- Hetu notes the names in what a card saves and what kind each is, so its "Content version history…" can say that an older save may not fit the newest code. Keep a name's kind the same,
   and use a new name for something new. Things with names of someone's own go in a list, `[{ "name": "Basil" }]`, and not as names of a group.
 - The same goes for JSON that comes in as text through a cord. When new code of the card before yours leaves out a name that was always there, or changes its kind, your card says so on the board.
 - Saving `null` empties the card. It deletes no older saves: only the card's menu does, under "Delete what it saved…".
@@ -32,6 +32,21 @@ another, name by name, and an `id` then stays with its own card.
 - Send your outlets again once you have it, or the cards after yours stay empty.
 - Something that runs on time, like a timer: save when it ends (`Date.now()` plus the time left), and go on from that. A closed board runs
   nothing, so what ended meanwhile is told on opening, once.
+
+## Undo, while the card goes on
+
+Undo, or another page that shows the card, can change what it saved. The card then starts again, unless its code says how to go on:
+
+```js
+hetu.ready.then((saved) => {
+  take(saved);             // show it, and use it from now on
+  hetu.changed(take);      // the same, each time it was changed from outside
+});
+```
+
+- `fn` gets all that's saved now, or `null`, like `hetu.ready`. Don't save it again there.
+- Drop a save that waits on a timer: it's old.
+- If `fn` fails or takes over a second, the card starts again after all. So does one with a data part or a `hetu/saves` script, and any card when someone goes back to an older save.
 
 ## When what you save changes
 
@@ -59,7 +74,7 @@ Say in the code what it saves, and give older data a way in. Then nothing is los
 - `kind` is a word or two in small letters. Give it another one when the same names now mean something else, like meters that became centimeters: Hetu can't see that by itself.
 - `hetu.convert` runs before `hetu.ready` answers, only when the saved data doesn't fit the schema or was saved as another `kind`. Call it as the script begins. It gets the old data, whichever version it's from, so
   look at what's there. What it gives is saved. If it fails, or gives what doesn't fit either, the card gets the old data and says so, and nothing is saved.
-- What was there before stays under "Versions…", and an older save shown there is converted too.
+- What was there before stays under "Content version history…", and an older save shown there is converted too.
 - Without `hetu.convert`, `artifact_update` refuses code whose schema doesn't fit what a card with it has saved. Going back to an older version isn't refused.
 - Try it with `artifact_test`: give the old form as `saved`.
 - A React file has no place for that script, so it reads older forms itself.

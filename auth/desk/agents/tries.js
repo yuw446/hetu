@@ -50,7 +50,20 @@ export function foldLine(line) {
   }
   return out;
 }
-export const count = (n, which = '') => `${n} ${which}${n === 1 ? 'try' : 'tries'}`;
+export const count = (n) => `${n} ${n === 1 ? 'try' : 'tries'}`;
+/** Folded ones, with their numbers, so that it's plain why the numbers in the list jump: '3 earlier tries, versions 6 to 8'. numbers: in any order, 0 where one isn't known. */
+export function named(numbers, which = '') {
+  const runs = [];
+  for (const n of [...new Set(numbers)].filter(Boolean).toSorted((a, b) => a - b)) {
+    if (runs.at(-1)?.at(-1) === n - 1) runs.at(-1).push(n);
+    else runs.push([n]);
+  }
+  const words = runs.flatMap((r) => (r.length > 2 ? [`${r[0]} to ${r.at(-1)}`] : r)),
+    list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0],
+    said = `${numbers.length} ${which}${numbers.length === 1 ? 'try' : 'tries'}`;
+  // Too scattered to name.
+  return !words.length || words.length > 3 ? said : `${said}, version${runs.flat().length === 1 ? '' : 's'} ${list}`;
+}
 
 /** The button that opens and folds them. draw(open): called with each press. */
 export function foldButton({ el, icon }, words, open, press) {

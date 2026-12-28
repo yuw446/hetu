@@ -231,6 +231,74 @@
     justify-content: center;
   }
 }
+/* Every link of a board's cards in one list (access-sites.js): a line each, as dense as Users. */
+.a-sites .a-part {
+  gap: 0;
+}
+.a-site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--s-2);
+  min-height: var(--row-one);
+  padding-block: 0.1875rem;
+}
+.a-site .u-word {
+  flex: 1 1 9rem;
+}
+.a-link {
+  overflow-wrap: anywhere;
+}
+.a-site .a-acts {
+  flex-wrap: nowrap;
+  gap: 0;
+  align-self: center;
+  margin-left: auto;
+}
+/* Only the last one has a line round it, so a long list of them stays calm. */
+.a-site .a-acts .v-plain:not(:last-child) {
+  border-color: transparent;
+}
+/* What the board itself says about sites (access-board.js). */
+.a-ways {
+  display: grid;
+  gap: var(--s-1);
+}
+.a-ways .v-tabs {
+  order: 0;
+  width: auto;
+  margin: 0;
+}
+.a-ways .v-tab {
+  flex: 1 1 0;
+  justify-content: center;
+  height: var(--row-one);
+  min-height: 0;
+  font-size: var(--t-row);
+  white-space: nowrap;
+}
+.a-from {
+  align-self: center;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.board-cards form.a-add {
+  display: flex;
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+}
+.a-add {
+  flex-wrap: wrap;
+}
+.a-add > p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.board-cards .a-add > input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
 /* The closed cards of a board (closed.js). */
 .versions .v-top > .card-info {
   margin-left: 0;

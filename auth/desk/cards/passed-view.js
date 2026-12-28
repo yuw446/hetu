@@ -99,3 +99,42 @@ export const sentLine = ({ pictures, style }) => {
     ? `Sent: the words${all.length > 1 ? ', ' : ' and '}${all.join(' and ')}`
     : 'Sent: the words, and no picture';
 };
+
+/** Exactly what its maker got, words and pictures, so that a look nobody asked for can be traced. */
+export const went = ({ el, icon }, w, by) =>
+  [
+    el('h4', {}, `Sent to ${by || 'its maker'}`),
+    el('p', { class: 'paint-went' }, w.words),
+    w.pictures.length
+      ? el(
+          'p',
+          {},
+          `With ${w.pictures.map((y) => `“${y.as}”${y.only ? ' (style only)' : ''}`).join(', ')}, shown above.`,
+        )
+      : null,
+    w.boxes
+      ? el('p', {}, `And ${w.boxes === 1 ? 'one box' : `${w.boxes} boxes`}, by their place in the picture.`)
+      : null,
+    w.style.length
+      ? [
+          el('p', {}, 'And these from the style:'),
+          el(
+            'div',
+            { class: 'card-thumbs' },
+            w.style.map((id) =>
+              el(
+                'div',
+                { class: 'card-thumb' },
+                el('img', {
+                  src: address(id),
+                  alt: 'A picture of the style',
+                  loading: 'lazy',
+                  draggable: 'false',
+                  onerror: (e) => e.target.replaceWith(icon('palette')),
+                }),
+              ),
+            ),
+          ),
+        ]
+      : null,
+  ].flat();

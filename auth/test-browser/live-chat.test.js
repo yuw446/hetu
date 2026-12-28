@@ -278,7 +278,7 @@ test('with two computers, the settings icon says which one goes on with the chat
   const two = await other();
   leave();
   await on('Claude Code on Shelf');
-  await hint('On your plan. Begins anew, with the Story.');
+  await hint('On your plan. Begins anew, with the card version history.');
   await shot('two-1-left');
   await field.fill('And rounder');
   await field.press('Enter');

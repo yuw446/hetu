@@ -12,6 +12,7 @@ const KINDS = new Set(['made', 'slider', 'button']),
 const PAGE = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
 let h = null,
   now = null, // how it stands, as the server says
+  stays = [], // the boards that stay shared (src/friends/stays.js)
   leader = null,
   pill = null,
   at = '', // the board the pill was last drawn on, and the live one's name
@@ -32,7 +33,9 @@ export const call = async (path, body) => {
 };
 /** What a board is called. */
 const named = (id) => h.S.boards.find((x) => x.id === id)?.name || 'Another board';
-const where = () => `${h.board()?.id} ${named(now.board)}`;
+/** The open board's share that stays, for the bar while nothing is shown live. */
+const staying = () => (now ? null : stays.find((x) => x.board === h.board()?.id) || null);
+const where = () => `${h.board()?.id} ${now ? named(now.board) : ''} ${JSON.stringify(staying())}`;
 const mine = () => !!now && now.lead === PAGE;
 
 /** Friends see this page from now on. Another open page of theirs hears that it's not the one any more. */
@@ -42,7 +45,8 @@ async function lead() {
   h.flash(r.error);
 }
 function draw() {
-  if (!now) {
+  const stay = staying();
+  if (!now && !stay) {
     fadeAway(pill);
     pill = null;
     return h.clear();
@@ -52,11 +56,29 @@ function draw() {
       type: 'button',
       class: 'show-pill',
       'data-own-look': '',
-      onclick: () => (mine() ? open(null, now.board) : lead()),
+      onclick: () => (!now ? open() : mine() ? open(null, now.board) : lead()),
     });
     h.ui.who.before(pill);
   }
   at = where();
+  if (stay) {
+    const inside = stay.watching,
+      says =
+        stay.why || stay.left.length
+          ? 'Shared, look'
+          : stay.news
+            ? `Shared · ${stay.news} new`
+            : inside
+              ? `Shared · ${inside} here`
+              : 'Shared';
+    h.fill(pill, icon('persons'), h.el('span', {}, says), stay.news ? h.el('b', {}, String(stay.news)) : null);
+    pill.classList.remove('on');
+    pill.classList.add('stays');
+    pill.title = `This board stays shared with ${stay.people.map((p) => p.who).join(', ')} until you end it. Open it to see what they did.`;
+    pill.setAttribute('aria-label', `${says}. ${pill.title}`);
+    return h.clear();
+  }
+  pill.classList.remove('stays');
   const n = now.preview ? 0 : now.watching,
     away = now.board !== h.board()?.id,
     its = `“${named(now.board)}”`,
@@ -114,29 +136,55 @@ async function open(p = null, board = h.board().id) {
       named,
       visit,
       now: () => now,
-      news,
+      stays: () => stays,
+      news: (x, s) => {
+        if (s) stays = s;
+        news(x);
+      },
       lead,
       call,
       ask: async () => {
         const r = await api('/desk/api/friends').catch(() => null);
-        if (r?.ok) news((await r.json()).now);
+        if (!r?.ok) return;
+        const x = await r.json();
+        stays = x.stays || [];
+        news(x.now);
       },
     }),
   );
 }
+/** The notes friends may write in, in the show and in what stays shared, with who writes there now. */
+const writing = () => {
+  const out = {};
+  for (const x of [now, ...stays]) for (const [piece, who] of Object.entries(x?.writes || {})) out[piece] ||= who;
+  return out;
+};
 /** The lines at the foot of cards about what friends write. */
 function marks() {
-  if (lines) return lines.about(now?.writes || {}, wrote);
-  if (!wrote && !Object.keys(now?.writes || {}).length) return;
+  const writes = writing(),
+    waits = stays.flatMap((x) => x.waits);
+  if (lines) return lines.about(writes, wrote, waits);
+  if (!wrote && !waits.length && !Object.keys(writes).length) return;
   get('friends/wrote.js').then(({ makeWrote }) => {
     lines ||= makeWrote(
       Object.assign(Object.create(h), {
         notes: () => get('notes/notes.js'),
         took: (piece) => {
-          if (now?.writes) now = { ...now, writes: { ...now.writes, [piece]: 'you' } };
+          const took = (x) => (x?.writes && piece in x.writes ? { ...x, writes: { ...x.writes, [piece]: 'you' } } : x);
+          now = took(now);
+          stays = stays.map(took);
         },
       }),
-      { call, heard: (w) => ((wrote = w), marks()) },
+      {
+        call,
+        heard: (w) => ((wrote = w), marks()),
+        seen: async (piece) => {
+          const r = await call('stay', { do: 'show', piece });
+          if (!r.ok) return h.flash(r.error);
+          stays = r.stays;
+          marks();
+        },
+      },
     );
     marks();
   }, h.missing);
@@ -154,7 +202,7 @@ export const friends = {
       : null,
   /** The friend who's writing in this note now, or ''. */
   writes: (piece) => {
-    const who = now?.writes?.[piece];
+    const who = writing()[piece];
     return who && who !== 'you' ? who : '';
   },
   /** The same, and says so: a press on a note that somebody else has the pen of. */
@@ -171,13 +219,16 @@ export const friends = {
   }),
   /** The desk was drawn anew: with another board open, or a new name on the live one, the pill says so. */
   here: () => {
-    if (h && now && pill && at !== where()) draw();
+    if (h && (now || stays.length || pill) && at !== where()) draw();
   },
-  /** x: how it stands. dirty: the boards with something that isn't saved yet. w: what friends wrote (src/friends/visitors.js). */
-  news: (x, dirty, w = null) => {
+  /** x: how it stands. dirty: the boards with something that isn't saved yet. w: what friends wrote (src/friends/visitors.js). s: the boards that stay shared. */
+  news: (x, dirty, w = null, s = []) => {
     wrote = w;
+    const other = JSON.stringify(s) !== JSON.stringify(stays);
+    stays = s;
     h.unsaved = (id) => dirty.has(id);
     if (can() && JSON.stringify(x || null) !== JSON.stringify(now)) news(x);
+    else if (other && can()) draw();
     marks();
   },
 };

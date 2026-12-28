@@ -26,20 +26,22 @@ import { makeWriting } from './writing.js';
 import { makeSaying } from './saying.js';
 import { makeTogether, portsFor } from './together.js';
 import { makeDoing } from './doing.js';
-import { CAN } from './may.js';
+import { CAN, LIMITS } from './may.js';
+import { makeEnding } from './ending.js';
 
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE;
 export const MAX_PAGES = 6 << 20; // the cards' own pages together: they stay in memory
 const HERE = 12_000, // without a word from the owner's page for this long, they aren't here
-  KEPT = HOUR, // and after this long what was last seen goes too
   PREVIEW = 15 * MINUTE;
-/** boards: the rules of site-board.js. send(email, subject, text): one email, answers '' or why not. may(email): whether they're an owner. works(email): the cards AIs are at. origin: where friends open it. */
+/** boards: the rules of site-board.js. send(email, subject, text): one email, answers '' or why not. may(email): whether they're an owner. works(email): the cards AIs are at. origin: where friends open it. shown(email): a show began or ended.
+ *  stays: this one holds a board that stays shared, and what that needs (stays.js). */
 export function makeShows({
   desk,
   made,
   boards,
   looks = null,
+  wishes = null,
   writing = makeWriting({ boards }),
   newNote = null,
   binNote,
@@ -48,16 +50,15 @@ export function makeShows({
   send,
   may,
   works,
+  shown = () => {},
   now = Date.now,
+  stays = null,
 }) {
   const shows = new Map(); // email → the one board they show
-  const pointing = makePointing({ looks }),
+  const pointing = makePointing({ looks, wishes }),
     hands = makeHands({ shows, writing, works, now }),
     door = makeDoor({
-      shows,
-      send,
-      origin,
-      now,
+      ...{ shows, send, origin, now, less, stays },
       gone: (s, who) => {
         pointing.gone(s, who);
         writing.gone(s, who);
@@ -70,10 +71,10 @@ export function makeShows({
     !s.people.has(who) ? LOOK : levels ? levels.ofPerson(s.email, s.board, { address: who }) : ALL;
   const together = makeTogether({ desk, titleOf: (e, p) => writing.titleOf(e, p) }),
     doing = makeDoing({
-      ...{ desk, made, together, newNote, binNote, now },
+      ...{ desk, made, together, newNote, binNote, now, most: stays ? LIMITS.addsDay : LIMITS.adds },
       allows: (s, who) => mayOf(s, who),
       noteAdded: async (s) => {
-        s.notes = (await writing.begin(s.email, s.cards, s.notes)) || s.notes;
+        s.notes = (await writing.begin(s.email, s.cards, s.notes, { keep: !!stays })) || s.notes;
         s.streams.send({ notes: writing.all(s) });
       },
     });
@@ -102,10 +103,13 @@ export function makeShows({
     ...hands.whole(s),
     watching: s.streams ? s.streams.count((g) => !g.owner) : 0,
   });
-  async function make(e, w, got) {
+  /** had: of a share that's opened again after a restart, { added: those friends added, knew: what fed each card, notes: the version of each }. */
+  async function make(e, w, got, had = null) {
     const cards = [],
       last = shows.get(e),
-      added = new Map(last?.board === w.board ? last.cards.filter((c) => c.by).map((c) => [c.real, c]) : []);
+      added = new Map(
+        had?.added || (last?.board === w.board ? last.cards.filter((c) => c.by).map((c) => [c.real, c]) : []),
+      );
     let size = 0;
     for (const [i, { framed, ...c }] of got.cards.entries()) {
       const { p } = got.go[i],
@@ -120,7 +124,7 @@ export function makeShows({
         ends: new Map(portsOf(p).in.map((x) => [x.name, endsOf(x)])), // between which numbers each stays
         limits: limitsOf(p), // a Slider's
         include: !hidden.length || got.saved[p.id] === true,
-        knew: hidden,
+        knew: had?.knew[p.id] || hidden, // one more since then holds it back
         held: false,
         page: framed?.page || '',
         out: c,
@@ -129,8 +133,9 @@ export function makeShows({
       });
     }
     if (size > MAX_PAGES) throw new No('These cards are too large together. Tick fewer cards.');
-    const had = shows.get(e),
-      notes = await writing.begin(e, cards, had?.board === w.board ? had.notes : undefined);
+    const notes = await writing.begin(e, cards, last?.board === w.board ? last.notes : undefined, {
+      seenAt: had?.notes || null,
+    });
     if (!notes) throw new No('A note can’t be read just now. Try again in a moment.');
     return {
       email: e,
@@ -141,6 +146,7 @@ export function makeShows({
       by: got.by,
       cards,
       cords: got.cords.map((x) => x.cord),
+      ...(stays ? { stays: true, stamps: Object.fromEntries(got.parts.map((k) => [k.card, k.stamp])) } : {}),
     };
   }
   function begin(e, made, { preview = false, still = () => true, old = null } = {}) {
@@ -177,6 +183,7 @@ export function makeShows({
     hands.begin(s);
     shows.set(e, s);
     check(s);
+    shown(e);
     return s;
   }
   function stop(email, why = 'stopped') {
@@ -185,14 +192,12 @@ export function makeShows({
     shows.delete(s.email);
     pointing.gone(s);
     writing.gone(s);
-    s.notes.clear();
-    s.state.clear();
-    s.guests.clear();
-    s.people.clear();
+    for (const all of [s.notes, s.state, s.guests, s.people]) all.clear();
     s.key = '';
     s.streams.end(undefined, { end: true });
-    levels?.ended(s.email, s.board);
+    if (!stays) levels?.ended(s.email, s.board);
     hands.end(s);
+    shown(s.email);
     return { id: s.id, why };
   }
   /** Look again at what may go: cards that are gone or closed leave, and those that something hidden reaches are held back. */
@@ -259,6 +264,8 @@ export function makeShows({
       const e = low(email),
         w = asked({ ...what, email: e });
       if (!may(e)) return bad(403, 'Only whoever this Hetu belongs to can show a board.');
+      if (stays && w.people.some((who) => !stays.in(who)))
+        return bad(403, 'Until you end it, only people you invited to this Hetu can have it. Someone here isn’t one.');
       if (!w.people.length && !w.key) return bad(400, 'Add a friend’s email address, or tick “Anyone with the link”.');
       if (w.people.length > MAX_PEOPLE || w.people.some((x) => !oneAddress(x)))
         return bad(400, 'Look at the addresses again.');
@@ -273,7 +280,7 @@ export function makeShows({
         old = had && had.board === w.board ? had : null;
       if (had && !old) stop(e);
       const s = begin(e, next, { still, old });
-      s.until = now() + w.hours * HOUR;
+      s.until = stays ? Infinity : now() + w.hours * HOUR;
       if (w.together && levels)
         for (const [who, level] of Object.entries(w.levels))
           levels.set(e, { board: s.board, who: `p:${who}`, level }, { by: 'show' }); // the check was for these too: they're in its stamp
@@ -293,8 +300,8 @@ export function makeShows({
       s.streams.send({ again: true });
       return { status: 200, id: s.id, failed, now: state(e) };
     });
-  /** Take cards, a person or the key away. It never asks. */
-  function less(email, { cards = [], writes = [], person = '', key = true }) {
+  /** Take cards, a person or the key away, or that friends may leave requests. It never asks. */
+  function less(email, { cards = [], writes = [], person = '', key = true, wishes: may = true }) {
     const s = shows.get(low(email));
     if (!s) return bad(404, 'Nothing is shown now.');
     drop(
@@ -306,6 +313,7 @@ export function makeShows({
     for (const c of s.cards.filter((x) => writes.includes(x.real))) c.may = false;
     s.what.writes = s.cards.filter((c) => c.may).map((c) => c.real);
     if (writes.length) s.streams.send({ notes: writing.all(s) });
+    if (!may) pointing.less(s);
     if (person) {
       door.unname(s, low(person));
       s.what.people = [...s.people.keys()];
@@ -350,7 +358,7 @@ export function makeShows({
       people: [...s.people.keys()].map((who) => ({ who, watching: [...inside].some((g) => g.who === who) })),
       key: s.key ? { watching: s.streams.count((g) => g.key) } : null,
       watching: s.streams.count((g) => !g.owner),
-      until: s.until,
+      until: s.stays ? 0 : s.until,
       lead: s.lead,
       here: isHere(s),
       writes: s.preview ? {} : writing.state(s),
@@ -367,8 +375,9 @@ export function makeShows({
     title: s.title,
     by: s.by,
     turn: s.turn,
+    show: s.id,
     copy: s.what.copy,
-    points: !!looks && !guest.key,
+    ...pointing.given({ s, guest }),
     ...(guest.key ? { watches: true } : {}),
     until: s.until,
     cards: s.cards.map((c) =>
@@ -382,44 +391,9 @@ export function makeShows({
   });
   const cardPage = ({ s }, id) => s.cards.find((c) => c.id === id)?.page || null;
 
-  /** The end time, a sign-out, a cut-off, a mark on a card, and pages that don't read: looked at every 2 seconds. ended(email, id, why): for the log. */
-  function tick(ended = () => {}) {
-    for (const s of [...shows.values()]) {
-      const why = s.until <= now() ? 'time' : !may(s.email) || !s.still() ? 'signed-out' : '';
-      if (why) {
-        const x = stop(s.email, why);
-        ended(s.email, x.id, why);
-        continue;
-      }
-      check(s); // rows, items and mail reach cards without a change to a board
-      if (!s.cards.length) {
-        const x = stop(s.email, 'no-cards');
-        ended(s.email, x.id, 'no-cards');
-        continue;
-      }
-      if (s.said && !isHere(s) && s.told !== s.said) {
-        s.told = s.said;
-        s.streams.send({ here: false });
-      }
-      if (s.said && now() - s.said > KEPT && s.state.size) {
-        s.state.clear();
-        s.streams.send({ again: true });
-      }
-      if (s.what.together)
-        for (const who of s.people.keys()) {
-          const may = mayOf(s, who),
-            text = JSON.stringify(may);
-          if (s.mays.get(who) === text) continue;
-          s.mays.set(who, text);
-          if (!may.notes) writing.gone(s, who);
-          s.streams.tell((g) => g.who === who, { may });
-        }
-      writing.tick(s);
-      s.streams.tick();
-      hands.tick(s);
-    }
-  }
-  desk.onChange((email) => {
+  const tick = makeEnding({ ...{ shows, stop, may, check, isHere, writing, hands, door, stays, now }, mayOf });
+  /** A board of theirs was saved. */
+  function changed(email) {
     const s = shows.get(low(email));
     if (!s) return;
     try {
@@ -428,8 +402,32 @@ export function makeShows({
       stop(s.email); // not knowing what may go, nothing goes. The save itself goes on
       console.error('what friends see', String(x.message || x));
     }
-  }, 'acts');
+  }
+  if (!stays) desk.onChange(changed, 'acts'); // stays.js hears of it once for all of its own
+  /** A share as it was kept (stays.js), after a restart. What was approved then is never more now: a card that's gone, shut or has new code is left out, and one that something else feeds is held back. */
+  async function again(email, id, w, had) {
+    const e = low(email),
+      b = desk.list(e).find((x) => x.id === w.board),
+      there = new Map(b?.layout.panes.map((p) => [p.id, p]) || []),
+      shut = new Set([...desk.privateCards(e), ...desk.rowCards(e), ...unread(desk, e).cards, ...desk.locks.list(e)]),
+      cards = w.cards.filter((x) => there.has(x) && !shut.has(x));
+    if (!cards.length) throw new No('None of its cards can be shown now.');
+    let what = asked({ ...w, email: e, cards }),
+      got = await choose(e, what);
+    const same = got.parts.filter((k) => !k.stamp || k.stamp === had.stamps[k.card]).map((k) => k.card);
+    if (!same.length) throw new No('Its cards have new code. Look at them, then press Update.');
+    if (same.length < got.parts.length) {
+      what = asked({ ...what, cards: same });
+      got = await choose(e, what);
+    }
+    const s = begin(e, await make(e, what, got, had), { old: { id } });
+    s.until = Infinity;
+    for (const who of w.people) s.people.set(who, { tickets: [] });
+    return s;
+  }
   return {
+    ...{ again, changed, waiting: writing.waiting, the: (email) => shows.get(low(email)) || null },
+    ticket: door.ticket,
     offer,
     start,
     stop,
@@ -448,7 +446,7 @@ export function makeShows({
     cardPage,
     ...makeWatching({ shows, left: hands.left }),
     ...hands.page,
-    point: pointing.point,
+    ...{ forget: door.forget, point: pointing.point, wish: pointing.wish },
     /** What the desk as their page starts with, or null when what's shown is only to watch. */
     room: ({ s, guest }) =>
       s.what.together
@@ -457,7 +455,7 @@ export function makeShows({
               title: s.title,
               by: s.by,
               turn: s.turn,
-              until: s.until,
+              ...{ until: s.stays ? 0 : s.until, show: s.id },
               own: guest.owner,
               may: guest.owner ? ALL : mayOf(s, guest.who),
             },
@@ -490,7 +488,7 @@ export function makeShows({
     },
     noteSaved: (email, piece) => {
       const s = shows.get(low(email));
-      if (s) writing.saved(s, piece);
+      return s && writing.saved(s, piece);
     },
     pointers: (email, on) =>
       hands.pointers(email, on) ? { status: 200, now: state(email) } : bad(404, 'Nothing is shown now.'),

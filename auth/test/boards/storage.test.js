@@ -186,7 +186,7 @@ test('in words: a line for each kind, with the ones every card can have, and the
     [
       ['What its code saved', '', '400 bytes'],
       ['Older versions of its code', '12 versions', '1.2 MB'],
-      ['Its story', '', 'none'],
+      ['Notes in its card version history', '', 'none'],
       ['Its chat', '', 'none'],
       ['Files in its chat', '', 'none'],
     ],

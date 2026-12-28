@@ -490,5 +490,5 @@ export function makeBoardGate({
     tried.clear();
     users.readers.tidy();
   }
-  return { users, around, forAgent, set, given, loosens, state, list, waits, answer, stopFor, drop, tidy };
+  return { users, asks, around, forAgent, set, given, loosens, state, list, waits, answer, stopFor, drop, tidy };
 }

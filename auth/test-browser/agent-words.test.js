@@ -49,7 +49,7 @@ test('Settings shows what agents are told, and leads to the cards, the steps and
   await win.waitFor({ state: 'detached' });
 
   await open();
-  await row('Steps for a wish').getByRole('button', { name: 'Open' }).click();
+  await row('Steps for a work order').getByRole('button', { name: 'Open' }).click();
   await win.waitFor({ state: 'detached' });
   await until('the steps are there', () => page.locator('.steps-side').isVisible(), Boolean);
 

@@ -335,7 +335,7 @@ test('the menus of a board stay short, on its tab, on its empty space and under 
   for (const x of ['New board', 'Feedback…', 'Report…']) assert.ok(all.tab.includes(x) && all.space.includes(x), x);
   for (const x of ['Open an app…', 'Tidy up…', 'Show everything', 'Back to 100%', 'Access…', 'Closed cards…'])
     assert.ok(all.space.includes(x), x);
-  for (const x of ['Access…', 'Closed cards…', 'Versions…', 'Performance', 'Settings for all boards…'])
+  for (const x of ['Access…', 'Closed cards…', 'Board version history…', 'Performance', 'Settings for all boards…'])
     assert.ok(all.gear.includes(x), x);
   assert.deepEqual(errors, []);
 });

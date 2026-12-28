@@ -10,8 +10,8 @@ import { MAX_BOARDS } from '../../desk/boards/layout.js';
 import { goesRound, isBoardCard } from '../../desk/boards/nest.js';
 import { moved } from '../../desk/boards/move.js';
 
-/** usual: Claude's usual model, which a card without a choice of its own is asked with. */
-export function makeMoves({ db, desk, made, usual = () => null }) {
+/** usual: Claude's usual model, which a card without a choice of its own is asked with. strict(email, board): whether that board lets its cards ask fewer sites than usual (custom/board-sites.js). */
+export function makeMoves({ db, desk, made, usual = () => null, strict = () => false }) {
   const bad = (error, status = 400) => ({ status, error }),
     same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 
@@ -26,6 +26,10 @@ export function makeMoves({ db, desk, made, usual = () => null }) {
     if (!b) return bad('That board isn’t here any more.', 404);
     if (body?.to !== undefined && !old) return bad('The board to move them to isn’t here any more.', 404);
     if (old === b) return bad('They’re on that board already.');
+    if (by !== 'you' && strict(e, b.id))
+      return bad(
+        'That board has rules of its own for which sites its cards may ask, so only Fran moves cards off it, on the desk.',
+      );
     if (!old && all.length >= MAX_BOARDS) return bad(`${MAX_BOARDS} boards is the most.`);
     // Made on a page that hadn't heard of a change elsewhere yet: it takes that in first.
     if (Number(body.version) !== b.version || (old && Number(body.toVersion) !== old.version))

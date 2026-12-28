@@ -122,7 +122,7 @@ const IN_WORK = [
   ['PUT', /^\/desk\/api\/boards\/[^/]+$/],
   ['POST', /^\/desk\/api\/(copy|move)$/], // cards, from one of Work's boards to another
   ['DELETE', /^\/desk\/api\/boards\/[^/]+$/],
-  ['GET', /^\/desk\/api\/boards\/[a-z0-9-]{1,40}\/(closed|versions|versions\/\d{1,9})$/],
+  ['GET', /^\/desk\/api\/boards\/[a-z0-9-]{1,40}\/(closed|versions|versions\/\d{1,9}|storage)$/],
   ['POST', /^\/desk\/api\/boards\/[a-z0-9-]{1,40}\/(closed\/forget|versions\/\d{1,9}\/(blank|back))$/],
   // To show it's them, for what asks. Their passkeys themselves are looked at and changed in Personal.
   ['POST', /^\/desk\/api\/passkeys\/(ask|check)$/],
@@ -133,7 +133,7 @@ const IN_WORK = [
   ['PUT', new RegExp(`^${ART}/(howto|edit|save)$`)],
   ['POST', new RegExp(`^${ART}/(run|back)$`)],
   ['DELETE', new RegExp(`^${ART}(/edit)?$`)],
-  ['GET', new RegExp(`^${CARD}(/saved(/(\\d{1,9}|changed))?|/room(/piece)?)?$`)],
+  ['GET', new RegExp(`^${CARD}(/saved(/(\\d{1,9}|changed))?|/room(/piece)?|/pictures)?$`)],
   ['PUT', new RegExp(`^${CARD}(/parts/[0-9a-f]{16}|/room)?$`)],
   ['POST', new RegExp(`^${CARD}/saved/\\d{1,9}/back$`)],
   ['DELETE', new RegExp(`^${CARD}(/saved/(\\d{1,9}|older|all)|/room(/piece)?)$`)],
@@ -161,7 +161,10 @@ const IN_WORK = [
     /^\/desk\/api\/keys\/(left|(paused|cords)\/[a-z0-9-]{1,40}|key-[a-f0-9]{12}\/(only|cards\/[a-z0-9-]{1,40}))$/,
   ],
   ['DELETE', /^\/desk\/api\/keys\/key-[a-f0-9]{12}(\/cards\/[a-z0-9-]{1,40})?$/],
-  ['PUT', /^\/desk\/api\/sites\/(mode|cards\/[a-z0-9-]{1,40}\/[a-z0-9.-]{4,253})$/],
+  ['PUT', /^\/desk\/api\/sites\/boards\/[a-z0-9-]{1,40}\/way$/],
+  ['POST', /^\/desk\/api\/sites\/boards\/[a-z0-9-]{1,40}\/(open|blocked)$/],
+  ['DELETE', /^\/desk\/api\/sites\/boards\/[a-z0-9-]{1,40}\/(open|blocked)\/[a-z0-9.-]{4,253}$/],
+  ['PUT', /^\/desk\/api\/sites\/(paused|mode|cards\/[a-z0-9-]{1,40}\/[a-z0-9.-]{4,253})$/],
   ['DELETE', /^\/desk\/api\/sites\/(open|blocked|cards\/[a-z0-9-]{1,40})\/[a-z0-9.-]{4,253}$/],
 ];
 export const answersInWork = (method, path) => IN_WORK.some(([m, at]) => m === method && at.test(path));

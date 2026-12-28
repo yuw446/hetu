@@ -221,6 +221,7 @@ export function makeWorkshop(desk) {
         restore,
         card: { ...named(p), board: b.name, rows, room: !!made.inspect(id)?.room?.used },
         call: (path, method) => older.call(id, path, method),
+        readers: { ask: (body) => older.readers(id, body), openMenu },
         look: () => older.look(id),
         use: (s, code) => useSave(id, s, code),
         forget: async (s) => {
@@ -252,7 +253,7 @@ export function makeWorkshop(desk) {
         ...{ chat: m.talkWith(desk, p), leave: (x) => made.here.answerTo(x, 'DELETE') },
         done: (r) => {
           if (!r.kept) lookForChanges({ back: true });
-          flash(r.kept ? 'Yours stays as it is.' : 'Joined. The card as it was is in its Versions.');
+          flash(r.kept ? 'Yours stays as it is.' : 'Joined. The card as it was is in its card version history.');
         },
       }),
     );
@@ -346,7 +347,7 @@ export function makeWorkshop(desk) {
       ? 'Undone. The card has what it had before.'
       : `Went back to ${new Date(s.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
     if (undone || PHONE.matches || !r.undo)
-      flash(undone || !r.undo ? text : `${text}. What it had before is in its Versions.`);
+      flash(undone || !r.undo ? text : `${text}. What it had before is in its content version history.`);
     else {
       endUndo();
       fill(

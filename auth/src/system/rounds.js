@@ -21,7 +21,9 @@ export function startRounds({
   patches,
   performance,
   pings,
+  planUse,
   records,
+  standing: { routines, safety },
   sent,
   shots,
   site,
@@ -30,6 +32,7 @@ export function startRounds({
   talkFiles,
   talks,
   trail,
+  visitorWishes,
   webbed,
 }) {
   if (shots)
@@ -53,6 +56,7 @@ export function startRounds({
   if (site) every('messages from visitors', site.letters.tidy, 1);
   every('gmail', () => gmail?.tidy());
   every('board suggestions', () => boardGate.tidy());
+  every('visitors’ wishes', () => visitorWishes.tidy());
   every('connected apps', () => apps?.tidy());
   every('pages of connected apps', () => void apps?.cards.tidy(auth.admin.owner).catch(() => {})); // when they can't be reached, tomorrow
   // What was kept beside cards that are gone for good, for everyone: the privacy notice (terms/privacy.md) says how long it stays.
@@ -88,10 +92,16 @@ export function startRounds({
   setInterval(measure, EVERY).unref();
   if (caller) setInterval(() => void caller.tick(), 10_000).unref();
   setInterval(() => agent.tick(), 10_000).unref();
+  setInterval(routines.tick, 30_000).unref();
+  every('routines', routines.tidy);
+  setInterval(safety.tick, 30_000).unref();
+  every('security check', safety.tidy);
   setInterval(pings.tick, LOOK).unref();
   const chains = () => ai.tick().catch((e) => console.error('chains', e));
   if (ai) setTimeout(chains, 3000).unref(); // what an update held up goes on
   if (ai) setInterval(chains, 30_000).unref();
+  planUse?.tidy(); // also what got old while Hetu was off
+  every('AI plans', () => planUse?.tidy(), 1);
   every('passkeys', () => auth.check.news(), 1 / 120);
   if (friends) every('what friends see', friends.tick, 1 / 1800);
   if (auth.mail)

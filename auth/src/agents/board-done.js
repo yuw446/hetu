@@ -86,7 +86,9 @@ export function makeBoardDone({ db, desk, talks, trail, conn, moves, code, No, t
       desk.asOne(e, () => {
         const gave = did.gave?.length ? moves.undo(e, did.gave) : { status: 200 };
         if (gave.changed)
-          throw new No('A setting that moved was changed since. The card’s own Versions have what it was.');
+          throw new No(
+            'A setting that moved was changed since. The card’s own content version history has what it was.',
+          );
         if (gave.status !== 200) throw new No(gave.error);
         if (did.codes?.length) then = code.back(e, did.codes);
         const back = versionOf(e, r.board) === did.was ? gave : desk.goBack(e, r.board, did.was);

@@ -4,9 +4,10 @@
   --row-two: 2.5rem;
   --t-row: 0.875rem;
   --row-icon: 1rem;
+  --pick: 11rem; /* how wide a menu to choose from is, at the end of a row */
 }
 /* The fields, buttons and ticks of a window, a popup beside a card (cards/dress.js) and a question have the size of a row, so a new one has it by itself. */
-:is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .spend:not(.load-panel)) {
+:is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .judge, .spend:not(.load-panel)) {
   --target: var(--row-one);
   --tick: 1.25rem;
 }
@@ -16,7 +17,7 @@
     --row-two: 3rem;
     --row-icon: 1.125rem;
   }
-  :is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .spend:not(.load-panel)) {
+  :is(.connect, .front-panel, .dress, .wish-panel, .confirm, .tour, .judge, .spend:not(.load-panel)) {
     --tick: 1.5rem;
   }
 }

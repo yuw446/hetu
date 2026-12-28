@@ -466,6 +466,10 @@ test('anyone can hide the marks in sockets, for themselves', async (t) => {
   assert.equal(await page(), '<html lang="en">');
   assert.equal((await (await put({ stableLayout: false })).json()).settings.stableLayout, false);
   assert.equal((await (await w.call('/desk/api/state')).json()).settings.stableLayout, false, 'on every device');
+  assert.equal((await (await put({ noteLinks: 'all' })).json()).settings.noteLinks, 'all');
+  assert.equal((await (await w.call('/desk/api/state')).json()).settings.noteLinks, 'all', 'on every device');
+  for (const odd of ['some', '', null, true]) assert.equal((await put({ noteLinks: odd })).status, 400);
+  assert.ok(!('noteLinks' in (await (await put({ noteLinks: 'away' })).json()).settings), 'as it starts');
   assert.equal((await (await put({ edge: false })).json()).settings.edge, false);
   assert.ok(
     !('edge' in (await (await put({ edge: true })).json()).settings),

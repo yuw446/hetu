@@ -71,59 +71,65 @@ export function profilePick({ el, icon, fill }, { S, shut, flash }) {
         : null,
     );
   }
-  /** What keeping it in Work does, before it's done. */
-  function keeping() {
+  /** A question in the menu, in a card of its own in place of the two profiles. yes: { sign, text, go }. back: where the focus goes after Not now. */
+  function ask(title, words, yes, back) {
+    const id = 'profile-ask';
     fill(
       box,
       el(
-        'p',
-        {},
-        'For a computer others use. Personal and your other apps then need your passkey here, for an hour at a time. Safe mode comes on, and what this browser has of Personal is cleared. Someone who can sign in to your Google account can still get past it.',
+        'div',
+        { class: 'menu-ask', role: 'group', 'aria-labelledby': id },
+        el('h3', { id }, title),
+        words.map((w) => el('p', {}, w)),
+        el(
+          'div',
+          { class: 'menu-ask-row' },
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              onclick: () => {
+                draw();
+                box.querySelector(back).focus();
+              },
+            },
+            'Not now',
+          ),
+          button(
+            { role: 'menuitem', class: 'profile-go', onclick: (e) => e.isTrusted && yes.go() },
+            yes.sign,
+            yes.text,
+          ),
+        ),
       ),
-      el(
-        'p',
-        {},
-        'Two things stay as they are: Hetu Room, if you let it in on this computer (take that back in Settings, Computers), and Invento, if it’s signed in here by itself. Sign out there first.',
-      ),
-      button(
-        { role: 'menuitem', class: 'profile-go', onclick: (e) => e.isTrusted && go({ keep: true }, { whole: true }) },
-        'lock',
-        'Keep it',
-      ),
-      notNow('.profile-keep'),
     );
     box.querySelector('.profile-go').focus();
   }
-  const notNow = (back) =>
-    button(
-      {
-        role: 'menuitem',
-        onclick: () => {
-          draw();
-          box.querySelector(back).focus();
-        },
-      },
-      'close',
-      'Not now',
+  /** What keeping it in Work does, before it's done. */
+  const keeping = () =>
+    ask(
+      'Keep this browser in Work?',
+      [
+        'For a computer others use. Personal and your other apps then need your passkey here, for an hour at a time.',
+        'Safe mode comes on, and what this browser has of Personal is cleared. Someone who can sign in to your Google account can still get past it.',
+        'Two things stay as they are: Hetu Room, if you let it in on this computer (take that back in Settings, Computers), and Invento, if it’s signed in here by itself. Sign out there first.',
+      ],
+      { sign: 'lock', text: 'Keep it', go: () => go({ keep: true }, { whole: true }) },
+      '.profile-keep',
     );
   /** What Work is, before it's opened for the first time. */
-  function first() {
-    fill(
-      box,
-      el(
-        'p',
-        {},
-        'Work has boards, notes, custom cards, AI cards and keys of its own, and starts empty. What you have here stays in Personal, and neither shows the other’s. AI cards there ask with a key you add in Work. The AIs you connected, such as Claude, stay in Personal, and Work can have its own. It opens in all of this browser’s tabs, and you can come back at any time.',
-      ),
-      button(
-        { role: 'menuitem', class: 'profile-go', onclick: (e) => e.isTrusted && go({ open: 'work' }) },
-        'work',
-        'Open Work',
-      ),
-      notNow('[data-profile="work"]'),
+  const first = () =>
+    ask(
+      'Open Work?',
+      [
+        'Work starts empty, with boards, notes, cards and keys of its own. Neither profile shows what’s in the other.',
+        'AI cards there need a key you add in Work. Claude and other AIs you connected stay in Personal, and Work can have its own.',
+        'It opens in all of this browser’s tabs. You can come back at any time.',
+      ],
+      { sign: 'work', text: 'Open Work', go: () => go({ open: 'work' }) },
+      '[data-profile="work"]',
     );
-    box.querySelector('.profile-go').focus();
-  }
   draw();
   return box;
 }

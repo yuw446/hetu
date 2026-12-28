@@ -29,6 +29,16 @@ test('it goes to the nearest free spot, and stays where there’s none', () => {
   assert.deepEqual(freeSpot(box, room, [{ x: 0, y: 0, w: 2000, h: 2000 }]), box);
 });
 
+test('where the middle counts it’s drawn there, and stays there at any width', () => {
+  const wide = { ...room, centred: true },
+    b = landing({ x: 430, y: 300, ...size }, wide, []),
+    c = cornerOf(b, wide);
+  assert.equal(b.x, 416);
+  assert.equal(c.mid, true);
+  assert.equal(boxFrom(c, { w: 300, h: 40 }, { ...wide, right: 616 }).x, 166);
+  assert.equal(landing({ x: 430, y: 300, ...size }, room, []).x, 430, 'and not where it doesn’t');
+});
+
 test('the panel goes where there’s room for it', () => {
   assert.deepEqual(panelSpot({ x: 16, y: 600, ...size }, room, 352), { x: 16, y: 592, up: true, most: 576 });
   assert.deepEqual(panelSpot({ x: 816, y: 16, ...size }, room, 352), { x: 664, y: 64, up: false, most: 652 });

@@ -4,6 +4,7 @@
 export const KINDS = {
   think: ['bulb', 'Thinking', 'Thought'],
   read: ['code', 'Reading the card', 'Read the card'],
+  older: ['history', 'Reading what the card had before', 'Read what the card had before'],
   near: ['eye', 'Reading', 'Read'],
   slow: ['gauge', 'Looking at when the board ran slow', 'Looked at when the board ran slow'],
   all: ['board', 'Reading the board', 'Read the board'],

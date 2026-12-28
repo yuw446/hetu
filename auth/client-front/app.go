@@ -69,7 +69,8 @@ type App struct {
 	waits    int       // the number of a question that comes once another is closed
 	asking   bool
 	quitting bool
-	told     int // the number of the last news
+	offered  bool // to keep the computer awake: awake.go
+	told     int  // the number of the last news
 }
 
 const hetuAt = "https://hetu.faye.run"
@@ -165,6 +166,7 @@ func (a *App) Do(do string) { a.press(do, -1) }
 
 // run does something slow away from the main goroutine, and shows what went wrong.
 func (a *App) run(do string, f func() error) {
+	_, was, _ := a.Service.Look()
 	go func() {
 		err := f()
 		a.Service.Refresh()
@@ -172,6 +174,8 @@ func (a *App) run(do string, f func() error) {
 			a.UI.Said(do)
 			if err != nil {
 				a.UI.Tell("That didn’t work", err.Error())
+			} else if !works(was) {
+				a.offerAwake()
 			}
 		})
 	}()
@@ -183,12 +187,16 @@ func (a *App) Run(do string, f func() error) { a.run(do, f) }
 // claude switches Claude Code on or off. Only here can what went wrong hold a line to type, and it's this app's own: other commands can pass on a
 // server's words, which must never get the button that copies them.
 func (a *App) claude(do, with string) {
+	_, was, _ := a.Service.Look()
 	go func() {
 		err := a.Service.Do(append([]string{"agent"}, strings.Fields(with)...)...)
 		a.Service.Refresh()
 		a.UI.Main(func() {
 			a.UI.Said(do)
 			if err == nil {
+				if !works(was) {
+					a.offerAwake()
+				}
 				return
 			}
 			line := toType(err.Error())
@@ -275,11 +283,17 @@ func (a *App) began(do string, value int) bool {
 			return false
 		}
 		a.Service.Stop()
+		if now.Travel != "" { // whoever pauses it wants nothing opened here
+			a.say(do, "travel", "end")
+			return true
+		}
 		return false
 	case "press":
 		return a.stop(do, with, list)
-	case "share", "unshare", "draw", "keep", "quick", "cards", "figures", "google", "boards", "hand":
+	case "share", "unshare", "draw", "keep", "quick", "cards", "figures", "plans", "awake", "google", "boards", "hand", "lend":
 		a.say(do, what, with)
+	case "travel":
+		a.travel(do, with, list)
 	case "browser":
 		a.say(do, append([]string{what}, strings.Fields(with)...)...)
 	case "news":
@@ -289,13 +303,25 @@ func (a *App) began(do string, value int) bool {
 		a.say(do, append([]string{what}, strings.Fields(with)...)...)
 	case "daily", "pictures":
 		a.say(do, what, number)
+	case "lendday":
+		a.say(do, "lend", number)
+	case "lentfolder":
+		if list.Lend != nil && filepath.IsAbs(list.Lend.Folder) {
+			a.open(list.Lend.Folder)
+		}
+		return false
+	case "lentclear":
+		if !a.UI.Sure("Delete what your friends wrote and got?", "Their words, the pictures they added and the ones made here go from "+a.System.Here+". What they have in Hetu stays.", "Cancel", "Delete") {
+			return false
+		}
+		a.say(do, "lend", "clear")
 	case "agentday":
 		a.say(do, "agent", with, number)
 	case "googleday":
 		a.say(do, "google", with, number)
 	case "agent":
 		if on, _ := split(with); on == "on" && list.Agent != nil && !slices.ContainsFunc(list.Agent.Models, func(m Program) bool { return m.On }) &&
-			!a.UI.Sure("Let Claude Code answer in your cards’ chats?", "What you write in a card’s chat then starts Claude Code here. It gets that one card’s tools in Hetu, and none of your files. It counts against your Claude plan.\n\nThe conversations stay on "+a.System.Here+" as plain text, so any program that runs as you can read them. They’re deleted 30 days after the last message, when you delete the chat, and when you switch this off.", "Cancel", "Allow") {
+			!a.UI.Sure("Let Claude Code answer in your cards’ chats?", "What you write in a card’s chat then starts Claude Code here. It gets that one card’s tools in Hetu, and none of your files. A routine that you turn on in Hetu starts it by itself, at the times you set there. All of it counts against your Claude plan.\n\nThe conversations stay on "+a.System.Here+" as plain text, so any program that runs as you can read them. They’re deleted 30 days after the last message, when you delete the chat, and when you switch this off.", "Cancel", "Allow") {
 			return false
 		}
 		a.claude(do, with)
@@ -396,6 +422,7 @@ func (a *App) began(do string, value int) bool {
 		return false
 	case "settings":
 		a.UI.Settings()
+		a.UI.Main(a.offerAwake)
 		return false
 	case "login":
 		if err := a.UI.SetAtLogin(!a.UI.AtLogin()); err != nil {

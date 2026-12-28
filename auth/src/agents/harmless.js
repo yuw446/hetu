@@ -3,15 +3,23 @@
 //
 // - Hetu works it out itself, from the boards and the code as they're saved. Nothing that a card, an agent or a page says makes a card harmless.
 // - It's worked out at the call, and again when a page takes it to press. What changed in between, a cord, the code, a mark, ends it.
-// - A page can only refuse. It presses, and answers with one of WHY's words: no text of a card's gets out by this way. The names of a custom card's own
-//   controls do, since an agent can't press what it can't name, and they're marked as the card's words.
-// - In goes one number within the control's range, or a press.
+// - A page can only refuse. In goes one number within the control's range, or a press, and out comes one of WHY's words: no text of a card's gets out by
+//   this way. The names of a custom card's own controls do, since an agent can't press what it can't name, and they're marked as the card's words.
 // - The limits are for the person, over all connections, as well as for each card and connection. Calls are in memory: a restart forgets them.
 // - It's on until the owner turns it off (Connected AIs), and off counts at once, for what waits too.
 import crypto from 'node:crypto';
 import { ahead } from '../../desk/agents/uses.js';
 import { running } from '../../desk/agents/board-ai.js';
-import { codeRisks, controlsFor, isDriven, ownControl, PRESSED, risksOf, SOUNDS } from '../../desk/agents/harmless.js';
+import {
+  codeRisks,
+  controlsFor,
+  isDriven,
+  ownControl,
+  PRESSED,
+  pressable,
+  risksOf,
+  SOUNDS,
+} from '../../desk/agents/harmless.js';
 import { joined } from '../../desk/boards/nest.js';
 import { safeControls } from '../../desk/cords/patch.js';
 import { knobsOf } from '../../desk/sound/synth-rules.js';
@@ -32,6 +40,8 @@ export const WHY = {
   frozen: 'Fran froze this card, so it doesn’t run. Go on without it.',
   clamped: 'Fran locked the controls on this board. Ask Fran before you try again.',
   shown: 'Fran is showing this board to friends just now, so agents press nothing on it.',
+  stays:
+    'Fran shares this board with friends, who may be on it at any time, so agents press nothing on it. Leave it to them.',
   driven: 'A cord sets this control, so nothing else can. Change what the cord comes from.',
   hand: 'Fran is using this card just now. Leave it be.',
   busy: 'This card is being used just now. Try again in a moment.',
@@ -60,7 +70,7 @@ const FROM_PAGE = new Set([
 class No extends Error {}
 
 /**
- * paused(email, conn), halted(email): whether that AI, or all of it, was stopped. shown(email): what is shown to friends now ({ board, cards }), or null.
+ * paused(email, conn), halted(email): whether that AI, or all of it, was stopped. shown(email, board, card): whether friends may see it, 'now' in a show or 'stays' on a board that stays shared (friends/stays.js), or ''.
  * linked(email, card): whether a linked copy follows it, or it follows one. onSite(cards): whether a published website has one of them.
  * components(email): the charts someone wrote that are in use. itemOn(email, card): what a card was handed. told(email): the open pages hear of it.
  */
@@ -71,7 +81,7 @@ export function makeHarmless({
   allowed = () => true,
   paused = () => false,
   halted = () => 0,
-  shown = () => null,
+  shown = () => '',
   linked = () => false,
   onSite = () => false,
   components = () => [],
@@ -168,9 +178,7 @@ export function makeHarmless({
     if (halted(e) || paused(e, conn)) return 'paused';
     if (x.p.frozen) return 'frozen';
     if (desk.settings(e)?.clamped?.includes(x.b.id)) return 'clamped';
-    const s = shown(e);
-    if (s && (s.board === x.b.id || s.cards?.includes(x.p.id))) return 'shown';
-    return '';
+    return { now: 'shown', stays: 'stays' }[shown(e, x.b.id, x.p.id)] ?? '';
   }
 
   // ---------- the agent's side ----------
@@ -188,26 +196,24 @@ export function makeHarmless({
     const its = look(e),
       shut = unread(desk, e).cards,
       found = [];
-    let more = false;
-    for (const b of its.boards)
-      for (const p of b.layout.panes) {
-        if (more || !PRESSED.has(p.app)) continue;
-        const x = harmless(e, p.id, its);
-        if (!x || (p.app === 'button' && x.alone) || notNow(e, conn, x)) continue;
-        if (found.length >= L.listed) more = true;
-        else
-          found.push({
-            card: p.id,
-            board: nameFor(b, shut),
-            name: String(p.title || p.name || '').slice(0, 60),
-            is: p.app === 'made' ? 'custom card' : p.app,
-            controls: controlsFor(p).map(plainly),
-          });
-      }
+    for (const { b, p } of pressable(its.boards, (p) => made.get(e, p.made)?.code)) {
+      const x = harmless(e, p.id, its);
+      if (!x || (p.app === 'button' && x.alone) || notNow(e, conn, x)) continue;
+      found.push({
+        card: p.id,
+        board: nameFor(b, shut),
+        name: String(p.title || p.name || '').slice(0, 60),
+        is: p.app === 'made' ? 'custom card' : p.app,
+        controls: controlsFor(p).map(plainly),
+      });
+      if (found.length > L.listed) break;
+    }
     return {
-      harmless: found,
-      ...(more ? { more_harmless: 'There are more. card_use with a card’s id says whether it’s one of them.' } : {}),
-      harmless_how: `Cards you may press or set without asking, since Hetu found that nothing they lead to costs, sends or changes anything outside them. card_use with the card and one of its controls: { "level": 0.4 }, or true for a trigger. With only the card, it says which controls it has. ${NOTE}`,
+      harmless: found.slice(0, L.listed),
+      ...(found.length > L.listed
+        ? { more_harmless: 'There are more. card_use with a card’s id says whether it’s one of them.' }
+        : {}),
+      harmless_how: `Cards you may press or set without asking, since Hetu found that nothing they lead to costs, sends or changes anything outside them. card_use with the card and one of its controls: { "level": 0.4 }, or true for a trigger. With only the card, it says which controls it has: ask so where controls is empty. ${NOTE}`,
     };
   }
   const refuse = (why, more = {}) => ({
@@ -474,7 +480,7 @@ export const harmlessFrom = ({ db, desk, made, trail, auth, rules, halted, ai, p
     linked: (...a) => late().linked.touches(...a),
     components: (email) => late().components.list(email),
     onSite: (ids) => !!late().site && late().site.holding(ids).length > 0,
-    shown: (email) => (late().friends ? late().friends.state(email) : null),
+    shown: (...a) => late().friends?.seenBy(...a) ?? '',
   });
 
 /** Its line in the list of what's allowed (allowed.js). */

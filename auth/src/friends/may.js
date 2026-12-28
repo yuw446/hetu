@@ -37,6 +37,9 @@ export const LIMITS = {
   steps: 60, // in one go
   often: 240, // goes a minute, for one person
   adds: 20, // cards one person may add during one show
+  /** On a board that stays shared (stays.js): */
+  addsDay: 40, // cards one person may add in a day
+  addsOpen: 200, // cards of theirs, all together, that are there at once
 };
 
 /** The same for their page (desk/friends/steps.js), so that it sends only what can pass. */

@@ -23,7 +23,7 @@ export const APPS = {
 - One you sent or deleted isn’t made again, unless you press the arrow beside it.`,
   api: `Asks a web service and hands on the answer. Type its address, choose what it does, and press **Ask**.
 - \`{{city}}\` in the address, or in what it sends, makes an inlet. What comes in can’t change the site.
-- Press a part of the answer to give it an outlet of its own.
+- Press a part of the answer to give it an outlet of its own, at the side, beside its row. Scrolled out of sight, an arrow on the outlet says where the row is.
 - **Read** asks you once. **Send** and **Change** ask again after 30 days, **Delete** every time. A new address, key or cord asks again too.
 - A key from Settings, API keys goes only to its own site, and never shows here.
 - 100 a day at most, unless you change that behind **More settings**.`,

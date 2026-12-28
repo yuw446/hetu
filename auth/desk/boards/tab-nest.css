@@ -18,7 +18,7 @@ body.phone .tab-list,
 .tab-rows > .tab-set:last-child {
   margin-bottom: 3px;
 }
-.tab-rows > .tab-set :is(.tab-mark, .tab-caret) {
+.tab-rows > .tab-set :is(.tab-mark, .tab-caret, .tab-letters) {
   margin-left: calc(-1 * var(--in)) !important;
 }
 body:not(.narrow) .tab-rows > .tab-set .tab-count {

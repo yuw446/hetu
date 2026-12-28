@@ -106,8 +106,8 @@ export const MOST_SENSITIVE = 500;
 const FOR_AGENT =
   'Fran marked this card as sensitive, so only Fran changes it, on the desk. Nothing was changed. Say what you’d change, and go on without it.';
 
-/** boards(email): their boards, [{ id, name, layout }]. */
-export function makeLocks({ db, boards, now = Date.now }) {
+/** boards(email): their boards, [{ id, name, layout }]. told(email): marks were put on or taken off. */
+export function makeLocks({ db, boards, told = () => {}, now = Date.now }) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS desk_sensitive (email TEXT NOT NULL, card TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (email, card))',
   );
@@ -268,6 +268,7 @@ export function makeLocks({ db, boards, now = Date.now }) {
       if (to) q.add.run(e, id, now(), to);
       else q.drop.run(e, id);
     }
+    if (ids.length) told(e);
   }
   /** The cards that a board saved like this puts into a marked stack, and what they become with it: { marks: [[id, kind]], lives: [id] }, or { status, error } when that's too many. */
   function entering(email, was, next) {

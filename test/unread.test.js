@@ -198,6 +198,7 @@ function callsOf(w) {
     card_tools: [{}],
     card_use: each({ inputs: { q_in: 'x' } }),
     computer_performance: [{}],
+    plan_usage: [{}],
     computer_tools: [{}],
     computer_use: [{ tool: 'x', inputs: {} }],
     app_tools: [{}],
@@ -214,6 +215,7 @@ function callsOf(w) {
       { artifact: art, before: w.plain.artifact },
       { artifact: art, before: w.plain.artifact, undo: true },
     ],
+    card_saves: [...each(), ...each({ version: 1 }), ...each({ ask: true, why: 'x' })],
     video_make: each(),
     video_get: each(),
     file_get: [...each(), { note: NOTE }],
@@ -406,6 +408,7 @@ test('the desk isn’t told ok when the graph has a copy that looks newer, so it
 test('listing the artifacts looks up what’s closed once, however many there are', async (t) => {
   const w = await world(t);
   w.desk.locks.set(E, [w.secret.card], true);
+  w.desk.onClosing(() => {}); // it looks on every change by itself (auth/src/boards/opened-again.js), before the list is asked for
   const { privates } = w.desk.locks;
   let asked = 0;
   w.desk.locks.privates = (...a) => (asked++, privates(...a));

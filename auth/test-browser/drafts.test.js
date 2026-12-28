@@ -111,7 +111,7 @@ test('a draft is kept with a line on why, found among the saves, read, and gone 
 
   // The list: the saves between are one row.
   await button('Name, tags and more').click();
-  await button('Versions').click();
+  await button('Content version history').click();
   const rows = it.locator('.notes-versions > li');
   await rows.first().waitFor();
   assert.equal(await it.locator('.notes-status').textContent(), '1 draft');
@@ -144,7 +144,7 @@ test('an older save can be kept as a draft, and one kept by mistake is none agai
   const { store, id, errors, page, it, button } = await noteWithDrafts(t, { saves: [{ body: 'Early words.' }] });
   await it.locator('.notes-view p').first().click();
   await button('Name, tags and more').click();
-  await button('Versions').click();
+  await button('Content version history').click();
   await it.locator('.notes-versions [data-n="2"]').click();
   await it.locator('.notes-old').getByText('Early words.').waitFor();
   await button('Keep draft').first().click();

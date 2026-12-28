@@ -1,5 +1,6 @@
 // The One item card of the inventory: the item picked in a list, changed in place. There's no Save button. Pieces down to 0 remove the item, after asking.
 import { MOST, boxTitle, cleanTags, photoAt, priceOf, tagsIn, titleOf } from './inventory-rules.js';
+import { takeDrop } from '../shared/take-drop.js';
 
 /** Tags as chips, with a field to add more, which offers those in use. now(): the tags. set(tags): they're these now. */
 export function tagField({ el, fill, iconButton }, { now, set, known }) {
@@ -103,6 +104,8 @@ export function boxField({ el, fill }, { boxes, now, set }) {
     },
   };
 }
+/** Whether a file let go on a card can be a photo there. */
+export const isPhoto = (type) => type.startsWith('image/');
 /** Choose photos: a hidden file field, which on a phone offers the camera too. */
 export const photoPicker = ({ el }, take) => {
   const pick = el('input', {
@@ -271,6 +274,8 @@ export function itemCard(kit, p) {
     bad.root,
     el('div', { class: 'card-bar' }, more, first, out, said),
   );
+
+  takeDrop(root, { fits: isPhoto, may: () => !!x(), take: add });
 
   function drawPhotos(i) {
     at = Math.min(at, Math.max(0, i.photos.length - 1));

@@ -1,5 +1,5 @@
-<!-- {"title":"window.hetu","about":"Every call a card can make: on, send, ready, save, name, fetch, picture, keep, drop, file, icon, chart, slider, ends, space, gumball, axes, control, item, photo, tick, show, draw, seen, whenSeen, live, follow, tell, waiting, sound and effects"} -->
-The card's one way to the board, there before your script runs.
+<!-- {"title":"window.hetu","about":"Every call a card can make: on, send, ready, save, changed, name, fetch, picture, keep, drop, file, icon, chart, slider, ends, space, gumball, axes, control, item, photo, tick, show, draw, seen, whenSeen, live, follow, tell, waiting, sound and effects"} -->
+The card's one way to the board, there before your script. What stays: [[Calls that stay]].
 
 ## hetu.on(inlet, fn)
 
@@ -35,14 +35,10 @@ under the card too. A card that waits for an answer stops waiting when there's a
 
 Send text again when the card opens: the board doesn't keep it for the cards after yours. The same text twice is passed on once.
 
-## hetu.ready, hetu.save(value) and hetu.convert(fn)
+## hetu.ready, hetu.save(value), hetu.changed(fn), hetu.convert(fn), hetu.room(megabytes) and hetu.store
 
 `await hetu.ready` gives what was last saved, or `null`. `hetu.save(value)` keeps anything that JSON can hold, up to
-200,000 characters. `convert` is for older data. See [[Keeping things]].
-
-## hetu.room(megabytes) and hetu.store
-
-Room for large things: [[Keeping things]].
+200,000 characters. `convert` is for older data, `changed` for Undo, `room` and `store` for large things. See [[Keeping things]].
 
 ## hetu.draw(fn), hetu.tell(value), hetu.seen and hetu.whenSeen(fn)
 
@@ -68,7 +64,7 @@ a board: `hetu.name(herb.name)`. Up to 60 characters. `hetu.name('')` gives the 
 Asks a web service, with an API key from Settings where it takes one, and answers with a `Response`, as `fetch` does. The owner allows it
 first. See [[Web services and keys]].
 
-## hetu.picture(id), keep(id), drop(ids) and file(id)
+## hetu.picture(id), hetu.keep(id), hetu.drop(ids) and hetu.file(id)
 
 [[Pictures]] as a `Blob`: get, keep, let go. A file: [[Files]].
 
@@ -126,16 +122,15 @@ from 0.
   Tick only the box they pressed: each tick is a version of the note with your card's name. The
   owner is asked once for each card and note, and again when the code changes. `const no = await hetu.tick('steps', { line: 4, on: true })` gives the reason it
   wasn't ticked as a sentence, or `''`. If anything but ticks changed in the note, nothing is ticked and `fn` gets the new text.
-  The answer waits while the owner is asked. Until a tick is in the note, say so on the card. An older open
-  page gives no `note` in `parts`: a tick your card then keeps for itself needs those words too.
+  The answer waits while the owner is asked. Until a tick is in the note, say so on the card.
 - `hetu.show` has Hetu draw the picture on that line over an element, all of it, as large as fits. The code never gets the picture, or hears whether it came.
   Up to 12 at once; `hetu.show(element, null)` takes one away. Keep the element where it doesn't scroll, and call it again if something moved it.
 
 A card can't change anything else in a note. While it's tested, no note is plugged in, so `hetu.tick` gives a reason.
 
-## hetu.mod(options), hetu.look(look)
+## hetu.mod(options), hetu.look(look), hetu.waiting(fn)
 
-See [[Mods]] and [[Looks]]. `hetu.sheet`: [[A card on top of another]]. `hetu.live`, `hetu.follow`: [[Played live]].
+See [[Mods]], [[Looks]] and [[Setting off an AI card]]. `hetu.sheet`: [[A card on top of another]]. `hetu.live`, `hetu.follow`: [[Played live]].
 
 ## A card that uses most of it
 

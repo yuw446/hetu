@@ -18,6 +18,7 @@ export function makeComputers(hetu) {
     kept,
     live,
     performance,
+    planUse,
     trail,
     clientsFor,
     sure,
@@ -83,6 +84,11 @@ export function makeComputers(hetu) {
         more && (of === 'server' || theirs) && performance.history(url.searchParams.get('span') || 'week', of);
       if (past) return json(res, 200, past);
       throw new Http(404, 'Not found');
+    }
+    // How much of the owner's AI plans is used (plan-use.js).
+    if (p === '/desk/api/plan-use' && req.method === 'GET') {
+      if (!planUse || !auth.isOwner(email)) throw new Http(404, 'Not found');
+      return json(res, 200, planUse.shown(email));
     }
     // Programs that show this desk outside a browser (rooms.js): which are signed in, and taking one's pass away.
     if (auth.rooms && p === '/desk/api/apps' && req.method === 'GET')

@@ -4,7 +4,7 @@
 // - by: 'you' (the page saw a press or a key in the card just before it saved), 'itself' (any other save), 'before' (what it had when its code
 //   changed) or 'back' (what it had when someone went back to an older one). It only decides what is joined and what goes first: a card's own code can save right after a press, so it never means that they chose this.
 // - Saves with 'you' within two minutes are one version, and what was there before the first of them is kept too. 'itself' gets one an hour.
-// - No tool of an agent's reads, lists or deletes these, and they go in no board file, pack, copy or duplicate.
+// - An agent reads one only with its owner's yes for that card (agents/histories.js), and none lists or deletes them before that. They go in no board file, pack, copy or duplicate.
 // - Someone who has no room left still saves: only the version is left out.
 import crypto from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -137,7 +137,12 @@ export function makeCardSaves({ db, now = Date.now, full = () => '' }) {
     const r = q.lastBefore.get(e, card, made, JSON.stringify(codes));
     return r ? { n: r.n, code: r.code, shape: shapeOf(JSON.parse(gunzipSync(r.doc))) } : null;
   }
+  /** Whoever hears that all of a card's went: fn(e, card). */
+  let dropped = () => {};
   return {
+    onDrop: (fn) => {
+      dropped = fn;
+    },
     shapes,
     shapeBy,
     lastBefore,
@@ -148,6 +153,7 @@ export function makeCardSaves({ db, now = Date.now, full = () => '' }) {
     before,
     dropOne: (e, card, n) => q.dropOne.run(e, card, n).changes,
     drop: (e, card) => {
+      dropped(e, card);
       shapes.drop(e, card);
       return q.drop.run(e, card).changes;
     },

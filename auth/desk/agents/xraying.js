@@ -6,6 +6,7 @@ import { portsOf, wordOf, useOf, sameCord } from '../cords/patch.js';
 import { leave, marksLeave, numberOn, ringOn } from './xray-rings.js';
 import { roomOf } from '../boards/space.js';
 import { isFolder, coverOf, frameOf, OUT } from '../boards/folder.js';
+import { inCard } from '../cords/boxes.js';
 import { litOf } from '../cords/pointing.js';
 import { icon, setIcon, THINGS } from '../shared/icons.js';
 import { api, OPEN } from '../shared/api.js';
@@ -430,13 +431,7 @@ export function makeXraying(desk) {
           its,
           is: x.is,
           sign: THINGS[x.is].sign,
-          ring: {
-            x: node.offsetLeft + node.clientLeft + r.x,
-            y: node.offsetTop + node.clientTop + r.y,
-            w: r.w,
-            h: r.h,
-            round: r.round,
-          },
+          ring: { ...inCard(node, r), round: r.round },
         });
       else if (x.n) put(stands(x.card), x.n);
       if (its && r) box = within.at(-1).ring;

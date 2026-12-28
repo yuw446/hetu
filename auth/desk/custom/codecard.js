@@ -3,6 +3,7 @@
 // never saved, plugged, folded or counted. On the phone, which has no board to put it on, it takes the lower part of the screen.
 import { GRID, snap } from '../boards/space.js';
 import { tallAs } from '../shared/leaf.js';
+import { inShape, landInShape } from '../shared/ratio.js';
 
 const CODE = 'hetu-desk:code-card',
   MOST = 40; // how big it was, and where it was put beside each card
@@ -168,17 +169,24 @@ export function makeCodeCard(
       mine = it,
       grip = e.target.closest('.grip');
     if (!grip && !e.target.closest('.pane-bar')) return;
-    let moved = false;
+    const was = [from.w, from.h],
+      least = [small.w, small.h];
+    let moved = false,
+      inIts = false, // shape: Shift is down
+      pulled = it.tall;
     if (!grip) it.root.classList.add('lifted');
     board.drag(
       e,
-      (dx, dy) => {
+      (dx, dy, shift) => {
         if (it !== mine || (!moved && Math.hypot(dx, dy) < 3)) return;
         moved = true;
         if (grip) {
-          it.tall ||= Math.abs(dy) >= 8;
-          box.w = Math.max(small.w, from.w + dx / scale);
-          if (it.tall) box.h = Math.max(small.h, from.h + dy / scale);
+          inIts = !!shift;
+          pulled ||= Math.abs(dy) >= 8;
+          it.tall = pulled || inIts;
+          const to = [from.w + dx / scale, from.h + dy / scale];
+          [box.w, box.h] = inIts ? inShape(was, to, least) : to.map((v, i) => Math.max(least[i], v));
+          if (!it.tall) box.h = from.h;
         } else {
           box.x = from.x + dx / scale;
           box.y = from.y + dy / scale;
@@ -188,11 +196,13 @@ export function makeCodeCard(
       () => {
         mine.root.classList.remove('lifted');
         if (it !== mine || !moved) return;
-        for (const k of ['x', 'y', 'w', ...(it.tall ? ['h'] : [])]) box[k] = snap(box[k]);
+        if (inIts) [box.w, box.h] = landInShape(was, [box.w, box.h], least, snap);
+        else for (const k of ['x', 'y', 'w', ...(it.tall ? ['h'] : [])]) box[k] = snap(box[k]);
         if (!grip) it.moved = true;
         settle();
         keep();
       },
+      { shape: !!grip },
     );
   }
   /** Over the whole board, or back in its place. */

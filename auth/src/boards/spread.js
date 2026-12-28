@@ -64,7 +64,7 @@ export function makeSpread({ db, boards, panes, marks, once = (what, email, work
         had.get(root)[what].add(id);
       }
     if (!roots.size) return out;
-    const all = boards(e),
+    const all = Object.freeze([...boards(e)]), // frozen, so that their cords are gone over once and not for each mark (linksOf in ../cards/private.js)
       off = panes(e);
     for (const root of roots) {
       const got = from(all, off, root, had.get(root), more);
@@ -85,7 +85,7 @@ export function makeSpread({ db, boards, panes, marks, once = (what, email, work
   /** What marking these cards would close besides them, that isn't closed yet: the ids of the cards. */
   function would(email, ids) {
     const e = String(email).toLowerCase(),
-      all = boards(e),
+      all = Object.freeze([...boards(e)]),
       off = panes(e),
       was = now(e),
       shows = (p, x) => notesOf(p).some((n) => x.note.has(n)) || x.made.has(p.made) || x.card.has(p.id),

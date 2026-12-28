@@ -74,11 +74,14 @@ export function makeWishing(desk) {
           },
         )),
     );
-  /** The server's count of changes to them. The file comes with the first one that's there. */
-  function hearWishes(rev) {
-    if (rev !== undefined)
+  /** The server's count of changes to them, and those that friends left (../friends/visitor-wishes.js). The file comes with the first one that's there. */
+  function hearWishes(rev, visitors) {
+    if (rev !== undefined || visitors || desk.wished)
       theWishes().then(
-        (w) => w.heard(rev),
+        (w) => {
+          w.visitors(visitors || []);
+          return w.heard(rev);
+        },
         (e) => console.error(e),
       );
   }

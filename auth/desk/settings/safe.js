@@ -94,7 +94,9 @@ export const safe = makeSafe();
 export function canAsk(ways, mode) {
   const says = (x) =>
     x.blocked
-      ? 'blocked in Settings'
+      ? x.there
+        ? 'which this board doesn’t let it ask'
+        : 'blocked in Settings'
       : !x.ok
         ? x.ask
           ? 'if you allow it'
@@ -103,9 +105,11 @@ export function canAsk(ways, mode) {
           ? 'at once: you allowed its key'
           : x.own
             ? 'at once: you allowed it'
-            : mode === 'any'
-              ? 'at once, for reading: Settings lets cards read from any site'
-              : 'at once, for reading: it’s open to all cards in Settings';
+            : x.here
+              ? 'at once, for reading: it’s on this board’s list'
+              : mode === 'any'
+                ? 'at once, for reading: Settings lets cards read from any site'
+                : 'at once, for reading: it’s open to all cards in Settings';
   const by = new Map();
   for (const x of ways) by.set(says(x), [...(by.get(says(x)) || []), x.host]);
   return [...by].map(([how, hosts]) => `${hosts.join(', ')}, ${how}`).join('. ');

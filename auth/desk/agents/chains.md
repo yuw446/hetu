@@ -115,7 +115,7 @@ on its text cord runs by itself, also through a note in between; a card with sev
   That's only how it's drawn: the server isn't asked more often, and the next cards get the whole answer as soon as it's done. A model that thinks
   first shows no words until it has thought.
 - Pin, on a Semantic card, keeps its answer: chains pass it on without asking the AI, so the cards after it can be tried for
-  free. In Past runs, "Run again on this" does a run over with what came in then and the prompt as it is now, and "Use this
+  free. In its content version history, "Run again on this" does a run over with what came in then and the prompt as it is now, and "Use this
   answer" puts an old answer back.
 - Evolve, on a Semantic card, keeps one result and changes it, where a card otherwise writes its answer anew. A chat beside the
   result takes what should change (`desk/agents/chat.js`; words for the AI in `src/agents/evolve.js`). A message changes the result and sets
@@ -267,7 +267,7 @@ on its text cord runs by itself, also through a note in between; a card with sev
     addresses through, and leaves out a link without an address. Without `buttons`, “Change colors” and “Pause” show only while the
     keyboard is on them.
   - Publishing takes a fresh check bound to exactly that page and name. If the board changed since, it asks again. No agent, chain or card can press it.
-  - **Story…** in a Website card's menu, or **Story** in the window for websites, lists every page that was online at that address (`desk/settings/site-story.js`): when,
+  - **Website version history…** in a Website card's menu, or **Version history** in the window for websites, lists every page that was online at that address (`desk/settings/site-story.js`): when,
     its picture (for a board, where its cards stood), and what it changed, in the words of the **Update** window. Something new that a page is made of goes in `parts` and
     in `site-changes.js` and `site-diff.js`, and then both windows tell of it. `src/cards/site-story.js` keeps the newest 30 of each website in `desk_site_story`, until
     their owner deletes them or 30 days after the website was taken offline, as the privacy notice says. Of a page from before that, only the one online then is kept.
@@ -291,6 +291,8 @@ on its text cord runs by itself, also through a note in between; a card with sev
   - A website can have a second address right under home.test, such as neotype.home.test (`src/cards/site-alias.js`), which shows the same page in the same sandbox (`deploy/nginx-alias.conf`).
     Only the server can open one (`SITES_ALIASES`), and never at a name that apps have or had. Its owner then picks it in the window under **Also at**
     (`desk/settings/site-also.js`), as a part of what **Put online** or **Update** sends, so the fresh check covers it too. An address shows one website at most. **Take offline** ends both.
+  - The window's foot (`desk/settings/site-foot.js`) keeps what's known of the address behind an info icon, beside a link to the page. In the open stands only what's in the way: why it can't go
+    out, or that **Update** would take another card's place.
 - Invite page cards (app `flyer`, `desk/cards/flyer.js`, `src/cards/flyers.js`, owners only) put a small page online for guests who have no account
   here. Every guest has an address of their own, `/i/<32 hex digits>`, and their page says their name.
   - What goes online is a copy of what the card showed when its owner pressed **Put online** or **Update**. Nothing that changes on the
@@ -376,7 +378,7 @@ on its text cord runs by itself, also through a note in between; a card with sev
   - `video_get` gives an agent the address of the clip on such a card, `/shot-clips/<48 hex digits>`: a secret, for that clip and half an hour. A clip made with a picture its owner put there gets none, nor does one on a card that private data has reached.
 - Chains run on this server, so they keep going with the page closed. Every 30 seconds it looks for a timer that is due,
   and every few minutes it asks the graph service on this server (`GRAPH_URL`, `/api/new`, with `ADMIN_TOKEN`) what's new.
-- Past runs on a card shows its last 20: what started each, what came in, what was asked, the answer or what went wrong.
+- Content version history on a card shows its last 20: what started each, what came in, what was asked, the answer or what went wrong.
 - Loops (`desk/agents/loop.js`, "loops" in `src/agents/ai.js`): a Loop card repeats some cards, up to 200 rounds. Plug its Round outlet into the
   first cards of a round, and the last card's text back into Result. Each round gets which round it is, the text the loop began
   with, and what the last round gave, and nothing else of the rounds before. A prompt can improve as it goes: text into the
@@ -415,6 +417,8 @@ on its text cord runs by itself, also through a note in between; a card with sev
   show as included, with about what they would have cost metered beside them, which is in no sum, card or outlet. That is a rough figure: the newest model's
   price, and all tokens in as new ones. If the Claude account has paid extra usage on, one answer may be billed before the client stops, and that isn't seen here. A loop's runs count here like any others, on the cards of its rounds. Not counted: what custom cards use from services other than Anthropic, runs from before this
   was added, and what an AI had written when a run was stopped partway.
+- How much of the AI plans themselves is used (`src/system/plan-use.js`, `desk/agents/plan-use.js`) stands above the tokens, once a computer shares it. It counts all use of a
+  plan, also outside Hetu, and no Usage card watches it. On a board with no tokens today the bar's button shows the limit nearest its end.
 - A Usage card watches one figure against a limit: the estimated cost of metered tokens, all tokens, AI runs or failures of the last 24 hours, or the
   runs waiting now, on its board or on all. Its Level outlet is a number (1 is the limit); at the limit its text and trigger set
   off what's plugged in. The server checks after each run and every 30 seconds. It goes off once when the limit is reached, again

@@ -17,6 +17,9 @@ when your code reads the file itself. For the words in a PDF, a table or text ta
   really read, and one inlet for each ending.
 - Your card keeps its file for good: don't save its bytes, and don't ask for it to be dropped again.
 - Say which files your card reads, in the port's `about` and in its how-to: "A 3D model as STL".
+- A card can also have an `<input type="file">`, for a file that needn't stay on the board. A file dropped anywhere on the card then goes into that field, if its `accept`
+  allows it, and `input` and `change` come as after choosing. So you need no drop area. The field may be hidden behind a button, but it has to be in the page. Your own `dragover` and `drop` come first.
+  In a card without a field, a dropped file gets a File card on the board, plugged in if it fits.
 - Only the owner plugs a File card in. `artifact_test` gives a small CSV.
 
 ```html {"name":"File size","about":"What a file is called, and how big it is","inlets":[{"name":"file","type":"file","label":"File","about":"Any file, from a File card","takes":"one"}],"width":312,"height":216}

@@ -14,7 +14,7 @@ Start at the top and stop at the first step that does the job.
 4. **It's a real thing.** It's an item in Invento, and a card for its type shows it: a light bar, a tool, a material.
 5. **Nothing above does it.** Write a custom card, for the missing part only, and say in one line why the steps before it didn't do.
 
-When close cards exist, `artifact_make` makes nothing yet and shows them. Use one, or say what they don't do (`not_these`, `why_new`): that line goes in the new card's Story.
+When close cards exist, `artifact_make` makes nothing yet and shows them. Use one, or say what they don't do (`not_these`, `why_new`): that line goes in the new card's version history.
 
 A page someone brings from Claude or ChatGPT skips the ladder. So does a card they ask for as code. See [[Bringing in artifacts]].
 

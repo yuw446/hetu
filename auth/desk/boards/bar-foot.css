@@ -106,8 +106,13 @@ body.phone .bar-runs .tab-name {
   color: var(--fg);
   background: var(--tint);
 }
-.side .tab-list > .tab:first-child {
+/* What comes first, a board or a group, is as far from the mark as groups are from each other: the mark's room under it and the list's own. */
+.side .tab-list > :is(.tab, .tab-set):first-child {
   margin-top: 0;
+}
+/* Under the line of what runs and what's pinned, a group is as far from it as they are. */
+.side .tab-shelf ~ .tab-list > .tab-set:first-child {
+  margin-top: var(--s-1);
 }
 /* What the bar said at its right is said over the board. */
 .side .bar :is(.offline-note, .home-note) {

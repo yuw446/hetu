@@ -20,9 +20,9 @@ const BAR = `<main class="card-root"><div class="card-look"><p id="n">none</p><c
 const CATCHES = (file) =>
   `--import data:text/javascript,${encodeURIComponent(`import fs from 'node:fs';const f=globalThis.fetch;globalThis.fetch=async(u,o)=>{if(!String(u).includes('smtp2go'))return f(u,o);const b=JSON.parse(o.body);fs.appendFileSync(${JSON.stringify(file)},JSON.stringify({to:b.to[0],subject:b.subject,text:b.text_body})+'\\n');return new Response(JSON.stringify({data:{succeeded:1,email_id:'x'}}),{status:200,headers:{'content-type':'application/json'}});};`)}`;
 
-export async function setUp(t) {
+export async function setUp(t, open = openDesk) {
   let mails;
-  const desk = await openDesk(
+  const desk = await open(
     t,
     [
       [

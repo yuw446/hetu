@@ -1,0 +1,30 @@
+/* Lent to friends, under Computers (lending.js). */
+.lending {
+  margin-top: var(--s-3);
+}
+.lend-form > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+}
+.lend-form > label > input[type="number"] {
+  width: 5.5rem;
+}
+.lend-form > label > input[type="checkbox"] {
+  justify-self: start;
+}
+.lend-form > .set-row > .bad {
+  flex: 1;
+}
+@media (max-width: 480px) {
+  .lend-form > label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+  .lend-form > label:has(> [type="checkbox"], > [type="number"]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-3);
+  }
+}

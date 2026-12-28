@@ -147,7 +147,7 @@ test('it goes where a page leads on the same site, and nowhere else', async () =
   assert.ok(!b.web.asked.some((x) => x.includes('evil')));
   assert.match(await said('http://10.0.0.1/'), /can’t read/);
   assert.match(await said(PAGE), /keeps leading on/);
-  assert.match(await said('', 403), /403/);
+  assert.match(await said('', 403), /\(403\), so checking again won’t help/);
   const ours = boot({ url: 'https://pieces.example.org/x' });
   assert.equal(ours.pages.allow(E, 'w', 'https://pieces.example.org/x').status, 400, 'this Hetu’s own domain');
 });

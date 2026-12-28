@@ -35,10 +35,10 @@ export function beginWith(h) {
       [last, when] = [text, Date.now()];
       h.flash(text);
     },
-    over() {
+    over(why) {
       document.documentElement.toggleAttribute('data-over', true);
-      says.textContent = 'This has ended';
-      h.flash('This has ended. The board stays here to look at until you close the page.');
+      says.textContent = why ? 'Opened elsewhere' : 'This has ended';
+      h.flash(why || 'This has ended. The board stays here to look at until you close the page.');
     },
   });
 }

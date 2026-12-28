@@ -46,6 +46,8 @@ const KEYISH =
   /(?:^|[^a-z0-9])(?:sk|pk|rk|ghp|gho|ghs|github_pat|glpat|xox[a-z]|AIza|AKIA|key)[-_a-z0-9]{12,}|(?=[a-z0-9_-]*\d)(?=[a-z0-9_-]*[a-z])[a-z0-9_-]{28,}/i;
 /** An AI whose maker searches by itself, out of Hetu's sight, whatever Hetu asks. */
 const SEEKER = /:online\b|search|^@preset/i;
+/** The same for a Semantic card, as it runs (desk/agents/board-ai.js). */
+export const searchesItself = (p) => p.who !== 'client' && SEEKER.test(p.model || '');
 const hash = (t) => crypto.createHash('sha256').update(String(t)).digest('base64url');
 /** A stranger's line, as Markdown leaves it. */
 const quoted = (l) => l.slice(0, 200).replace(/[\\`*_[\]<>|~#]/g, '\\$&');
@@ -83,8 +85,8 @@ export function makeSearches({
     CREATE TABLE IF NOT EXISTS desk_search_use (at INTEGER NOT NULL, who TEXT NOT NULL, payer TEXT NOT NULL, card TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS desk_search_use_at ON desk_search_use (at);`);
   const q = {
-    yes: db.prepare('SELECT what FROM desk_search_yes WHERE email = ? AND card = ?'),
-    yeses: db.prepare('SELECT card, what FROM desk_search_yes WHERE email = ?'),
+    yes: db.prepare('SELECT what, at FROM desk_search_yes WHERE email = ? AND card = ?'),
+    yeses: db.prepare('SELECT card, what, at FROM desk_search_yes WHERE email = ?'),
     allow: db.prepare('INSERT OR REPLACE INTO desk_search_yes (email, card, what, at) VALUES (?, ?, ?, ?)'),
     drop: db.prepare('DELETE FROM desk_search_yes WHERE email = ? AND card = ?'),
     seen: db.prepare('SELECT words, seen FROM desk_search_seen WHERE email = ? AND card = ?'),
@@ -182,14 +184,24 @@ export function makeSearches({
   /** Whether a person switched it on, for the prompt it has now. */
   const isOn = (e, card) => q.yes.get(e, card)?.what === stampOf(e, card);
 
+  /** Take back a yes to a card's words, or to its AI choosing its own. */
+  function takeBack(email, card) {
+    const e = who(email);
+    if (q.yes.get(e, card)) trail.tell({ do: 'search-off', by: 'person', who: e, card }, 'grant');
+    q.drop.run(e, card);
+    return { status: 200 };
+  }
+  /** The yeses that count now: [{ card, words, at }], words being '' where an AI chooses them. */
+  const yeses = (email) =>
+    q.yeses.all(who(email)).flatMap(({ card, what, at }) => {
+      const words = cardAt(who(email), card)?.words || '';
+      if (what === `words ${words}`) return [{ card, words, at }];
+      return isOn(who(email), card) ? [{ card, words: '', at }] : [];
+    });
   /** Switch it on or off for a Semantic card. ask: its prompt, as the person saw it. */
   function set(email, card, on, ask) {
     const e = who(email);
-    if (on !== true) {
-      if (q.yes.get(e, card)) trail.tell({ do: 'search-off', by: 'person', who: e, card }, 'grant');
-      q.drop.run(e, card);
-      return { status: 200 };
-    }
+    if (on !== true) return takeBack(e, card);
     const bad = why(e, card) || wayOf(e).why;
     if (bad) return no(409, bad);
     if (ask !== askOf(e, card)) return no(409, 'The prompt on this card has changed. Look at it again first.');
@@ -240,7 +252,7 @@ export function makeSearches({
       throw new Trouble(`That’s ${L.perMonth} searches this month, the most for one key.`);
     // Their own pause and blocked sites, and those of whoever's key it is.
     const shut =
-      way.no(e, HOST) || (payer !== e && way.no(payer, HOST) && 'Whoever’s key this is has stopped it for now.');
+      way.no(e, HOST, card) || (payer !== e && way.no(payer, HOST) && 'Whoever’s key this is has stopped it for now.');
     if (shut) throw new Trouble(shut);
     let got;
     try {
@@ -342,9 +354,12 @@ export function makeSearches({
       q.see.run(e, pane.id, pane.words, JSON.stringify(all));
     },
     about: (email, pane) => {
-      const { why: bad, needsKey } = wayOf(who(email));
+      const { why: bad, needsKey } = wayOf(who(email)),
+        yes = q.yes.get(who(email), pane.id),
+        allowed = !!pane.words && yes?.what === `words ${pane.words}`;
       return {
-        allowed: !!pane.words && q.yes.get(who(email), pane.id)?.what === `words ${pane.words}`,
+        allowed,
+        ...(allowed ? { allowedAt: yes.at } : {}),
         ...(bad ? { cant: bad } : {}),
         ...(needsKey ? { needsKey } : {}),
       };
@@ -478,5 +493,5 @@ export function makeSearches({
     q.setPerson.run(who(person), way, e, now());
     return { status: 200 };
   }
-  return { source, allow, set, around, look, kitFor, settings, setPerson };
+  return { source, allow, yeses, takeBack, set, around, look, kitFor, settings, setPerson };
 }

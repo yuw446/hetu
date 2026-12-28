@@ -22,11 +22,14 @@ export const inside = (b, room) => ({
   x: hold(b.x, room.left, Math.max(room.left, room.right - b.w)),
   y: hold(b.y, room.top, Math.max(room.top, room.bottom - b.h)),
 });
-/** Where a box is, told from the corner it's nearest to. hangs: 'top' or 'bottom', for one that's always told from there, since it grows the other way. */
+/** Whether a box is in the middle from side to side, in a room whose middle counts (centred). */
+const inMiddle = (b, room) => !!room.centred && Math.abs(b.x + b.w / 2 - (room.left + room.right) / 2) < 1;
+/** Where a box is, told from the corner it's nearest to, or from the middle (mid). hangs: 'top' or 'bottom', for one that's always told from there, since it grows the other way. */
 export function cornerOf(b, room, hangs = '') {
   const right = b.x + b.w / 2 > (room.left + room.right) / 2,
     bottom = hangs ? hangs === 'bottom' : b.y + b.h / 2 > (room.top + room.bottom) / 2;
   return {
+    ...(inMiddle(b, room) ? { mid: true } : {}),
     right,
     bottom,
     dx: Math.round(right ? room.right - b.x - b.w : b.x - room.left),
@@ -37,7 +40,7 @@ export function cornerOf(b, room, hangs = '') {
 export const boxFrom = (c, { w, h }, room) =>
   inside(
     {
-      x: c.right ? room.right - c.dx - w : room.left + c.dx,
+      x: c.mid ? (room.left + room.right - w) / 2 : c.right ? room.right - c.dx - w : room.left + c.dx,
       y: c.bottom ? room.bottom - c.dy - h : room.top + c.dy,
       w,
       h,
@@ -65,7 +68,7 @@ export function freeSpot(box, room, others) {
 const meets = (a, size, b, other) => a < b + other && b < a + size;
 /**
  * The places that draw a box, best first, for its x and its y: { x: [[..], ..], y: [[..], ..] }. In line with something of about its height comes before the
- * board's sides, since the buttons along those stand a little further in; then beside, over or under what it's near, and level with an edge of that.
+ * board's sides (and its middle, where that counts), since the buttons along those stand a little further in; then beside, over or under what it's near, and level with an edge of that.
  */
 export function linesFor(b, room, others) {
   const rows = [],
@@ -82,7 +85,10 @@ export function linesFor(b, room, others) {
     wide = within(room.left, room.right - b.w),
     high = within(room.top, room.bottom - b.h);
   return {
-    x: [[room.left, room.right - b.w].filter(wide), x.filter(wide)],
+    x: [
+      [room.left, room.right - b.w, ...(room.centred ? [(room.left + room.right - b.w) / 2] : [])].filter(wide),
+      x.filter(wide),
+    ],
     y: [rows.filter(high), [room.top, room.bottom - b.h].filter(high), y.filter(high)],
   };
 }
@@ -162,7 +168,8 @@ const boxesOf = (nodes) => nodes.map(boxOf).filter((b) => b.w && b.h);
 
 /**
  * root: the window, on the page. stages: the elements the board may be in, of which one is shown. key: what its place is kept under. home({ w, h }): where it is until they move it, as cornerOf tells it.
- * Without home its styles say where that is, and do again once they put it back there. handle: what it's carried by. hangs(): as cornerOf takes it.
+ * Without home its styles say where that is, and do again once they put it back there; `moved` is on it while they don't. handle: what it's carried by. keys: what has the keyboard when
+ * the arrows move it. hangs(): as cornerOf takes it. centred: it's drawn to the board's middle too, and stays there at any width. Windows with the same key are always in the same place.
  * avoid: a selector of what it steps aside for, and is drawn to. beside: of what it's drawn to but that steps aside for it: of two such windows only one may avoid the other. moved(box, room): it's there now.
  * Answers { place(glide): put it where it goes, after its size changed, at(): { box, room } }.
  */
@@ -172,7 +179,9 @@ export function makeFloat({
   key,
   home = null,
   handle = root,
+  keys = handle,
   hangs = () => '',
+  centred = false,
   avoid = '',
   beside = '',
   moved = () => {},
@@ -182,35 +191,41 @@ export function makeFloat({
     drag = null,
     dragged = false,
     homing = 0; // until when it glides back to where its styles have it
-  try {
-    const c = JSON.parse(localStorage.getItem(key));
-    if (isPlace(c)) kept = c;
-  } catch {}
+  const read = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(key));
+      kept = isPlace(c) ? c : null;
+    } catch {}
+  };
+  read();
   goals.set(root, () => (home || kept || performance.now() < homing ? at : null));
   // The buttons along the top stand closer to it than EDGE: where there are any, it goes as high as they are.
   const roomNow = (others = boxes()) => {
     const r = (stages.find((n) => n.offsetWidth) || stages[0]).getBoundingClientRect(),
       top = Math.min(r.top + EDGE, ...others.map((o) => o.y).filter((y) => y >= r.top));
-    return { left: r.left + EDGE, top, right: r.right - EDGE, bottom: r.bottom - EDGE };
+    return { left: r.left + EDGE, top, right: r.right - EDGE, bottom: r.bottom - EDGE, centred };
   };
   const size = () => ({ w: root.offsetWidth, h: root.offsetHeight });
   const all = (what) => (what ? [...document.querySelectorAll(what)].filter((n) => n !== root) : []);
   const theirs = () => all(avoid);
   const boxes = () => boxesOf(theirs());
-  const FREE = { left: '0', top: '0', right: 'auto', bottom: 'auto' }; // over what its styles say
-  const tell = () => dispatchEvent(new Event(MOVED));
+  const FREE = { left: '0', top: '0', right: 'auto', bottom: 'auto', transform: 'none' }; // over what its styles say
+  const tell = () => dispatchEvent(new CustomEvent(MOVED, { detail: key }));
   function put(box, room, glide) {
     const other = !at || ['x', 'y', 'w', 'h'].some((k) => at[k] !== box[k]);
     root.classList.toggle('glides', glide);
     at = box;
-    if (!home) Object.assign(root.style, FREE);
+    if (!home) {
+      Object.assign(root.style, FREE);
+      root.classList.add('moved');
+    }
     root.style.translate = `${Math.round(box.x)}px ${Math.round(box.y)}px`;
     moved(box, room);
     if (other && !drag) tell();
   }
   /** Where its styles have it, without a home of its own to tell. It's left there. */
   function own() {
-    root.classList.remove('glides');
+    root.classList.remove('glides', 'moved');
     for (const k of Object.keys(FREE)) root.style[k] = '';
     root.style.translate = 'none';
     const r = root.getBoundingClientRect();
@@ -303,7 +318,7 @@ export function makeFloat({
   );
   root.addEventListener('keydown', (e) => {
     const step = ARROWS[e.key];
-    if (!step || drag || !handle.contains(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!step || drag || !keys.contains(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!home && !kept) at = own();
     if (!at) return;
     e.preventDefault();
@@ -330,7 +345,18 @@ export function makeFloat({
       }
   }
   watch();
-  addEventListener(MOVED, () => place(true)); // something it steps aside for was put elsewhere: that's no change of size
+  // Something it steps aside for was put elsewhere, which is no change of size, or another window with its key was.
+  addEventListener(MOVED, (e) => {
+    if (e.detail === key && !drag) {
+      const had = kept;
+      read();
+      if (had && !kept && !home) {
+        own();
+        at = null;
+      }
+    }
+    place(true);
+  });
   new MutationObserver(watch).observe(document.body, { childList: true });
   return { place, at: () => at && { box: at, room: roomNow() } };
 }

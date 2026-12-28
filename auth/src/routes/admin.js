@@ -55,6 +55,7 @@ export function makeAdmin(hetu) {
     doing,
     farTools,
     performance,
+    planUse,
     browsers,
     clients,
     apps,
@@ -89,6 +90,7 @@ export function makeAdmin(hetu) {
     working,
     doors,
     given,
+    histories,
     notesFor,
     agentMakes,
     orAsks,
@@ -110,7 +112,15 @@ export function makeAdmin(hetu) {
     desk && talkFiles && makeBoardPictures({ desk, made, ai, talkFiles, shrinks: tryouts?.shrinks });
   const pageReads =
     desk && browsers && live && makePageReads({ desk, browsers, outside: apps?.outside, nameOf: live.calledBy });
-  const computersNow = performance && clients && makeComputersNow({ performance, clients });
+  const reads = new Map([
+    ['web_page_read', pageReads],
+    ['card_saves', histories],
+  ]);
+  // What only looks at what the owner's computers said, by the tool that asks for it.
+  const computersSaid = new Map([
+    ['computer_performance', performance && clients && makeComputersNow({ performance, clients })],
+    ['plan_usage', planUse],
+  ]);
   const seen = live && desk && makeSeen({ desk, live, openOn: picked?.openOn, wishAt: wishes?.placeOf });
   return async (req, res, url, p) => {
     // Hetu's tools for Fran: invite, list and cut off people. Only with ADMIN_TOKEN, and only on this server (nginx
@@ -231,16 +241,16 @@ export function makeAdmin(hetu) {
                                           ? picked.tool(auth.admin.owner, b.args)
                                           : b.tool === 'board_picture' && boardPictures
                                             ? boardPictures.tool(auth.admin.owner, b.args, res)
-                                            : b.tool === 'web_page_read' && pageReads
-                                              ? pageReads.tool(auth.admin.owner, b.args, from)
+                                            : reads.get(b.tool)
+                                              ? reads.get(b.tool).tool(auth.admin.owner, b.args, from)
                                               : b.tool === 'file_get' && given
                                                 ? given.tool(auth.admin.owner, b.args, from?.conn, res)
                                                 : b.tool === 'board_view' && view
                                                   ? view.tool(auth.admin.owner)
                                                   : b.tool === 'board_performance' && boardStorage?.slow
                                                     ? boardStorage.slow.tool(auth.admin.owner, b.args)
-                                                    : b.tool === 'computer_performance' && computersNow
-                                                      ? computersNow.tool(auth.admin.owner)
+                                                    : computersSaid.get(b.tool)
+                                                      ? computersSaid.get(b.tool).tool(auth.admin.owner)
                                                       : ['computer_tools', 'computer_use'].includes(b.tool) && farTools
                                                         ? farTools.tool(auth.admin.owner, b.tool, b.args, from)
                                                         : ['app_tools', 'app_use'].includes(b.tool) && apps

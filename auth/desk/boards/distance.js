@@ -1,7 +1,7 @@
 // The view of a board: its camera and scale, the cards as shapes from far away (far.js), and all boards beside each other (beside.js).
 //
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
-import { cameraTransform, lineAt, hairAt, zoomAt, fit, READS, MIN_SCALE } from './camera.js';
+import { cameraTransform, dotsAt, lineAt, hairAt, zoomAt, fit, READS, MIN_SCALE } from './camera.js';
 import { instead } from '../cards/happen-rules.js';
 import { makeHairs } from './hairs.js';
 import { GRID, roomOf } from './space.js';
@@ -47,11 +47,8 @@ export function makeDistance(desk) {
     const line = String(lineAt(cam.scale));
     if (ui.world.dataset.line !== line) ui.world.dataset.line = line; // only at a step: it styles every card
     hairs.set(`${hairAt(cam.scale, devicePixelRatio)}px`);
-    let dots = GRID * cam.scale;
-    while (dots < 9) dots *= 2; // far away, only every second dot, or fourth
     // (Set on the stage itself: as variables they'd be worked out anew for all that's on every card, on every frame.)
-    ui.stage.style.backgroundSize = `${dots}px ${dots}px`;
-    ui.stage.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+    Object.assign(ui.stage.style, dotsAt(cam, GRID));
     // Anything that shows a place on the open board leads back to it; only drawing the same again doesn't.
     if (desk.beside?.on()) {
       if (desk.heldAt === placeNow()) desk.beside.fresh();

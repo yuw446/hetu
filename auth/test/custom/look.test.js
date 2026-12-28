@@ -290,6 +290,8 @@ test('a custom card has the kit’s chart, and names of its own stay free', asyn
 const OWN = [
   '.air button',
   '.card-root .invites-tree > button', // a person in the drawing of who invited whom
+  '.card-root .invites-tree > button:hover',
+  '.card-root .invites-tree > button[aria-selected="true"]',
   '.card-root button.ai-mind',
   '.chat-box > textarea',
   '.chat-list .chat-buttons > button',
@@ -319,7 +321,6 @@ const OWN = [
   '.editor-past button:hover',
   '.feedback-form textarea',
   '.xray-give textarea', // what goes to a card's chat, in X-ray's panel and not on a card
-  '.judge select',
   '.keep-form > label > input',
   '.linked :is(input, textarea), .t-form input:not([type="checkbox"])',
   '.key-form input, .key-form select',
@@ -336,16 +337,14 @@ const OWN = [
   '.records-row > label:not(.records-tick) > input',
   '.search-box input',
   '.search-list li[aria-selected="true"]',
-  '.set-form :is(input:where(:not([type="checkbox"])), select)',
+  ':is(.set-form, .travel) :is(input:where(:not([type="checkbox"])), select)',
   ':is(.share-page, .site-look) :is(input:where(:not([type="checkbox"])), textarea)',
-  '.share-page select, .set-row > select',
   '.site-card .site-ways > button:not(.icon)', // Board or Page: two words that switch a view, in the bar. The kit has no such switch, and no second card needs one yet
   '.site-card .site-ways > button[aria-pressed="true"]',
   '.site-kind button', // the picture or the board, at the top of the window for websites and not on a card
   '.spend .ai-more input',
-  '.spend select',
-  ':is(.spend-foot, .trust-list, .ai-lets, .wrong-cards, .wrong-do, .allowed li) button',
-  ':is(.spend-foot, .trust-list, .ai-lets, .wrong-cards, .wrong-do, .allowed li) button:hover',
+  ':is(.spend-foot, .trust-list, .ai-lets, .wrong-cards, .wrong-do, .allowed li) button:not([data-icon="info"])',
+  ':is(.spend-foot, .trust-list, .ai-lets, .wrong-cards, .wrong-do, .allowed li) button:not([data-icon="info"]):hover',
   '.starts-bar button', // Start, in a bar at the bottom of the board and not on a card
   '.steps-more > button', // what else may be added, in the panel beside “How agents work” and not on a card
   '.steps-more > button:hover',

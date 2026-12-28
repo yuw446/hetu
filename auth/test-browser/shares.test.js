@@ -102,7 +102,15 @@ test('a list with Start, how each card is doing, and what came of it', async (t)
   assert.ok(!(await list.textContent()).includes('U+'), 'line ends are line ends');
   assert.match(await parts.first().innerText(), /sky\.\n- rain when it rains\n/);
   await shot('shares-1-list');
-  await list.getByRole('button', { name: 'Start' }).click();
+  // The same list, and its Start, in the window of all that waits.
+  await page.locator('.bar-waits').click();
+  const waits = page.locator('dialog.waiting');
+  await waits.getByRole('button', { name: 'Start', exact: true }).waitFor();
+  assert.equal(await waits.locator('.brief-note').count(), 2);
+  await shot('shares-1-waiting');
+  await page.waitForTimeout(700);
+  await waits.getByRole('button', { name: 'Start', exact: true }).click();
+  await waits.waitFor({ state: 'detached' });
   const [a, b] = [await next(1), await next(2)];
   await say(a, { took: true });
   await say(b, { took: true });

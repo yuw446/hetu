@@ -7,7 +7,10 @@ import { roomOf } from '../boards/space.js';
 import { isFolder, roomsOf } from '../boards/folder.js';
 import { icon } from '../shared/icons.js';
 import { api, OPEN } from '../shared/api.js';
-import { feeders, openName } from '../agents/uses.js';
+import { accessTab } from '../custom/access-tab.js';
+import { makeLinks } from '../custom/access-links.js';
+import { makeBoardRules } from '../custom/access-board.js';
+import { openName } from '../agents/uses.js';
 import { inPlace } from '../cards/system-rules.js';
 import { typeIcon, colourCss } from '../cards/dress.js';
 import { MOST, quickOn } from '../boards/ring.js';
@@ -16,7 +19,7 @@ import { peekRow } from '../boards/bar-peek.js';
 import { grows } from '../boards/growing.js';
 import { blankLayout } from '../boards/blank.js';
 import { MAX_BOARDS } from '../boards/layout.js';
-import { isBoardCard, ownId, joined } from '../boards/nest.js';
+import { isBoardCard } from '../boards/nest.js';
 import { FACES, USERS, USERS_ABOUT } from '../agents/user-levels.js';
 import { givenLines } from '../boards/given-lines.js';
 import { fleeting } from '../boards/fleeting.js';
@@ -116,6 +119,8 @@ export function makeHetuMenu(desk) {
   const { sayShared, sayOffline } = makeMenuSays({ el, fill, ui, S, closeConfirm });
   // ---------- menu ----------
   const inWork = () => S.profile === 'work'; // it has boards and settings so far (IN_WORK in src/people/profiles.js)
+  const sharedWithMe = () =>
+    openPart('friends/with-me.js', (m) => m.openWithMe({ el, fill, iconButton }, { list: () => S.shared || [] }));
   function toggleMenu(open = ui.menu.hidden) {
     ui.menu.hidden = !open;
     ui.menuButton.setAttribute('aria-expanded', String(open));
@@ -173,29 +178,15 @@ export function makeHetuMenu(desk) {
         desk.made.come(),
       ]);
       if (cardsOpen || here().id !== b.id) return;
-      const access = {
-        id: 'access',
-        name: 'Access',
-        about:
-          'What each card asks for and what you allowed. It’s worked out from the cards themselves, not from what their makers say.',
-        count: () => about.count(),
-        make: (frame) =>
-          accessPart(frame, {
-            ...use,
-            at,
-            panes: () => board().layout.panes,
-            about: about.accessOf,
-            does: about.access,
-            nameOf: (id) => {
-              const p = paneById(id);
-              return openName(S.boards, id) || (p ? desk.nameOn(p) : 'A card');
-            },
-            feeds: (p) =>
-              feeders(joined(S.boards), ownId(p.id))
-                .map((x) => x.pane)
-                .filter((x) => x.id !== ownId(p.id)),
-          }),
-      };
+      const access = accessTab(accessPart, {
+        ...{ use, at, made: about, links, asks: waiting },
+        panes: () => board().layout.panes,
+        boards: () => S.boards,
+        nameOf: (id) => {
+          const p = paneById(id);
+          return openName(S.boards, id) || (p ? desk.nameOn(p) : 'A card');
+        },
+      });
       const users = {
         id: 'users',
         name: USERS,
@@ -249,9 +240,23 @@ export function makeHetuMenu(desk) {
   }
   const openClosed = (restore) => openCards('closed', restore),
     openAccess = (restore, at) => openCards('access', restore, at);
-  /** What waits for a yes, or what was allowed, has changed (made.js). Only a board they just installed opens Access by itself, and only once. */
+  const links = makeLinks({
+    panes: () => board().layout.panes,
+    state: (id) => (desk.ai.here ? desk.ai.state(id) : undefined),
+    fresh: () => desk.ai.refresh(),
+    show: (id) => desk.showCard(id),
+    changed: () => showAsked(),
+    rules: makeBoardRules({
+      here: () => here().id,
+      boards: () => S.boards,
+      changed: () => Promise.all([desk.made.sitesChanged?.(), desk.ai.refresh()]),
+    }),
+  });
+  addEventListener('hetu:cards', links.look);
+  const waiting = () => (desk.made.here?.count() || 0) + links.count();
+  /** What waits for a yes, or what was allowed, has changed (made.js, access-links.js). Only a board they just installed opens Access by itself, and only once. */
   function showAsked() {
-    const n = desk.made.here?.count() || 0;
+    const n = waiting();
     ui.access.classList.toggle('some', n > 0);
     fill(
       ui.access,
@@ -415,6 +420,7 @@ export function makeHetuMenu(desk) {
         ? item('Agents you trust…', 'shield', () => desk.trust.toggle(true), { off: false })
         : null,
       online && !inWork() ? item('Install a board from a file…', 'download', () => installBoard()) : null,
+      online && S.shared?.length ? item('Shared with me…', 'persons', sharedWithMe) : null,
       online && S.keepers?.length ? item('Open without internet…', 'laptop', sayOffline, { off: false }) : null,
       online && S.packages ? item('Packages of cards…', 'puzzle', managePackages) : null,
       ...(online
@@ -802,8 +808,9 @@ export function makeHetuMenu(desk) {
         setSide: (on) => setTabs({ top: !on }),
         peek: OPEN || PHONE.matches ? null : peekRow(tabFolds),
         wheel: PHONE.matches ? null : desk.wheel,
+        links: S.notes ? desk.linksOut() : null,
         sounds: desk.sounds,
-        mods: inWork() ? null : desk.mods,
+        mods: desk.mods,
         passkeys: S.passkeys,
         restore,
         safe: {

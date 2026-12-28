@@ -28,9 +28,9 @@ export function asRun(p, ai) {
     ...(d.hurry && p.app !== 'route' ? { hurry: true } : {}),
   };
 }
-/** Whether each run of this card is paid with a key: it asks an AI, and not one on a computer of theirs, which is free or on their plan. ai: its board's choice. */
+/** Whether each run of this card is paid with a key: it asks an AI, and not one on a computer of theirs or lent to them, which is free or on their plan. ai: its board's choice. */
 export const paidByUse = (p, ai) =>
-  (!!aiKind(p) || (p?.app === 'route' && p.by === 'model')) && asRun(p, ai).who !== 'client';
+  (!!aiKind(p) || (p?.app === 'route' && p.by === 'model')) && !['client', 'lent'].includes(asRun(p, ai).who);
 /** A board ({ layout, ai }) with each card as it runs, and nothing left to follow. */
 export function running(b) {
   if (!b?.ai) return b;

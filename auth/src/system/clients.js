@@ -15,6 +15,8 @@ import { eventOf } from './live-event.js';
 import { clientUpdate, makeSendUpdate, updateFor, versionFor } from './client-files.js';
 import { makeClientNews } from './client-news.js';
 import { makeClientAgents } from './client-agents.js';
+import { LENT, lentIn, makeClientLent } from './client-lent.js';
+import { makeSilence } from './silence.js';
 
 const MAX_COMPUTERS = 10,
   MAX_OFFERS = 100,
@@ -22,6 +24,7 @@ const MAX_COMPUTERS = 10,
 const MAX_TEXT = {
   model: 400_000,
   picture: 3_000_000,
+  [LENT]: 3_000_000,
   tool: 90_000,
   render: 4_000,
   agent: 40_000,
@@ -48,7 +51,7 @@ const LIVE = ['browser', 'light', 'strip', 'card'];
 const UNDER = { strip: 'light', still: 'render' }; // an LED strip comes under the ability for lamps: the yes for each card is at that computer
 // Programs there that may get a file from a File card (opened.js), each by name, and Blender for one picture of it (rendered.js). They have an ability of their own too.
 const HANDS = ['open', 'still'];
-const DRAWN = ['picture', 'still']; // what gives back a picture
+const DRAWN = ['picture', 'still', LENT]; // what gives back a picture
 /** Whether a job gives back a picture: made here, or of a render that's done. */
 const drawn = (j) => DRAWN.includes(j.engine) || !!j.picture;
 // What the owner's connected AIs may use there (far-tools.js): tools of MCP servers that someone switched on at that computer, and renders
@@ -141,6 +144,8 @@ export function makeClients({
   const jobs = new Map(); // job → { computer, text, next, onText, took, end(error, result) }. A live one has live: { ready, onPicture, onEvent }
   const used = new Map(); // "computer/model" → when it was asked last: it may still be loaded there
   const load = makeWorkload({ db, now }); // what each is doing, and what waits there. Only models and pictures: what is held open or handed over stands in no line
+  let said = 0; // counts up each time any computer says something
+  const silence = makeSilence({ signs: (id) => lines.get(id)?.sign ?? 0 });
   const met = []; // told when a computer's line opens, with its row
   const back = []; // told when a computer says what it offers, with whose it is
   const seen = new Map(); // computer → when it last said what it offers
@@ -281,7 +286,7 @@ export function makeClients({
   /** A computer said something, so it's there. */
   function hears(id) {
     const l = lines.get(id);
-    if (l) Object.assign(l, { heard: now(), missed: false });
+    if (l) Object.assign(l, { heard: now(), missed: false, sign: ++said });
   }
   /** It didn't take a job: nothing more goes there until it's heard from. What it's doing already goes on. */
   function misses(id) {
@@ -382,7 +387,7 @@ export function makeClients({
       .filter(
         (o) =>
           o &&
-          ((ENGINES.includes(o.engine) && may.includes('model')) ||
+          (([...ENGINES, LENT].includes(o.engine) && may.includes('model')) ||
             ([...LIVE, ...HANDS, ...TOOLS].includes(o.engine) && may.includes(UNDER[o.engine] || o.engine)) ||
             (o.engine === AGENT && may.includes(AGENT)) ||
             ([KEEPS, TAKES].includes(o.engine) && o.id === KEPT_ID) ||
@@ -397,7 +402,8 @@ export function makeClients({
         on: o.on !== false,
         ...(o.engine === 'picture' && o.on === false && NEEDS.includes(o.needs) ? { needs: o.needs } : {}),
         ...(o.engine === AGENT && o.on === false && AGENT_NEEDS.includes(o.needs) ? { needs: o.needs } : {}),
-        ...(o.engine === AGENT ? dayIn(o) : {}),
+        ...(o.engine === AGENT ? { ...dayIn(o), ...(o.alone === true ? { alone: true } : {}) } : {}),
+        ...(o.engine === LENT ? lentIn(o) : {}),
         ...(o.away === true ? { away: true } : {}),
         ...(o.plan === true ? { plan: true } : {}),
         ...(o.engine === 'picture' && Number.isInteger(o.joins) && o.joins > 1
@@ -648,6 +654,24 @@ export function makeClients({
         throw new ClientTrouble(`${offered.name} on ${row.name} can’t be told where things go.`, true);
       if (jobsOn(computer) >= MAX_JOBS)
         throw new ClientTrouble(`${row.name} has ${MAX_JOBS} questions waiting already.`, true);
+      const wire =
+        engine === 'picture'
+          ? {
+              prompt: request.prompt,
+              width: request.width,
+              height: request.height,
+              ...(request.images ? { images: request.images } : request.image ? { image: request.image } : {}),
+              ...(request.boxes?.length ? { boxes: request.boxes } : {}),
+            }
+          : { system: request.system, messages: request.messages, maxTokens: request.maxTokens };
+      used.set(at, now());
+      resolve(send(row, offered, wire, { signal, onText, onTook, engine, card, big }));
+    });
+  }
+  /** Hand a job to a computer, once it's settled that it may have it (ask above, client-lent.js). guest: the loan it's for, when it's a friend's. */
+  function send(row, offered, wire, { signal, onText, onTook = () => {}, engine, card = '', guest = '', big = 0 }) {
+    const computer = row.id;
+    return new Promise((resolve, reject) => {
       const job = crypto.randomBytes(12).toString('hex');
       const stop = () => {
         tell(computer, { type: 'stop', job });
@@ -658,11 +682,11 @@ export function makeClients({
         j.end(new ClientTrouble(`${row.name} took over ${MAX_MS / 60_000} minutes, so Hetu stopped waiting.`));
       }, MAX_MS);
       const late = took + big / SLOWEST;
-      const silent = setTimeout(() => {
-        misses(computer);
+      const silent = silence(row, late, (why, asleep) => {
+        if (asleep) misses(computer);
         tell(computer, { type: 'stop', job });
-        j.end(new ClientTrouble(`${row.name} didn’t respond. It may have gone to sleep.`, true));
-      }, late);
+        j.end(new ClientTrouble(why, true));
+      });
       const j = {
         computer,
         engine,
@@ -673,7 +697,7 @@ export function makeClients({
         next: 0,
         onText,
         took: () => {
-          clearTimeout(silent);
+          silent();
           onTook();
           if (load.note(computer, job, 'got')) changed(row.email);
         },
@@ -689,7 +713,7 @@ export function makeClients({
           load.end(computer, job, !err ? 'done' : err.stopped ? 'stopped' : 'failed');
           changed(row.email);
           clearTimeout(slow);
-          clearTimeout(silent);
+          silent();
           onTook();
           signal?.removeEventListener('abort', stop);
           if (err) reject(err);
@@ -697,27 +721,17 @@ export function makeClients({
         },
       };
       jobs.set(job, j);
-      load.add(computer, { id: job, card, engine, model: local, name: offered.name });
-      used.set(at, now());
+      load.add(computer, { id: job, card, engine, model: offered.id, name: offered.name, ...(guest ? { guest } : {}) });
       changed(row.email);
       signal?.addEventListener('abort', stop, { once: true });
       tell(computer, {
         type: 'job',
         job,
         engine,
-        id: local,
-        request:
-          engine === 'picture'
-            ? {
-                prompt: request.prompt,
-                width: request.width,
-                height: request.height,
-                ...(request.images ? { images: request.images } : request.image ? { image: request.image } : {}),
-                ...(request.boxes?.length ? { boxes: request.boxes } : {}),
-              }
-            : { system: request.system, messages: request.messages, maxTokens: request.maxTokens },
+        id: offered.id,
+        request: wire,
       });
-      request = null; // a picture in it isn't held for as long as the answer takes
+      wire = null; // a picture in it isn't held for as long as the answer takes
     });
   }
 
@@ -770,10 +784,7 @@ export function makeClients({
           j.end(e);
         }
       };
-      const silent = setTimeout(
-        () => stop(new ClientTrouble(`${row.name} didn’t respond. It may have gone to sleep.`, true)),
-        took,
-      );
+      const silent = silence(row, took, (why) => stop(new ClientTrouble(why, true)));
       const late = () => stop(new ClientTrouble(`It took too long to open on ${row.name}.`));
       let slow = setTimeout(late, READY_MS),
         asked = false;
@@ -792,7 +803,7 @@ export function makeClients({
         run: lines.get(computer).run,
         text: '',
         next: 0,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         live: {
           ready: () => {
             if (open) return;
@@ -822,7 +833,7 @@ export function makeClients({
         },
         end(err) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(slow);
           changed(row.email);
           if (!open) reject(err || new ClientTrouble(`It closed on ${row.name} before it was open.`));
@@ -869,7 +880,7 @@ export function makeClients({
           j.end(new ClientTrouble(text, offline));
         }
       };
-      const silent = setTimeout(() => stop(`${row.name} didn’t respond. It may have gone to sleep.`, true), took);
+      const silent = silence(row, took, (why) => stop(why, true));
       let slow = setTimeout(() => stop(`It took too long to open on ${row.name}.`), HAND_MS);
       const j = {
         computer,
@@ -879,7 +890,7 @@ export function makeClients({
         run: lines.get(computer).run,
         text: '',
         next: 0,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         asks: () => {
           clearTimeout(slow);
           slow = setTimeout(() => stop(`Nobody at ${row.name} said yes.`), HAND_ASK_MS);
@@ -894,7 +905,7 @@ export function makeClients({
         stop: () => stop('Ended before it was open.'),
         end(err) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(slow);
           changed(row.email);
           if (err) reject(err);
@@ -931,7 +942,7 @@ export function makeClients({
           j.end(new ClientTrouble(text, true));
         }
       };
-      const silent = setTimeout(() => stop(`${row.name} didn’t respond. It may have gone to sleep.`), took),
+      const silent = silence(row, took, (why) => stop(why)),
         slow = setTimeout(() => stop(`It took too long on ${row.name}.`), ms);
       const j = {
         computer,
@@ -941,7 +952,7 @@ export function makeClients({
         run: lines.get(computer).run,
         text: '',
         next: 0,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         gives,
         takes,
         coming: null,
@@ -949,7 +960,7 @@ export function makeClients({
         stop,
         end(err, bytes) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(slow);
           j.coming?.destroy();
           j.over.abort(); // nothing more is read for it, or sent
@@ -1051,10 +1062,7 @@ export function makeClients({
           }
         },
         stop = () => end(ended('Stopped.'));
-      const silent = setTimeout(
-        () => end(new ClientTrouble(`${row.name} didn’t respond. It may have gone to sleep.`, true)),
-        took,
-      );
+      const silent = silence(row, took, (why) => end(new ClientTrouble(why, true)));
       const late = () => end(new ClientTrouble(`It took too long on ${row.name}.`));
       let slow = setTimeout(late, USE_MS),
         asked = false;
@@ -1067,7 +1075,7 @@ export function makeClients({
         run: lines.get(computer).run,
         text: '',
         next: 0,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         asks: () => {
           if (asked) return;
           asked = true;
@@ -1077,7 +1085,7 @@ export function makeClients({
         },
         end(err, result) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(slow);
           signal?.removeEventListener('abort', stop);
           changed(row.email);
@@ -1123,10 +1131,10 @@ export function makeClients({
           }
         },
         stop = () => over(ended('Stopped.'));
-      const silent = setTimeout(() => {
-          misses(computer); // so another computer is asked next
-          over(new ClientTrouble(`${row.name} didn’t respond. It may have gone to sleep.`, true));
-        }, took),
+      const silent = silence(row, took, (why, asleep) => {
+          if (asleep) misses(computer); // so another computer is asked next
+          over(new ClientTrouble(why, true));
+        }),
         slow = setTimeout(() => over(new ClientTrouble(`It took too long on ${row.name}.`)), RUN_MS);
       const j = {
         id: job,
@@ -1139,11 +1147,11 @@ export function makeClients({
         text: '',
         next: 0,
         onText,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         cancel: stop,
         end(err, result) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(slow);
           signal?.removeEventListener('abort', stop);
           changed(row.email);
@@ -1226,12 +1234,13 @@ export function makeClients({
         }
       };
       const stop = () => over(ended('Stopped.', !begun));
-      const silent = setTimeout(
-        () => {
-          misses(computer);
-          over(new ClientTrouble(`${row.name} didn’t respond. It may have gone to sleep.`, true));
-        },
+      const silent = silence(
+        row,
         took + (request.body || []).reduce((n, b) => n + b.length, 0) / SLOWEST,
+        (why, asleep) => {
+          if (asleep) misses(computer);
+          over(new ClientTrouble(why, true));
+        },
       );
       const late = setTimeout(() => over(new ClientTrouble(`${row.name} didn’t get to it in time.`, true)), BEGIN_MS),
         slow = setTimeout(() => over(new ClientTrouble(`It took too long on ${row.name}.`)), GOOGLE_MS);
@@ -1256,12 +1265,12 @@ export function makeClients({
         run: lines.get(computer).run,
         text: '',
         next: 0,
-        took: () => clearTimeout(silent),
+        took: () => silent(),
         begun: () => begun,
         google(s) {
           if (s.begins === true) {
             begun = true;
-            clearTimeout(silent);
+            silent();
             clearTimeout(late);
             onBegins();
             return true;
@@ -1321,7 +1330,7 @@ export function makeClients({
         },
         end(err) {
           if (!jobs.delete(job)) return;
-          clearTimeout(silent);
+          silent();
           clearTimeout(late);
           clearTimeout(slow);
           signal?.removeEventListener('abort', stop);
@@ -1509,6 +1518,12 @@ export function makeClients({
       };
     }
   }
+  const lent = makeClientLent({
+    rows: (email) => (allowed(who(email)) ? q.all.all(who(email)) : []),
+    offersOf,
+    connected,
+    send,
+  });
   /** Let a computer know that the boards it keeps changed (kept.js). */
   const told = (id) => tell(id, { type: 'boards' });
   const news = makeClientNews({
@@ -1527,6 +1542,7 @@ export function makeClients({
     offer,
     say,
     ask,
+    ...lent,
     live,
     picture,
     holds,
@@ -1564,6 +1580,8 @@ export function makeClients({
     hears,
     agents,
     agentFor,
+    /** One line to a computer of theirs that is there now. Whether it went. */
+    tellOne: (email, id, what) => has(email, id) && connected(id) && tell(id, what),
     forget,
     showDay,
     moved,

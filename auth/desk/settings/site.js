@@ -5,6 +5,7 @@ import { makeAsk, FAILED, LIMITS } from './site-ask.js';
 import { siteCards } from './site-cards.js';
 import { siteCare } from './site-care.js';
 import { siteDiff } from './site-diff.js';
+import { siteFoot } from './site-foot.js';
 import { siteMap, sitePictures, siteWays } from './site-look.js';
 import { siteOthers } from './site-others.js';
 import { sitePreview } from './site-preview.js';
@@ -36,8 +37,7 @@ export async function openSite({
   /** For a board: what was ticked and typed so far. What isn't here is as Hetu says. */
   const asks = { board, ...(behind ? { behind } : {}) };
   const { call, lookAt, send } = makeAsk({ card, board, asks, limits });
-  const said = el('p', { class: 'said', role: 'status' }),
-    go = el('button', { type: 'button', class: 'card-go save', disabled: true }, 'Put online'),
+  const go = el('button', { type: 'button', class: 'card-go save', disabled: true }, 'Put online'),
     off = el('button', { type: 'button', class: 'plain', hidden: true }, 'Take offline');
   const field = el('input', {
       type: 'text',
@@ -65,7 +65,7 @@ export async function openSite({
     wait();
     look(field.value);
   });
-  const at = el('div', { class: 'site-name' }, field, after),
+  const foot = siteFoot({ el, iconButton }, { field, after, also: also.row, key, thing: board ? 'board' : 'card' }),
     side = el(
       'div',
       { class: 'site-side' },
@@ -118,7 +118,7 @@ export async function openSite({
       ),
       body,
       preview.stage,
-      el('footer', {}, el('div', { class: 'site-to' }, at, also.row, said), off, go),
+      el('footer', {}, foot.to, off, go),
     ),
   );
   const link = (name) =>
@@ -138,23 +138,7 @@ export async function openSite({
     preview.at(now, busy || now?.name !== field.value, care);
     const live = now?.live,
       same = !!live && live.hash === now.hash;
-    const held = now?.hold || now?.wrong;
-    said.classList.toggle('bad', !!held && (!!field.value || !!called.input.value));
-    fill(
-      said,
-      ...(held
-        ? [held]
-        : same
-          ? [link(live.name), ` is online since ${when(live.at)}, the same as shown here.`]
-          : !live
-            ? ['Nothing is online at this address.']
-            : live.card === key
-              ? [link(live.name), ` is online since ${when(live.at)}. It changes when you press Update.`]
-              : [
-                  link(live.name),
-                  ` shows “${live.title}” now. Updating it puts this ${board ? 'board' : 'card'} there instead.`,
-                ]),
-    );
+    foot.show(now, host, !!field.value || !!called.input.value);
     off.hidden = !live;
     off.disabled = busy || now?.name !== field.value;
     go.textContent = `${live ? 'Update' : 'Put online'}${care && !same ? ' anyway' : ''}`;
@@ -164,8 +148,7 @@ export async function openSite({
   const tell = (what) => toast({ el, iconButton }, what),
     SOON = 'Visitors see it within 10 seconds.';
   const wrong = (t) => {
-    said.textContent = t || FAILED;
-    said.classList.add('bad');
+    foot.say(t || FAILED, true);
   };
   const rest = () => siteOthers({ el, fill }, others, now, { link, leave });
   /** The cards to tick, and what goes with each. What had the keyboard, and what was open, stays so. */
@@ -273,6 +256,7 @@ export async function openSite({
     shot = seen || shot;
     if (!r.ok) {
       now = null;
+      foot.show(null);
       go.disabled = off.disabled = true;
       if (first) stuck(r.error || FAILED, name);
       else wrong(r.error);
@@ -286,7 +270,7 @@ export async function openSite({
       now = null;
       shown = false;
       go.disabled = off.disabled = true;
-      said.textContent = '';
+      foot.say('');
       stuck(
         `This window can’t show what would go out. This is a fault in Hetu, not in your cards (${e.message}).`,
         name,
@@ -315,7 +299,7 @@ export async function openSite({
     const open = new Set([...out.querySelectorAll('details[open][data-key]')].map((n) => n.dataset.key)),
       focus = out.contains(document.activeElement) ? document.activeElement.dataset.key : '';
     after.textContent = `.${r.host}`;
-    at.hidden = !!r.no;
+    foot.at.hidden = !!r.no;
     also.show(r);
     const what = r.no ? null : news(r);
     care = r.no ? null : siteCare({ el }, r.cards, !!r.live && r.live.hash === r.hash);
@@ -347,7 +331,7 @@ export async function openSite({
     if (focus) out.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
     rest();
     state();
-    if (r.no) said.textContent = '';
+    if (r.no) foot.say('');
   }
   /** What's online now, as Hetu just said it. By then the window may be at another address, or have none. */
   const settle = (name, { live, sites }) => {
@@ -491,7 +475,7 @@ export async function openSite({
     fadeAway(dialog);
     if (restore?.isConnected) restore.focus({ preventScroll: true });
   });
-  others.hidden = at.hidden = true;
+  others.hidden = foot.at.hidden = true;
   document.body.append(dialog);
   showWindow(dialog);
   over?.close();

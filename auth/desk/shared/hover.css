@@ -1,0 +1,110 @@
+/* The desk's own parts that had no answer to the mouse. The three cues and why they're as they are: guide/hover.css. A new button gets one here, or in its own file. */
+@media (hover: hover) {
+  /* With no ground of their own, or a light one. */
+  :where(
+    .tour-word,
+    .look-waits,
+    .zoom-text,
+    .allowed-head,
+    .tab-now,
+    .notes-saves,
+    .chat-list .chat-with,
+    .hold-key,
+    .load-see,
+    .places-tag:not(.on),
+    .editor-save,
+    .mod-new,
+    .made-said > .before,
+    button.quiet,
+    .note-large-bar .icon,
+    .quick-card[aria-pressed="true"],
+    .sign-in,
+    .show-pill:not(.on),
+    .ai-need.waits,
+    .show-which .plain,
+    .show-save,
+    .show-way:not(:has(:checked)),
+    .set-row > .set-what ~ .plain,
+    .made-asks .plain
+  ):where(:hover:not(:disabled, :active)) {
+    box-shadow: inset 0 0 0 100vmax var(--on);
+  }
+  /* Filled. */
+  :where(
+    .v-go,
+    .tour-main,
+    .save:not(.card-go),
+    .front-done,
+    .picked-fold:not(.second),
+    .halt-pill,
+    .show-pill.on,
+    .hold-key[aria-pressed="true"],
+    .chat-yes,
+    .ai-yes,
+    .xray-way,
+    .wrong-pill,
+    .talk-auto[aria-checked="true"],
+    .made-asks .video-start,
+    .card-start:not(.icon),
+    .editor-offer .yes,
+    .confirm-actions .danger,
+    .notes .danger,
+    .agent-point.on,
+    .talk-write > .icon.ready
+  ):where(:hover:not(:disabled, :active)) {
+    box-shadow: inset 0 0 0 100vmax var(--on-filled);
+  }
+  /* A switch: its track, on or off. */
+  .switch:hover:not(:disabled) .switch-track {
+    box-shadow: inset 0 0 0 100vmax var(--on-filled);
+  }
+  /* Those that float over the board keep their shadow. */
+  .add:hover {
+    background: color-mix(in oklab, var(--go) 85%, var(--fg));
+  }
+  body:not(.phone) .came-back:hover {
+    background: color-mix(in oklab, var(--fg) 7%, var(--surface));
+  }
+  .code-add:hover {
+    background: color-mix(in oklab, var(--go) 85%, var(--fg));
+  }
+  .search-box:hover:not(:focus-within) {
+    border-color: var(--dim);
+  }
+  .search-box:hover > svg {
+    color: var(--fg);
+  }
+  /* Words. */
+  .allowed-to:hover,
+  .hint-link:hover,
+  .docs-link:hover,
+  .notes .link:hover,
+  .spend-foot a:hover,
+  .u-foot .u-go:hover,
+  :is(.read-for, .talk-reach, .talk-code) .talk-word.talk-word:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+  :is(.with-privacy, .sound-which):hover {
+    color: var(--fg);
+  }
+  .far-tag:hover .far-name,
+  .at-work .name:hover,
+  .xpage-row:hover,
+  .beside-name:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  /* The line goes under the words of a row, not under its count or sign. */
+  :is(.site-row, .site-look) summary:hover {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .site-row summary:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :is(.talk-along, .talk-past, .talk-done, .cb-words, .show-did, .ticket) summary:hover {
+    color: var(--fg);
+  }
+}

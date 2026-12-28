@@ -22,13 +22,14 @@ export async function boot(t, more = {}) {
   const w = await bootAuth(t, {
     ...more,
     env: { ...POLICY_ENV, OWNER_EMAILS: E },
-    friends: ({ db, desk, made, auth, base }) => {
+    friends: ({ db, desk, made, auth, base, visitorWishes }) => {
       const site = makeSite({ db, desk, made, host: 'hetu.example.com', readNote: async () => null, may: () => true });
       looks = makeLooks({ db, desk, now: () => clock.at });
       return (friends = makeShows({
         desk,
         made,
         looks,
+        wishes: visitorWishes,
         boards: site.boards,
         origin: `${base}/friends`,
         send: async (to, subject, text) => (mails.push({ to, subject, text }), ''),
@@ -109,10 +110,12 @@ export async function boot(t, more = {}) {
       guest.raw += text;
       return { status: a.status, text, headers: a.headers };
     };
-    guest.point = async (card, why) => {
-      const a = await post('point', { card, why }, { cookie });
+    const sends = async (path, body) => {
+      const a = await post(path, body, { cookie });
       return { status: a.status, ...(await a.json()) };
     };
+    guest.point = (card, why) => sends('point', { card, why });
+    guest.wish = (card, words) => sends('wish', { card, words });
     guest.live = async () => {
       const a = await fetch(`${w.base}/friends/live`, { headers: { cookie } });
       if (a.status !== 200) return a.status;

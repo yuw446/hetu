@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { MINDS, deciderOf, listing, listed, refusal } from '../../desk/agents/minds.js';
 import { PAINTERS, PAINTER, usualModel } from '../cards/painters.js';
 import { standIn } from './lending.js';
+import { lentMaker, lentPainters } from './ai-lent.js';
 import { inBase64 } from './ai-takes.js';
 import { WHO } from '../../desk/boards/layout.js';
 import { MAX_JOIN, asksOne } from '../../desk/cords/patch.js';
@@ -16,6 +17,7 @@ export function makeAiWho(ai) {
     routers,
     outFetch,
     clients,
+    loans,
     google,
     album,
     isOwner,
@@ -99,11 +101,12 @@ export function makeAiWho(ai) {
     if (only) return { ...r, asks, company: r.name, model, format: 'systemone', out: outFetch, decides: true };
     return { ...r, asks, company: r.name, model: pane.model, format: 'chat', out: outFetch };
   }
-  /** Who makes a Picture card's pictures, ready to be asked. Throws Trouble when they can't be. */
-  async function makerOf(email, pane) {
+  /** Who makes a Picture card's pictures, ready to be asked. Throws Trouble when they can't be. pressed: this person pressed Make on this very card. */
+  async function makerOf(email, pane, pressed = false) {
     const use = { card: pane.id },
       no = notFor(email, pane, use);
     const id = pane.who || PAINTER;
+    if (id === 'lent') return lentMaker(loans, email, pane, pressed, free);
     if (id === 'client') {
       const m = clients?.list(email, 'picture').find((x) => x.id === pane.model);
       if (!m) throw new Trouble('What made this card’s pictures isn’t on your computer any more. Choose another.');
@@ -173,13 +176,14 @@ export function makeAiWho(ai) {
             },
           ]
         : []),
+      ...lentPainters(loans, email),
     ];
   }
   /** Why this card may not have the key it would ask with (keycards.js), or ''. A model on their own computer needs none. */
   function notFor(email, pane, use = { card: pane.id }, seen = undefined) {
     const id = pane.who || (pane.app === 'paint' ? PAINTER : 'claude'),
       service = (pane.app === 'paint' ? PAINTERS : MINDS)[id]?.service;
-    return id === 'client' || away || (pane.app === 'route' && !asksOne(pane))
+    return id === 'client' || id === 'lent' || away || (pane.app === 'route' && !asksOne(pane))
       ? ''
       : whyNot(who(email), service ? { service } : { id }, use, seen) || '';
   }
@@ -299,11 +303,11 @@ export function makeAiWho(ai) {
     if (!file) throw free('That picture isn’t kept any more.', false);
     return { image: standIn(file), file };
   }
-  /** Ask a computer something with pictures in it. They go whole, so they're let go of as soon as the computer has them, and it gets longer to fetch them. */
-  async function toClient(email, model, seen, ask, how, name, signal) {
+  /** Ask a computer something with pictures in it. They go whole, so they're let go of as soon as the computer has them, and it gets longer to fetch them. by: loans.draw for a computer that's lent to this person. */
+  async function toClient(email, model, seen, ask, how, name, signal, by = clients.ask) {
     const sent = seen.some((s) => s.file) ? await turn(ai.lends, how.signal, signal, name) : () => {};
     try {
-      return await clients.ask(
+      return await by(
         email,
         model,
         ask(...seen.map(({ image, file }) => (file ? fs.readFileSync(file.path, 'base64') : image))),

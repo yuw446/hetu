@@ -26,7 +26,7 @@ const MARKED = 'It’s marked as sensitive. Take the mark off first, on the card
 const ALONE = 200; // cards and boards named at most, in what's said
 
 /** files: boardfile.js. workOf(person): the space of their Work, or null when they never opened it. */
-export function makeWorkCopy({ desk, made, files, workOf }) {
+export function makeWorkCopy({ desk, made, files, workOf, boardSites = null }) {
   const { gather, putOn, stampOf, tried } = files.parts;
   const busy = new Set();
   const bad = (error, status = 400) => ({ status, error });
@@ -126,8 +126,8 @@ export function makeWorkCopy({ desk, made, files, workOf }) {
     try {
       const ready = tried(() => prepared(email, id, body && typeof body === 'object' ? body : {}));
       if (ready.status !== 200) return ready;
-      const { doc, codes, given } = ready,
-        r = await putOn(space, { text: JSON.stringify(doc), pieces: [] }, {}, true, '', { codes, given });
+      const { doc, codes, given, blocked } = ready,
+        r = await putOn(space, { text: JSON.stringify(doc), pieces: [] }, {}, true, '', { codes, given, blocked });
       if (r.status !== 200) return bad(r.error, r.status);
       return { status: 200, name: doc.boards[0].name, count: doc.boards.reduce((n, b) => n + b.cards.length, 0) };
     } finally {
@@ -157,8 +157,10 @@ export function makeWorkCopy({ desk, made, files, workOf }) {
       theirs = desk.given(email, new Set([...arts.values()].filter((a) => a.given).map((a) => a.id))),
       on = new Map(desk.look(email).map((x) => [x.id, x])),
       codes = new Map(),
-      given = new Set();
+      given = new Set(),
+      blocked = new Map(); // no file has these, but this copy is theirs too
     for (const x of doc.boards) {
+      blocked.set(x.id, boardSites?.said(email, boardsOf.get(x.id)).blocked || []);
       const from = on.get(boardsOf.get(x.id));
       if (theirs.board(from)) given.add(x.id);
       for (const c of x.cards) {
@@ -174,7 +176,7 @@ export function makeWorkCopy({ desk, made, files, workOf }) {
       x.origin = { tag: tag(), version: 1 };
       for (const c of x.cards) c.tag = tag();
     }
-    return { status: 200, doc, codes, given };
+    return { status: 200, doc, codes, given, blocked };
   }
   return { look, copy };
 }

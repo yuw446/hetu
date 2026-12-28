@@ -112,7 +112,7 @@ export function openTools({ el, fill, icon, iconButton }, card, { page = 'speed'
                 el(
                   'small',
                   {},
-                  `${kept.shared === 1 ? 'Another card has' : `${kept.shared} other cards have`} the same ${made ? 'code, versions and story' : 'note'}. Hetu keeps them once.`,
+                  `${kept.shared === 1 ? 'Another card has' : `${kept.shared} other cards have`} the same ${made ? 'code and card version history' : 'note'}. Hetu keeps them once.`,
                 ),
               )
             : null,

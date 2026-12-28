@@ -101,7 +101,7 @@ export async function openHetuStory({ el, fill, icon, iconButton, card, load, co
         { class: 'v-top' },
         card.badge(),
         el('h2', { id: 'hetu-story-title' }, card.name),
-        el('span', { class: 'v-board' }, 'Story'),
+        el('span', { class: 'v-board' }, 'Card version history'),
         iconButton('close', 'Close', () => dialog.close()),
       ),
       el('div', { class: 'h-body', tabindex: '-1' }, next, list),

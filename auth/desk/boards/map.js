@@ -82,7 +82,7 @@ export function boardMap({ rooms, cords, view = around(rooms) }, name) {
 /**
  * The cords of a small map, drawn as the board draws its own: from socket to socket, along the grid, round the cards and side by side.
  * rooms: what stands on the board, by id. cords: [{ from, to, out, in }], from and to the ids of rooms, out and in the socket at each
- * end as 'card port'. One into a control ends at its card's left side, near the top. joined: for a map that's too small to tell cords side by side apart (routes).
+ * end as 'card port'. One into a control ends at its card's left side, near the top, and one from a part of an answer starts at its right. joined: for a map that's too small to tell cords side by side apart (routes).
  * closed: the sockets in use have closed up to the left, as in play mode. Answers a path for each.
  */
 export function cordPaths(layout, rooms, cords, joined = false, closed = false) {
@@ -92,8 +92,10 @@ export function cordPaths(layout, rooms, cords, joined = false, closed = false) 
   const plug = (id, side, key) => {
     const at = `${side} ${id}`,
       r = room.get(id),
-      control = (k) => side === 'in' && controlAt(k.split(' ')[1]);
-    if (control(key)) return { x: r.x, y: r.y + Math.min(r.h / 2, 3 * GRID), side: true };
+      pane = layout.panes.find((x) => x.id === id),
+      beside = pane && !isFolder(pane) && side === 'out' ? portsOf(pane).out.filter((x) => x.side) : [],
+      control = (k) => (side === 'in' ? controlAt(k.split(' ')[1]) : beside.some((x) => `${id} ${x.name}` === k));
+    if (control(key)) return { x: side === 'in' ? r.x : r.x + r.w, y: r.y + Math.min(r.h / 2, 3 * GRID), side: true };
     if (!ports.has(at)) {
       const p = layout.panes.find((x) => x.id === id),
         here = cords.filter((c) => (side === 'in' ? c.to : c.from) === id).map((c) => c[side]);

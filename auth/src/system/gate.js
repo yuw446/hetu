@@ -3,6 +3,7 @@
 //
 // - never this Hetu, or anything else on its domain;
 // - not a site its owner blocked in Settings, under Sites;
+// - only what the board that the card is on lets through (custom/board-sites.js), so each asks with its card;
 // - nothing at all while they have paused it.
 //
 // The AIs that answer cards aren't among them, nor connected apps: those are switched off where they're set up. That an address is public is checked in the connection
@@ -11,8 +12,16 @@ import { NO_TRAIL } from './trail.js';
 
 export const PAUSED = 'What your cards ask on the internet is paused in Settings, under Sites.';
 
-/** home: this Hetu's host, site: the domain its apps are on. blocked(email, host): whether its owner blocked that site (custom/sites.js). */
-export function makeWay({ db, home = '', site = '', blocked = () => false, trail = NO_TRAIL, now = Date.now }) {
+/** home: this Hetu's host, site: the domain its apps are on. blocked(email, host): whether its owner blocked that site (custom/sites.js). onBoard(email, host, card): why the board a card is on doesn't let it ask that, or ''. */
+export function makeWay({
+  db,
+  home = '',
+  site = '',
+  blocked = () => false,
+  onBoard = () => '',
+  trail = NO_TRAIL,
+  now = Date.now,
+}) {
   db.exec('CREATE TABLE IF NOT EXISTS desk_gate_paused (email TEXT PRIMARY KEY, at INTEGER NOT NULL)');
   const q = {
     get: db.prepare('SELECT at FROM desk_gate_paused WHERE email = ?'),
@@ -22,11 +31,11 @@ export function makeWay({ db, home = '', site = '', blocked = () => false, trail
   const who = (email) => String(email).toLowerCase();
   const ours = (host) => (!!home && host === home) || (!!site && (host === site || host.endsWith(`.${site}`)));
   const paused = (email) => !!q.get.get(who(email));
-  /** Why nothing may go to a host now, in words for the card, or ''. */
-  function no(email, host) {
+  /** Why nothing may go to a host now, in words for the card, or ''. card: the one that asks, by its id. Left out only where the question is somebody else's than the card's owner. */
+  function no(email, host, card = '') {
     if (ours(host)) return 'That address is one of Hetu’s own, so nothing was sent.';
     if (blocked(who(email), host)) return `${host} is blocked in Settings, under Sites.`;
-    return paused(email) ? PAUSED : '';
+    return paused(email) ? PAUSED : card ? onBoard(who(email), host, card) : '';
   }
   /** Pausing always works. Going on again isn't done when it can't be written down. */
   function pause(email, on) {

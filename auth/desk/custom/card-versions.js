@@ -1,11 +1,12 @@
-// The versions of a custom card: a window like the board's (history.js), with what the card saved before on the left, under the version of its code that
-// saved it, and on the right the card itself, opened with that data to look at. From there one goes back to the data, alone or with its code, or deletes it.
-// The server keeps them (src/custom/card-saves.js) and does the going back (goBack in src/custom/made-saves.js).
+// The versions of a custom card: a window like the board's (history.js), with what the card saved before on the left, under the version of its code that saved it,
+// and on the right the card itself, opened with that data to look at. From there one goes back to the data, alone or with its code, or deletes it. The server
+// keeps them (src/custom/card-saves.js) and does the going back (goBack in src/custom/made-saves.js).
 import { seenIn } from '../cards/shape-rules.js';
 import { preview } from './card-look.js';
 import { ofAnotherKind, few } from './fits.js';
 import { fadeAway } from '../shared/fading.js';
 import { showWindow } from '../shared/typing.js';
+import { makeCardReaders } from './card-readers.js';
 
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 /** When it was, as short as it can be: the time alone today. */
@@ -37,12 +38,10 @@ export function grouped({ saves, version, at, empty }) {
   return out;
 }
 
-/**
- * card: { name, board, badge(), rows }, rows being whether a Records card is plugged into it. call(path, method): the server's answer about this card's older saves.
- * look(): what the preview needs, or null while the card itself isn't running. use(save, code): go back to it, with that version of the code unless it's 0; answers what went wrong, or ''.
- * forget(save): delete it; answers { older } or { error }.
- */
-export function openCardVersions({ el, fill, icon, iconButton, card, restore, call, look, use, forget }) {
+/** card: { name, board, badge(), rows }, rows being whether a Records card is plugged into it. call(path, method): the server's answer about this card's older saves.
+ *  readers: { ask(body), openMenu }, for who may read them (card-readers.js). look(): what the preview needs, or null while the card itself isn't running. use(save, code): go back to it, with that version of the code unless it's 0; answers what went wrong, or ''.
+ *  forget(save): delete it; answers { older } or { error }. */
+export function openCardVersions({ el, fill, icon, iconButton, card, restore, call, readers, look, use, forget }) {
   let all = null,
     chosen = null,
     asked = 0,
@@ -51,33 +50,37 @@ export function openCardVersions({ el, fill, icon, iconButton, card, restore, ca
   const list = el('div', { class: 'v-list' }, el('p', { class: 'v-quiet' }, 'Loading…')),
     panel = el('section', { class: 'v-panel', 'aria-label': 'The chosen data', tabindex: '-1' });
   const about =
-    'Hetu keeps some of what this card saved: what it had after you used it, before its code changed, and now and then what it saved by itself. Agents can’t see these.';
-  const dialog = el(
-    'dialog',
-    { class: 'connect versions of-card', 'aria-labelledby': 'card-versions-title' },
-    el(
-      'div',
-      { class: 'v-root' },
+    'Hetu keeps some of what this card saved: what it had after you used it, before its code changed, and now and then what it saved by itself. An agent reads these only with your yes.';
+  const agents = makeCardReaders({ el, fill, icon, ...readers, dialog: () => dialog }),
+    dialog = el(
+      'dialog',
+      { class: 'connect versions of-card', 'aria-labelledby': 'card-versions-title' },
       el(
-        'header',
-        { class: 'v-top' },
-        card.badge(),
-        el('h2', { id: 'card-versions-title' }, card.name),
-        el('span', { class: 'v-board' }, `on ${card.board}`),
+        'div',
+        { class: 'v-root' },
         el(
-          'span',
-          { class: 'card-info' },
-          iconButton('info', 'About versions', () => {}, { 'aria-expanded': 'false', 'aria-describedby': 'cv-about' }),
-          el('span', { class: 'card-tip', id: 'cv-about', role: 'tooltip' }, about),
+          'header',
+          { class: 'v-top' },
+          card.badge(),
+          el('h2', { id: 'card-versions-title' }, card.name),
+          el('span', { class: 'v-board' }, 'Content version history'),
+          el(
+            'span',
+            { class: 'card-info' },
+            iconButton('info', 'About versions', () => {}, {
+              'aria-expanded': 'false',
+              'aria-describedby': 'cv-about',
+            }),
+            el('span', { class: 'card-tip', id: 'cv-about', role: 'tooltip' }, about),
+          ),
+          iconButton('close', 'Close', () => dialog.close()),
         ),
-        iconButton('close', 'Close', () => dialog.close()),
+        el('div', { class: 'v-body' }, el('div', { class: 'v-side-list' }, list, agents.root), panel),
       ),
-      el('div', { class: 'v-body' }, el('div', { class: 'v-side-list' }, list), panel),
-    ),
-  );
+    );
   const small = () => window.matchMedia('(max-width: 720px)').matches,
-    plain = (name) => el('span', { class: 'badge' }, icon(name));
-  const codeOf = (n) => all.codes.find((c) => c.n === n),
+    plain = (name) => el('span', { class: 'badge' }, icon(name)),
+    codeOf = (n) => all.codes.find((c) => c.n === n),
     isNow = (n) => n === all.version || !!codeOf(n)?.same,
     key = (s) => String(s.n);
   const note = (text, bad = false) =>
@@ -129,6 +132,7 @@ export function openCardVersions({ el, fill, icon, iconButton, card, restore, ca
       return false;
     }
     all = r;
+    agents.load(Math.max(0, ...r.saves.filter((s) => s.n).map((s) => s.at)));
     return true;
   }
   const clear = () => {
@@ -468,12 +472,10 @@ export function openCardVersions({ el, fill, icon, iconButton, card, restore, ca
       next = by && items[items.indexOf(document.activeElement) + by];
     if (!by) return;
     e.preventDefault();
-    if (next) {
-      next.focus();
-      if (!small()) next.click();
-    }
+    next?.focus();
+    if (!small()) next?.click();
   });
-  let pressed = null;
+  let pressed;
   dialog.addEventListener('pointerdown', (e) => {
     pressed = e.target;
   });

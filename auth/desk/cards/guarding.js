@@ -228,7 +228,13 @@ export function makeGuarding(desk) {
   /** What changed on Hetu's own kinds of card, and what's coming (hetu-story.js). */
   const storyItem = (p) =>
     p.app !== 'made' && hasHowto(p) && !OPEN && !S.home
-      ? { fix: true, label: 'Story…', icon: 'history', disabled: S.offline, onSelect: () => openStoryOf(p) }
+      ? {
+          fix: true,
+          label: 'Card version history…',
+          icon: 'history',
+          disabled: S.offline,
+          onSelect: () => openStoryOf(p),
+        }
       : null;
   function openStoryOf(p) {
     const ask = async (more) => {

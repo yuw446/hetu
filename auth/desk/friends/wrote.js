@@ -15,13 +15,14 @@ const names = (all) => {
   return list.length > 2 ? `${list.length} friends` : list.join(' and ');
 };
 
-/** h: as friends.js has it. call(path, body): ask Hetu. heard(x): what friends wrote, as the server says now. */
-export function makeWrote(h, { call, heard }) {
+/** h: as friends.js has it. call(path, body): ask Hetu. heard(x): what friends wrote, as the server says now. seen(piece): friends may see a note as it is now. */
+export function makeWrote(h, { call, heard, seen }) {
   const { el, iconButton } = h;
   const lines = new Map(), // card → { key, node }
     mine = new Map(); // piece → when this page last said that it's open to write in
   let writes = {},
     wrote = null,
+    waits = [], // notes with words of an agent that friends don't see yet (src/friends/stays.js)
     last = {}, // piece → the newest version of a friend's that this page has shown
     timer = 0;
   const button = (text, onclick, cls = '') => el('button', { type: 'button', class: cls || null, onclick }, text);
@@ -72,7 +73,9 @@ export function makeWrote(h, { call, heard }) {
     };
     const [was, now] = await Promise.all([read(first), read(last)]);
     if (!was || !now)
-      return h.flash('What changed can’t be read just now. The versions are in the note, under Versions.');
+      return h.flash(
+        'What changed can’t be read just now. The versions are in the note, under Content version history.',
+      );
     const [a, b] = [was, now].map((v) => String(v.body ?? v.content).split('\n')),
       found = changes(a, b);
     const passage = ({ from, to, lines: come }) => {
@@ -145,6 +148,16 @@ export function makeWrote(h, { call, heard }) {
             return node;
           },
         };
+      if (waits.includes(p.piece))
+        return {
+          key: 'waits',
+          make: () =>
+            line(
+              p.id,
+              ['Not shown to friends yet'],
+              button('Let them see it', () => seen(p.piece)),
+            ),
+        };
     }
     const note = wrote?.stopped[p.id];
     if (!note) return null;
@@ -178,7 +191,7 @@ export function makeWrote(h, { call, heard }) {
   }
   /** A note they have open to write in is theirs until they leave it: friends see that. */
   function look() {
-    if (wrote || Object.keys(writes).length) draw(); // a card that was made anew has no line yet
+    if (wrote || waits.length || Object.keys(writes).length) draw(); // a card that was made anew has no line yet
     const t = performance.now(),
       open = new Set();
     for (const [id, pane] of h.paneEls) {
@@ -198,10 +211,11 @@ export function makeWrote(h, { call, heard }) {
       }
   }
   return {
-    about(x, w) {
+    about(x, w, held = []) {
       const before = JSON.stringify(writes);
       writes = x;
       wrote = w;
+      waits = held;
       // What they wrote shows at once, and what came back with "Go back" too.
       const now = Object.fromEntries(Object.entries(w?.notes || {}).map(([piece, n]) => [piece, n.last]));
       for (const piece of new Set([...Object.keys(now), ...Object.keys(last)]))
@@ -210,7 +224,7 @@ export function makeWrote(h, { call, heard }) {
       if (JSON.stringify(x) !== before)
         for (const pane of h.paneEls.values()) pane.querySelector('.notes')?.showHeld?.();
       draw();
-      const some = !!w || Object.keys(x).length > 0;
+      const some = !!w || held.length > 0 || Object.keys(x).length > 0;
       if (some) timer ||= setInterval(look, LOOKS);
       else {
         clearInterval(timer);

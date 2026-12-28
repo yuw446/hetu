@@ -55,7 +55,8 @@ export async function openCompute({
     busy = false;
   const chosen = {},
     lists = new Map(); // for each kind { who, model, hurry, cards: Set }; and an AI's id → its models
-  const makers = (k = kind) => (k === 'pictures' ? state.painters : state.minds) || [],
+  // One that's lent to you is chosen on the card itself, by the person whose card it is.
+  const makers = (k = kind) => (k === 'pictures' ? state.painters?.filter((m) => m.id !== 'lent') : state.minds) || [],
     makerOf = (id, k = kind) => makers(k).find((m) => m.id === id);
   const named = (m) => (kind === 'pictures' ? m?.models : m?.named);
   const everywhere = () => state.everywhere?.[kind];

@@ -25,6 +25,7 @@ test('only the page’s own addresses are passed on, each to its own place', () 
     '/knock',
     '/enter',
     '/point',
+    '/wish',
     '/card/c12',
     '/with',
     '/room',

@@ -148,7 +148,7 @@ export const row = (settingRow) =>
     id: 'set-newer',
     name: 'Use new card versions at once',
     about:
-      'When an AI has a new version of a card, it goes in without a press, and a notice lets you revert it. Older versions stay in the card’s Versions. It still waits when it asks a new site, when the card is sensitive or its code came from someone else, when you’re editing the code, when the AI read text from outside Hetu, and when a Job card made it. A card that can change rows in a Records card gets one a day this way. It works also while “Ask before AIs change my boards” is on.',
+      'When an AI has a new version of a card, it goes in without a press, and a notice lets you revert it. Older versions stay in the card version history. It still waits when it asks a new site, when the card is sensitive or its code came from someone else, when you’re editing the code, when the AI read text from outside Hetu, and when a Job card made it. A card that can change rows in a Records card gets one a day this way. It works also while “Ask before AIs change my boards” is on.',
     on,
     set: async (v) => {
       const r = await send('at-once', { on: v });

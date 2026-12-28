@@ -3,7 +3,7 @@
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
 import { isLive, shortOf, wordOf, useOf } from './patch.js';
 import { wordWidth, socketsAt, withRoom } from './route.js';
-import { isFolder, coverOf, shownOf } from '../boards/folder.js';
+import { isFolder, coverOf } from '../boards/folder.js';
 import { kindMark } from '../shared/icons.js';
 import { doesOf, gathered, orOf, together } from './forms.js';
 import { formOf } from './picking.js';
@@ -158,7 +158,7 @@ export function makeSockets(desk) {
   let noteFor = null,
     noteTimer = 0;
   function notePort(port = null, soon = 250) {
-    if (port && (fixed(port.closest('.pane')?.dataset.id) || port.matches('.side'))) port = null;
+    if (port && (fixed(port.closest('.pane')?.dataset.id) || port.matches('.side:not([data-side="out"])'))) port = null;
     if (port === noteFor) return;
     noteFor = port;
     clearTimeout(noteTimer);
@@ -192,19 +192,6 @@ export function makeSockets(desk) {
         note.style.top = `${(up ? above >= 8 : below + h > innerHeight - 8) ? above : below}px`;
       }, soon);
   }
-  /** Under a stack that shows one card, the row of names has the colour of that card's foot: its bar's, or plain. With more on its front it's the stack's own. */
-  function matchFoot(node) {
-    const l = board().layout,
-      shown = shownOf(l, paneById(node.dataset.id)),
-      card = shown.length === 1 && paneEls.get(shown[0]);
-    if (!card) return node.style.removeProperty('--foot');
-    node.style.setProperty(
-      '--foot',
-      card.querySelector('.card-root .card-bar:not([hidden]), .made-frame')
-        ? getComputedStyle(card).getPropertyValue('--accent')
-        : 'var(--surface)',
-    );
-  }
   /** Show the names of one card's sockets on one side, and put away the ones that showed. */
   let named = { node: null, side: null };
   function nameSockets(node = null, side = null) {
@@ -212,7 +199,6 @@ export function makeSockets(desk) {
     if (node === named.node && side === named.side) return;
     delete named.node?.dataset.names;
     named = { node, side };
-    if (node?.matches('.windowed') && side === 'out') matchFoot(node);
     if (node) node.dataset.names = side;
   }
   /** The side of a card whose sockets the keyboard is at, for the styles: a :has() that says it would cost the whole board (test/system/has.test.js). */
@@ -286,10 +272,10 @@ export function makeSockets(desk) {
     const node = paneEls.get(p.id);
     if (node && (renewPorts(node, portEls(p)) || cords)) drawCords();
   }
-  /** A card's ports without the sockets of its controls, and those that do the same as one. On a folder each is its own card's. */
+  /** A card's ports without those on its sides, and those that do the same as one. On a folder each is its own card's. */
   const onTop = (ports) => {
     const own = (list) => (list.some((x) => x.card) ? list : gathered(list));
-    return { ...ports, in: own(ports.in.filter((x) => !x.side)), out: own(ports.out) };
+    return { ...ports, in: own(ports.in.filter((x) => !x.side)), out: own(ports.out.filter((x) => !x.side || x.card)) };
   };
   return {
     portEl,
@@ -297,7 +283,6 @@ export function makeSockets(desk) {
     hushSocket,
     aboutPort,
     notePort,
-    matchFoot,
     nameSockets,
     keySockets,
     peek,

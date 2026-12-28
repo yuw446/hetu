@@ -9,7 +9,7 @@ import { STEPS_SAY } from './board-tools.js';
 import { line } from './clean.js';
 import { NO_WEBS } from './websites.js';
 
-/** How long it waits, in ms, before it tries again to put in a change that found Hetu busy. */
+/** How long it waits, in ms, before it tries again to check or put in a change that found Hetu busy. */
 const AGAIN = [1000, 3000];
 const PORT = ({ name, type, label }) => ({ name, type, ...(label ? { label } : {}) });
 
@@ -144,11 +144,18 @@ export function makeAgentBoard({
     if (r.board !== at.b.id)
       throw new No('Read the board first, with card_read and board: true. It says which steps there are.');
     const handed = r.duty ? (r.duty.share?.wary ? [] : r.duty.share?.parts) : offers.together.partsOf(r);
-    let got = offers.suggest(r.email, at, a, r.computer, r.duty ? 'itself' : saw(r), isNew, handed);
+    const offer = (at) => offers.suggest(r.email, at, a, r.computer, r.duty ? 'itself' : saw(r), isNew, handed);
+    let got = offer(at);
     for (const ms of AGAIN) {
-      if (!got.busy) break;
+      if (!got.busy && !(got.slow && a.board.length === 1)) break; // of several steps that took too long, fewer at once go through
       await new Promise((go) => setTimeout(go, ms));
       if (r.over) throw new No('This run is over.', 404);
+      if (got.slow) {
+        const now = talks.at(r.email, r.card); // the card can have gone or been closed meanwhile
+        if (!now || now.closed || now.b.id !== at.b.id) throw new No('That card isn’t there for you any more.');
+        got = offer(now);
+        continue;
+      }
       const { busy, held: _, ...does } = got;
       got = { ...does, ...offers.again(r.email, busy) };
     }
@@ -166,7 +173,7 @@ export function makeAgentBoard({
       ? {
           without_a_place: got.left.map((x) => ({ card: x.card, names: x.rows.map((n) => n.name) })),
           about_those:
-            'The new code has no use for these settings and nothing takes them over. If another card should, suggest it all once more with them in settings. Otherwise say in your answer that they stay in that card’s Versions.',
+            'The new code has no use for these settings and nothing takes them over. If another card should, suggest it all once more with them in settings. Otherwise say in your answer that they stay in that card’s content version history.',
         }
       : {};
     if (got.after)

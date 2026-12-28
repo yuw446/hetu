@@ -47,7 +47,11 @@ function asOne(rows) {
     if (parts[0] !== r) return [];
     const alone =
       parts.find((p) => p.alone)?.alone ||
-      (more ? 'The board changes with them, so they’re used in the chat.' : stamp ? '' : 'They’re used from the chat.');
+      (more
+        ? 'The board changes with them, so look at all of it first.'
+        : stamp
+          ? ''
+          : 'Something in it needs a press of its own first.');
     return [
       {
         ...r,

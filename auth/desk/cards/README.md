@@ -17,6 +17,8 @@ More pages in this folder:
     card or a board wears one or the picker opens, and a custom card's page gets just those its code names (`moreIn` in `src/custom/made.js`).
 - The corner a card is resized from (`.grip` in `desk/cards/card.css`) takes a press just outside the card too: 12px round the corner, 16px
   zoomed out and 20px for a finger. Inside it stays small, since the card's main button is beside it. Its lines get stronger under the mouse.
+  With Shift held, the card keeps its shape (`desk/shared/ratio.js`): let go, its width is on the grid and its height is what the shape makes of that. Pressing or
+  letting go of Shift on the way counts at once. The code editor, and the corner of windows, chats and how-tos (`sizeGrip`), do the same.
 - Borders (`desk/cards/edge.js`): "Border…" in a card's or a stack's menu, or in the bar for several chosen cards, puts a band just outside
   it, to tell it apart for any meaning Fran gives it: thick, double, or drawn from the card's id. The card's own colour and icon still
   say what kind of card it is, and what marks a card for a moment (chosen, up- and downstream, an agent at work) goes round the border.
@@ -56,7 +58,7 @@ More pages in this folder:
   in one order on every card (`ORDER`), the least used first, and a long name takes at most half the bar. Closing it, a lock, a chat with something in it and a
   switch that's on never fold. While something behind "…" is open, "…" is in the card's colour, as the button itself would be. A new button on the bar needs a `data-act`
   and its place in `ORDER`, or it never folds. The phone's bar has its own few (`phone.css`), and so has play mode (`corner.css`).
-- The story of Hetu's own cards (`desk/cards/hetu-story.js`, `src/cards/hetu-story.js`): "Story…" beside "How to use it" in the menu of a card of Hetu's own
+- The story of Hetu's own cards, which people see as its card version history (`desk/cards/hetu-story.js`, `src/cards/hetu-story.js`): "Card version history…" beside "How to use it" in the menu of a card of Hetu's own
   opens what changed on that kind of card, by day, the newest first. An agent reads the same with `card_howto` (`history`).
   - **A pull request that changes such a card adds one file**, `src/cards/story/<its branch, without claude/>.json`:
     `{"cards": {"slider": "new: Goes below 0."}, "asked": "can it go below 0?"}`. A line begins with a word from `desk/agents/kinds-of-change.js` (people read Added for `new`) and says in one
@@ -66,7 +68,7 @@ More pages in this folder:
     release 78 was written down afterwards, with its dates, in `until-release-78.json`.
   - "Not live yet" lists the files that open pull requests of this repository have and the running Hetu doesn't, read with the owner's GitHub token when
     the window opens. A pull request without a file isn't in it. Those from copies of the repository are left out, and whatever they say is only shown as text.
-  - A card made yours has that in its own Story ("Hetu's Slider", under its versions): what came to Hetu's version after it was made (`desk/agents/story-hetu.js`).
+  - A card made yours has that in its own card version history ("Hetu's Slider", under its versions): what came to Hetu's version after it was made (`desk/agents/story-hetu.js`).
   - Only the owner gets what was asked for, the pull requests and what's on its way.
 - How to use a card (`desk/cards/howto.js`): the book on a card's bar, or "How to use it" in its menu, opens a few lines beside it, with its
   sockets listed under them. It's a leaf of the card. Hetu's own kinds have theirs in `HOWTOS`; a new kind needs one (`test/howto.test.js`). App cards have none.
