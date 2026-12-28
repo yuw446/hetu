@@ -214,7 +214,7 @@ const nav = (now, one) =>
 const ICONS = {
   'Works on top of your code agent': 'agent',
   'AI as one card among others': 'ai',
-  'One pool of computers': 'pool',
+  'Run workloads on the machine of your choice': 'pool',
   'Portable, on any platform': 'portable',
   'A mini agentic IDE': 'ide',
   'You decide who may use what': 'access',

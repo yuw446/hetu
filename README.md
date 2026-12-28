@@ -84,8 +84,8 @@ A process is its parts and what holds between them. On a board you can see each 
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/icons/pool.svg" alt="" width="40" height="40" /><br />
-      <b>One pool of computers</b><br />
-      Your Mac and PCs can share the work of one board: models, pictures, 3D renders and Claude Code. Hetu can pick a computer that's on and least busy.
+      <b>Run workloads on the machine of your choice</b><br />
+      Your Mac and PCs form one pool for models, pictures, 3D renders and Claude Code. Choose the machine for each step, or let Hetu pick one that's on and least busy.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/icons/access.svg" alt="" width="40" height="40" /><br />
