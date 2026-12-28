@@ -151,7 +151,7 @@ test('of the client’s downloads, only the files that this version names are ta
   fs.mkdirSync(w.at('public/auth/client-files'), { recursive: true });
   fs.writeFileSync(
     w.at('public/auth/client-files/BUILT.json'),
-    `${JSON.stringify({ sources: hash('sha256', 'x'), files: { 'app.dmg': hash('sha256', 'app'), 'app.exe': hash('sha256', 'exe') } }, null, 2)}\n`,
+    `${JSON.stringify({ sources: hash('sha256', 'x'), words: hash('sha256', 'y'), files: { 'app.dmg': hash('sha256', 'app'), 'app.exe': hash('sha256', 'exe') } }, null, 2)}\n`,
   );
   fs.writeFileSync(w.at('public/auth/client-files/sources.js'), 'ours');
   w.commit('two');
@@ -163,6 +163,7 @@ test('of the client’s downloads, only the files that this version names are ta
     'app.exe': 'other',
     'sources.js': 'bad',
     'UPDATE.json': '{}',
+    'UPDATE-windows.json': '{}',
   }))
     fs.writeFileSync(path.join(w.pub, f), x);
   w.git(w.pub, 'add', '-A');
@@ -174,5 +175,5 @@ test('of the client’s downloads, only the files that this version names are ta
   assert.equal(fs.readFileSync(file('app.dmg'), 'utf8'), 'app');
   assert.ok(!fs.existsSync(file('app.exe')));
   assert.equal(fs.readFileSync(file('sources.js'), 'utf8'), 'ours');
-  assert.equal(fs.readFileSync(file('UPDATE.json'), 'utf8'), '{}');
+  for (const f of ['UPDATE.json', 'UPDATE-windows.json']) assert.equal(fs.readFileSync(file(f), 'utf8'), '{}');
 });

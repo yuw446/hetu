@@ -29,6 +29,7 @@ main() {
 
   if [ -z "$(docker compose images -q hetu 2>/dev/null)" ]; then
     echo "Making Hetu. The first time takes a few minutes."
+    sh client-files.sh || echo "  Without the client's downloads. Hetu works, and Settings offers none."
     docker compose build -q || stop "it couldn't be made. What went wrong is above."
   fi
   docker compose up -d --wait --wait-timeout 180 ||
