@@ -10,7 +10,7 @@ import { esc, plain, toHtml } from './markdown.mjs';
 
 const here = new URL('./', import.meta.url),
   read = (path) => readFileSync(new URL(path, here), 'utf8');
-const REPO = 'https://github.com/https://github.com/yuw446/hetu';
+const REPO = 'https://github.com/yuw446/hetu';
 
 /** A page of the guide. Its first line is its title. */
 const guide = (id, file = id) => {
@@ -210,6 +210,20 @@ const nav = (now, one) =>
     return `${first}<details${!s.build || s.pages.some((p) => p.id === now) ? ' open' : ''}><summary>${esc(s.name)}</summary>${list}</details>`;
   }).join('');
 
+// The icons of the highlights, which the README shows too. A highlight without one stops the making.
+const ICONS = {
+  'Works on top of your code agent': 'agent',
+  'Boards of cards': 'boards',
+  'AI as one card among others': 'ai',
+  'One pool of computers': 'pool',
+  'Portable, on any platform': 'portable',
+  'Cards of your own': 'own',
+};
+const iconOf = (title) => {
+  if (!ICONS[title]) throw new Error(`No icon for “${title}” (ICONS in docs/site/build.mjs)`);
+  return read(`../images/icons/${ICONS[title]}.svg`).trim().replace('<svg ', '<svg class="sign" aria-hidden="true" ');
+};
+
 /** One page's middle and its list of headings. */
 function bodyOf(page, one) {
   const { html, heads } = toHtml(page.text, links(page, one)),
@@ -228,7 +242,7 @@ function bodyOf(page, one) {
 <p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
 <p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
     : '';
-  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replaceAll('.</b>', '</b>') : html}</article>
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replace(/<li><b>(.+?)\.<\/b>/g, (_, title) => `<li>${iconOf(title)}<b>${title}</b>`) : html}</article>
 ${page.home ? '' : `<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>`}
 <footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
 <aside class="toc">${toc.length && !page.home ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;

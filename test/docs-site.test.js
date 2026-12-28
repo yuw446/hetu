@@ -19,6 +19,8 @@ test('the docs site can be made, and none of its links lead nowhere', (t) => {
       .map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]),
   );
   assert.ok(pages.size > 40);
+  for (const [f, html] of pages)
+    assert.doesNotMatch(html, /https:\/\/[^\s"<]*https:\/\//, `${f} has an address inside another`);
   const parts = new Map(
     [...pages].map(([f, html]) => [f, new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))]),
   );

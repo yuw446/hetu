@@ -34,18 +34,60 @@
   <img src="docs/images/board-light.webp" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera" />
 </picture>
 
-> **Works on top of your code agent.** Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and Hetu gives it boards to build on, where you can
-> see, change and approve its work.
-
 ## What it does
 
-- **Boards of cards.** Put notes, files, web pages, charts, synths and live video side by side, and connect them with cords.
-- **Each card remembers how it came to be.** Its code, its content and its chats are each kept, so you can restore one part and leave the rest alone, and see what you asked for at each version.
-- **AI as one card among others.** A Semantic card reads what's connected to it and passes its answer on. It runs on your own API key, or on a model on your own computer.
-- **Your agent works on the same boards.** Claude can look at a board over MCP, add cards and connect them, and it asks for your approval before a risky step.
-- **Cards of your own.** An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.
-- **One pool of computers.** Connect your Mac and PCs, and their models, image generators, 3D renders and Claude Code can all work for the same board. A card can leave the choice to Hetu, which picks a computer that's on and least busy.
-- **Portable, on any platform.** Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/agent.svg" alt="" width="40" height="40" /><br />
+      <b>Works on top of your code agent</b><br />
+      Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and builds on boards where you can see, change and approve its work.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/boards.svg" alt="" width="40" height="40" /><br />
+      <b>Boards of cards</b><br />
+      Put notes, files, web pages, charts and small apps side by side, and connect them with cords. What one makes goes to the next.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/history.svg" alt="" width="40" height="40" /><br />
+      <b>Each card remembers how it came to be</b><br />
+      Its code, its content and its chats are each kept. Restore one part and leave the rest alone, and see what you asked for at each version.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/ai.svg" alt="" width="40" height="40" /><br />
+      <b>AI as one card among others</b><br />
+      A Semantic card reads what's connected to it and passes its answer on. Use Anthropic, OpenAI, Google, a router or a model on your own computer.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/pool.svg" alt="" width="40" height="40" /><br />
+      <b>One pool of computers</b><br />
+      Your Mac and PCs can share the work of one board: models, pictures, 3D renders and Claude Code. Hetu can pick a computer that's on and least busy.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/portable.svg" alt="" width="40" height="40" /><br />
+      <b>Portable, on any platform</b><br />
+      Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/own.svg" alt="" width="40" height="40" /><br />
+      <b>Cards of your own</b><br />
+      An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/live.svg" alt="" width="40" height="40" /><br />
+      <b>Picture, sound and light</b><br />
+      Webcams, video filters, synths, MIDI and lamps are cards too, so a slider can set a sound and a sound can set a light.
+    </td>
+  </tr>
+</table>
+
+## Boards that come with it
 
 <table>
   <tr>
@@ -68,7 +110,7 @@
   </tr>
 </table>
 
-All three boards in these pictures come with Hetu, so you can take them apart.
+These come with Hetu, and so does Neotype Lab in the picture at the top. You can take all of them apart.
 
 ## Quick start
 

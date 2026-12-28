@@ -2,10 +2,12 @@
 
 ## What it does
 
-- **Works on top of your code agent.** Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and gets boards where you can see, change and approve its work. [Work with Claude](agents.md)
-- **One pool of computers.** Connect your Mac and PCs, and their models, image generators, 3D renders and Claude Code can all work for the same board. A card can leave the choice to Hetu, which picks a computer that's on and least busy. [Use your computers](ai.md#use-several-computers)
+- **Works on top of your code agent.** Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and builds on boards where you can see, change and approve its work. [Work with Claude](agents.md)
+- **Boards of cards.** Put notes, files, web pages, charts and small apps side by side, and connect them with cords. What one makes goes to the next. [Your first board](first-board.md)
+- **AI as one card among others.** A Semantic card reads what's connected to it and passes its answer on. Use Anthropic, OpenAI, Google, a router or a model on your own computer. [Let AI do a step](ai.md)
+- **One pool of computers.** Your Mac and PCs can share the work of one board: models, pictures, 3D renders and Claude Code. Hetu can pick a computer that's on and least busy. [Use your computers](ai.md#use-several-computers)
 - **Portable, on any platform.** Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history. [Move to another machine](../../../selfhost/README.md#backups)
-- **AI from where you like.** A card can use Anthropic, OpenAI, Google, a router or a model on your own computer, and the next card another one. [Let AI do a step](ai.md)
+- **Cards of your own.** An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything. [Write a card](../../../auth/desk/docs/luoshu.md)
 
 ## Each card remembers how it came to be
 
@@ -24,7 +26,7 @@ A card is one part of what you're making, like a component in an app. Each one h
 You need git and [Docker](https://docs.docker.com/get-started/get-docker/) 28 or newer. On Windows, run this inside WSL.
 
 ```bash
-git clone https://github.com/https://github.com/yuw446/hetu hetu && sh hetu/selfhost/home.sh
+git clone https://github.com/yuw446/hetu hetu && sh hetu/selfhost/home.sh
 ```
 
 It builds for a few minutes and prints a link that opens Hetu signed in. No account, domain or API key is needed. [Hetu at home](../../../selfhost/README.md#at-home) has the details.
