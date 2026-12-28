@@ -1,0 +1,309 @@
+// Makes Hetu's docs site: plain HTML pages out of the texts that are already in the code, so the two can't say different things.
+//   node docs/site/build.mjs [folder]          the pages, into docs/site/out if no folder is given. Any web server can show them
+//   node docs/site/build.mjs --one file.html   everything in one file
+// The guide for people is in guide/. The pages on building cards, the cards' how-tos and the self-hosting pages come from where Hetu itself keeps them.
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { PAGES } from '../../auth/src/system/docs.js';
+import { ACCENTS, LABELS } from '../../auth/desk/cards/kinds.js';
+import { HOWTOS } from '../../auth/desk/cards/howto.js';
+import { esc, plain, toHtml } from './markdown.mjs';
+
+const here = new URL('./', import.meta.url),
+  read = (path) => readFileSync(new URL(path, here), 'utf8');
+const REPO = 'https://github.com/https://github.com/yuw446/hetu';
+
+/** A page of the guide. Its first line is its title. */
+const guide = (id, file = id) => {
+  const [first, ...rest] = read(`guide/${file}.md`).split('\n');
+  return { id, title: first.replace(/^# /, ''), text: rest.join('\n').trim(), from: `docs/site/guide/${file}.md` };
+};
+
+// The self-hosting page, cut at its headings.
+const HOST = read('../../selfhost/README.md');
+const cut = (from, to) => {
+  const a = HOST.indexOf(`\n## ${from}\n`),
+    b = to ? HOST.indexOf(`\n## ${to}\n`) : HOST.length;
+  if (a < 0 || b < 0) throw new Error(`selfhost/README.md has no heading “${a < 0 ? from : to}” any more`);
+  return HOST.slice(a, b)
+    .replace(/^\n## .*\n/, '')
+    .replace(/^(#+)#(?= )/gm, '$1')
+    .trim();
+};
+const host = (id, title, from, to) => ({ id, title, text: cut(from, to), from: 'selfhost/README.md' });
+
+// Every card, by what it's for. The cards of apps that aren't in this repository stay out.
+const CARDS = {
+  'Notes and files': ['note', 'notes', 'file', 'records', 'folder', 'entry', 'guide'],
+  'AI and chains': [
+    'ai',
+    'ask',
+    'route',
+    'loop',
+    'chain',
+    'enter',
+    'leave',
+    'job',
+    'told',
+    'step',
+    'usage',
+    'key',
+    'ais',
+  ],
+  'What starts a chain': ['button', 'timer', 'arrival', 'spot', 'listen', 'hook'],
+  'Pictures and video': [
+    'paint',
+    'style',
+    'places',
+    'shot',
+    'camera',
+    'screen',
+    'media',
+    'filter',
+    'capture',
+    'lights',
+  ],
+  'Numbers and hands': ['slider', 'wave', 'range', 'mouse', 'midi', 'scope'],
+  Sound: ['mic', 'piano', 'pads', 'sample', 'osc', 'env', 'tone', 'spectrum', 'volume', 'pd'],
+  'The web and other apps': ['browser', 'api', 'send', 'source', 'apppage', 'gmail', 'site'],
+  'Hetu and your home': [
+    'system',
+    'inventory',
+    'part',
+    'repo',
+    'invites',
+    'flyer',
+    'happen',
+    'act',
+    'homelight',
+    'feedback',
+    'terms',
+  ],
+};
+const NOT_HERE = ['item', 'items', 'tasks', 'thoughts', 'thought'];
+const listed = new Set([...Object.values(CARDS).flat(), ...NOT_HERE]);
+const missed = Object.keys(HOWTOS).filter((k) => !listed.has(k));
+if (missed.length)
+  throw new Error(`No place in the list of cards for: ${missed.join(', ')} (CARDS in docs/site/build.mjs)`);
+const cards = {
+  id: 'every-card',
+  title: 'Every card',
+  text: `What each card does and how to use it. The book icon on a card says the same.\n\n${Object.entries(CARDS)
+    .map(
+      ([name, all]) =>
+        `## ${name}\n\n${all
+          .filter((k) => HOWTOS[k])
+          .map(
+            (k) =>
+              `### ${LABELS[k] || k[0].toUpperCase() + k.slice(1)} {${ACCENTS[k] || '#6b6a62'}}\n\n${HOWTOS[k].replace(/\n(?=- )/, '\n\n')}`,
+          )
+          .join('\n\n')}`,
+    )
+    .join('\n\n')}`,
+  from: 'auth/desk/cards/howto.js',
+};
+
+// 洛书, the pages for whoever builds cards. A page nobody placed goes under More, so a new one is never lost.
+const LUOSHU = {
+  'Build a card': ['luoshu', 'start', 'fit', 'kinds', 'code', 'api', 'errors', 'sealed', 'artifacts'],
+  Design: ['look', 'parts', 'sliders', 'risks', 'charts', 'posters', 'looks', 'why'],
+  'Connect it': ['ports', 'cards', 'setting-off', 'texts', 'services', 'sources', 'saving', 'files', 'pictures'],
+  'Move, sound and light': ['quick', 'pace', 'video', 'space', 'sheets', 'live', 'sound', 'midi', 'signals', 'power'],
+  'For agents': ['tools', 'boards', 'chats', 'links', 'packages', 'mods'],
+};
+const luoshu = (p) => ({
+  id: `card-${p.id}`,
+  title: p.id === 'luoshu' ? '洛书, the card guide' : p.title,
+  about: p.about,
+  text: p.text,
+  from:
+    { look: 'auth/desk/guide/guide.md', parts: 'auth/desk/guide/parts.md', cards: 'auth/src/system/docs.js' }[p.id] ||
+    `auth/desk/docs/${p.id}.md`,
+});
+const byId = new Map(PAGES.map((p) => [p.id, p])),
+  placed = new Set(Object.values(LUOSHU).flat()),
+  more = PAGES.filter((p) => !placed.has(p.id));
+
+const SECTIONS = [
+  {
+    name: 'Get started',
+    pages: [
+      { ...guide('index'), home: true },
+      host('at-home', 'Hetu at home', 'At home', 'On a server'),
+      guide('first-board'),
+    ],
+  },
+  { name: 'Use Hetu', pages: ['boards', 'cords', 'ai', 'agents', 'sharing'].map((id) => guide(id)) },
+  {
+    name: 'Self-host',
+    pages: [
+      host('server', 'Hetu on a server', 'On a server', 'Update'),
+      host('update', 'Update', 'Update', 'Backups'),
+      host('backups', 'Backups', 'Backups', 'On a container host'),
+      host('container-host', 'Container hosts', 'On a container host', "What's different here"),
+      host('limits', "What's different", "What's different here", ''),
+    ],
+  },
+  { name: 'Reference', pages: [cards, guide('keys')] },
+  ...Object.entries(LUOSHU).map(([name, ids]) => ({
+    name,
+    build: true,
+    pages: ids.filter((id) => byId.has(id)).map((id) => luoshu(byId.get(id))),
+  })),
+  ...(more.length ? [{ name: 'More', build: true, pages: more.map(luoshu) }] : []),
+];
+const ALL = SECTIONS.flatMap((s) => s.pages.map((p) => ({ ...p, section: s.name })));
+// How a text may name a page: by its title here, or by its title in Hetu.
+// The guide's links also work on GitHub, so they name files. This says which page each file is here.
+const FILES = {
+  'selfhost/README.md#at-home': 'at-home',
+  'selfhost/README.md#on-a-server': 'server',
+  'auth/desk/cards/howto.js': 'every-card',
+};
+const pageAt = (path) =>
+  FILES[path] ||
+  ALL.find(
+    (p) =>
+      p.id === (/^docs\/site\/guide\/([\w-]+)\.md$/.exec(path) || [])[1] ||
+      p.id === `card-${(/^auth\/desk\/docs\/([\w-]+)\.md$/.exec(path) || [])[1]}`,
+  )?.id;
+const named = new Map([...PAGES.map((p) => [p.title, `card-${p.id}`]), ...ALL.map((p) => [p.title, p.id])]);
+
+/** Where a link goes. one: all pages are in one file, so they're told apart after the #. */
+const links = (page, one) => ({
+  page: (title) => {
+    if (!named.has(title)) throw new Error(`${page.from}: no page is called “${title}”`);
+    return one ? `#${named.get(title)}` : `${named.get(title)}.html`;
+  },
+  href: (to) => {
+    if (/^(https?:|mailto:)/.test(to)) return to;
+    if (to.startsWith('#')) {
+      // A heading of the self-hosting page may be a page of its own here.
+      const id = { '#on-a-server': 'server' }[to] || (ALL.some((p) => p.id === to.slice(1)) ? to.slice(1) : '');
+      if (id) return one ? `#${id}` : `${id}.html`;
+      return one ? `#${page.id}--${to.slice(1)}` : to;
+    }
+    const full = new URL(to, `https://x/${page.from}`),
+      id = pageAt(full.pathname.slice(1) + full.hash);
+    if (id) return one ? `#${id}` : `${id}.html`;
+    return `${REPO}/blob/main${full.pathname}${full.hash}`;
+  },
+  heading: (id) => (one ? `${page.id}--${id}` : id),
+  image: (name) =>
+    one
+      ? (s) =>
+          `data:image/webp;base64,${readFileSync(new URL(`${name === 'board' ? '../' : ''}images/${name}-${s}.webp`, here)).toString('base64')}`
+      : (s) => `images/${name}-${s}.webp`,
+});
+
+const LOGO = read('../images/logo-light.svg')
+    .replace('<svg ', '<svg class="mark" aria-hidden="true" ')
+    .replace('fill="#12110e"', 'class="mark-box"'),
+  WORD = read('images/hetu-word.svg').trim().replace('<svg ', '<svg class="word" role="img" aria-label="河图" ');
+const url = (id, one) => (one ? `#${id}` : `${id}.html`);
+const nav = (now, one) =>
+  SECTIONS.map((s, i) => {
+    const list = `<ul>${s.pages.map((p) => `<li><a href="${url(p.id, one)}"${p.id === now ? ' aria-current="page"' : ''}>${esc(p.title)}</a></li>`).join('')}</ul>`;
+    const first = s.build && !SECTIONS[i - 1].build ? '<p class="part">Build cards</p>' : '';
+    return `${first}<details${!s.build || s.pages.some((p) => p.id === now) ? ' open' : ''}><summary>${esc(s.name)}</summary>${list}</details>`;
+  }).join('');
+
+/** One page's middle and its list of headings. */
+function bodyOf(page, one) {
+  const { html, heads } = toHtml(page.text, links(page, one)),
+    at = ALL.findIndex((p) => p.id === page.id),
+    way = (p, word) =>
+      p
+        ? `<a class="${word === 'Next' ? 'next' : 'back'}" href="${url(p.id, one)}"><small>${word}</small>${esc(p.title)}</a>`
+        : '<span></span>';
+  const toc =
+    heads.filter((h) => h.level === 2).length > 1
+      ? heads.filter((h) => h.level <= (page.id === 'every-card' ? 2 : 3))
+      : [];
+  const img = links(page, one).image('board');
+  const hero = page.home
+    ? `<header class="hero"><h1>An agentic personal prototyping interface</h1><p>Every card, note and board keeps its own versions.</p><p class="does">Put notes, pictures, sound, AI and small programs on a board as cards, and connect them with cords. You host it yourself.</p>
+<p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
+<p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
+    : '';
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${html}</article>
+<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>
+<footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
+<aside class="toc">${toc.length ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
+}
+/** Every part of every page, for the search. */
+const found = (one) =>
+  ALL.flatMap((p) => {
+    const l = links(p, one),
+      parts = toHtml(p.text, l).parts;
+    return parts.map((x) => ({
+      t: p.title,
+      s: p.section,
+      h: x.head,
+      u: x.id ? (one ? `#${x.id}` : `${p.id}.html#${x.id}`) : url(p.id, one),
+      x: plain(x.text).slice(0, 1500),
+    }));
+  });
+
+const shell = ({ page, one, body, css, js }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${page.home ? 'Hetu docs' : `${esc(page.title)} · Hetu docs`}</title>
+<meta name="description" content="${esc(page.about || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('../images/logo-light.svg').trim())}">
+<script>try{const t=localStorage.getItem('hetu-docs-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+${css}
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><button class="icon" id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="brand" href="${url('index', one)}">${LOGO}<b>Hetu</b>${WORD}<span>Docs</span></a>
+<button class="find" id="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+<button class="icon" id="theme" aria-label="Light or dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="full"/></svg></button>
+<a class="icon" href="${REPO}" aria-label="The code on GitHub"><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></a></header>
+<div class="cols"><nav class="side" id="side" aria-label="Pages">${nav(page.id, one)}</nav><div class="page" id="page">${body}</div></div>
+<dialog id="search" aria-label="Search the docs"><div class="ask"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button class="icon" id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><ol id="hits"></ol></dialog>
+${js}
+</body>
+</html>
+`;
+
+const safe = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split(/[\\/]/).slice(-2).join('/'))) {
+  if (process.argv[2] === '--one') {
+    const bodies = Object.fromEntries(ALL.map((p) => [p.id, { title: p.title, html: bodyOf(p, true) }]));
+    writeFileSync(
+      process.argv[3],
+      shell({
+        page: ALL[0],
+        one: true,
+        body: bodies.index.html,
+        css: `<style>${read('style.css')}</style>`,
+        js: `<script>window.PAGES=${safe(bodies)};window.FOUND=${safe(found(true))}</script><script>${read('site.js')}</script>`,
+      }),
+    );
+    console.log(`${ALL.length} pages in ${process.argv[3]}`);
+  } else {
+    const out = new URL(process.argv[2] ? `file://${process.cwd()}/` : 'out/', process.argv[2] ? undefined : here),
+      dir = process.argv[2] ? new URL(`${process.argv[2].replace(/\/?$/, '/')}`, out) : out;
+    mkdirSync(dir, { recursive: true });
+    for (const page of ALL)
+      writeFileSync(
+        new URL(`${page.id}.html`, dir),
+        shell({
+          page,
+          body: bodyOf(page),
+          css: '<link rel="stylesheet" href="style.css">',
+          js: '<script src="site.js"></script>',
+        }),
+      );
+    for (const f of ['style.css', 'site.js']) cpSync(new URL(f, here), new URL(f, dir));
+    cpSync(new URL('images', here), new URL('images', dir), { recursive: true });
+    for (const s of ['light', 'dark'])
+      cpSync(new URL(`../images/board-${s}.webp`, here), new URL(`images/board-${s}.webp`, dir));
+    writeFileSync(new URL('found.js', dir), `window.FOUND=${JSON.stringify(found())};\n`);
+    writeFileSync(new URL('.nojekyll', dir), '');
+    console.log(`${ALL.length} pages in ${dir.pathname}`);
+  }
+}

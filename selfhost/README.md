@@ -20,7 +20,7 @@ After that, `http://localhost:8800` is enough in the same browser. `sh home.sh` 
 
 - **Risky steps**, such as connecting an AI, ask for a new code from `sh home.sh` until you add a passkey in Settings.
 - **Claude Code** on the same computer: `claude mcp add --transport http hetu http://localhost:8800/mcp`. Claude in the browser can't reach your computer, so that takes a server.
-- **Stop, back up, update:** `sh home.sh stop`, `sh home.sh backup` and `sh home.sh update`. "Update" and "Backups" below say what those do.
+- **Stop, back up, update:** `sh home.sh stop`, `sh home.sh backup` and `sh home.sh update`. [Update](#update) and [Backups](#backups) say what those do.
 - **Another port or name:** change `.env.home`, then run `sh home.sh` again.
 - **Other people** can't sign in here, so the invitations on `/account` are of no use, and neither is `HETU_PEOPLE`.
 - **Every program of yours on this computer** can ask Docker for a code, as it can read your other files. Other computers can't open Hetu.
@@ -134,11 +134,13 @@ The next `sh update.sh` goes to the newest version again.
 
 ## Backups
 
+This command saves all of your Hetu in one file:
+
 ```bash
 (umask 077; docker compose exec -T hetu node backup.js > ~/hetu-$(date +%F).tar.gz)
 ```
 
-This makes one while Hetu runs, which only your own account on the server can read. It holds every note and the keys that sign
+It works while Hetu runs, and only your own account on the server can read the file. It holds every note and the keys that sign
 people in, and it isn't encrypted. Before it leaves the server, make one that is; `gpg` asks for a password, and without that password it can't be opened:
 
 ```bash

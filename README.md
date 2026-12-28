@@ -7,17 +7,18 @@
 
 <h1 align="center">Hetu 河图</h1>
 
-<p align="center"><b>A personal operating interface that you host yourself.</b></p>
+<p align="center"><b>An agentic personal prototyping interface</b><br />
+  Every card, note and board keeps its own versions.</p>
 
 <p align="center">
   Notes, pictures, sound, AI and small programs are cards on a board.<br />
-  Join two with a cord, and what one makes goes to the other.
+  Connect two with a cord, and what one makes goes to the other. You host it yourself.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="selfhost/README.md">Self-hosting</a> ·
-  <a href="auth/README.md">Docs</a> ·
+  <a href="docs/site/guide/index.md">Docs</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -33,13 +34,16 @@
   <img src="docs/images/board-light.webp" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera" />
 </picture>
 
+> **Works on top of your code agent.** Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and Hetu gives it boards to build on, where you can
+> see, change and approve its work.
+
 ## What it does
 
-- **Boards of cards.** Put notes, files, web pages, charts, synths and live video side by side, and join them with cords.
-- **AI as one card among others.** A Semantic card reads what's plugged into it and hands its answer on. It runs on your own API key, or on a model on your own computer.
-- **Your AI works on the same boards.** Claude and other apps that speak MCP can look at a board, add cards and join them, and ask you before a risky step.
+- **Boards of cards.** Put notes, files, web pages, charts, synths and live video side by side, and connect them with cords.
+- **AI as one card among others.** A Semantic card reads what's connected to it and passes its answer on. It runs on your own API key, or on a model on your own computer.
+- **Your agent works on the same boards.** Claude can look at a board over MCP, add cards and connect them, and it asks for your approval before a risky step.
 - **Cards of your own.** An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.
-- **Yours to keep.** Everything is in one volume on your machine, notes keep every version, and backing up takes one command.
+- **Yours to keep.** Everything is in one volume on your machine, and backing up takes one command.
 
 <table>
   <tr>
@@ -94,7 +98,7 @@ Plain JavaScript on Node, SQLite for the data, no build step and no packages to 
 | [`pieces/`](pieces/README.md) | Notes, with every version kept |
 | [`selfhost/`](selfhost/README.md) | All of it in one container, at home or on a server |
 
-To build cards, start with [洛书 (Luoshu)](auth/desk/docs/luoshu.md), Hetu's own guide. People and agents read the same one.
+The [docs](docs/site/guide/index.md) are made into a site by `node docs/site/build.mjs`, out of the same texts that Hetu shows. To build cards, start with [洛书 (Luoshu)](auth/desk/docs/luoshu.md), Hetu's own guide. People and agents read the same one.
 
 The code and its comments say "Fran" where they mean the owner of a Hetu. On yours, your name stands there. Hetu can also link four apps of its first owner's,
 which some pages mention: an inventory (Invento), a thought garden, a reference of herbs (erb) and a to-do app. They aren't in this repository, and Hetu works without them.
