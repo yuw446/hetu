@@ -219,7 +219,7 @@ const ICONS = {
   'A mini agentic IDE': 'ide',
   'You decide who may use what': 'access',
   'See how it all connects': 'map',
-  'Safe to try things': 'sealed',
+  'Your own app for any file type': 'files',
   'Picture, sound and light': 'live',
 };
 const iconOf = (title) => {

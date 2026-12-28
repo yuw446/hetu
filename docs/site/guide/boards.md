@@ -27,6 +27,17 @@ A stack folds several cards into one, with one front and only the sockets that m
 
 Open the stack to change what's inside. **Choose what shows…** in its menu puts single controls on its front, so a whole setup can look like one instrument.
 
+## Choose what opens a file
+
+Drop a file on a board, and it opens in the card set for its type, like the default apps on your computer.
+
+- **Just once:** choose **Open with** in the card's menu.
+- **Each time:** choose **Always for…** in the same menu, or set it under **Files** in Settings.
+- **A card of your own:** ask an agent for one that opens the type you have, such as *a card that opens STL files and shows how long they take to print*. Then allow it under **Files** in Settings.
+- **To change it,** ask for a new version. If you don't like it, restore the one before.
+
+Your card gets to read the file, up to 50 MB, and the file itself stays as it was.
+
 ## Versions and history
 
 Each card has its own history, so you can go back on one part and leave the rest alone.

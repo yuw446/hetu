@@ -90,7 +90,7 @@ A process is its parts and what holds between them. On a board you can see each 
     <td width="50%" valign="top">
       <img src="docs/images/icons/access.svg" alt="" width="40" height="40" /><br />
       <b>You decide who may use what</b><br />
-      Set what agents may do on each board, and which steps need your approval, such as spending money or sending. Choose what each computer offers, and lend one to someone for a while.
+      Set what agents may do on each board, and which steps need your approval, such as spending money or sending. Cards an agent makes run sealed off. Choose what each computer offers, and lend one for a while.
     </td>
   </tr>
   <tr>
@@ -107,9 +107,9 @@ A process is its parts and what holds between them. On a board you can see each 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/sealed.svg" alt="" width="40" height="40" /><br />
-      <b>Safe to try things</b><br />
-      A card made by an agent runs in a sealed frame, apart from the rest of Hetu. It asks you before it reaches a website.
+      <img src="docs/images/icons/files.svg" alt="" width="40" height="40" /><br />
+      <b>Your own app for any file type</b><br />
+      Ask an agent for a card that opens your 3D models, fonts or tables, and make it the default for that type. When you want it to do more, ask for a change: the card evolves and your files stay the same.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/icons/live.svg" alt="" width="40" height="40" /><br />
