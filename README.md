@@ -8,10 +8,10 @@
 <h1 align="center">Hetu 河图</h1>
 
 <p align="center"><b>An agentic personal prototyping interface</b><br />
-  Every card, note and board keeps its own versions.</p>
+  Everything you make keeps its history: the code, the content and the chats behind it.</p>
 
 <p align="center">
-  Notes, pictures, sound, AI and small programs are cards on a board.<br />
+  Build on a canvas out of small parts, called cards: a note, a picture, an AI step or a working app.<br />
   Connect two with a cord, and what one makes goes to the other. You host it yourself.
 </p>
 
@@ -40,6 +40,7 @@
 ## What it does
 
 - **Boards of cards.** Put notes, files, web pages, charts, synths and live video side by side, and connect them with cords.
+- **Each card remembers how it came to be.** Its code, its content and its chats are each kept, so you can restore one part and leave the rest alone, and see what you asked for at each version.
 - **AI as one card among others.** A Semantic card reads what's connected to it and passes its answer on. It runs on your own API key, or on a model on your own computer.
 - **Your agent works on the same boards.** Claude can look at a board over MCP, add cards and connect them, and it asks for your approval before a risky step.
 - **Cards of your own.** An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.

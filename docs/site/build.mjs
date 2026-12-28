@@ -184,6 +184,8 @@ const links = (page, one) => ({
     }
     const full = new URL(to, `https://x/${page.from}`),
       id = pageAt(full.pathname.slice(1) + full.hash);
+    const part = !id && full.hash ? pageAt(full.pathname.slice(1)) : '';
+    if (part) return one ? `#${part}--${full.hash.slice(1)}` : `${part}.html${full.hash}`;
     if (id) return one ? `#${id}` : `${id}.html`;
     return `${REPO}/blob/main${full.pathname}${full.hash}`;
   },
@@ -221,7 +223,7 @@ function bodyOf(page, one) {
       : [];
   const img = links(page, one).image('board');
   const hero = page.home
-    ? `<header class="hero"><h1>An agentic personal prototyping interface</h1><p>Every card, note and board keeps its own versions.</p><p class="does">Put notes, pictures, sound, AI and small programs on a board as cards, and connect them with cords. You host it yourself.</p>
+    ? `<header class="hero"><h1>An agentic personal prototyping interface</h1><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
 <p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
 <p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
     : '';

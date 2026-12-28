@@ -1,6 +1,6 @@
 # Boards and cards
 
-A board is a surface without edges. A card does one thing: it holds a note, plays a sound, shows a web page or asks an AI.
+A board is a surface without edges. A card is one part of what you're making: a note, a sound, a web page, an AI step, or a small app that an agent wrote for you.
 
 ## Move around
 
@@ -27,17 +27,30 @@ A stack folds several cards into one, with one front and only the sockets that m
 
 Open the stack to change what's inside. **Choose what shows…** in its menu puts single controls on its front, so a whole setup can look like one instrument.
 
-## Versions
+## Versions and history
 
-Every card, note and board keeps its own versions.
+Each card has its own history, so you can go back on one part and leave the rest alone.
 
-| What | When a version is made | Where to find it |
+| Kept | What that means |
+| --- | --- |
+| **The code** | What the card is and does. Each change by you or an agent is a version you can go back to |
+| **The content** | What's in it: your text, settings and data. You can look at earlier saves and restore one without touching the code |
+| **The chats** | What you asked for and what the agent answered, on the card itself. Each version says what changed, why, and what you asked |
+
+Where to find it:
+
+| Kind | What's kept | Where |
 | --- | --- | --- |
-| **A board** | When you or an agent changes its cards, settings, cords or prompts | **Versions** in the board's settings |
-| **A note** | When its text changes | **Versions** on the note |
-| **A custom card** | When its code changes, by you or an agent | The card's code editor |
+| **A card made by you or an agent** | Its code, its content and its chats, each on its own | **Versions…** and **Story…** in the card's menu |
+| **A note** | Its text, at each change | **Versions** on the note |
+| **An AI card** | Its last 20 runs: what came in, the prompt and the answer | Past runs, on the card |
+| **A board** | Which cards are on it, how they're connected, and their settings | **Versions…** in the board's settings |
 
-Restoring an old version makes a new one, so you can always go back again. Moving and resizing cards don't make versions. The settings of Hetu's own cards are part of the board's versions.
+- Restoring an old version makes a new one, so you can always go forward again.
+- The **Story** plays a card's versions in order, with what changed and what you asked for each time.
+- Hetu keeps the last 50 versions of a card's code that you saved. Older content is kept too, fewer saves of it when they're large.
+- Messages from a chat with Claude Code are deleted after 30 days. The Story stays.
+- Moving and resizing cards don't make versions.
 
 ## On a phone or an iPad
 
