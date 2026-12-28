@@ -414,7 +414,7 @@ func (d *drawn) say(what string) {
 	}
 }
 
-// majorOf is the number of a browser that calls itself Chrome/159.0, or 0.
+// majorOf is the number of a browser that calls itself Chrome/159.0.1.2, or 0.
 func majorOf(product string) int {
 	_, v, _ := strings.Cut(product, "/")
 	v, _, _ = strings.Cut(v, ".")
