@@ -752,6 +752,78 @@ dialog::backdrop {
     display: none;
   }
 }
+/* The home page: no list of pages beside it, and the highlights in two columns. */
+.to-docs {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--dim);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.to-docs:hover {
+  background: var(--tint);
+  color: var(--fg);
+}
+body:not(.at-home) .to-docs,
+.at-home .brand span,
+.at-home .toc,
+.at-home .home .here {
+  display: none;
+}
+@media (min-width: 52.01rem) {
+  .at-home .side {
+    display: none;
+  }
+}
+.at-home .cols {
+  display: block;
+  max-width: 68rem;
+}
+.at-home .top {
+  padding: 0 max(1.25rem, calc((100vw - 68rem) / 2 + 1.25rem));
+}
+.at-home .page {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.at-home main {
+  max-width: none;
+}
+.home .hero {
+  text-align: center;
+  text-wrap: balance;
+}
+.home .hero :is(h1, p) {
+  margin-inline: auto;
+}
+.home .hero .go {
+  justify-content: center;
+}
+.home h2 {
+  margin-top: 3.5rem;
+  font-size: 1.625rem;
+}
+.home article > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 2rem 3rem;
+  padding: 0;
+  list-style: none;
+}
+.home article > ul li {
+  margin: 0;
+}
+.home article > ul li > b:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.0625rem;
+}
+.home article > ul li > a:last-child {
+  display: block;
+  width: fit-content;
+  margin-top: 0.375rem;
+}
 @media print {
   .top,
   .side,

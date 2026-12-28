@@ -1,8 +1,11 @@
 # Overview
 
-## Works on top of your code agent
+## What it does
 
-Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions. Hetu gives it boards to build on, where you can see, change and approve its work. [Work with Claude on a board](agents.md) has the steps.
+- **Works on top of your code agent.** Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and gets boards where you can see, change and approve its work. [Work with Claude](agents.md)
+- **One pool of computers.** Connect your Mac and PCs, and their models, image generators, 3D renders and Claude Code can all work for the same board. A card can leave the choice to Hetu, which picks a computer that's on and least busy. [Use your computers](ai.md#use-several-computers)
+- **Portable, on any platform.** Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history. [Move to another machine](../../../selfhost/README.md#backups)
+- **AI from where you like.** A card can use Anthropic, OpenAI, Google, a router or a model on your own computer, and the next card another one. [Let AI do a step](ai.md)
 
 ## Each card remembers how it came to be
 

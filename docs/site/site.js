@@ -183,7 +183,8 @@
       if (id !== now) {
         now = id;
         $('page').innerHTML = window.PAGES[id].html;
-        document.title = id === 'index' ? 'Hetu docs' : `${window.PAGES[id].title} · Hetu docs`;
+        document.body.classList.toggle('at-home', id === 'index');
+        document.title = id === 'index' ? 'Hetu 河图' : `${window.PAGES[id].title} · Hetu docs`;
         for (const a of $('side').querySelectorAll('a')) {
           const on = a.getAttribute('href') === `#${id}`;
           if (on) {

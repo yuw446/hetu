@@ -44,7 +44,8 @@
 - **AI as one card among others.** A Semantic card reads what's connected to it and passes its answer on. It runs on your own API key, or on a model on your own computer.
 - **Your agent works on the same boards.** Claude can look at a board over MCP, add cards and connect them, and it asks for your approval before a risky step.
 - **Cards of your own.** An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.
-- **Yours to keep.** Everything is in one volume on your machine, and backing up takes one command.
+- **One pool of computers.** Connect your Mac and PCs, and their models, image generators, 3D renders and Claude Code can all work for the same board. A card can leave the choice to Hetu, which picks a computer that's on and least busy.
+- **Portable, on any platform.** Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history.
 
 <table>
   <tr>

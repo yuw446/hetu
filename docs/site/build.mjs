@@ -157,6 +157,7 @@ const ALL = SECTIONS.flatMap((s) => s.pages.map((p) => ({ ...p, section: s.name 
 const FILES = {
   'selfhost/README.md#at-home': 'at-home',
   'selfhost/README.md#on-a-server': 'server',
+  'selfhost/README.md#backups': 'backups',
   'auth/desk/cards/howto.js': 'every-card',
 };
 const pageAt = (path) =>
@@ -227,10 +228,10 @@ function bodyOf(page, one) {
 <p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
 <p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
     : '';
-  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${html}</article>
-<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replaceAll('.</b>', '</b>') : html}</article>
+${page.home ? '' : `<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>`}
 <footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
-<aside class="toc">${toc.length ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
+<aside class="toc">${toc.length && !page.home ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
 }
 /** Every part of every page, for the search. */
 const found = (one) =>
@@ -251,19 +252,19 @@ const shell = ({ page, one, body, css, js }) => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${page.home ? 'Hetu docs' : `${esc(page.title)} · Hetu docs`}</title>
-<meta name="description" content="${esc(page.about || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
+<title>${page.home ? 'Hetu 河图' : `${esc(page.title)} · Hetu docs`}</title>
+<meta name="description" content="${esc(page.about || (page.home && 'An agentic personal prototyping interface. Everything you make keeps its history: the code, the content and the chats behind it.') || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('../images/logo-light.svg').trim())}">
 <script>try{const t=localStorage.getItem('hetu-docs-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 ${css}
 </head>
-<body>
+<body${page.home ? ' class="at-home"' : ''}>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><button class="icon" id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="brand" href="${url('index', one)}">${LOGO}<b>Hetu</b>${WORD}<span>Docs</span></a>
 <button class="find" id="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><span>Search</span><kbd>/</kbd></button>
 <button class="icon" id="theme" aria-label="Light or dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="full"/></svg></button>
-<a class="icon" href="${REPO}" aria-label="The code on GitHub"><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></a></header>
+<a class="to-docs" href="${url('first-board', one)}">Docs</a><a class="icon" href="${REPO}" aria-label="The code on GitHub"><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></a></header>
 <div class="cols"><nav class="side" id="side" aria-label="Pages">${nav(page.id, one)}</nav><div class="page" id="page">${body}</div></div>
 <dialog id="search" aria-label="Search the docs"><div class="ask"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button class="icon" id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><ol id="hits"></ol></dialog>
 ${js}

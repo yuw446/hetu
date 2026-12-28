@@ -28,6 +28,17 @@ This needs a Hetu on a server, or at home on the same computer.
 2. Follow the steps there. They install the client and connect it.
 3. On the Semantic card, press the name of the AI and choose your computer.
 
+### Use several computers
+
+Each computer you add offers what you switch on there: a model, an image generator, 3D renders or Claude Code. Together they're one pool that every board can use.
+
+- **Automatic** leaves the choice to Hetu. It picks a computer that's on and has that model, the least busy one first.
+- **Or choose one** by name on the card.
+- **When it's off,** the run waits for it, up to a day. It never moves to a paid AI by itself.
+- **See the work:** press a computer's icon at the top right for what it's doing and what's waiting.
+
+Each run uses one computer. Hetu shares out the work, and doesn't join their memory to run a larger model.
+
 > **Pictures and video** work in the same way: a **Picture** card uses a key or an app on your computer, and a **Video** card uses a Google key.
 
 ## Your first run
