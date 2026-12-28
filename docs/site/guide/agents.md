@@ -22,6 +22,8 @@ Hetu's sign-in accepts only Claude for now, so ChatGPT, Gemini and other apps ca
 
 > Look at my board "Kitchen". Add a card that shows how many days each thing keeps, and connect it to the list.
 
+> Split this card into one card for each step. Give each the inputs and outputs it needs, and connect them.
+
 > Make a card that draws a slow tide from a number, and test it before you show me.
 
 Agents get the same instructions you can read here, under *Build cards*. So a card an agent makes looks and behaves like the others.

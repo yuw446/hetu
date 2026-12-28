@@ -10,6 +10,8 @@ Drag from a socket on one card to a socket on another. Outputs are at the bottom
 
 You can also press a socket and choose from a list, which is easier on a small screen.
 
+> **Let an agent do it.** With [Claude connected](agents.md), say what should go where, and it adds the sockets a card is missing and connects the cords. For example: *Give the timer card an output for the minutes left, and connect it to the chart.* It can change cards made by you or an agent. Hetu's own cards keep the sockets they have.
+
 ## Disconnect
 
 Press the cord, then press `Delete`. Undo brings it back.

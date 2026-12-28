@@ -5,7 +5,7 @@
 Start rough, then take the process apart one step at a time. The prototype ends up showing how the thing works.
 
 1. **Start with one card.** Write a note, or ask an agent for the whole thing at once.
-2. **Give each step a card of its own.** Connect them with cords, and you see what each one needs and what it passes on.
+2. **Give each step a card of its own.** Connect them with cords, and you see what each one needs and what it passes on. An agent can add the sockets and connect the cords for you.
 3. **Run one step at a time.** Look at what goes in and what comes out. X-ray can explain a card, or how several work together.
 4. **Change one part.** The others stay as they are, and you can go back on that part alone.
 

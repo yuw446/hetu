@@ -29,6 +29,8 @@ Press **New board** at the bottom left. Then add two cards: a **Slider** and a *
 
 When you've had enough of the Welcome board, delete it. **Show the guide** in the Hetu menu, at the top left, brings it back.
 
+> **You don't have to connect everything by hand.** Once you've [connected Claude](agents.md), ask it to add cards, give them the sockets they need and connect them. You can change what it made afterwards.
+
 ## Next
 
 - [Boards and cards](boards.md): moving around, stacking and tidying up
