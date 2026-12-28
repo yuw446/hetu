@@ -213,11 +213,14 @@ const nav = (now, one) =>
 // The icons of the highlights, which the README shows too. A highlight without one stops the making.
 const ICONS = {
   'Works on top of your code agent': 'agent',
-  'Boards of cards': 'boards',
   'AI as one card among others': 'ai',
   'One pool of computers': 'pool',
   'Portable, on any platform': 'portable',
-  'Cards of your own': 'own',
+  'A mini agentic IDE': 'ide',
+  'You decide who may use what': 'access',
+  'See how it all connects': 'map',
+  'Safe to try things': 'sealed',
+  'Picture, sound and light': 'live',
 };
 const iconOf = (title) => {
   if (!ICONS[title]) throw new Error(`No icon for “${title}” (ICONS in docs/site/build.mjs)`);
@@ -238,11 +241,11 @@ function bodyOf(page, one) {
       : [];
   const img = links(page, one).image('board');
   const hero = page.home
-    ? `<header class="hero"><h1>An agentic personal prototyping interface</h1><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
+    ? `<header class="hero"><h1>An agentic, fluid prototyping interface</h1><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
 <p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
 <p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
     : '';
-  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replace(/<li><b>(.+?)\.<\/b>/g, (_, title) => `<li>${iconOf(title)}<b>${title}</b>`) : html}</article>
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replace(/<ul>[\s\S]*?<\/ul>/, (list) => list.replace(/<li><b>(.+?)\.<\/b>/g, (_, title) => `<li>${iconOf(title)}<b>${title}</b>`)) : html}</article>
 ${page.home ? '' : `<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>`}
 <footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
 <aside class="toc">${toc.length && !page.home ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
@@ -267,7 +270,7 @@ const shell = ({ page, one, body, css, js }) => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${page.home ? 'Hetu 河图' : `${esc(page.title)} · Hetu docs`}</title>
-<meta name="description" content="${esc(page.about || (page.home && 'An agentic personal prototyping interface. Everything you make keeps its history: the code, the content and the chats behind it.') || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
+<meta name="description" content="${esc(page.about || (page.home && 'An agentic, fluid prototyping interface. Everything you make keeps its history: the code, the content and the chats behind it.') || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('../images/logo-light.svg').trim())}">
 <script>try{const t=localStorage.getItem('hetu-docs-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 ${css}

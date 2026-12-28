@@ -23,6 +23,18 @@ Each person can use 5 GB unless you set `STORAGE_GB`.
 
 Before it's installed, Hetu lists every card and what it asks for. API keys are never in the file.
 
+## Decide who may use what
+
+| What | Who may use it | Where you set it |
+| --- | --- | --- |
+| **A board** | Your agents: **Look**, **Suggest** or **Edit**, for all of them or one by name | The shield on the board, then **Users** |
+| **Risky steps** | For each agent, whether it may delete, spend money, send, or use a computer or the internet, and which of those ask you first | The same place |
+| **Your API keys** | You. People you let in add keys of their own | Settings, **API keys** |
+| **Your computers** | You, and only the models and programs you switched on there | The Hetu app on that computer |
+| **A PC's image generator** | One person you lend it to, for 30 days, with a limit for each day. You can stop it at any time | Settings, once lending is switched on at that PC |
+
+Whoever borrows a PC sees first that their words and pictures go through it, and has to agree. Lending works for pictures on Windows so far.
+
 ## Not in a self-hosted Hetu yet
 
 - Showing cards to friends live

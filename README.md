@@ -7,7 +7,7 @@
 
 <h1 align="center">Hetu 河图</h1>
 
-<p align="center"><b>An agentic personal prototyping interface</b><br />
+<p align="center"><b>An agentic, fluid prototyping interface</b><br />
   Everything you make keeps its history: the code, the content and the chats behind it.</p>
 
 <p align="center">
@@ -34,6 +34,26 @@
   <img src="docs/images/board-light.webp" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera" />
 </picture>
 
+## Understand it as you build it
+
+Start rough, then take the process apart one step at a time. The prototype ends up showing how the thing works.
+
+1. **Start with one card.** Write a note, or ask an agent for the whole thing at once.
+2. **Give each step a card of its own.** Connect them with cords, and you see what each one needs and what it passes on.
+3. **Run one step at a time.** Look at what goes in and what comes out. X-ray can explain a card, or how several work together.
+4. **Change one part.** The others stay as they are, and you can go back on that part alone.
+
+## Prototype the relationships too
+
+A process is its parts and what holds between them. On a board you can see each of these, and change it without rewriting the parts.
+
+| Between the parts | How you set it |
+| --- | --- |
+| **Contract:** what a part takes and gives | Each socket has a type, and can name the exact form of its data. A cord only fits where the two agree |
+| **Order:** what runs first, and what waits | The cords, with a Button, a Timer, a Switch, a Loop, or **Ask me first** |
+| **Resources:** who does the work | Which AI, model or computer runs each step, and what it used |
+| **Access:** who may do what | What agents may change on the board, and which steps need your approval |
+
 ## What it does
 
 <table>
@@ -44,16 +64,16 @@
       Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and builds on boards where you can see, change and approve its work.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/boards.svg" alt="" width="40" height="40" /><br />
-      <b>Boards of cards</b><br />
-      Put notes, files, web pages, charts and small apps side by side, and connect them with cords. What one makes goes to the next.
+      <img src="docs/images/icons/ide.svg" alt="" width="40" height="40" /><br />
+      <b>A mini agentic IDE</b><br />
+      An agent writes a card's code through MCP, tests it and saves it as a version. Each card has its own how-to, tests, versions and chats, and an agent's new code that fails a test waits for you.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/history.svg" alt="" width="40" height="40" /><br />
-      <b>Each card remembers how it came to be</b><br />
-      Its code, its content and its chats are each kept. Restore one part and leave the rest alone, and see what you asked for at each version.
+      <img src="docs/images/icons/boards.svg" alt="" width="40" height="40" /><br />
+      <b>Boards of cards</b><br />
+      Put notes, files, web pages, charts and small apps side by side, and connect them with cords. What one makes goes to the next.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/icons/ai.svg" alt="" width="40" height="40" /><br />
@@ -68,6 +88,18 @@
       Your Mac and PCs can share the work of one board: models, pictures, 3D renders and Claude Code. Hetu can pick a computer that's on and least busy.
     </td>
     <td width="50%" valign="top">
+      <img src="docs/images/icons/access.svg" alt="" width="40" height="40" /><br />
+      <b>You decide who may use what</b><br />
+      Set what agents may do on each board, and which steps need your approval, such as spending money or sending. Choose what each computer offers, and lend one to someone for a while.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons/map.svg" alt="" width="40" height="40" /><br />
+      <b>See how it all connects</b><br />
+      Hetu keeps a knowledge graph of your notes, boards and cards, and of what feeds what, which agents can search and follow. X-ray explains a board, and Look inside opens a card's code down to single steps.
+    </td>
+    <td width="50%" valign="top">
       <img src="docs/images/icons/portable.svg" alt="" width="40" height="40" /><br />
       <b>Portable, on any platform</b><br />
       Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history.
@@ -75,9 +107,9 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/own.svg" alt="" width="40" height="40" /><br />
-      <b>Cards of your own</b><br />
-      An agent can write a new card as a small web page. Each one runs sealed off from the rest of Hetu and asks before it reaches anything.
+      <img src="docs/images/icons/sealed.svg" alt="" width="40" height="40" /><br />
+      <b>Safe to try things</b><br />
+      A card made by an agent runs in a sealed frame, apart from the rest of Hetu. It asks you before it reaches a website.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/icons/live.svg" alt="" width="40" height="40" /><br />

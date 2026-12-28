@@ -52,6 +52,15 @@ Where to find it:
 - Messages from a chat with Claude Code are deleted after 30 days. The Story stays.
 - Moving and resizing cards don't make versions.
 
+## Tests
+
+A card made by you or an agent can keep tests. Each one is an example: when this goes in, that should come out.
+
+- **When an agent has a new version,** it runs the card's tests. If all of them pass, the version goes in. If one fails, the version waits and you decide.
+- **Adding a test:** ask the agent to keep one. It can add tests, but only you can approve changing or removing one.
+- **What you save yourself** is never held up.
+- **They need an open page.** The tests run in your browser, so with no Hetu page open the version waits.
+
 ## On a phone or an iPad
 
 An iPad has the whole board, with touch. On a phone, cards stand in one column in the order things flow, and you connect them from the card's **⋯** menu.

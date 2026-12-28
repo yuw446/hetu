@@ -26,6 +26,18 @@ Hetu's sign-in accepts only Claude for now, so ChatGPT, Gemini and other apps ca
 
 Agents get the same instructions you can read here, under *Build cards*. So a card an agent makes looks and behaves like the others.
 
+## See how it all connects
+
+Three ways to understand what you have, from the whole to one line of code:
+
+| | What it shows | Who uses it |
+| --- | --- | --- |
+| **The knowledge graph** | Your notes, boards, cards and tags, and the links between them: which card feeds which, what's on a board, which note names another | Agents, with `search`, `get_node` and `find_path` |
+| **X-ray** | How the open board works. Point at a card, ask, and the answer lights up the cards and cords it names. It needs an AI | You |
+| **Look inside** | The code of one card: its functions, then the steps in each | You, from X-ray with **Open it up** |
+
+The links have names, such as *feeds* or *is on*, and come from what you connected. A link that Hetu guessed from a name in a text is marked as inferred.
+
 ## Stay in charge
 
 - **You see it work.** While an agent is on a board, its circle is at the top right. Press it to see what it does, or to pause it.
