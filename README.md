@@ -36,85 +36,117 @@
 
 ## Understand it as you build it
 
-Start rough, then take the process apart one step at a time. The prototype ends up showing how the thing works.
+Start rough and take the process apart step by step, until the prototype shows how the thing works.
 
-1. **Start with one card.** Write a note, or ask an agent for the whole thing at once.
-2. **Give each step a card of its own.** Connect them with cords, and you see what each one needs and what it passes on. An agent can add the sockets and connect the cords for you.
-3. **Run one step at a time.** Look at what goes in and what comes out. X-ray can explain a card, or how several work together.
-4. **Change one part.** The others stay as they are, and you can go back on that part alone.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/rough.svg" alt="" width="222" /><br />
+      <b>1. Start with one card</b><br />
+      Write a note, or ask an agent for the whole thing at once.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/split.svg" alt="" width="222" /><br />
+      <b>2. Give each step its own card</b><br />
+      Connect them with cords, or ask an agent to add the sockets and cords for you.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/run.svg" alt="" width="222" /><br />
+      <b>3. Run one step at a time</b><br />
+      See what goes in and what comes out, and let X-ray explain it.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/change.svg" alt="" width="222" /><br />
+      <b>4. Change one part</b><br />
+      The others stay as they are, and you can go back on that part alone.
+    </td>
+  </tr>
+</table>
 
 ## Prototype the relationships too
 
-A process is its parts and what holds between them. On a board you can see each of these, and change it without rewriting the parts.
+You also see and change what holds between the parts, without rewriting them.
 
-| Between the parts | How you set it |
-| --- | --- |
-| **Contract:** what a part takes and gives | Each socket has a type, and can name the exact form of its data. A cord only fits where the two agree |
-| **Order:** what runs first, and what waits | The cords, with a Button, a Timer, a Switch, a Loop, or **Ask me first** |
-| **Resources:** who does the work | Which AI, model or computer runs each step, and what it used |
-| **Access:** who may do what | What agents may change on the board, and which steps need your approval |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/contract.svg" alt="" width="222" /><br />
+      <b>Contract</b><br />
+      What a part takes and gives: a cord only fits where both sockets agree.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/order.svg" alt="" width="222" /><br />
+      <b>Order</b><br />
+      What runs first and what waits, set by cords, timers, switches and <b>Ask me first</b>.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/resources.svg" alt="" width="222" /><br />
+      <b>Resources</b><br />
+      Which AI, model or computer does each step, and what it used.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/steps/access.svg" alt="" width="222" /><br />
+      <b>Access</b><br />
+      What agents may change on the board, and which steps need your approval.
+    </td>
+  </tr>
+</table>
 
 ## What it does
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/agent.svg" alt="" width="40" height="40" /><br />
-      <b>Works on top of your code agent</b><br />
-      Hetu doesn't replace Claude Code. The agent keeps its own tools, models and permissions, and builds on boards where you can see, change and approve its work.
+      <img src="docs/images/icons/agent.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/agents.md">Works on top of your code agent</a></b><br />
+      Hetu doesn't replace Claude Code: it gives the agent boards where you see, change and approve its work.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/ide.svg" alt="" width="40" height="40" /><br />
-      <b>A mini agentic IDE</b><br />
-      An agent writes a card's code through MCP, tests it and saves it as a version. Each card has its own how-to, tests, versions and chats, and an agent's new code that fails a test waits for you.
+      <img src="docs/images/icons/ide.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/boards.md#tests">A mini agentic IDE</a></b><br />
+      An agent writes, tests and versions a card's code through MCP.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/boards.svg" alt="" width="40" height="40" /><br />
-      <b>Boards of cards</b><br />
-      Put notes, files, web pages, charts and small apps side by side, and connect them with cords. What one makes goes to the next.
+      <img src="docs/images/icons/boards.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/boards.md">Boards of cards</a></b><br />
+      Notes, files, web pages, charts and small apps side by side, joined by cords.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/ai.svg" alt="" width="40" height="40" /><br />
-      <b>AI as one card among others</b><br />
-      A Semantic card reads what's connected to it and passes its answer on. Use Anthropic, OpenAI, Google, a router or a model on your own computer.
+      <img src="docs/images/icons/ai.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/ai.md">AI as one card among others</a></b><br />
+      Give one step to Anthropic, OpenAI, Google or a model on your own computer.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/pool.svg" alt="" width="40" height="40" /><br />
-      <b>Run workloads on the machine of your choice</b><br />
-      Your Mac and PCs form one pool for models, pictures, 3D renders and Claude Code. Choose the machine for each step, or let Hetu pick one that's on and least busy.
+      <img src="docs/images/icons/pool.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/ai.md#use-several-computers">Run workloads on the machine of your choice</a></b><br />
+      Your Mac and PCs form one pool for models, pictures, 3D renders and Claude Code.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/access.svg" alt="" width="40" height="40" /><br />
-      <b>You decide who may use what</b><br />
-      Set what agents may do on each board, and which steps need your approval, such as spending money or sending. Cards an agent makes run sealed off. Choose what each computer offers, and lend one for a while.
+      <img src="docs/images/icons/access.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/sharing.md#decide-who-may-use-what">You decide who may use what</a></b><br />
+      Set what agents may do on each board, what needs your approval, and what each computer offers.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/map.svg" alt="" width="40" height="40" /><br />
-      <b>See how it all connects</b><br />
-      Hetu keeps a knowledge graph of your notes, boards and cards, and of what feeds what, which agents can search and follow. X-ray explains a board, and Look inside opens a card's code down to single steps.
+      <img src="docs/images/icons/map.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/agents.md#see-how-it-all-connects">See how it all connects</a></b><br />
+      A knowledge graph links your notes, boards and cards, and X-ray explains them.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/portable.svg" alt="" width="40" height="40" /><br />
-      <b>Portable, on any platform</b><br />
-      Hetu runs on Linux, Mac and Windows, at home or on a server. One backup file moves your work to another machine, with its chats and version history.
+      <img src="docs/images/icons/portable.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="selfhost/README.md#backups">Portable, on any platform</a></b><br />
+      One backup file moves your work, chats and version history between Linux, Mac and Windows.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/files.svg" alt="" width="40" height="40" /><br />
-      <b>Your own app for any file type</b><br />
-      Ask an agent for a card that opens your 3D models, fonts or tables, and make it the default for that type. When you want it to do more, ask for a change: the card evolves and your files stay the same.
+      <img src="docs/images/icons/files.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/boards.md#choose-what-opens-a-file">Your own app for any file type</a></b><br />
+      Make a card the default for a file type, and let it evolve as you need more.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/icons/live.svg" alt="" width="40" height="40" /><br />
-      <b>Picture, sound and light</b><br />
-      Webcams, video filters, synths, MIDI and lamps are cards too, so a slider can set a sound and a sound can set a light.
+      <img src="docs/images/icons/live.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="auth/desk/cards/README.md">Picture, sound and light</a></b><br />
+      Webcams, synths, MIDI and lamps are cards too, so a sound can set a light.
     </td>
   </tr>
 </table>

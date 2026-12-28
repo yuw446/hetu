@@ -222,10 +222,32 @@ const ICONS = {
   'Your own app for any file type': 'files',
   'Picture, sound and light': 'live',
 };
-const iconOf = (title) => {
-  if (!ICONS[title]) throw new Error(`No icon for “${title}” (ICONS in docs/site/build.mjs)`);
-  return read(`../images/icons/${ICONS[title]}.svg`).trim().replace('<svg ', '<svg class="sign" aria-hidden="true" ');
+// The small drawings of the steps, and of what holds between the parts.
+const DRAWN = {
+  'Start with one card': 'rough',
+  'Give each step its own card': 'split',
+  'Run one step at a time': 'run',
+  'Change one part': 'change',
+  Contract: 'contract',
+  Order: 'order',
+  Resources: 'resources',
+  Access: 'access',
 };
+const svg = (file, kind) =>
+  read(`../images/${file}.svg`).trim().replace('<svg ', `<svg class="${kind}" aria-hidden="true" `);
+/** The lists of the home page: a drawing or an icon on each item. */
+const dressed = (html) =>
+  html.replace(/<(ul|ol)>([\s\S]*?)<\/\1>/g, (_, tag, items) => {
+    let drawn = false;
+    const list = items.replace(/<li><b>(.+?)\.<\/b>([\s\S]*?)<\/li>/g, (_, title, text) => {
+      const name = title.replace(/<[^>]+>/g, '');
+      if (!DRAWN[name] && !ICONS[name]) throw new Error(`No icon for “${name}” (ICONS in docs/site/build.mjs)`);
+      drawn ||= !!DRAWN[name];
+      const sign = DRAWN[name] ? svg(`steps/${DRAWN[name]}`, 'drawn') : svg(`icons/${ICONS[name]}`, 'sign');
+      return `<li>${sign}<div><b>${title}</b>${text}</div></li>`;
+    });
+    return `<${tag} class="${drawn ? 'four' : 'does-list'}" role="list">${list}</${tag}>`;
+  });
 
 /** One page's middle and its list of headings. */
 function bodyOf(page, one) {
@@ -241,11 +263,11 @@ function bodyOf(page, one) {
       : [];
   const img = links(page, one).image('board');
   const hero = page.home
-    ? `<header class="hero"><h1>An agentic, fluid prototyping interface</h1><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
-<p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p>
+    ? `<header class="hero"><h1>An agentic, fluid prototyping interface</h1><div><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
+<p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p></div>
 <p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
     : '';
-  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? html.replace(/<ul>[\s\S]*?<\/ul>/, (list) => list.replace(/<li><b>(.+?)\.<\/b>/g, (_, title) => `<li>${iconOf(title)}<b>${title}</b>`)) : html}</article>
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? dressed(html) : html}</article>
 ${page.home ? '' : `<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>`}
 <footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
 <aside class="toc">${toc.length && !page.home ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
