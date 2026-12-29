@@ -11,6 +11,9 @@ import { esc, plain, toHtml } from './markdown.mjs';
 const here = new URL('./', import.meta.url),
   read = (path) => readFileSync(new URL(path, here), 'utf8');
 const REPO = 'https://github.com/yuw446/hetu';
+// Where GitHub shows the pages of a repository. A shared link's picture needs the whole address.
+const [, owner, name] = /github\.com\/([\w-]+)\/([\w.-]+)$/.exec(REPO) || [, 'example', 'hetu'],
+  SITE = `https://${owner}.github.io/${name}/`;
 
 /** A page of the guide. Its first line is its title. */
 const guide = (id, file = id) => {
@@ -128,6 +131,7 @@ const SECTIONS = [
     name: 'Get started',
     pages: [
       { ...guide('index'), home: true },
+      guide('on-a-mac'),
       host('at-home', 'Hetu at home', 'At home', 'On a server'),
       guide('first-board'),
     ],
@@ -233,20 +237,55 @@ const DRAWN = {
   Resources: 'resources',
   Access: 'access',
 };
+// The pictures of the example boards. One that's the same in light and dark has one file.
+// The boards in the carousel at the top: their pictures, and what these show.
+const SHOWN = {
+  'Neotype Lab': [
+    '../images/board',
+    'Words and a pixel font go along cords into a picture, then through a screen filter to a camera',
+  ],
+  'Light bar': ['images/board-light', 'Cards for touch, fade and layout feed a 3D staircase with two lit light bars'],
+  'Background music': ['images/board-music', 'Rhythm and harmony cards feed seven instruments, which meet in a mix'],
+};
+const shown = (name, one) => {
+  const [path, alt] = SHOWN[name];
+  return ['light', 'dark']
+    .map((mode) => {
+      const file = `${path}-${mode}.webp`,
+        src = one
+          ? `data:image/webp;base64,${readFileSync(new URL(file, here)).toString('base64')}`
+          : file.replace('../', '');
+      return `<img class="in-${mode}" src="${src}" alt="${esc(alt)}"${path.startsWith('..') ? '' : ' loading="lazy"'} width="2200" height="1375">`;
+    })
+    .join('');
+};
+/** The home page's Examples, taken out of its text and made into a carousel. site.js adds the buttons; without it one still swipes. */
+function carousel(html, one) {
+  const part = /<h2 id="examples">[\s\S]*?<ul>([\s\S]*?)<\/ul>/.exec(html);
+  if (!part) throw new Error('The home page has no Examples');
+  const slides = part[1].replace(/<li><b>(.+?)\.<\/b>([\s\S]*?)<\/li>/g, (_, name, text) => {
+    if (!SHOWN[name]) throw new Error(`No picture for “${name}” (SHOWN in docs/site/build.mjs)`);
+    return `<li data-name="${esc(name)}">${shown(name, one)}<p><b>${name}</b>${text}</p></li>`;
+  });
+  return {
+    rest: html.replace(part[0], ''),
+    slides: `<section class="shows wide" id="examples" aria-label="Examples"><ul role="list" tabindex="0" aria-label="Example boards">${slides}</ul></section>`,
+  };
+}
 const svg = (file, kind) =>
   read(`../images/${file}.svg`).trim().replace('<svg ', `<svg class="${kind}" aria-hidden="true" `);
 /** The lists of the home page: a drawing or an icon on each item. */
 const dressed = (html) =>
   html.replace(/<(ul|ol)>([\s\S]*?)<\/\1>/g, (_, tag, items) => {
-    let drawn = false;
+    let kind = 'does-list';
     const list = items.replace(/<li><b>(.+?)\.<\/b>([\s\S]*?)<\/li>/g, (_, title, text) => {
       const name = title.replace(/<[^>]+>/g, '');
       if (!DRAWN[name] && !ICONS[name]) throw new Error(`No icon for “${name}” (ICONS in docs/site/build.mjs)`);
-      drawn ||= !!DRAWN[name];
+      if (DRAWN[name]) kind = 'four';
       const sign = DRAWN[name] ? svg(`steps/${DRAWN[name]}`, 'drawn') : svg(`icons/${ICONS[name]}`, 'sign');
       return `<li>${sign}<div><b>${title}</b>${text}</div></li>`;
     });
-    return `<${tag} class="${drawn ? 'four' : 'does-list'}" role="list">${list}</${tag}>`;
+    return `<${tag} class="${kind}" role="list">${list}</${tag}>`;
   });
 
 /** One page's middle and its list of headings. */
@@ -261,15 +300,15 @@ function bodyOf(page, one) {
     heads.filter((h) => h.level === 2).length > 1
       ? heads.filter((h) => h.level <= (page.id === 'every-card' ? 2 : 3))
       : [];
-  const img = links(page, one).image('board');
+  const show = page.home && carousel(html, one);
   const hero = page.home
     ? `<header class="hero"><h1>An agentic, fluid prototyping interface</h1><div><p>Everything you make keeps its history: the code, the content and the chats behind it.</p><p class="does">Build on a canvas out of small parts, called cards. A card can be a note, a picture, an AI step or a working app, and you connect them with cords. You host it yourself.</p>
-<p class="go"><a class="main" href="${url('at-home', one)}">Install</a><a href="${url('first-board', one)}">Your first board</a></p></div>
-<p class="pic wide"><img class="in-light" src="${img('light')}" alt="A Hetu board: words and a pixel font go along cords into a picture, then through a screen filter to a camera"><img class="in-dark" src="${img('dark')}" alt="The same board in dark colors"></p></header>`
+<p class="go"><a class="main" href="${url('on-a-mac', one)}">Get the Mac app</a><a href="${url('at-home', one)}">Run it with Docker</a></p></div>
+${show.slides}</header>`
     : '';
-  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? dressed(html) : html}</article>
+  return `<main id="main"${page.home ? ' class="home"' : ''}><article>${page.home ? hero : `<p class="where">${esc(page.section)}</p><h1>${esc(page.title)}</h1>${page.about ? `<p class="lead">${esc(page.about)}.</p>` : ''}`}${page.home ? dressed(show.rest) : html}</article>
 ${page.home ? '' : `<nav class="ways" aria-label="Pages before and after">${way(ALL[at - 1], 'Previous')}${way(ALL[at + 1], 'Next')}</nav>`}
-<footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><span>AGPL-3.0</span></footer></main>
+<footer><a href="${REPO}/blob/main/${page.from}">Edit this page</a><a href="https://neotype.faye.run">Made by Faye</a><span>AGPL-3.0</span></footer></main>
 <aside class="toc">${toc.length && !page.home ? `<p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul>` : ''}</aside>`;
 }
 /** Every part of every page, for the search. */
@@ -286,14 +325,34 @@ const found = (one) =>
     }));
   });
 
+const titleOf = (page) => (page.home ? 'Hetu 河图' : `${page.title} · Hetu docs`),
+  aboutOf = (page) =>
+    page.about ||
+    (page.home
+      ? 'An agentic, fluid prototyping interface. Everything you make keeps its history: the code, the content and the chats behind it.'
+      : 'How to run Hetu, use its boards and cards, and build cards of your own.');
+/** What other sites show of a link to this page. The page for a wrong address has none, but says where its own links start. */
+const cardOf = (page) => {
+  if (page.lost) return `<meta name="robots" content="noindex">\n<base href="${SITE}">\n`;
+  const at = SITE + (page.home ? '' : `${page.id}.html`);
+  return `<link rel="canonical" href="${at}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${at}">
+<meta property="og:title" content="${esc(titleOf(page))}">
+<meta property="og:description" content="${esc(aboutOf(page))}">
+<meta property="og:image" content="${SITE}images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+`;
+};
+
 const shell = ({ page, one, body, css, js }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${page.home ? 'Hetu 河图' : `${esc(page.title)} · Hetu docs`}</title>
-<meta name="description" content="${esc(page.about || (page.home && 'An agentic, fluid prototyping interface. Everything you make keeps its history: the code, the content and the chats behind it.') || 'How to run Hetu, use its boards and cards, and build cards of your own.')}">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('../images/logo-light.svg').trim())}">
+<title>${esc(titleOf(page))}</title>
+<meta name="description" content="${esc(aboutOf(page))}">
+${one ? '' : cardOf(page)}<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('../images/logo-light.svg').trim())}">
 <script>try{const t=localStorage.getItem('hetu-docs-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 ${css}
 </head>
@@ -340,10 +399,19 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split(/[\\/]/).s
           js: '<script src="site.js"></script>',
         }),
       );
+    writeFileSync(
+      new URL('404.html', dir),
+      shell({
+        page: { id: '404', title: 'No page here', lost: true },
+        body: '<main id="main"><article><h1>No page here</h1><p>The address may be old or mistyped. Search for what you need, or go to the <a href="index.html">home page</a>.</p></article></main><aside class="toc"></aside>',
+        css: '<link rel="stylesheet" href="style.css">',
+        js: '<script src="site.js"></script>',
+      }),
+    );
     for (const f of ['style.css', 'site.js']) cpSync(new URL(f, here), new URL(f, dir));
     cpSync(new URL('images', here), new URL('images', dir), { recursive: true });
-    for (const s of ['light', 'dark'])
-      cpSync(new URL(`../images/board-${s}.webp`, here), new URL(`images/board-${s}.webp`, dir));
+    for (const f of ['board-light', 'board-dark'])
+      cpSync(new URL(`../images/${f}.webp`, here), new URL(`images/${f}.webp`, dir));
     writeFileSync(new URL('found.js', dir), `window.FOUND=${JSON.stringify(found())};\n`);
     writeFileSync(new URL('.nojekyll', dir), '');
     console.log(`${ALL.length} pages in ${dir.pathname}`);

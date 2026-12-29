@@ -35,10 +35,18 @@ Three ways to understand what you have, from the whole to one line of code:
 | | What it shows | Who uses it |
 | --- | --- | --- |
 | **The knowledge graph** | Your notes, boards, cards and tags, and the links between them: which card feeds which, what's on a board, which note names another | Agents, with `search`, `get_node` and `find_path` |
-| **X-ray** | How the open board works. Point at a card, ask, and the answer lights up the cards and cords it names. It needs an AI | You |
+| **[X-ray](#x-ray)** | How the open board works. Point at a card, ask, and the answer lights up the cards and cords it names. It needs an AI | You |
 | **Look inside** | The code of one card: its functions, then the steps in each | You, from X-ray with **Open it up** |
 
 The links have names, such as *feeds* or *is on*, and come from what you connected. A link that Hetu guessed from a name in a text is marked as inferred.
+
+### X-ray
+
+1. Press **X-ray** in the board's bar, beside Play mode.
+2. Point at a card or a cord, or leave it at the whole board.
+3. Ask, for example: *What happens when I press this button?* The answer numbers the cards and cords it names, and lights them up.
+
+It only reads and explains, and changes nothing. The talk is gone when you leave X-ray. Each question is a run of the AI your board uses.
 
 ## Stay in charge
 

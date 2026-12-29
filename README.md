@@ -16,9 +16,10 @@
 </p>
 
 <p align="center">
+  <a href="https://yuw446.github.io/hetu"><b>Website</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="selfhost/README.md">Self-hosting</a> ·
-  <a href="docs/site/guide/index.md">Docs</a> ·
+  <a href="https://yuw446.github.io/hetu/first-board.html">Docs</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -42,24 +43,24 @@ Start rough and take the process apart step by step, until the prototype shows h
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/steps/rough.svg" alt="" width="222" /><br />
-      <b>1. Start with one card</b><br />
-      Write a note, or ask an agent for the whole thing at once.
+      <b><a href="docs/site/guide/first-board.md#add-a-card">1. Start with one card</a></b><br />
+      Write a note, or <a href="docs/site/guide/agents.md#ask-for-something">ask an agent</a> for the whole thing at once.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/steps/split.svg" alt="" width="222" /><br />
-      <b>2. Give each step its own card</b><br />
-      Connect them with cords, or ask an agent to add the sockets and cords for you.
+      <b><a href="docs/site/guide/cords.md#connect-two-cards">2. Give each step its own card</a></b><br />
+      Connect them with cords, or <a href="docs/site/guide/agents.md#ask-for-something">ask an agent</a> to add the sockets and cords for you.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/steps/run.svg" alt="" width="222" /><br />
-      <b>3. Run one step at a time</b><br />
-      See what goes in and what comes out, and let X-ray explain it.
+      <b><a href="docs/site/guide/ai.md#your-first-run">3. Run one step at a time</a></b><br />
+      See what goes in and what comes out, and let <a href="docs/site/guide/agents.md#x-ray">X-ray</a> explain it.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/steps/change.svg" alt="" width="222" /><br />
-      <b>4. Change one part</b><br />
+      <b><a href="docs/site/guide/boards.md#versions-and-history">4. Change one part</a></b><br />
       The others stay as they are, and you can go back on that part alone.
     </td>
   </tr>
@@ -73,25 +74,25 @@ You also see and change what holds between the parts, without rewriting them.
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/steps/contract.svg" alt="" width="222" /><br />
-      <b>Contract</b><br />
+      <b><a href="docs/site/guide/cords.md#what-goes-along-a-cord">Contract</a></b><br />
       What a part takes and gives: a cord only fits where both sockets agree.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/steps/order.svg" alt="" width="222" /><br />
-      <b>Order</b><br />
+      <b><a href="docs/site/guide/ai.md#build-a-chain">Order</a></b><br />
       What runs first and what waits, set by cords, timers, switches and <b>Ask me first</b>.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/steps/resources.svg" alt="" width="222" /><br />
-      <b>Resources</b><br />
-      Which AI, model or computer does each step, and what it used.
+      <b><a href="docs/site/guide/ai.md#choose-who-answers">Resources</a></b><br />
+      Which AI, model or computer does each step, and <a href="docs/site/guide/ai.md#keep-the-cost-in-hand">what it used</a>.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/steps/access.svg" alt="" width="222" /><br />
-      <b>Access</b><br />
-      What agents may change on the board, and which steps need your approval.
+      <b><a href="docs/site/guide/sharing.md#decide-who-may-use-what">Access</a></b><br />
+      What agents may change on the board, and which steps <a href="docs/site/guide/agents.md#stay-in-charge">need your approval</a>.
     </td>
   </tr>
 </table>
@@ -132,7 +133,7 @@ You also see and change what holds between the parts, without rewriting them.
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/icons/map.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="docs/site/guide/agents.md#see-how-it-all-connects">See how it all connects</a></b><br />
-      A knowledge graph links your notes, boards and cards, and X-ray explains them.
+      A knowledge graph links your notes, boards and cards, and <a href="docs/site/guide/agents.md#x-ray">X-ray</a> explains them.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/icons/portable.svg" alt="" width="20" height="20" align="absmiddle" /> <b><a href="selfhost/README.md#backups">Portable, on any platform</a></b><br />
@@ -153,6 +154,8 @@ You also see and change what holds between the parts, without rewriting them.
 
 ## Boards that come with it
 
+[Neotype Lab](https://hetu.faye.run/?play=neotype), the board at the top, and [Light bar](https://hetu.faye.run/?play=lightbar) open in your browser, without an account. Neotype Lab is also [a website](https://neotype.faye.run), made from the board.
+
 <table>
   <tr>
     <td width="50%">
@@ -170,7 +173,7 @@ You also see and change what holds between the parts, without rewriting them.
   </tr>
   <tr>
     <td><b>Background music.</b> Cards that play calm music without end.</td>
-    <td><b>Light bar.</b> A lamp and the stairs it lights, simulated.</td>
+    <td><b><a href="https://hetu.faye.run/?play=lightbar">Light bar</a>.</b> A lamp and the stairs it lights, simulated.</td>
   </tr>
 </table>
 
@@ -178,7 +181,9 @@ These come with Hetu, and so does Neotype Lab in the picture at the top. You can
 
 ## Quick start
 
-You need git and [Docker](https://docs.docker.com/get-started/get-docker/) 28 or newer. On Windows, run this inside WSL.
+**On a Mac,** start with [the app](docs/site/guide/on-a-mac.md): boards of your own, without an account, a server or Docker.
+
+**On Windows or Linux, or to use Claude Code and paid AI,** run all of Hetu on your computer. You need git and [Docker](https://docs.docker.com/get-started/get-docker/) 28 or newer. On Windows, run this inside WSL.
 
 ```bash
 git clone https://github.com/yuw446/hetu hetu && sh hetu/selfhost/home.sh
@@ -206,7 +211,7 @@ Plain JavaScript on Node, SQLite for the data, no build step and no packages to 
 | [`pieces/`](pieces/README.md) | Notes, with every version kept |
 | [`selfhost/`](selfhost/README.md) | All of it in one container, at home or on a server |
 
-The [docs](docs/site/guide/index.md) are made into a site by `node docs/site/build.mjs`, out of the same texts that Hetu shows. To build cards, start with [洛书 (Luoshu)](auth/desk/docs/luoshu.md), Hetu's own guide. People and agents read the same one.
+The [website and its docs](https://yuw446.github.io/hetu) are made by `node docs/site/build.mjs`, out of the same texts that Hetu shows. To build cards, start with [洛书 (Luoshu)](auth/desk/docs/luoshu.md), Hetu's own guide. People and agents read the same one.
 
 The code and its comments say "Fran" where they mean the owner of a Hetu. On yours, your name stands there. Hetu can also link four apps of its first owner's,
 which some pages mention: an inventory (Invento), a thought garden, a reference of herbs (erb) and a to-do app. They aren't in this repository, and Hetu works without them.
@@ -227,3 +232,5 @@ In an old Chinese story, a dragon-horse came out of the Yellow River with a patt
 offer them its code too. Other people's code in here keeps its own licenses: [`THIRD-PARTY.md`](THIRD-PARTY.md).
 
 Copyright © 2026 the maker of Hetu and its contributors.
+
+<p align="center"><a href="https://neotype.faye.run">Made by Faye</a></p>
