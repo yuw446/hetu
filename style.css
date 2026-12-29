@@ -801,15 +801,12 @@ body:not(.at-home) .to-docs,
 .home .hero .go {
   margin: 1rem 0 0 !important;
 }
-.home .hero .pic {
-  margin: 0.75rem 0 0;
-}
 @media (min-width: 52.01rem) {
   .home .hero {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
-  .home .hero .pic {
+  .shows {
     grid-column: 1 / -1;
   }
 }
@@ -880,12 +877,102 @@ ol.four li > div > b:first-child::before {
   grid-template-columns: 2rem minmax(0, 1fr);
   gap: 0.75rem;
 }
-.does-list b a {
+:is(.four, .does-list) b a {
   color: inherit;
   text-decoration-color: var(--rule);
 }
-.does-list b a:hover {
+:is(.four, .does-list) b a:hover {
   text-decoration-color: currentColor;
+}
+/* The example boards, one at a time. */
+.shows {
+  min-width: 0;
+  margin-top: 0.75rem;
+}
+.shows ul {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.shows ul::-webkit-scrollbar {
+  display: none;
+}
+.shows li {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.shows img {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+.home .shows p {
+  margin: 0.625rem 0 0;
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+.shows p b {
+  margin-right: 0.25rem;
+  color: var(--fg);
+}
+.shows-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.shows-bar button {
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shows-bar button:hover {
+  color: var(--fg);
+}
+.shows-bar button[aria-current] {
+  background: var(--tint);
+  color: var(--fg);
+}
+.shows-bar .step {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  padding: 0;
+}
+.steps {
+  display: flex;
+  margin-left: auto;
+}
+@media (max-width: 40rem) {
+  .steps {
+    display: none;
+  }
+  .shows-bar button {
+    height: 2.75rem;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+.shows-bar svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .sign {
   display: block;
@@ -906,6 +993,9 @@ ol.four li > div > b:first-child::before {
 }
 /* What comes and goes fades. */
 @media (prefers-reduced-motion: no-preference) {
+  .shows ul {
+    scroll-behavior: smooth;
+  }
   dialog,
   dialog::backdrop {
     opacity: 0;

@@ -34,6 +34,7 @@
       pre.replaceWith(box);
       box.append(pre, button);
     }
+    carousel();
     spy?.disconnect();
     const rows = new Map([...document.querySelectorAll('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
     if (!rows.size) return;
@@ -47,6 +48,41 @@
       { rootMargin: '-64px 0px -70% 0px' },
     );
     for (const h of document.querySelectorAll('main h2, main h3')) if (rows.has(h.id)) spy.observe(h);
+  }
+
+  /** The buttons over the example boards: one for each by name, and two to step. Swiping and the arrow keys work without them. */
+  function carousel() {
+    const box = document.querySelector('.shows'),
+      list = box?.querySelector('ul');
+    if (!list) return;
+    const slides = [...list.children],
+      bar = make('div', { className: 'shows-bar' });
+    let now = 0;
+    const go = (n) => list.scrollTo({ left: slides[(n + slides.length) % slides.length].offsetLeft - list.offsetLeft });
+    const names = slides.map((s, i) =>
+      make('button', { type: 'button', textContent: s.dataset.name, onclick: () => go(i) }),
+    );
+    const step = (label, by, d) => {
+      const b = make('button', { type: 'button', className: 'step', onclick: () => go(now + by) });
+      b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+      b.setAttribute('aria-label', label);
+      return b;
+    };
+    const mark = (n) => {
+      now = n;
+      names.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    };
+    bar.append(
+      ...names,
+      make('span', { className: 'steps' }, step('Previous', -1, 'm14 6-6 6 6 6'), step('Next', 1, 'm10 6 6 6-6 6')),
+    );
+    box.prepend(bar);
+    mark(0);
+    const seen = new IntersectionObserver(
+      (all) => all.forEach((e) => e.isIntersecting && mark(slides.indexOf(e.target))),
+      { root: list, threshold: 0.6 },
+    );
+    for (const s of slides) seen.observe(s);
   }
 
   // Light or dark, kept in this browser.
