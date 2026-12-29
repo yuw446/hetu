@@ -31,7 +31,7 @@ function idsOf(v, out = new Set(), deep = 0) {
 
 /** Tools that change something and set nothing off: looks, chats, marks, and what waits for a press on the desk. */
 const NOTHING =
-  'artifact_test artifact_keep access_ask board_send card_working board_working board_show view_ask note_add_files board_card_look board_stack board_look board_pin board_remove_card card_history feedback_send sync_now messages_take message_answer wish_take wish_done wish_plan card_chat_add pieces_name_version';
+  'artifact_test artifact_keep access_ask board_send card_working board_working board_show view_ask note_add_files board_card_look board_stack board_look board_pin board_remove_card card_history feedback_send sync_now messages_take message_answer wish_take wish_done wish_plan wish_plant wish_comment card_chat_add pieces_name_version';
 /** What a tool does whatever is put into it. */
 const ALWAYS = {
   video_make: HETU_ASKS.video_make,

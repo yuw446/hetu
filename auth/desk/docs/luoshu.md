@@ -3,7 +3,7 @@
 read the same words, so what they make looks and works like the rest of the desk.
 
 In the old Chinese story the River Chart, 河图 (Hetu), has a companion, the Luo Writing, 洛书: nine numbers in a square, where every
-line adds up to fifteen.
+line adds up to fifteen. Here 河图 is the surface, all that you see and press, and 洛书 the principles it follows.
 
 It's also a schema for the world: which kind of thing stands for what, such as an item for a thing you can hold. [[Fitting into Hetu]] has that. What's on a board
 is one of eight kinds, each with its name and sign: [[The kinds of things]].
@@ -20,6 +20,18 @@ is one of eight kinds, each with its name and sign: [[The kinds of things]].
 | The tools' own texts | What each tool takes and answers | The tool's description, which an agent has already |
 | The front door | How the owner wants things done, in their own words. It's theirs and not part of 洛书 | `start_here` |
 | The checks | Whether a card works, and where it strays from the design | `artifact_test`, then `tried`, `problem` and `look` in the answer to `artifact_make` |
+
+## The design system
+
+The board 洛书 shows it with live parts: Settings, Hetu’s boards adds it, and the palette on top of the docs opens it. Change a colour or size there and every card on it follows.
+
+| | What it is | Read | On the board |
+| --- | --- | --- | --- |
+| Principles | The rules a design is held to | [[How a card looks]] | Principles, Density |
+| Tokens | Colours, sizes, words, icons and the fade, each with a name | [[Parts, icons and colours]] | Colours, Sizes, Words, Icons |
+| Components | The ready-made parts of a card, and Hetu's own menus and notices | [[Parts, icons and colours]] | Buttons, Fields and sliders, Lists, Table and chart, States, More parts, Menus and notices |
+| Kits | Whole cards to start from, and what draws charts, sliders and 3D | `artifact_guide`, [[Charts of your own]], [[Sliders]] | The cards called “Start from”, A whole card, Chart, 3D, Notes |
+| SDK | What a card's code can ask of Hetu, all through `window.hetu` | [[window.hetu]], [[Calls that stay]] | SDK |
 
 ## Where to start
 

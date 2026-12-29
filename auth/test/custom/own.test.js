@@ -24,7 +24,16 @@ test('a card made yours starts from Hetu’s code, with what it kept, and knows 
   assert.deepEqual(r.made.own, { kind: 'slider' });
   assert.deepEqual(r.made.ports, { in: [], out: [{ name: 'level', type: 'number', label: 'Level' }] });
   assert.equal(made.get(E, r.made.id).code, basic('slider').code);
-  assert.deepEqual(made.card(E, 's').state, { value: 0.4, low: -2, high: 8 });
+  assert.deepEqual(made.card(E, 's').state, {
+    value: 0.4,
+    low: -2,
+    high: 8,
+    label: '',
+    unit: '',
+    step: 0,
+    upright: false,
+    look: 'line',
+  });
   assert.equal(beginningText(made.beginning(E, r.made.id)), 'Hetu’s own card “Slider”, made yours');
   // The same card gets its own again, and another card one of its own, or a change to one would change both.
   assert.equal((await made.own.mine(E, 's', slider)).made.id, r.made.id);
@@ -34,6 +43,15 @@ test('a card made yours starts from Hetu’s code, with what it kept, and knows 
   // Hetu's file has moved on since.
   db.prepare("UPDATE desk_made_own SET code = 'older' WHERE artifact = ?").run(r.made.id);
   assert.deepEqual(made.list(E).find((m) => m.id === r.made.id).own, { kind: 'slider', moved: true });
+});
+
+test('what a card keeps together on the board goes along too', async () => {
+  const { made } = boot();
+  await made.own.mine(E, 'f', { kind: 'filter', keeps: { id: 'f', x: 4, filter: { kind: 'noise', amount: 0.3 } } });
+  assert.deepEqual(made.card(E, 'f').state, { kind: 'noise', amount: 0.3 });
+  await made.own.mine(E, 'l', { kind: 'slider', keeps: { value: 0.4, dial: { label: 'Tide', unit: 'm', junk: 1 } } });
+  const { label, unit, value, junk } = made.card(E, 'l').state;
+  assert.deepEqual({ label, unit, value, junk }, { label: 'Tide', unit: 'm', value: 0.4, junk: undefined });
 });
 
 test('one that nobody changed is used again once no card has it', async (t) => {

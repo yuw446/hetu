@@ -109,9 +109,11 @@
   z-index: 1;
   width: 15rem;
   padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
   border-radius: var(--radius);
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift);
   font-size: var(--t--1);
   line-height: 1.45;
   opacity: 0;

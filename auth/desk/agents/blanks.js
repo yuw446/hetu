@@ -63,3 +63,8 @@ export const titled = (ask) => {
     .split('\n')[0];
   return line.length > 48 ? `${line.slice(0, 47).trimEnd()}…` : line;
 };
+/** What a card is set to when its prompt is put back as it was: its title, and the inlets of that prompt's placeholders. */
+export const backAs = (pane, title, blanks) => ({
+  title: title || undefined,
+  ...(['ai', 'paint'].includes(pane?.app) ? { blanks: blanks.length ? blanks : undefined } : {}),
+});

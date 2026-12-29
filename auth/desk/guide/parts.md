@@ -1,6 +1,6 @@
 # What a card is built from
 
-The ready-made parts, icons, colours and sizes. How to put them together is in `guide.md`.
+The parts, icons, colours and sizes. How to use them: `guide.md`.
 
 ## Which part
 
@@ -34,33 +34,34 @@ The ready-made parts, icons, colours and sizes. How to put them together is in `
 ```
 
 - `card-root` holds everything, once. Straight in it go only `card-look`, and under that, when there are any, `card-said bad`,
-  `card-ask`, `card-more`, `card-gauge` and `card-bar`. Fields, tables and lists go in `card-look`, which keeps them off the edges.
+  `card-ask`, `card-more`, `card-gauge` and `card-bar`. Fields, tables and lists go in `card-look`.
 - `card-look` is what you look at, centred. Add `text` for something to read or fill in (from the top, scrolls), `full`
   for a canvas or picture to the edges, `wide` to put its two children side by side from 480px.
-- `card-bar`: icon buttons, then settings, then `card-said`, a short status, and `card-count`. The
-  buttons show at the right, the first one in the code at the very end. Leave an empty bar out.
-- `card-said bad` is a notice with a mark, between `card-look` and `card-bar`. Say what to do. If trying again can help:
+- `card-bar`: icon buttons, settings, `card-said`, a short status, and `card-count`. The
+  buttons show at the right, the code's first one last. Leave an empty bar out.
+- `card-said bad` is a notice with a mark, between `card-look` and `card-bar`. Say what to do. To try again:
   `<p class="card-said bad" role="status"><span>The weather didn't come.</span><button type="button">Try again</button></p>`.
 - `card-ask`, in the same place, asks before a risk: a `p` and two buttons with words, the safe one first, then the `card-risk`. Code: page `risks`.
-- `card-more` holds the settings behind `tune`, each with its name in front: `<label><span>Goal</span><input></label>`. Toggle its `hidden` and the button's `aria-expanded`.
-- `card-empty` is the one quiet line in the middle when there's nothing yet. Say what to plug in or press.
+- `card-more` holds the settings behind `tune`, each after its name: `<label><span>Goal</span><input></label>`. Toggle its `hidden` and the button's `aria-expanded`.
+- `card-empty` is the quiet line in the middle when there's nothing yet: what to plug in or press.
   While it loads, say so ("Getting the weather…") and set `aria-busy="true"`: no spinner.
-- `card-off` shows until something is started: a `p` and `<button class="icon card-start" …>`. In a `full` look
+- `card-off` shows until it's started: a `p` and `<button class="icon card-start" …>`. In a `full` look
   it's the empty line too: the `p` alone, with `card-off card-fade`.
 - `card-field` is a label over its input: `<label class="card-field"><span>Name</span><input></label>`. `card-row` is a
   name in front of a slider, value or gauge. One slider goes in the bar, more in `card-rows`.
 - `card-rows` holds `card-row`s under each other, and lines them up: `<div class="card-rows"><label
-  class="card-row"><span>Size</span><input type="range"><output>40%</output></label></div>`. With `answers` the
-  values show large.
+  class="card-row"><span>Size</span><input type="range"><output>40%</output></label></div>`. `answers`:
+  large values.
 - `hetu.slider` gives a row marks and a value to type (`card-slider`, `card-ticks`, `card-value`): page "Sliders".
-  `card-ends` under it: its two ends to type. `card-number`: a number to type, last in a row. `card-spare`: a word that goes when narrow.
+  Its row can be `filled`, `large` or `upright`. `card-ends`: its two ends to type. `card-sets`: short settings in its place. `card-number`: a number to type, last in a row. `card-spare`: goes when narrow.
 - `card-gauge` with a `card-fill` inside shows a number from 0 to 1: `fill.style.setProperty('--at', n)`.
-  Right before `card-bar` it's a slim line across the card. Else it goes in a `card-row`.
+  Right before `card-bar` it's a slim line across the card, else in a `card-row`.
 - `card-fill-in` (a card's one textarea) and `card-press` (its one button) take all the room.
+  `hetu.code` colours code in it (`card-code`): page "Code in a field".
 - `card-fields` puts short `card-field`s side by side.
 - `card-figure` is an answer on one line: `<p class="card-figure"><b>44</b> <span>words</span> <small>220 characters</small></p>`.
   In a narrow bar the `small` goes, the icon buttons fold behind "…", and the `b` is cut.
-- `card-big` is the one figure or word it's about. With its explanation (`card-empty`) in a `card-answer`, it sits in
+- `card-big` is the one figure or word it's about. With an explanation (`card-empty`) in a `card-answer`, it sits in
   the middle.
 - `card-list` is a `ul` of rows: `<li><label><input type="checkbox"><span>Rice</span><small>2 kg</small></label></li>`, or
   without label and tick: `<li><span>Rice</span><small>next</small><button class="icon" type="button" data-icon="trash" aria-label="Take

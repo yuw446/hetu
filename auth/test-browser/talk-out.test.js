@@ -178,6 +178,30 @@ test('a message that wasn’t sent stays with why: it’s sent again once, or go
   assert.equal(await kept(), 0);
 });
 
+test('while Hetu is slow the chat says it’s still sending, and shows no error', async (t) => {
+  const { page, chat, field, hold, shot, said, errors } = await boot(t);
+  const go = await hold();
+  await field.fill('Round the hole');
+  await field.press('Enter');
+  const live = chat.locator('.talk-live');
+  await live.getByText('Sending', { exact: true }).waitFor();
+  const was = await place(live);
+  await live.getByText('Still sending').waitFor();
+  assert.equal(await place(live), was, 'nothing moved');
+  assert.equal(await chat.locator('.talk-unsent').count(), 0);
+  const words = live.getByText('Still sending');
+  assert.ok(await words.evaluate((n) => n.scrollWidth <= n.clientWidth), 'it’s there whole');
+  await shot('11-still-sending');
+  if (process.env.PICTURES) {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await shot('12-still-sending-dark');
+  }
+  await go();
+  await live.getByText('Starting Claude Code').waitFor();
+  assert.deepEqual(await said(), ['Round the hole']);
+  assert.deepEqual(errors, []);
+});
+
 test('while the computer is off, the chat says so where the answer will come', async (t) => {
   const { chat, field, leave, back, yours, shot } = await boot(t);
   leave();
@@ -212,7 +236,7 @@ test('in the board’s panel, dark and on a phone', async (t) => {
       await d.page.screenshot({ path: path.join(process.env.PICTURES, `7-${name}-sending.png`) });
     }
     const end = await go('no');
-    await d.chat.locator('.talk-unsent').getByRole('button', { name: 'Try again' }).waitFor();
+    await d.chat.locator('.talk-unsent').getByRole('button', { name: 'Try again' }).waitFor({ timeout: 20_000 });
     if (process.env.PICTURES) {
       await d.page.waitForTimeout(400);
       await d.page.screenshot({ path: path.join(process.env.PICTURES, `7-${name}-not-sent.png`) });
@@ -274,8 +298,7 @@ test('one put back brings its links and files, and one whose files are elsewhere
   await page.route(TALKS, (r) =>
     r.request().method() === 'POST' ? r.fulfill({ status: 409, json: { error: 'Add it again.' } }) : r.fallback(),
   );
-  await go('no');
-  await left.getByRole('button', { name: 'Try again' }).click();
+  await go('no'); // the next try, which it makes by itself, is the one that's refused
   await left.getByText('Add it again.').waitFor();
   assert.equal(await left.getByRole('button', { name: 'Try again' }).count(), 0);
   assert.equal(await left.getByRole('button', { name: 'Put it back' }).count(), 1);

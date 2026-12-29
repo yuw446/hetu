@@ -113,7 +113,7 @@ test('a friend reads what they agree to, agrees with a press of their own, and h
   const { page, base, errors } = d,
     pc = await connect(t, base, token);
   // Lent straight in the database: how an owner does it is the next test.
-  const db = new DatabaseSync(path.join(d.dir, 'auth.db'));
+  const db = new DatabaseSync(path.join(d.dir, 'auth.db'), { timeout: 5000 });
   t.after(() => db.close());
   const computer = db.prepare('SELECT id FROM desk_computers').get().id;
   db.prepare(
@@ -220,7 +220,7 @@ test('the owner lends a computer in Settings with a check, sees how a picture we
     },
   });
   const { page, base, errors } = d;
-  const db = new DatabaseSync(path.join(d.dir, 'auth.db'));
+  const db = new DatabaseSync(path.join(d.dir, 'auth.db'), { timeout: 5000 });
   t.after(() => db.close());
   db.prepare(
     "INSERT INTO members (email, app, invited_by, depth, can_invite, created_at) VALUES (?, 'invento', ?, 1, 0, 1)",

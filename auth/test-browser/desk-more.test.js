@@ -343,9 +343,9 @@ test('the menus of a board stay short, on its tab, on its empty space and under 
 test('a wish is left on the board, and is there after a reload (agents/wishing.js)', async (t) => {
   const { page, errors } = await opened(t);
   await page.mouse.click(1000, 600, { button: 'right' });
-  await page.locator('.ctx [role^="menuitem"]').filter({ hasText: 'Wish for a card here…' }).click();
-  await page.getByLabel('Your wish').fill('A clock that shows the moon');
-  await page.getByRole('button', { name: 'Leave it here' }).click();
+  await page.locator('.ctx [role^="menuitem"]').filter({ hasText: 'Add a work order here…' }).click();
+  await page.getByLabel('What should be done').fill('A clock that shows the moon');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   const there = () => page.locator('.world').getByText('A clock that shows the moon').count();
   await until('it’s there', there, (n) => n === 1);
   await page.reload();

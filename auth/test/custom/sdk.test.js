@@ -10,18 +10,18 @@ import { basic } from '../../src/basics/basics.js';
 import { framePage } from '../../src/custom/made.js';
 import { PAGES } from '../../src/system/docs.js';
 
-/** What each number promised, for good. Add a number with the calls that became steady; never take one out or change one. */
+/** What each number promised, for good. Add a number with the calls that became stable; never take one out or change one. */
 const PROMISED = {
   1: 'on send ends ready save changed control display slider chart notes icon name size draw tell seen whenSeen effects fetch waiting item photo',
 };
 const read = (f) => fs.readFileSync(new URL(`../../desk/custom/${f}`, import.meta.url), 'utf8');
 
-test('no steady call goes, and a new one brings a new number', () => {
+test('no stable call goes, and a new one brings a new number', () => {
   assert.equal(SDK, Math.max(...Object.keys(PROMISED).map(Number)));
   assert.deepEqual([...STEADY].sort(), Object.values(PROMISED).join(' ').split(' ').sort());
 });
 
-test('each call a card has is either steady or on trial', () => {
+test('each call a card has is either stable or experimental', () => {
   const block = /window\.hetu = Object\.freeze\(\{([\s\S]*?)\n  \}\);/.exec(read('made-frame.js'))[1],
     own = [...block.matchAll(/^    (?:get |async )?(\w+)(?:\(|,$|: )/gm)].map((m) => m[1]),
     sheet = [.../    api: \{([\s\S]*?)\n    \}/.exec(read('sheet.js'))[1].matchAll(/^      (\w+)\(/gm)].map(
@@ -31,7 +31,7 @@ test('each call a card has is either steady or on trial', () => {
   assert.deepEqual(
     [...own, ...sheet, ...live].filter((c) => c !== 'sdk').sort(),
     [...STEADY, ...TRIAL].sort(),
-    'a new call goes on trial in sdk.js',
+    'a new call starts as experimental in sdk.js',
   );
 });
 
@@ -42,7 +42,7 @@ test('the page of the docs has the same two lists', () => {
   assert.deepEqual(named(trial), [...TRIAL].sort());
 });
 
-test('Hetu’s own open cards use steady calls only', () => {
+test('Hetu’s own open cards use stable calls only', () => {
   for (const kind of Object.keys(OPEN_KINDS))
     for (const [, call] of basic(kind).script.matchAll(/\bhetu\.(\w+)/g))
       assert.ok(STEADY.includes(call), `${kind}: hetu.${call}`);

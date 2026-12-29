@@ -9,7 +9,7 @@
 //   answer   { text, note, act: { icon, text } }      in Markdown; note: a small line under it, such as when and by whom; act: a quiet
 //                                                     button beside that, such as going back to it (choose(id, 'act'))
 //   problem  { text }
-import { render } from '../notes/markdown.js';
+import { renderWithCopy } from '../notes/code-copy.js';
 import { icon } from '../shared/icons.js';
 import { dollars, short } from './usage.js';
 
@@ -166,7 +166,7 @@ export function makeChat(h, { send, choose, stop = null, lead = [] }) {
     problem: (it) => el('p', { class: 'chat-problem' }, it.text),
     answer: (it) => {
       const body = el('div', { class: 'chat-text' });
-      body.append(render(it.text));
+      body.append(renderWithCopy(iconButton, it.text));
       return el(
         'div',
         { class: 'chat-answer' },

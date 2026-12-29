@@ -114,6 +114,10 @@
   padding-left: var(--s-3);
   border-left: var(--hair) solid var(--rule);
 }
+.talk-summed > p {
+  margin: var(--s-1) 0 var(--s-2) 1.5rem;
+  color: var(--dim);
+}
 .talk-steps + .notes-view {
   margin-top: var(--s-2);
 }

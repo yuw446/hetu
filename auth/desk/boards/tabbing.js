@@ -191,7 +191,7 @@ export function makeTabbing(desk) {
     ui.narrow.title = narrow ? 'Show the boards’ names' : peeking ? 'Keep the bar open' : 'Only the icons';
     if (!narrow) ui.narrow.lastChild.textContent = peeking ? 'Keep open' : 'Narrow bar';
     ui.narrow.setAttribute('aria-pressed', String(folded));
-    ui.narrow.setAttribute('aria-label', 'Only the icons at the side');
+    ui.narrow.setAttribute('aria-label', 'Narrow bar: only the icons at the side');
   }
   /** The same after a change. stay: the cards stay where they are on the screen, while the bar takes room at the side or gives it back. first(): what changes it. */
   function placeTabs({ stay = false, first } = {}) {

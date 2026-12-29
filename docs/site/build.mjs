@@ -12,7 +12,7 @@ const here = new URL('./', import.meta.url),
   read = (path) => readFileSync(new URL(path, here), 'utf8');
 const REPO = 'https://github.com/yuw446/hetu';
 // Where GitHub shows the pages of a repository. A shared link's picture needs the whole address.
-const [, owner, name] = /github\.com\/([\w-]+)\/([\w.-]+)$/.exec(REPO) || [, 'example', 'hetu'],
+const [, owner, name] = /github\.com\/([\w-]+)\/([\w.-]+)$/.exec(REPO) || ['', 'example', 'hetu'],
   SITE = `https://${owner}.github.io/${name}/`;
 
 /** A page of the guide. Its first line is its title. */
@@ -46,6 +46,7 @@ const CARDS = {
     'enter',
     'leave',
     'job',
+    'routine',
     'told',
     'step',
     'usage',

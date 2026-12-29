@@ -57,6 +57,7 @@ export function makeLoading(desk) {
             styles: S.styles,
             bar: S.bar,
             owner: S.owner,
+            chats: S.chats,
             makes: S.makes,
             library: S.library,
             packages: S.packages,
@@ -173,10 +174,13 @@ export function makeLoading(desk) {
       S.routines = server.routines || null;
       S.gmail = !!server.gmail;
       S.owner = !!server.owner;
+      S.chats = S.owner || !!server.chats; // the chats of cards
+      S.workComputers = server.workComputers || 0;
       S.apart = server.apart;
       S.makes = !!server.makes;
       S.ais = !!server.ais;
       S.passkeys = !!server.passkeys;
+      S.vouch = server.vouch || null;
       S.sensitive = server.sensitive || null;
       S.made = server.made || [];
       S.library = server.library || null;
@@ -244,6 +248,7 @@ export function makeLoading(desk) {
       S.routines = null; // they're the server's, so not without it
       S.gmail = !!cached.gmail;
       S.owner = !!cached.owner;
+      S.chats = S.owner || !!cached.chats;
       S.makes = !!cached.makes || S.owner;
       S.ais = false;
       S.made = cached.made || [];

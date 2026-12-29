@@ -2,6 +2,7 @@
 .card-ends {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--s-2);
 }
 .card-ends label {
@@ -19,6 +20,12 @@
   padding-inline: var(--s-1);
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+@media (pointer: fine) {
+  .card-root .card-ends input {
+    height: var(--button);
+    min-height: 0;
+  }
 }
 /* Rows whose names are short words leave the room to the slider. */
 .card-rows.short > .card-row > span:first-child {

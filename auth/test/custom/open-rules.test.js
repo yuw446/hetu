@@ -6,6 +6,7 @@ import { OPEN_KINDS } from '../../desk/basics/open-kinds.js';
 import { SHAPES, period } from '../../desk/cards/numbers.js';
 import { limitsOf, middleOf, ranged, sliderAt, stepOver, wordsOver } from '../../desk/cards/number-rules.js';
 import { FILTERS, FIRST, filterOf } from '../../desk/video/filters.js';
+import { stepOf, wordsOf } from '../../desk/cards/dial-rules.js';
 import { portsOf } from '../../desk/cords/patch.js';
 
 /** What a card's script calls names, as its first lines leave them. set: code to run after it. */
@@ -44,6 +45,21 @@ test('a Slider steps, reads and starts as the desk says', () => {
     assert.equal(s.middle(), sliderAt({ app: 'slider', ...ends }));
     for (const n of [low, high, (low + high) / 2, low + (high - low) / 3])
       assert.equal(s.precise(n), wordsOver(ends)(n));
+  }
+});
+
+test('a Slider’s own step and unit read as the desk says', () => {
+  for (const [low, high, step, unit] of [
+    [0, 1, 0.25, ''],
+    [-12, 12, 0.5, 'dB'],
+    [0, 100, 1, '%'],
+    [0.5, 3, 1, 'm'],
+    [0, 1, 5, 'm'],
+  ]) {
+    const p = { app: 'slider', low, high, dial: { step, unit } },
+      s = inside('slider', 'step, precise', `low = ${low}; high = ${high}; how.step = ${step}; how.unit = '${unit}';`);
+    assert.equal(s.step(), stepOf(p));
+    for (const n of [low, low + stepOf(p), high]) assert.equal(s.precise(n), wordsOf(p)(n));
   }
 });
 

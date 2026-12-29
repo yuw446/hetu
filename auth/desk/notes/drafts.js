@@ -1,5 +1,6 @@
 // Drafts of a note. Every pause in typing is saved as a version, and a draft is one its owner kept on purpose, with a line on why. This has the
 // row that keeps one, the list of versions with the saves between drafts folded, and an older text to read before going back to it.
+import { comparing } from '../cards/compare-item.js';
 import { changedWords, nameOf, rowsOf } from './draft-rules.js';
 
 const WHY = 200,
@@ -84,7 +85,7 @@ export function makeDrafts({ el, fill, iconButton }, { api, when, formatted }) {
    * A note's versions in its card, instead of its text. root: the card's. id, binned: the note. still(): whether this is still what the card shows.
    * back(): to the note. went(note): it went back to an older text, and is this now.
    */
-  async function list(root, { id, binned, still, back, went }) {
+  async function list(root, { id, card, binned, still, back, went }) {
     const out = iconButton('back', 'Back to the note', back),
       r = await api(`/${id}/history`);
     if (!still()) return;
@@ -115,6 +116,7 @@ export function makeDrafts({ el, fill, iconButton }, { api, when, formatted }) {
         { class: 'notes-top' },
         out,
         el('span', { class: 'notes-status' }, drafts ? count(drafts, 'draft') : count(r.versions.length, 'version')),
+        r.versions.length > 1 && comparing.button(card),
       ),
       el(
         'ul',
@@ -239,7 +241,7 @@ export function makeDrafts({ el, fill, iconButton }, { api, when, formatted }) {
           'div',
           { class: 'notes-top' },
           iconButton('back', 'Back to the versions', async () => {
-            await list(root, { id, binned, still, back, went });
+            await list(root, { id, card, binned, still, back, went });
             if (!still()) return;
             root.scrollTop = at;
             root.querySelector(`[data-n="${v.n}"]`)?.focus({ preventScroll: true });

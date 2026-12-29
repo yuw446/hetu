@@ -1,20 +1,14 @@
 // The Invite tree card: who invited whom, back to the owner. It only shows the invitations that are there (src/cards/invites.js). Inviting
 // someone and cutting them off stay on the account page. It's for the owner alone, so nothing of it is kept in the browser or goes out by a socket.
 import { api } from '../shared/api.js';
+import { dayOf } from '../shared/day.js';
 import { belowOf, drawingOf, kidsOf, lineOf, namesOf, stepFrom } from './invites-rules.js';
+import { vouchesOn } from './invites-vouches.js';
 
 const EVERY = 60_000,
   SMALLEST = 0.75; // ms between looks; how far a big tree is shrunk before it scrolls
 const SVG = 'http://www.w3.org/2000/svg';
 const people_ = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'person' : 'people'}`;
-const day = (ms) => {
-  const d = new Date(ms);
-  return d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
-  });
-};
 const and = (all) => (all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`);
 
 /** h: the desk's helpers. */
@@ -22,6 +16,7 @@ export function makeInvites(h) {
   const { el, fill, iconButton } = h,
     views = new Set();
   let people = null,
+    vouches = [],
     trouble = '',
     timer = 0,
     turn = 0;
@@ -41,6 +36,7 @@ export function makeInvites(h) {
     if (mine !== turn) return;
     if (Array.isArray(r?.people)) {
       people = r.people;
+      vouches = r.vouches || [];
       trouble = '';
     } else trouble = 'The invitations didn’t come. Check your connection.';
     for (const v of views) v.show();
@@ -93,21 +89,41 @@ export function makeInvites(h) {
       el(
         'span',
         { class: 'card-tip', id: tip, role: 'tooltip' },
-        'Only you can see this. A filled dot may invite others. Someone invited into several apps stands where their first invitation puts them. People the server’s settings let in aren’t here, since nobody invited them.',
+        'Only you can see this. A filled dot may invite others. Someone invited into several apps stands where their first invitation puts them. The handshake shows who vouches for whom, once both agreed. People the server’s settings let in aren’t here, since nobody invited them.',
       ),
     );
+    const vouch = vouchesOn(h, {
+      id: tip,
+      and,
+      turned: () => {
+        look_.classList.toggle('vouches', vouch.on());
+        choose(chosen);
+        tally();
+      },
+    });
     const bar = el(
       'div',
       { class: 'card-bar' },
-      el('p', { class: 'card-figure' }, count, ' ', unit),
+      el('p', { class: 'card-figure' }, count, ' ', unit, vouch.more),
       iconButton('open', 'Invite people or cut someone off, on the account page', () =>
         window.open('/account', '_blank', 'noopener'),
       ),
       info,
+      vouch.button,
     );
     const look_ = el('div', { class: 'card-look full invites-look' }, scroll, none),
       root = el('div', { class: 'card-root' }, look_, about, bad, bar);
 
+    /** The count in the bar: of people, or of vouches while those show. */
+    function tally() {
+      const { n, unit: of } =
+        vouch.on() && people?.length
+          ? vouch.count()
+          : { n: people?.length, unit: people?.length === 1 ? 'person' : 'people' };
+      if (!vouch.on()) vouch.more.textContent = '';
+      count.textContent = n?.toLocaleString('en-US') ?? '–';
+      unit.textContent = of;
+    }
     /** Show someone, and the way from the root to them. */
     function choose(email, focus = false) {
       chosen = email;
@@ -124,6 +140,8 @@ export function makeInvites(h) {
           if (lit) lines.append(l);
         }
       }
+      const near = vouch.choose(email);
+      for (const [e, b] of dots) b.classList.toggle('vouch-far', vouch.on() && !!email && !near.has(e));
       const names = namesOf(people),
         kids = kidsOf(people),
         x = people.find((q) => q.email === email),
@@ -141,6 +159,7 @@ export function makeInvites(h) {
       facts.textContent = x
         ? [...said_(x, names), brought || (x.may ? 'May invite others.' : '')].filter(Boolean).join(' ')
         : brought;
+      if (vouch.on()) [who.textContent, way.textContent, facts.textContent] = vouch.says(email);
       for (const n of [who, way, facts]) n.title = n.textContent;
       if (focus) {
         const b = dots.get(email);
@@ -153,7 +172,7 @@ export function makeInvites(h) {
       const same = x.apps.filter((a) => a.by === (x.lost || x.by)),
         other = x.apps.filter((a) => !same.includes(a));
       return [
-        `${and(same.map((a) => a.name))} since ${day(x.since)}.`,
+        `${and(same.map((a) => a.name))} since ${dayOf(x.since)}.`,
         ...other.map((a) => `${a.name} by ${a.by ? names.get(a.by) || a.by : 'you'}.`),
         x.lost ? `Invited by ${x.lost}, who isn’t here any more.` : '',
       ];
@@ -189,6 +208,7 @@ export function makeInvites(h) {
           return l;
         }),
       );
+      vouch.draw(people, vouches, size, names);
       const one = (email, x) => {
         const s = size.spots.get(email),
           row = x ? kids.get(x.by) : [x],
@@ -214,6 +234,7 @@ export function makeInvites(h) {
       fill(
         tree,
         lines,
+        vouch.layer,
         one('', undefined),
         people.map((x) => one(x.email, x)),
       );
@@ -243,7 +264,7 @@ export function makeInvites(h) {
       seen: false,
       show() {
         const has = !!people?.length,
-          key = JSON.stringify(people);
+          key = JSON.stringify([people, vouches]);
         said.textContent = trouble;
         bad.hidden = !trouble;
         none.textContent = !people
@@ -255,10 +276,10 @@ export function makeInvites(h) {
         none.hidden = has || (!people && !!trouble);
         scroll.hidden = !has;
         about.hidden = !has;
-        count.textContent = people ? people.length.toLocaleString('en-US') : '–';
-        unit.textContent = people?.length === 1 ? 'person' : 'people';
+        vouch.button.disabled = !has;
         if (has && key !== drawn) draw();
         drawn = key;
+        tally();
       },
     };
     views.add(v);

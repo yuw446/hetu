@@ -34,3 +34,10 @@
   color: var(--dim);
   font-size: var(--t--1);
 }
+/* On a slider of somebody else's they choose how it stands and looks, and not what it says or goes by. */
+[data-with]
+  .pane:not([data-id^="p-"])
+  .card-sets
+  > :has(:is([data-set="label"], [data-set="unit"], [data-set="step"])) {
+  display: none;
+}

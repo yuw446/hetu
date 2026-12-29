@@ -28,6 +28,7 @@ export const partsAfter = (S) => [
           ...(S.flyers ? ['cards/flyer.js'] : []),
           ...(S.gmail ? ['cards/gmail.js'] : []),
           ...(S.linked ? ['cards/app-page.js'] : []),
+          ...(S.routines ? ['agents/routine-card.js'] : []),
           'custom/made.js',
           'settings/settings.js',
           'settings/keys.js',

@@ -21,13 +21,15 @@ const NAMES = {
   folder: 'Stack',
   ports: 'Sockets',
   blanks: 'Sockets',
+  blocks: 'Sockets',
+  fields: 'Fields',
   ways: 'Ways',
   by: 'Who answers',
   mind: 'Who answers',
   rounds: 'Rounds',
 };
 for (const k of ['icon', 'colour', 'edge', 'edgeColour']) NAMES[k] = 'Look';
-const PLACE = ['x', 'y', 'w', 'h', 'z', 'folded', 'page', 'at'];
+const PLACE = ['x', 'y', 'w', 'h', 'z', 'folded', 'column', 'arrange', 'page', 'at'];
 
 let desk = null;
 /** its: { paneEls, stands(id): the pane that's seen for a card, made(): the custom cards, or null }. */

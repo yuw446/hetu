@@ -14,8 +14,9 @@ import { makeMark } from './talk-mark.js';
 export const FOR_AGENTS = ['card_chat', 'card_chat_add'];
 export const MAX_ANSWER = 4000,
   MAX_ASKED = 500,
-  LONGEST = 100,
-  A_DAY = 200; // LONGEST: messages in a chat; A_DAY: what agents add
+  LONGEST = 5000,
+  LAST = 100,
+  A_DAY = 200; // LONGEST: messages in a chat; LAST: how many of them a page gets at first; A_DAY: what agents add
 const SHOWN = 20,
   DAY = 86_400_000,
   CARD = /^[\w-]{1,64}$/;
@@ -65,7 +66,7 @@ export function makeTalks({
   const began = now(); // turn changes with every change here, and after a restart, so that an open page knows when to ask again
   let turn = began;
   const lower = (email) => String(email).toLowerCase(),
-    cards = (email) => chatsOf(desk, email); // every card and board that can have a chat: id → { p, b, closed, board }
+    cards = (email) => chatsOf(desk, email, wishes.spots.all(email)); // every card and board that can have a chat: id → { p, b, closed, board }
   /** The chats of the cards that are there: [{ card, said, p, b, closed }]. In said, what Fran wrote has text, and what an AI wrote has words. */
   function here(email, there = cards(email)) {
     const by = new Map(),
@@ -103,7 +104,8 @@ export function makeTalks({
 
   // ---------- for the desk ----------
   const unseen = (m) => (m.text === undefined ? !m.seen : m.state === 'ready' && !m.made);
-  function list(email) {
+  /** much: { card, last }, to get more than the last ones of that chat. What waits or wasn't seen yet always comes along. */
+  function list(email, much = {}) {
     const there = cards(email),
       has = files?.byWish(email) ?? new Map(),
       came = handed.all(email),
@@ -118,12 +120,15 @@ export function makeTalks({
       ...some({ readers: readers()?.shown(email) }),
       talks: here(email, there).map((t) => {
         const last = t.said.findLast((m) => m.text === undefined),
-          wish = (s) => t.said.some((m) => m.text !== undefined && m.state === s);
+          wish = (s) => t.said.some((m) => m.text !== undefined && m.state === s),
+          from = t.said.length - (t.card === much.card && much.last > LAST ? much.last : LAST),
+          sent = t.said.filter((m, i) => i >= from || unseen(m) || ['waiting', 'taken'].includes(m.state));
         return {
           card: t.card,
           stands: t.said.some(unseen) ? 'unseen' : wish('taken') ? 'taken' : wish('waiting') ? 'waiting' : '',
           ...(last && last.was !== markOf(email, t) ? { changed: last.id } : {}),
-          said: t.said.map((m) =>
+          ...some({ earlier: t.said.length - sent.length }),
+          said: sent.map((m) =>
             m.text !== undefined
               ? {
                   wish: m.id,
@@ -198,7 +203,7 @@ export function makeTalks({
       throw e;
     }
   };
-  const act = (email, method, body, held = []) =>
+  const act = (email, method, body, held = [], much = {}) =>
     tried(() => {
       const a = body && typeof body === 'object' ? body : {},
         at = typeof a.card === 'string' && cards(email).get(a.card);
@@ -206,7 +211,7 @@ export function makeTalks({
       DOES[method](email, a, at, held);
       if (method === 'DELETE') handed.settle();
       turn++;
-      return list(email);
+      return list(email, much);
     });
 
   // ---------- for agents ----------
@@ -273,7 +278,10 @@ export function makeTalks({
    * owner wrote, as it was typed. found: what the AI found. looked: the cards that were read for it, as Hetu noted them. wish: the message it goes on from, whose files come along. note: what found is about, in a line for the owner.
    * Whoever calls this makes sure of the owner's ask: a press in X-ray, or, for a card's own agent, the message it works on. Answers { status, id (the new message), found }, or { status, error }.
    */
-  const handOver = (email, { to, from, words, found, looked = [], wish = '', part = '', note = '', named, who }) =>
+  const handOver = (
+    email,
+    { to, from, words, found, looked = [], wish = '', part = '', note = '', named, who, talk },
+  ) =>
     tried(() => {
       const at = (['back', 'plan', VISITOR].includes(part) ? openCard : cardOnly)(email, to),
         account = text(found, 'found', MAX_FOUND, from !== XRAY); // in X-ray it can be left out
@@ -288,7 +296,7 @@ export function makeTalks({
           place: { x: at.p.x, y: at.p.y, card: to },
         }),
       );
-      handed.add(email, id, { from, before: wish, found: account, looked, part, note, named, who });
+      handed.add(email, id, { from, before: wish, found: account, looked, part, note, named, who, talk });
       if (wish) files?.share(email, wish, id);
       turn++;
       return { id, found: account };
@@ -306,25 +314,8 @@ export function makeTalks({
   /** For agent.js and story.js: a card that's there, { p, b, closed }, or null, and what's in its chat. */
   const at = (email, card) => cards(email).get(card) || null,
     said = (email, card) => here(email).find((t) => t.card === card)?.said || [];
-  /** Take off what was written since, in chats where nothing came for a while and nothing waits (agent.js). */
-  function expire(email, since, before) {
-    let n = 0;
-    for (const t of here(email)) {
-      if (
-        t.said.at(-1).at >= before ||
-        t.said.some((m) => m.text !== undefined && ['waiting', 'taken'].includes(m.state))
-      )
-        continue;
-      for (const m of t.said)
-        if (m.at >= since) {
-          if (m.text === undefined) q.drop.run(lower(email), t.card, m.id);
-          else wishes.act(email, 'DELETE', { id: m.id });
-          n++;
-        }
-    }
-    if (n) turn++;
-    return n;
-  }
+  /** The cards this person has a chat for, also those that aren't on a board now but can come back. */
+  const withChats = (email) => new Set([...q.cards.all(lower(email)).map((r) => r.card), ...wishes.cardsWith(email)]);
   /** Whether an agent may still add to a card's chat: { board }, or null. */
   function room(email, card) {
     const at = cards(email).get(card);
@@ -461,9 +452,9 @@ export function makeTalks({
   async function tidy() {
     for (const email of new Set([...q.people.all().map((r) => r.email), ...wishes.people()])) {
       const mine = q.cards.all(email).map((r) => r.card),
-        on = withBoards(desk, email, desk.cardsOn(email));
+        on = withBoards(desk, email, desk.cardsOn(email), wishes.spots.all(email));
       if ([...mine, ...wishes.cardsWith(email)].every((id) => on.has(id))) continue; // so versions are read only when a card is missing
-      const stays = withBoards(desk, email, await desk.canCome(email)),
+      const stays = withBoards(desk, email, await desk.canCome(email), wishes.spots.all(email)),
         over = mine.filter((id) => !stays.has(id));
       for (const id of over) q.clear.run(email, id);
       wishes.clear(email, stays);
@@ -472,6 +463,7 @@ export function makeTalks({
     handed.settle();
   }
   const it = {
+    spots: wishes.spots,
     at,
     said,
     whole: (email, there = cards(email)) => ({ there, said: here(email, there) }), // all at once, for who looks at many (agent-note.js)
@@ -481,7 +473,7 @@ export function makeTalks({
     closedAny,
     handed,
     read,
-    expire,
+    withChats,
     list,
     act,
     tool,
@@ -492,6 +484,5 @@ export function makeTalks({
     tidy,
     place,
   };
-  wishes.withTalks(it);
-  return it;
+  return wishes.withTalks(it);
 }

@@ -11,15 +11,20 @@
 // Fran themselves is never cut off by these: they are told, and the connection involved is dropped.
 // Hetu is never shareable: it acts as Fran in Invento and the garden.
 
+import { EMAIL } from './email-shape.js';
+import { makeVouches } from './vouches.js';
+
+export { EMAIL };
+
 const BURST_WINDOW = 10 * 60 * 1000;
 const PLACES_WINDOW = 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
-export const EMAIL = /^[^\s@<>"',;]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/;
 
 export function makeSharing({ db, policy, now = Date.now, alert = () => {} }) {
   const owners = policy.owners;
   const isOwner = (email) => owners.has(String(email).toLowerCase());
   const limits = policy.limits;
+  const vouches = makeVouches({ db, isOwner, now });
 
   db.exec(`CREATE TABLE IF NOT EXISTS members (
       id INTEGER PRIMARY KEY, email TEXT NOT NULL, app TEXT NOT NULL, invited_by TEXT NOT NULL, depth INTEGER NOT NULL,
@@ -207,7 +212,10 @@ export function makeSharing({ db, policy, now = Date.now, alert = () => {} }) {
     const lost = new Map([[who, new Set(apps)]]);
     // The person themselves is blocked from signing in until Fran lets them back; the people they brought in only
     // lose what they were invited to, since they may have done nothing wrong.
-    if (block) q.block.run(who, now(), `${reason} (${by})`);
+    if (block) {
+      q.block.run(who, now(), `${reason} (${by})`);
+      vouches.forget(who);
+    }
     for (const a of apps)
       for (const m of branch(who, a)) {
         q.revoke.run(now(), `${reason} (${by})`, m.id);
@@ -280,6 +288,7 @@ export function makeSharing({ db, policy, now = Date.now, alert = () => {} }) {
       [...new Set([...(policy.signin === '*' ? [] : policy.signin), ...q.all.all().map((m) => m.email)])].filter(
         (e) => !isOwner(e) && !blocked(e),
       ),
+    vouches,
     events: (n = 20) => q.recent.all(n),
     log,
   };

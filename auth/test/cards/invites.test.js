@@ -96,7 +96,7 @@ test('only the owner gets the tree, and it has no way out of the card', async (t
     };
   const r = await get();
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { people: [] });
+  assert.deepEqual(await r.json(), { people: [], vouches: [] });
   assert.equal((await get('friend@example.com')).status, 404);
   assert.notEqual((await fetch(`${s.base}/desk/api/invites`, { redirect: 'manual' })).status, 200);
   assert.deepEqual(portsOf({ app: 'invites' }), { in: [], out: [] });

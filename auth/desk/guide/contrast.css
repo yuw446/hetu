@@ -1,0 +1,40 @@
+/* For whoever asked their device for more contrast, or for colours of their own. With card.css, so custom cards have it too. */
+
+/* Asked for in the device's settings: more contrast. Quiet words and thin lines get darker, or lighter in the dark. */
+@media (prefers-contrast: more) {
+  :root {
+    --dim: color-mix(in oklab, var(--fg) 82%, var(--surface));
+    --rule: color-mix(in oklab, var(--fg) 55%, var(--surface));
+  }
+}
+/* Colours of one's own (Windows' contrast themes) take away every background and shadow, so what's on, chosen or live needs a line. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+    outline: 2px solid SelectedItem;
+    outline-offset: -2px;
+  }
+  .switch-track,
+  .ctx-switch {
+    border: var(--hair) solid ButtonText;
+  }
+  .switch-knob,
+  .ctx-switch::after {
+    background: ButtonText;
+  }
+  [aria-checked="true"] > :is(.switch-track, .ctx-switch) {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  /* A slider is nothing but backgrounds. Its own colours show on light and on dark. */
+  input[type="range"] {
+    forced-color-adjust: none;
+  }
+  .port.plugged {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

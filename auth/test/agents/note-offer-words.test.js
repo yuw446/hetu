@@ -1,7 +1,7 @@
 // How a changed passage of a note reads in a Work chat (desk/agents/note-offer.js): what stays, what goes and what comes, word by word.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changeIn } from '../../desk/agents/note-offer.js';
+import { changeIn } from '../../desk/agents/words-changed.js';
 
 const said = (was, now) =>
   changeIn(was, now)

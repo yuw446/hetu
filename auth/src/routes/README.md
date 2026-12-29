@@ -79,9 +79,9 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `GET /given/<token>` | a file for an agent that Fran lets fetch files (`src/agents/given-files.js`): the address is the secret, for one whole download within 15 minutes. No sign-in, and in no log |
 | `GET /site/<name>` | a website, for nginx to pass on: no sign-in, always in a sandbox. `GET /site/at/<address>`: the one that a second address shows. `GET /site/preview/<key>`: one before it goes online, for whoever has the link |
 | `POST /desk/api/site/preview` `{ card, name, hash }`, `POST …/preview/link` `{ key }`, `GET /desk/site/preview/<key>` | keep a website's page to look at first, a link to it for a tab or a phone, and the page for the frame in the window (owners only) |
-| `GET /friends/…`, `POST /friends/knock`, `/friends/enter`, `/friends/point`, `/friends/wish` | what a friend opens (`src/friends/`), and asking the owner to look at a card or leaving a request on it, for nginx to pass on from an address of its own. The sign-in counts for nothing there |
+| `GET /friends/…`, `POST /friends/knock`, `/friends/enter`, `/friends/point`, `/friends/wish` | what a friend opens (`src/friends/`), and asking the owner to look at a card or leaving a request on it (`{ card, words }`) or replying to a comment on one (`{ request, words }`), for nginx to pass on from an address of its own. The sign-in counts for nothing there |
 | `POST /desk/api/looks` `{ id, what }` | the answer to someone who asks them to come and look: `go` or `no`. What waits comes with `/desk/api/changes` |
-| `POST /desk/api/visitor-wishes` `{ id, do, words }` or `{ wish, do: 'grant' }` | a request that a friend left: `take` accepts it and `leave` declines it, and `grant` tells them that it's done. What waits comes with `/desk/api/changes` |
+| `POST /desk/api/visitor-wishes` `{ id, do, words }` or `{ wish, do: 'grant' }` | a request that a friend left: `take` accepts it, `leave` declines it and `say` comments on it, which its friend sees, and `grant` tells them that it's done. What waits comes with `/desk/api/changes` |
 | `POST /desk/api/friends/look`, `preview`, `start`, `lead`, `live`, `less`, `stop` | showing cards to friends: what they'd see, starting it after a fresh check, and what the shown page says |
 | `GET /desk/api/site?card=&name=`, `POST /desk/api/site/online` `{ card, name, hash, picture }`, `DELETE …/online?name=` | what a card would put on that website, and which are online; put exactly that online, after a fresh check for it; take one offline (owners only) |
 | `GET /desk/api/site/names` | the owner's websites: which card each was put online from, and the host they're at (owners only) |
@@ -89,7 +89,8 @@ One file for each subject, asked in the order of the list in `src/server.js`. Fi
 | `GET /desk/api/site/letters?name=`, `POST` `{ name, do, id }` | what visitors wrote, and `on`, `off`, `mail`, `no-mail`, `seen`, `delete` or `empty` (owners only, changes from the desk page itself). No tool has these words |
 | `POST /desk/api/gmail/connect`, `GET /auth/gmail/callback`, `DELETE /desk/api/gmail` | connect the owner's Gmail for drafts, after a fresh check, and disconnect it |
 | `GET`, `PUT /desk/api/gmail/cards/<card>`, `POST …/drafts` | what's on a Gmail card and which drafts it made; keep its words; make or change drafts (owners only) |
-| `GET /desk/api/invites` | who invited whom, as one tree, for the Invite tree card (owners only) |
+| `GET /desk/api/invites` | who invited whom, as one tree, and who vouches for whom, for the Invite tree card (owners only) |
+| `GET`, `POST /desk/api/vouches` `{ do, email }` | whom one vouches for, who asks to vouch for them and who does; `ask`, `yes`, `no`, `end` or `end-for` (not for owners, only in Personal). The person's address goes in the body, so no log of requests has it |
 | `GET /desk/api/tasks?since=`, `POST /desk/api/tasks` `{ docs }` | the to-do app's sync, for Tasks cards (owners only; changes only from the desk page itself) |
 | `GET /desk/api/words`, `GET /desk/api/words/thing?id=` | the names a word in a note can stand for, and one thing with what mentions it (owners only) |
 | `GET /desk/api/items` | Invento's items and boxes, for item cards (owners only) |

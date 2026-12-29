@@ -341,6 +341,7 @@ export function makeAdding(desk) {
         : null,
       ofOwner('gmail', 'An email for each guest, as drafts in your Gmail', { w: 624, h: 528 }),
       ofOwner('apppage', 'A page from Notion, as it is there now', { w: 480, h: 552 }, S.linked),
+      ofOwner('routine', 'A button that starts a routine, with its steps', { w: 360, h: 264 }, S.routines),
       S.ais
         ? kind('ais', 'ais', 'ais', 'What the AIs you connected do in Hetu', (at) =>
             addPane('ais', {}, { at, w: AIS_W, h: AIS_H }),

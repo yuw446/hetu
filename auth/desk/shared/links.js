@@ -18,6 +18,7 @@ export const PAGES = {
   mods: 'Developer',
   menu: 'Double-click menu',
   computers: 'Computers',
+  vouching: 'Vouching',
   passkeys: 'Passkeys',
   sites: 'Sites',
   storage: 'Storage',

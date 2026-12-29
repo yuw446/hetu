@@ -231,6 +231,8 @@ Neotype Lab, Light bar, Background music and 洛书, each a board file in `src/b
   With `--saved` at the end, its custom cards' settings go along. A new board also needs a line in `FILES` (`src/boards/ours.js`). Everyone who signs in gets what's in the file, so it holds nothing private,
   and nothing on a `start` board needs a key, a camera, a computer or an app. Read what its cards saved first: no test knows a private word, and fonts,
   pictures and models in it must be ours or free to pass on. A note leaves an empty place, so its words go in a custom card.
+- 洛书 shows the design system, so it has to follow it: `test/custom/luoshu.test.js` fails when the guide's rules, the heights of rows, the desk's menu and notices, or the guide's example
+  cards have changed and the board hasn't. Then put the change in the card on the test copy, and make the file again.
 
 ## Keeping a board on a computer, to open it without internet
 

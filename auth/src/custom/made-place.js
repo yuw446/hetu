@@ -21,6 +21,8 @@ import { screenToWorld } from '../../desk/boards/camera.js';
 import { TOP, mostOf, roomFor } from '../../desk/boards/grow-rules.js';
 import { unread, UNREAD } from '../boards/unread.js';
 import { withSide } from '../agents/access.js';
+import { pinBlock } from './made-blocks.js';
+import { blockAt } from '../../desk/cords/block-ports.js';
 // Putting a card on a board for an agent, and plugging it in.
 
 export function makePlaces(kit) {
@@ -42,6 +44,8 @@ export function makePlaces(kit) {
     done,
     waiting,
     clipped,
+    chains,
+    closed,
   } = kit;
   /** The free room nearest to where an agent wants a card, or just there when nothing is in the way. Never on another card: an agent's
    *  could lie over a Start or a yes as Fran presses it. */
@@ -83,6 +87,16 @@ export function makePlaces(kit) {
         side = !!controlAt(cord.in);
       if ([cord.from, cord.to].some((end) => end.split('.').some((id) => marked.has(id)))) throw new No(UNREAD); // before anything says what its sockets are called
       if (side && allowed) Object.assign(layout, withSide(layout, cord));
+      if (blockAt(cord.out) && !closed(e).has(cord.from))
+        // a hidden card's blocks are words of its answer
+        pinBlock(
+          layout,
+          cord,
+          () =>
+            chains()
+              ?.state(e, board)
+              .cards?.find((c) => c.card === cord.from)?.answer,
+        );
       const no = [cord.from, cord.to].some((id) => isDeskCard(layout.panes.find((p) => p.id === id)))
         ? 'Only Fran plugs in a Desk event or a Desk action, on the desk.'
         : layout.panes.some((p) => p.app === 'system' && [cord.from, cord.to].includes(p.id))

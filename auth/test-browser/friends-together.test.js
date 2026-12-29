@@ -6,6 +6,7 @@ import path from 'node:path';
 import { ME, openDesk } from './open.js';
 import { atRest, card, tab, until } from './use.js';
 import { makePieces } from '../test/pieces.js';
+import { BOARD_TOOLS } from '../../src/boards.js';
 import { DETAILS } from '../src/people/terms.js';
 
 test('a friend moves a card, sets a slider, writes in a note, adds one and plugs it in, and the owner has it all', async (t) => {
@@ -93,7 +94,8 @@ test('a friend moves a card, sets a slider, writes in a note, adds one and plugs
   await win.getByLabel('Friends', { exact: true }).fill('mira@example.com');
   await win.getByRole('button', { name: 'Add' }).click();
   await win.getByLabel('Your name').fill('Fran');
-  await win.getByRole('button', { name: 'Tick all 3 that can be shown' }).click();
+  await win.getByLabel('Board name they see').fill('Fran’s board'); // the board's own name is filled in, and doesn't go out once it's changed
+  await win.getByRole('radio', { name: 'Edit all' }).check();
   await win.getByText('Live, and friends may write in it').waitFor();
   await until('it may start', () => win.getByRole('button', { name: 'Show live' }).isEnabled(), Boolean);
   await shot(page, 'window');
@@ -214,6 +216,63 @@ test('a friend moves a card, sets a slider, writes in a note, adds one and plugs
   await add('Slider');
   await until('the new slider', board, (b) => b.panes.filter((p) => p.app === 'slider').length === 2);
   await page.getByText('Ideas for day 2').waitFor();
+  // On their own slider they write a label and a unit. On the owner's they only choose how it stands and looks.
+  const theirs = friend.locator('.pane[data-id^="p-"]', { has: friend.locator('.card-row') });
+  await theirs.locator('[data-open]').click();
+  for (const [k, text] of [
+    ['label', 'Zebra say go'],
+    ['unit', 'gnu'],
+  ]) {
+    await theirs.locator(`[data-set="${k}"]`).fill(text);
+    await theirs.locator(`[data-set="${k}"]`).press('Enter');
+  }
+  await shot(friend, 'friend-label');
+  await theirs.locator('[data-open]').click();
+  await pane('Text speed').locator('[data-open]').click();
+  for (const [k, shows] of Object.entries({ label: false, unit: false, step: false, upright: true, look: true }))
+    assert.equal(await pane('Text speed').locator(`[data-set="${k}"]`).isVisible(), shows, k);
+  await shot(friend, 'friend-ticked');
+  await pane('Text speed').locator('[data-open]').click();
+  const { id: hers } = await until(
+      'the label',
+      async () => (await board()).panes.find((p) => p.dial?.unit) || {},
+      (p) => p.dial?.label === 'Zebra say go',
+    ),
+    here = card(page, hers);
+  await here.locator('[data-label]', { hasText: 'Zebra say go' }).waitFor();
+  const mark = (at) => here.locator(at).evaluate((e) => getComputedStyle(e, '::after').content);
+  assert.equal(await mark('[data-label]'), '" · visitor"');
+  if (process.env.SHOTS) await here.screenshot({ path: `${process.env.SHOTS}/card-face.png` });
+  await here.locator('[data-open]').click();
+  await shot(page, 'owner-label-sets');
+  if (process.env.SHOTS) await here.screenshot({ path: `${process.env.SHOTS}/card-sets.png` });
+  // No tool that reads gives an agent those words, whatever it's asked with.
+  const b = (await saved('b')).id || 'b',
+    asks = [{ board: b }, { card: hers }, { board: b, card: hers }, { card: hers, live: true }, { find: 'zebra' }, {}];
+  for (const { name, annotations } of BOARD_TOOLS)
+    if (annotations?.readOnlyHint)
+      for (const args of asks)
+        assert.doesNotMatch(
+          JSON.stringify(await agent(name, args)),
+          /zebra say|gnu"/i,
+          `${name} ${JSON.stringify(args)}`,
+        );
+  assert.match(JSON.stringify(await agent('board_get', { board: b })), /A visitor wrote its label and unit/);
+  // What the owner types anew is the owner's, and an agent may read it.
+  await here.locator('[data-set="label"]').fill('Tide');
+  await here.locator('[data-set="label"]').press('Enter');
+  await until(
+    'the owner’s label',
+    () => of(hers),
+    (p) => p.dial?.label === 'Tide' && String(p.dial.theirs) === 'unit',
+  );
+  assert.equal(await mark('[data-label]'), 'none');
+  await until(
+    'it on their page',
+    () => theirs.locator('[data-label]:not([data-gone])').textContent(),
+    (x) => x === 'Tide',
+  );
+  await here.locator('[data-open]').click();
   await friend.waitForTimeout(1500);
   await shot(friend, 'friend-added');
   await shot(page, 'owner-added');
@@ -223,16 +282,16 @@ test('a friend moves a card, sets a slider, writes in a note, adds one and plugs
   await until('the button', board, (b) => b.panes.some((p) => p.app === 'button'));
   await friend.getByRole('button', { name: /^Undo: added/ }).click();
   await until('no button', board, (b) => !b.panes.some((p) => p.app === 'button'));
-  // Undo takes their own last step back, here and there.
-  await friend.getByRole('button', { name: /^Undo: added/ }).click();
-  await until('undone', board, (b) => b.panes.filter((p) => p.app === 'slider').length === 1);
+  // The owner changed their slider since, so it's closed and not undone.
+  await theirs.locator('[data-act="close"]').click();
+  await until('closed', board, (b) => b.panes.filter((p) => p.app === 'slider').length === 1);
 
   // What the owner does shows there.
   const own = await card(page, 'daynote01').locator('.pane-bar').boundingBox(),
     before = (await pane('The bell rings').boundingBox()).x;
-  await page.mouse.move(own.x + 100, own.y + 14);
+  await page.mouse.move(own.x + 200, own.y + 14); // the board moved along with their slider, so its left end is out of sight
   await page.mouse.down();
-  await page.mouse.move(own.x + 220, own.y + 14, { steps: 6 });
+  await page.mouse.move(own.x + 320, own.y + 14, { steps: 6 });
   await page.mouse.up();
   await until(
     'the owner’s own save',
@@ -244,6 +303,21 @@ test('a friend moves a card, sets a slider, writes in a note, adds one and plugs
     async () => (await pane('The bell rings').boundingBox()).x,
     (x) => x > before + 60,
   );
+
+  // On a phone, whose column hides the board, a new card still lands beside the others.
+  await friend.setViewportSize({ width: 390, height: 844 });
+  await friend.reload();
+  await friend.getByText('The bell rings.').waitFor();
+  const had = (await board()).panes;
+  await add('Slider');
+  await until('a slider from a phone', board, (b) => b.panes.length === had.length + 1);
+  const put = (await board()).panes.find((p) => !had.some((x) => x.id === p.id)),
+    gap = (p) => Math.max(p.x - put.x - put.w, put.x - p.x - p.w, p.y - put.y - put.h, put.y - p.y - p.h);
+  assert.ok(Math.min(...had.map(gap)) < 400, `it landed at ${put.x}, ${put.y}`);
+  await shot(friend, 'friend-phone-added');
+  await friend.setViewportSize({ width: 1100, height: 760 });
+  await friend.reload();
+  await friend.getByText('The bell rings.').waitFor();
 
   // The owner sees what they did, takes one thing back, and lets them only look from now on.
   await page.locator('.show-pill').click();

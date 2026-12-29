@@ -1,4 +1,4 @@
-// Wishes on a board: what someone would like here, for an agent to make. How they look is in wishes.js.
+// Wishes on a board: what someone would like here, for an agent to find a way. How they look is in wishes.js.
 //
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
 import { sameCord } from '../cords/patch.js';
@@ -8,6 +8,8 @@ import { api, OPEN } from '../shared/api.js';
 import { openMenu } from '../shared/menu.js';
 import { get } from '../shared/parts.js';
 import { safe } from '../settings/safe.js';
+import { isSpot } from './planted.js';
+import { SAYS } from './order-words.js';
 
 export function makeWishing(desk) {
   const { PHONE, S, dirty, board, here, flush, ui, toBoard, flash, paneEls, helpers, nameOnFor, paneById, ais, seen } =
@@ -21,6 +23,7 @@ export function makeWishing(desk) {
       },
       true,
     );
+  let talk = null; // the chats, once they're there (talks.js)
   const theWishes = () =>
     get('agents/wishes.js').then(
       ({ makeWishes }) =>
@@ -30,6 +33,23 @@ export function makeWishing(desk) {
             api,
             world: ui.world,
             board: () => here().id,
+            deck: () => ui.deck,
+            scale: () => (PHONE.matches ? 1 : board().layout.camera?.scale || 1),
+            /** What's in the chat of a planted wish, or null: they come, and then the tags are shown again. */
+            parts: (id) => {
+              if (!talk)
+                desk.theTalks().then(
+                  async (t) => {
+                    if (talk) return;
+                    talk = t;
+                    await t.known();
+                    desk.wished?.show();
+                  },
+                  (e) => console.error(e),
+                );
+              return talk?.parts(id) || null;
+            },
+            refresh: async () => (await desk.theTalks()).refresh(),
             phone: () => PHONE.matches,
             name: nameOnFor,
             has: (id) => !!paneById(id),
@@ -45,7 +65,7 @@ export function makeWishing(desk) {
             menu: (at, items) => {
               const r = at.getBoundingClientRect();
               openMenu(r.left, r.bottom + 4, items, {
-                title: 'Wishes',
+                title: SAYS.many,
                 icon: desk.menuIcon,
                 size: desk.menuSize(),
                 restore: at,
@@ -54,9 +74,9 @@ export function makeWishing(desk) {
             safe: () => safe.on(),
             stops: () =>
               safe.on()
-                ? 'Safe mode is on, so nothing new is made here now. The wish waits.'
+                ? 'Safe mode is on, so nothing new begins here now. The work order waits.'
                 : desk.isFixed(here().id)
-                  ? 'This board is kept as it is just now, so nothing new is made on it. The wish waits.'
+                  ? 'This board is kept as it is just now. The work order waits.'
                   : '',
             saved: async () => {
               if (dirty.size) await flush();
@@ -65,11 +85,16 @@ export function makeWishing(desk) {
             takeOut: desk.takeOutMade,
             // The board with the new card comes with the next look for changes. One may be under way that began before it.
             chat: async (card) => {
+              const talks = await desk.theTalks();
+              if (isSpot(card)) {
+                await talks.refresh();
+                return talks.start(card);
+              }
               for (let n = 0; n < 20 && !paneById(card); n++) {
                 await desk.lookForChanges();
                 if (!paneById(card)) await new Promise((r) => setTimeout(r, 300));
               }
-              (await desk.theTalks()).start(card);
+              talks.start(card);
             },
           },
         )),
@@ -86,12 +111,12 @@ export function makeWishing(desk) {
       );
   }
   /** A line in a menu. on: the cord or the card it's for; where the menu was opened is kept too, for when that goes. */
-  function wishItem(label, on) {
+  function wishItem(on) {
     if (OPEN || S.home || !(S.owner || S.ais) || board().inside) return null; // S.ais: they may connect an AI, which takes it
     const { x, y } = desk.pressedAt;
     return {
-      label,
-      icon: 'star',
+      label: SAYS.menu,
+      icon: SAYS.icon,
       disabled: S.offline,
       onSelect: () => {
         const at = toBoard({ x, y });

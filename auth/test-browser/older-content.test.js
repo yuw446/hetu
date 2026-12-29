@@ -27,7 +27,7 @@ async function opened(t) {
   let n = 0;
   /** Older saves of that card, as card-saves.js keeps them. */
   const save = (...ago) => {
-    const db = new DatabaseSync(path.join(d.dir, 'auth.db'));
+    const db = new DatabaseSync(path.join(d.dir, 'auth.db'), { timeout: 5000 });
     for (const ms of ago) {
       const doc = gzipSync(JSON.stringify({ pears: ++n })),
         at = Date.now() - ms;

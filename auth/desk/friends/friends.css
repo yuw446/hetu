@@ -89,9 +89,6 @@ body.offline .show-pill {
 .show-look .site-goes > .site-out {
   flex: 1 0 auto;
 }
-.show-look .site-out > p:last-child {
-  margin-top: auto;
-}
 .show-look h3 {
   min-height: var(--row-one);
   align-items: center;
@@ -191,6 +188,12 @@ body.offline .show-pill {
 .show-people li > span {
   flex: 1;
   min-width: 0;
+}
+/* What's said beside an address stays in one piece, on a line of its own when there's no room. */
+.show-people li > span > small {
+  display: inline-block;
+  margin-left: 0.35em;
+  white-space: nowrap;
 }
 /* Anyone with the link: a row like those of the friends under it. */
 .show-open {
@@ -296,13 +299,65 @@ body.offline .show-pill {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
 }
-.show-way {
+.show-way,
+.show-way > label {
   display: flex;
   gap: var(--s-2);
   padding: var(--s-1) var(--s-2);
   border: var(--hair) solid var(--rule);
   border-radius: calc(var(--radius) - 2px);
   background: var(--surface);
+}
+.show-way > label {
+  flex: 1;
+  padding: 0;
+  border: 0;
+}
+/* A caption of one sentence, and more of it behind an icon beside it (../guide/card.css, card-info). What it says lies under the line, or over it (up) where the list goes on. */
+.show-ways,
+.show-more {
+  position: relative;
+}
+.show-more {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--row-one);
+}
+.show-more .site-keep input {
+  margin-top: 0.15rem;
+}
+.show-look .show-more p {
+  margin: 0;
+}
+.show-look .card-info[hidden] {
+  display: none;
+}
+.show-look .card-info .icon:not(:hover, :focus-visible) {
+  color: var(--dim);
+}
+.show-way > .card-info {
+  /* In the tile's corner, so the caption has the whole width. */
+  width: 0;
+  justify-content: flex-end;
+  margin: calc(-1 * var(--s-1)) calc(-1 * var(--s-2)) 0 0;
+}
+.show-look .card-tip {
+  inset: calc(100% + var(--s-1)) 0 auto;
+  z-index: 3;
+  width: auto;
+  max-width: 24rem;
+}
+.show-line > .show-more > label {
+  color: var(--dim);
+  font-size: var(--t--1);
+  font-weight: 600;
+}
+.show-line > .show-more {
+  position: static; /* its text has the whole line */
+}
+.show-look :is(.show-more.up, .show-line) .card-tip {
+  inset: auto 0 calc(100% + var(--s-1));
 }
 .show-way:has(:checked) {
   border-color: var(--go);
@@ -326,17 +381,13 @@ body.offline .show-pill {
   margin: 0;
   color: var(--fg);
 }
-.show-look .show-all {
-  justify-self: start;
-  align-self: flex-start;
-  margin-left: calc(-1 * var(--s-2));
-}
 .show-two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
 }
 .show-line {
+  position: relative;
   grid-template-columns: 1fr auto;
   align-items: center;
 }
@@ -414,4 +465,12 @@ body.offline .show-pill {
 }
 .with-me button:disabled {
   color: var(--dim);
+}
+.show-look .show-told {
+  margin: 0;
+}
+.show-look .show-still {
+  font-size: var(--t--1);
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }

@@ -1,11 +1,13 @@
 // The board that a Work chat's card is on, or that the chat itself is about (board-chat.js), for the Claude Code there (agent.js): reading it, and
 // suggesting changes to it (board-offers.js).
+import { isOpenKind } from '../../desk/basics/open-kinds.js';
 import { KEY } from '../../desk/cards/shape-rules.js';
 import { namesOf } from '../../desk/custom/paste-names.js';
 import { looseOf } from '../custom/loose.js';
 import { dropsOf } from '../custom/made-moves.js';
 import { calledOf } from '../custom/made.js';
 import { STEPS_SAY } from './board-tools.js';
+import { sentences, shown } from './board-lines.js';
 import { line } from './clean.js';
 import { NO_WEBS } from './websites.js';
 
@@ -26,6 +28,7 @@ export function makeAgentBoard({
   told,
   trail,
 }) {
+  const prompts = offers?.prompts; // prompt-chat.js
   offers?.hears(told);
   /** What a run read: whether text from outside Hetu is in its chat by now (heard.js). */
   const saw = (r, cards = [], any = false) => !!offers?.heard.read(r, cards, any);
@@ -106,6 +109,7 @@ export function makeAgentBoard({
           : {
               card: c.id,
               kind: c.kind,
+              ...(isOpenKind(panes.get(c.id).app) ? { can_be_made_yours: true } : {}),
               name: line(c.renamed_to || c.title || c.calls_itself, 80),
               ...(theirs(c)
                 ? { from_someone_else: true }
@@ -223,7 +227,7 @@ export function makeAgentBoard({
     return got.facts;
   }
   /** What goes along with a message: the websites from its board, and what waits there. */
-  function toldWith(e, card) {
+  function toldWith(e, card, wish, fresh) {
     const at = talks.at(e, card),
       list = at && !at.closed ? webs.brief(e, at.b) : [];
     return {
@@ -238,10 +242,25 @@ export function makeAgentBoard({
         : {}),
       ...offers?.forAgent(e, card),
       ...offers?.notes.forAgent(e, card),
+      ...(at && !at.closed ? prompts?.seen.data(e, at, wish, fresh, (id) => mayRead(e, at, id)) : {}),
     };
+  }
+  const mayRead = (e, at, id) => {
+    try {
+      return !!near.one(e, at, id);
+    } catch (err) {
+      if (err instanceof No) return false;
+      throw err;
+    }
+  };
+  /** card_read gave this: a prompt that's in it has been read. */
+  function gave(r, out) {
+    const p = out.on_it && talks.at(r.email, out.card)?.p;
+    if (['ai', 'paint'].includes(p?.app)) prompts?.seen.read(r.email, r.card, p.id);
   }
   /** The work can't be done from this card: a plan for the board's chat, which waits for Fran (plans.js). looked: the cards it has read. */
   function plan(r, at, a, looked) {
+    if (a.new_card !== undefined) return wants(r, at, a);
     if (!offers) throw new No('Boards can’t be changed from here.');
     if (Object.keys(a).some((k) => !['plan', 'for_board'].includes(k)))
       throw new No('To leave a plan, pass only plan, and for_board when it’s for another board.');
@@ -255,8 +274,28 @@ export function makeAgentBoard({
       next: 'The plan stands under your answer, with a button that takes it to the chat of that board, where the work goes on. Nothing has begun yet. Don’t repeat it in your answer: say in a sentence or two what you found and that the plan is there, and end there.',
     };
   }
+  /** A planted wish that only a new custom card can meet: it's asked for by name, and made once the owner presses (wish-start.js). */
+  function wants(r, at, a) {
+    const { name, why } = a.new_card || {};
+    if (!at.spot) throw new No('That’s only for a work order on the board.');
+    if (Object.keys(a).length > 1) throw new No('To ask for a new card, pass only new_card: { name, why }.');
+    if (r.board !== at.b.id) throw new No('Read the board first, with card_read. A card that’s there may do it.');
+    if (typeof name !== 'string' || !line(name, 60)) throw new No('new_card needs a name.');
+    if (typeof why !== 'string' || !shown(why, 9))
+      throw new No('new_card needs why: what it does, and why nothing that’s there can.');
+    saw(r);
+    talks.spots.ask(r.email, at.p.id, { name, why: sentences(why, 400) });
+    trail.tell({ do: 'wish-wants', who: r.email, card: at.p.id, board: at.b.id });
+    r.suggested = true;
+    told(r.email);
+    return {
+      suggested: true,
+      next: 'It waits at the work order, where Fran presses “Create card” or says no. Nothing was made yet. Say in your answer, in a sentence, what it would do and why it takes a new card.',
+    };
+  }
   /** A change to a note's text, on this chat's own card, one connected to it, or in a board's chat any on the board (note-offers.js). */
-  async function note(r, at, { edit_note: a, why, ...rest }) {
+  async function words(r, at, { edit_note: a, why, ...rest }) {
+    if (a === undefined) return prompt(r, at, { why, ...rest });
     if (!offers) throw new No('Notes can’t be changed from here.');
     if (r.duty && !r.duty.share?.results)
       throw new No('A job only changes its card’s code. Say in your answer what the note should say.');
@@ -273,6 +312,19 @@ export function makeAgentBoard({
       next: 'It waits in this chat, where Fran reads each change and applies all of it or cancels it. The note is as it was until then. Say in your answer what it changes, in a sentence, and don’t give Fran the text to paste.',
     };
   }
+  /** A change to a prompt, on this chat's own card or one it may read. It's a change to the board like any other, but the board needn't be read for it. */
+  async function prompt(r, at, a) {
+    if (!prompts) throw new No('Prompts can’t be changed from here.');
+    const step = prompts.steps(r, at, a, { near, No });
+    r.saw([step.board[0].args.card]);
+    const { board } = r;
+    r.board = at.b.id;
+    try {
+      return await suggest(r, at, step);
+    } finally {
+      r.board = board;
+    }
+  }
   /** In a board's own chat, card_read without anything more is the board. */
   const whole = (at, a) =>
     !!at?.board &&
@@ -282,6 +334,7 @@ export function makeAgentBoard({
     a.values !== true &&
     a.files !== true &&
     a.slow !== true &&
+    a.picture !== true &&
     [undefined, at.p.id].includes(a.card);
   /** When this board ran slow, as open pages noted it. Only figures and ids: closed cards are counted and not named. */
   function slowTimes(r, at, a) {
@@ -307,19 +360,29 @@ export function makeAgentBoard({
       throw new No(
         'This chat is about the board, which has no code of its own. To work on a card’s code, move there: card_suggest with only move_to: its ID and found: what you found.',
       );
+    if (isOpenKind(at.p.app))
+      throw new No(
+        `This is one of Hetu’s own cards, and its code can change once Fran has made it theirs. Offer that: card_suggest with only offer and make_yours: "${at.p.id}".`,
+      );
   }
   return {
     whole,
     noCode,
     read,
-    aside: (r, at, a) => (a.slow === true ? slowTimes(r, at, a) : web(r, at, a.website, a.elsewhere)),
+    aside(r, at, a, res) {
+      if (a.slow === true) return slowTimes(r, at, a);
+      if (a.website !== undefined) return web(r, at, a.website, a.elsewhere);
+      if (!prompts) throw new No('Pictures can’t be shown here.');
+      return prompts.picture(r, at, a, res, { near, No });
+    },
+    gave,
     saw,
     brought,
     suggest,
     unplugged,
     give,
     plan,
-    note,
+    words,
     told: toldWith,
   };
 }

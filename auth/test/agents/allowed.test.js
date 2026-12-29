@@ -282,7 +282,8 @@ test('every kind of yes is on the list, once, and nothing secret is', async (t) 
   assert.deepEqual(rows.map((r) => r.kind).sort(), Object.keys(KINDS).sort());
   for (const r of rows) assert.ok(r.what && r.id && /^[\w-]{22}$/.test(r.stamp), r.kind);
   const said = JSON.stringify(rows);
-  assert.doesNotMatch(said, /sk-ant|7788/, 'no key, nor its end');
+  // Not inside a time or an id, where these four digits come by chance.
+  assert.doesNotMatch(said, /sk-ant|(?<!\w)7788(?!\w)/, 'no key, nor its end');
   assert.doesNotMatch(said, /not-to-be-shown/, 'nor what an address carries');
   assert.doesNotMatch(
     said,

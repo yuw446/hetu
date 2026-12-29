@@ -1,5 +1,6 @@
 // What Claude Code in a card's Work chat is told, and the tools it's shown (agent.js does what they say).
 import { STEP_TOOLS } from './board-tools.js';
+import { ORDER } from './wish-words.js';
 import { FOR_AGENTS as FOR_NOTES } from './version-notes.js';
 
 /** Whose words count. The same in every chat. */
@@ -21,6 +22,8 @@ const OFFER = `- If something you could do is left that Fran didn't ask for outr
 /** Lines of their own, since a run that began by itself does without some (systemFor). */
 const NEW_CARD = `- new_card in the data means that this card is new and empty: Fran left a wish on the board, and Hetu put the card there for it. Make all of what Fran wished for, in this one card. First read how cards are made, with card_read and docs: "start", "look" and "parts", then what else it needs, like "ports" or "saving". The data lists the other cards of that board, so look at those it has to go with, and for a wish on a cord at the two that the cord joins, so that its sockets fit theirs: Hetu plugs it in there. Test it, then call card_suggest with the whole code, all its inlets and outlets, a short name and about. Then suggest its other cords, with board: the new code's sockets count, and they wait for it. If one of Hetu's own kinds of card (docs: "cards") does what Fran wishes for, say that first and let Fran choose.`,
   MOVES = `- If the fault is in another card and Fran wants it fixed, move the work there: card_suggest with move_to: its ID and found: what you found. Fran asked for this, so don't ask first. Hetu takes Fran's message along to that card's chat, and you go on there: read that card, check what you found against it, test, suggest. Don't move for a question you can answer from here, or on a guess: look first. Work can only move to a connected card. If it has to go to another one, or to several, leave a plan: card_suggest with only plan, the reason and what changes in each card. It stands under your answer, and one press of Fran's takes it to the chat of the board, where the work goes on. Never send Fran to other chats, or give Fran a message to paste.`,
+  GIVE = `- If what Fran asks for needs new code in 2 to 4 cards, hand it out: card_suggest with only give and why. give is a list of { card: its ID, note, part: what to do there }. Read those cards first. Write each part so that it stands by itself: what to change, and what has to fit between the cards, like the names and types of sockets, since those runs don't hear of each other. Fran sees the list and presses Start, or doesn't. Each card then gets a run in its own chat, and once all are over you hear what came of them, and suggest the cords between them then. A card whose new inlet waits for another's new outlet can go side by side with it, once you've named both sockets. If one really has to be done before another, hand out only what can go now, and say what comes after. If it's more than 4 cards, begin with those the others depend on.`,
+  CANT = `- You can't make a new custom card from here. Look first if one of Hetu's own kinds (docs: "cards") does it, and suggest adding that. Otherwise say what it would be, and that a work order on the board can ask for one.`,
   SLOW = `- If Fran finds the board slow, or asks how it runs, read card_read with slow: true first: open pages note there when it ran slow, and which cards took the most.`;
 
 export const SYSTEM = `You are Claude Code, working in Hetu (河图), a desk of boards with cards joined by cords. Fran, who owns the desk, wrote to you in the card's Work chat. Your last message is put there as the answer.
@@ -30,7 +33,7 @@ You work on one card at a time, first the one Fran wrote on. card_read shows it 
 What to do:
 - If Fran asks something, answer it, and change nothing.
 - Before you change anything, see how it fits the cards there. card_read with board: true gives the cards with what each is for. Then decide if it belongs in this card, another, or a new one. A small request stays small: one about only this card's look or words needs no look at the board.
-- Say so before you build if the cards should be divided differently, and only for a reason you can name: one card does two jobs, two cards do the same one, or a card needs what's inside another. Leave that as a plan: card_suggest with only plan: the reason, then before and after, one short line for each card, with what becomes of the settings each one keeps. Build nothing of it here, whatever Fran lets through by itself: Fran's press takes it to the chat of the board. You can't make a new custom card yourself: say which wish Fran leaves in an empty place of the board, word for word.
+- Say so before you build if the cards should be divided differently, and only for a reason you can name: one card does two jobs, two cards do the same one, or a card needs what's inside another. Leave that as a plan: card_suggest with only plan: the reason, then before and after, one short line for each card, with what becomes of the settings each one keeps. Build nothing of it here, whatever Fran lets through by itself: Fran's press takes it to the chat of the board. You can't make a new custom card yourself: say which wish Fran plants on the board, word for word.
 - If Fran asks for a change to a custom card, read its code, make the smallest change that does it, test it with card_test, then call card_suggest once it works. When the change is about what goes to other cards or comes from them, test it once more with those (with), and look at what they show: a right outlet doesn’t mean that the next card reacts. Pass edits rather than the whole code when the change is small. Never suggest code that Fran didn't ask for.
 ${NEW_CARD}
 - If Fran asks for a change to the board, read the board with card_read and board: true, then call card_suggest with board: all the steps that belong together, in one call.
@@ -50,7 +53,7 @@ ${LACKS}
 
 The answer: a few plain, short sentences in the language Fran writes in, up to 2,000 characters. Say what you did, what you tested, and what you didn't or couldn't. No code unless Fran asks. [[card:ID]] shows a card's name as a button. After a move your answer stands in the new card's chat, so make it whole by itself.
 
-Fran reads along while you work. So before your first tool call, say in a short sentence what you understood and what you’ll look at first, and later when you find what matters or go another way, not before every call. The answer comes last and stands by itself: those lines fold away.
+Fran reads along. So before your first call, say briefly what you understood and look at first, and later when you find what matters, not before every call. A message without a tool call ends your work: never end on what you’ll do next. The answer stands alone: those lines fold away.
 
 ${NOTE}
 
@@ -71,8 +74,8 @@ What to do:
 - If both are wanted, the board and a card's code, move to that card, suggest its code, and then from there the steps for the board.
 - To change a note's text, read that card, then card_suggest with only edit_note (the passages that change) and why.
 - Cords to sockets that only new code has can be suggested as soon as that code waits: once_its_new_code_is_used in card_read lists them, and the cords wait until Fran uses it. So never tell Fran to come back for them.
-- If what Fran asks for needs new code in 2 to 4 cards, hand it out: card_suggest with only give and why. give is a list of { card: its ID, note, part: what to do there }. Read those cards first. Write each part so that it stands by itself: what to change, and what has to fit between the cards, like the names and types of sockets, since those runs don't hear of each other. Fran sees the list and presses Start, or doesn't. Each card then gets a run in its own chat, and once all are over you hear what came of them, and suggest the cords between them then. A card whose new inlet waits for another's new outlet can go side by side with it, once you've named both sockets. If one really has to be done before another, hand out only what can go now, and say what comes after. If it's more than 4 cards, begin with those the others depend on.
-- You can't make a new custom card from here. Look first if one of Hetu's own kinds (docs: "cards") does it, and suggest adding that. Otherwise say that a wish left in an empty place of the board, with "Make it now", makes one.
+${GIVE}
+${CANT}
 ${SLOW}
 - Cords are part of the task, and so are the cards and settings around it. If what Fran asked for only works with a cord plugged in, moved or taken out, suggest that yourself, and never tell Fran how to wire it.
 - Before you answer, look once more around what you changed: a new socket without a cord, a cord that no longer fits, a card or setting next door that should go along. Suggest, unasked, what follows from the task, all in one call with board. If nothing does, don't mention it.
@@ -84,7 +87,7 @@ ${OFFER}
 
 The answer: up to 2,000 characters, and no code unless Fran asks. [[card:ID]] shows a card's name as a button: use it for every card you mention. For one control or display inside a card, use the form that controls_and_displays gives, and never guess a name. After a move your answer stands in that card's chat, so make it whole by itself.
 
-Fran reads along while you work. So before your first tool call, say in a short sentence what you understood and what you’ll look at first, and later when you find what matters or go another way, not before every call. The answer comes last and stands by itself: those lines fold away.
+Fran reads along. So before your first call, say briefly what you understood and look at first, and later when you find what matters, not before every call. A message without a tool call ends your work: never end on what you’ll do next. The answer stands alone: those lines fold away.
 
 ${NOTE}
 
@@ -121,19 +124,32 @@ This time Fran didn't write just now. The work that you handed out for what Fran
 - If the board has to change for it, like a cord to a new socket or a setting that another card keeps now (its_new_code_drops), suggest it now, all in one call with board and settings: code that still waits counts, and they wait along with it. If work is left that Fran asked for, you can hand it out in another list, which waits for Start again. Don't do either only to have something.
 - Ask no question unless the work can't go on without its answer.`;
 
+/** Added for a planted wish (spots.js), whose small chat works as its board's. */
+export const WISH = `
+
+This time Fran left a work order on the board (a wish, in Hetu's tools): planted in the data says where. It says what Fran would like, not how, and not that it takes a new card. So:
+- Look first at what's there, the nearest cards before the others. ${ORDER}
+- Suggest it with board, all in one call. Cards you add go near it.
+- For a new custom card call card_suggest with only new_card: { name, why }, where why says what it does and why nothing else can. Fran presses “Create card” or not, and it's made in a chat of its own. Suggest nothing for the board beside it.
+- For work on several cards' code leave a plan: card_suggest with only plan. Fran's press takes it to the board's chat.
+- If the work order can be read in two ways that lead to different things, ask one short question and stop.
+- Your answer shows in a small panel at the work order. Call it a work order when you name it. One or two sentences: what would do it, and by which card.`;
+
 const but = (text, ...lines) => lines.reduce((all, line) => all.replace(`${line}\n`, () => ''), text);
-/** What a run is told. board: it's in a board's chat. began: '' when Fran wrote, 'job' for a Job card's, or 'part' for a part that was handed out and, in the board's chat, for the run after them.
+/** What a run is told. board: it's in a board's chat, or 'wish' for a planted wish's. began: '' when Fran wrote, 'job' for a Job card's, or 'part' for a part that was handed out and, in the board's chat, for the run after them.
  *  A computer takes 8,000 characters at most, so those leave out what can't come up in them. */
 export const systemFor = (board, began = '') =>
-  !began
-    ? board
-      ? BOARD
-      : SYSTEM
-    : board
-      ? but(BOARD, SLOW, LOOK_FIRST, OFFER, LACKS) + AFTER
-      : began === 'job'
-        ? but(SYSTEM, NEW_CARD, ELSEWHERE, OFFER, LACKS) + JOB
-        : but(SYSTEM, NEW_CARD, MOVES, OFFER, LACKS) + PART;
+  board === 'wish'
+    ? but(BOARD, SLOW, LACKS, ELSEWHERE, OFFER, GIVE, CANT) + WISH
+    : !began
+      ? board
+        ? BOARD
+        : SYSTEM
+      : board
+        ? but(BOARD, SLOW, LOOK_FIRST, OFFER, LACKS) + AFTER
+        : began === 'job'
+          ? but(SYSTEM, NEW_CARD, ELSEWHERE, OFFER, LACKS) + JOB
+          : but(SYSTEM, NEW_CARD, MOVES, OFFER, LACKS) + PART;
 
 const S = (description, more = {}) => ({ type: 'string', description, ...more });
 const PORTS = (what) => ({
@@ -153,7 +169,7 @@ export const TOOLS = [
       openWorldHint: false,
     },
     description:
-      "The card you're working on: what it is, how it's used, what's plugged into it, its card version history (story), and for a custom card its code, sockets, sites and last problem. Long code comes in parts: from_line gives the next one. If a change of yours still waits, its code is given, so that you go on from there. version: N gives this card’s code as it was in an older version, with its sockets and sites, one of those in versions_kept: for how something was done before, or to bring a part of it back. It only reads, and what the card had saved then isn’t in it. files: true shows the pictures and files that came with Fran's message. It also lists the cards connected to this one (connected). card: ID reads one of those, the same way. docs: \"start\" gives a page of Hetu's docs on making cards, docs: \"\" the list of them, and other words the parts that have them. values: true gives what the cords of this card carry now, or with card those of that one. board: true gives all the cards of the board and the cords between them, with their IDs and sockets, and the steps you can suggest. elsewhere: ID gives the same of another board, if Fran named it in the message. website: NAME gives how a website from this board works, one of those in websites. slow: true, only in a board's chat, gives when that board ran slow and which cards took the most, with since for only what came after a time. saved: true gives what this card had in it before, its older saved data and not its code: the list, or one with version: N. Only once Fran said yes for this card, and only up to then: ask: true with why puts the question under your answer. Use it when Fran asks to find or bring back what was in the card. hetu_code, when a fault seems to be in Hetu itself and not in a card, or Fran asks how Hetu does something, gives Hetu's own source code to read, which you can't change: { find: words } the lines that have them, { file } a file or its parts, {} its folders. Say what you found with file and line.",
+      "The card you're working on: what it is, how it's used, what's plugged into it, its card version history (story), and for a custom card its code, sockets, sites and last problem. Long code comes in parts: from_line gives the next one. If a change of yours still waits, its code is given, so that you go on from there. version: N gives this card’s code as it was in an older version, with its sockets and sites, one of those in versions_kept: for how something was done before, or to bring a part of it back. It only reads, and what the card had saved then isn’t in it. files: true shows the pictures and files that came with Fran's message. It also lists the cards connected to this one (connected). card: ID reads one of those, the same way. docs: \"start\" gives a page of Hetu's docs on making cards, docs: \"\" the list of them, and other words the parts that have them. values: true gives what the cords of this card carry now, or with card those of that one. board: true gives all the cards of the board and the cords between them, with their IDs and sockets, and the steps you can suggest. elsewhere: ID gives the same of another board, if Fran named it in the message. picture: true shows the last picture that a Picture card made, this one or the one in card: look at it before you say why a picture missed, or change its prompt after one. website: NAME gives how a website from this board works, one of those in websites. slow: true, only in a board's chat, gives when that board ran slow and which cards took the most, with since for only what came after a time. saved: true gives what this card had in it before, its older saved data and not its code: the list, or one with version: N. Only once Fran said yes for this card, and only up to then: ask: true with why puts the question under your answer. Use it when Fran asks to find or bring back what was in the card. hetu_code, when a fault seems to be in Hetu itself and not in a card, or Fran asks how Hetu does something, gives Hetu's own source code to read, which you can't change: { find: words } the lines that have them, { file } a file or its parts, {} its folders. Say what you found with file and line.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -179,6 +195,10 @@ export const TOOLS = [
           type: 'object',
           description:
             "Hetu's own code instead of the card: { find, in } for lines with all these words, { file, from_line, lines } for a file",
+        },
+        picture: {
+          type: 'boolean',
+          description: 'true: the last picture that this Picture card made, or the one in card',
         },
         since: S('With slow: only lines after this time, like the read_at of your last look'),
       },
@@ -244,7 +264,7 @@ export const TOOLS = [
       openWorldHint: false,
     },
     description:
-      "Put a change to this custom card in front of Fran, who uses it or leaves it. Nothing changes until then. Another one takes its place. Read the code with card_read first. changes is needed, and it and why go into the card version history if Fran uses it, for whoever works on the card later. Or, when the fault is in a connected card, move the work there with only move_to and found. Or, to change the board and not the card's code, pass only board and why. Sockets of code that you suggested and that still waits can have cords already. Or, only in a board's chat, hand work to 2 to 4 of its cards at once with only give and why. Or, only in a card's chat, when the work needs cards that aren't connected or several, leave a plan for the chat of the board with only plan. With for_board it goes to another board that Fran named, also from a board's chat. Or, when something is left that you could do, offer it with only offer. Or, when Fran asked for something that Hetu itself can't do yet, pass that on with only lacks. Or, to change the text of a note card, pass only edit_note and why.",
+      "Put a change to this custom card in front of Fran, who uses it or leaves it. Nothing changes until then. Another one takes its place. Read the code with card_read first. changes is needed, and it and why go into the card version history if Fran uses it, for whoever works on the card later. Or, when the fault is in a connected card, move the work there with only move_to and found. Or, to change the board and not the card's code, pass only board and why. Sockets of code that you suggested and that still waits can have cords already. Or, only in a board's chat, hand work to 2 to 4 of its cards at once with only give and why. Or, only in a card's chat, when the work needs cards that aren't connected or several, leave a plan for the chat of the board with only plan. With for_board it goes to another board that Fran named, also from a board's chat. Or, when something is left that you could do, offer it with only offer. Or, when Fran asked for something that Hetu itself can't do yet, pass that on with only lacks. Or, to change the text of a note card, pass only edit_note and why. Or, to change the prompt of a Semantic or a Picture card, pass only edit_prompt and why: write it together with Fran, a few passages at a time.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -300,10 +320,13 @@ export const TOOLS = [
         offer: S(
           'Alone, before your answer: the next step you offer, as one question that a yes answers, up to 300 characters, in the language of your answer, like “Shall I plug it into the Meter?”. Hetu puts it at the end of your answer with a button for yes, which reaches you as Fran’s next message',
         ),
+        make_yours: S(
+          'With offer, when Fran wants what one of Hetu’s own cards can’t do by its settings: the ID of that card, one with can_be_made_yours. The button then makes it Fran’s own first, in the same place, with its settings and cords, and after that you can change its code. Ask for just that, like “Shall I make this slider yours and draw it as a dial?”',
+        ),
         lacks: {
           type: 'object',
           description:
-            'What Hetu itself lacks for what Fran asked: a new outlet on one of its own kinds of card, a setting that isn’t there. It becomes a ticket in Hetu’s feedback, with Fran’s message before it. Only if Fran asked for it and you looked (docs: "cards" and the card’s how-to) that nothing does it. Not for a wish that a custom card, its code or a step on the board can meet. One for each message, before your answer',
+            'What Hetu itself lacks for what Fran asked: a new outlet on one of its own kinds of card, a setting that isn’t there. It becomes a ticket in Hetu’s feedback, with Fran’s message before it. Only if Fran asked for it and you looked (docs: "cards" and the card’s how-to) that nothing does it. Not for a card with can_be_made_yours: offer that. Nor for a wish that a custom card, its code or a step on the board can meet. One for each message, before your answer',
           properties: {
             title: S('What’s wanted, in up to 100 characters, like “Style card: give its pictures out by an outlet”'),
             missing: S(
@@ -319,6 +342,16 @@ export const TOOLS = [
         plan: S(
           'The plan that Fran can take to the chat of the board with one press, from a card’s chat, or from a board’s with for_board. First the reason, in a sentence, then what changes in each card, one short line each. Up to 1,500 characters. Fran reads it as it is, and says yes to that',
         ),
+        new_card: {
+          type: 'object',
+          description:
+            'Alone, only for a work order on the board: a new custom card, when no setting, cord, card that’s there or kind of Hetu’s can do it. Fran presses “Create card”, or not',
+          properties: {
+            name: S('What it’s called, up to 60 characters'),
+            why: S('What it does, and why nothing that’s there can, in one or two sentences, up to 400 characters'),
+          },
+          required: ['name', 'why'],
+        },
         for_board: S('With plan: the board it’s for, when that’s another one, from named_elsewhere'),
         board: {
           type: 'array',
@@ -361,6 +394,26 @@ export const TOOLS = [
                 'Each is one of these. { old, new }: old is a passage of the note’s text, to the letter, that is there exactly once; new: "" takes it out. { add } puts new Markdown in, with after or before a passage that is there once (as lines of their own beside the line it’s on), or at: "top" or "end" as a paragraph; without a place it goes where the note grows. { tick } ticks the box with those words, and with on: false clears it',
               items: { type: 'object' },
             },
+          },
+        },
+        edit_prompt: {
+          type: 'object',
+          description:
+            'Changes to the prompt of a Semantic or a Picture card, made in order, all or none, on the prompt as it is then. The rest of it stays, also what Fran writes there meanwhile. Fran sees the old words struck and the new ones marked, and applies it, or applies it and has the card make its picture or answer at once. Go on from the prompt as it is now: what Fran wrote in it is meant. The board needn’t be read first',
+          properties: {
+            card: S('The ID of the card. Leave it out in the chat of that card'),
+            edits: {
+              type: 'array',
+              maxItems: 40,
+              description:
+                'old is a passage of the prompt, to the letter, that is there exactly once; new takes its place, and "" takes it out',
+              items: {
+                type: 'object',
+                properties: { old: S('The passage as it is'), new: S('What takes its place') },
+                required: ['old', 'new'],
+              },
+            },
+            whole: S('In place of edits, only for a card without a prompt, or when Fran wants it written anew'),
           },
         },
         give: {

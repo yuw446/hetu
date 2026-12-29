@@ -2,6 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { clientFile, clientVersion, CLIENT_FILES } from '../../system/client-files.js';
+import { chatsFor } from '../../agents/work-agent.js';
+import { isSpace } from '../../people/profiles.js';
+import { FILES_IN_WORK, withAgents } from '../../system/work-computers.js';
 import { NOT_THERE, Http, readBody, json, NEXT } from '../../system/web.js';
 
 export function makeComputers(hetu) {
@@ -23,6 +26,7 @@ export function makeComputers(hetu) {
     clientsFor,
     sure,
   } = hetu;
+  const paired = chatsFor(auth); // who may pair a computer: in Work, for the chats alone
   return async (req, res, url, p, email) => {
     // How much of what they may keep here this person uses, and for what (allowance.js): their own sizes and counts only.
     if (p === '/desk/api/storage' && req.method === 'GET') {
@@ -100,13 +104,32 @@ export function makeComputers(hetu) {
     }
     // Computers paired with the Hetu client (clients.js): what each shares, a code to add one, removing one, trying a model, and the client itself.
     if (p === '/desk/api/computers' || p.startsWith('/desk/api/computers/')) {
-      if (!clientsFor(email)) throw new Http(404, 'Computers are for Fran.');
-      const answer = ({ status, ...rest }) => json(res, status, rest);
+      if (!clients || !paired(email)) throw new Http(404, 'Computers are for Fran.');
+      const answer = ({ status, ...rest }) => json(res, status, rest),
+        inWork = isSpace(email), // only what's in IN_WORK (../../people/profiles.js) comes this far there
+        has = (f) => (!inWork || FILES_IN_WORK.includes(f)) && clientFile(f);
+      // Work's computers, all taken away from Personal, which hears how many there were and no name.
+      if (p === '/desk/api/computers/work' && req.method === 'DELETE' && !inWork) {
+        const all = auth.profiles
+          .together(email)
+          .slice(1)
+          .flatMap((space) => clients.computers(space).map(({ id }) => [space, id]));
+        return answer(
+          await trail.around(
+            { do: 'computer-off', who: email, count: all.length },
+            () => {
+              for (const x of all) clients.remove(...x);
+              return { status: 200, gone: all.length };
+            },
+            { safer: true, kind: 'grant' },
+          ),
+        );
+      }
       if (p === '/desk/api/computers' && req.method === 'GET')
         return json(res, 200, {
-          computers: clients.computers(email),
+          computers: inWork ? withAgents(clients, email) : clients.computers(email),
           latest: clientVersion(),
-          files: CLIENT_FILES.filter((f) => clientFile(f)),
+          files: CLIENT_FILES.filter(has),
         });
       if (p === '/desk/api/computers/code' && req.method === 'POST') {
         sure(req, 'computer', 'new');
@@ -124,7 +147,7 @@ export function makeComputers(hetu) {
       const file =
         req.method === 'GET' &&
         p.startsWith('/desk/api/computers/files/') &&
-        clientFile(p.slice('/desk/api/computers/files/'.length));
+        has(p.slice('/desk/api/computers/files/'.length));
       if (file) {
         res.writeHead(200, {
           'Content-Type': 'application/octet-stream',

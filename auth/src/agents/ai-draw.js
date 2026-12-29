@@ -1,6 +1,7 @@
 import { haltedFor } from './halt.js';
 import { FRAMES } from '../cards/painters.js';
 import { picturesThrough, setOff } from '../../desk/cords/patch.js';
+import { makeFillIn } from './fill-in.js';
 import { ONLY_BOXES, hasBoxes, placedFor } from './ai-places.js';
 // Cards that aren't answered by a text AI alone: a picture drawn, a chain inside a card, and a card that asks another.
 
@@ -51,6 +52,7 @@ export function makeAiDraw(ai) {
     makerOf,
     make,
   } = ai;
+  const fillIn = makeFillIn(ai);
   /** A Picture card: have a picture made from the text that came in and the card's own words, and keep it. What goes on is its id;
    *  the next card takes the picture itself from where it's kept (pictureFor). had: as in one(). */
   async function draw(chain, pane, why, layout, signal, me, had) {
@@ -72,13 +74,14 @@ export function makeAiDraw(ai) {
       }
       if (had?.late) throw tooLate(had, email, pane);
       if (!album) throw new Trouble('Picture cards aren’t set up here.');
-      const ask = had ? had.ask : q.get.get(email, id)?.ask.trim() || '';
+      const typed = had ? '' : q.get.get(email, id)?.ask.trim() || '',
+        { ask, fills = [] } = had || (await fillIn(chain, layout, pane, typed));
       const over = chain.over?.card === id ? chain.over.parts : null,
         boxed = over?.find((p) => p.boxes);
       const parts = had
         ? had.parts
         : over
-          ? over.filter((p) => !p.picture && !p.style && !p.boxes)
+          ? over.filter((p) => !p.picture && !p.style && !p.boxes && !p.into)
           : await comingIn(chain, layout, id);
       const words = [...parts.map((p) => p.text.trim()), ask].filter(Boolean).join('\n\n');
       if (!words && !(over ? boxed : hasBoxes(layout, id)))
@@ -87,7 +90,7 @@ export function makeAiDraw(ai) {
       if (signal.aborted) throw new Trouble('Stopped.');
       afford(chain, id);
       const maker = { ...(await makerOf(email, pane, pressedOn(chain, id))), email },
-        later = { at: had?.at || now(), why, ask, parts: [...parts] },
+        later = { at: had?.at || now(), why, ask, parts: [...parts], fills },
         off = offFor(email, pane);
       if (off) {
         wait = { ...later, on: off };
@@ -105,7 +108,7 @@ export function makeAiDraw(ai) {
       if (placed) parts.push(placed);
       const style = styleFor(email, layout, id);
       if (style) parts.push(styled(style));
-      row = q.start.run(email, id, now(), why, ask, JSON.stringify(parts)).lastInsertRowid;
+      row = q.start.run(email, id, now(), why, ask, JSON.stringify([...parts, ...fills])).lastInsertRowid;
       q.runBy.run(maker.name, row);
       spend(chain, 1);
       paid = pay(chain, id, row);

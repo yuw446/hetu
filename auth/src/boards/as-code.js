@@ -8,7 +8,8 @@
 //   - Whoever runs the folder needs nothing of Hetu. The parts that make it run are the files in as-code/, which go along as they are.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { limitsOf, stepOver } from '../../desk/cards/number-rules.js';
+import { limitsOf } from '../../desk/cards/number-rules.js';
+import { stepOf } from '../../desk/cards/dial-rules.js';
 import { ACCENTS, LABELS } from '../../desk/cards/kinds.js';
 import { colourCss, isColour } from '../../desk/cards/dress.js';
 import { valueOf } from '../../desk/cards/numbers.js';
@@ -117,7 +118,7 @@ export function makeAsCode({ desk, made, readNote, secretIn, looksIn = () => [],
       if (p.app === 'button') return { with: {} };
       if (p.app === 'slider') {
         const ends = limitsOf(p);
-        return { with: { value: valueOf(p), ...ends, step: stepOver(ends) } };
+        return { with: { value: valueOf(p), ...ends, step: stepOf(p) } };
       }
       if (p.app !== 'made') return { why: 'It’s built into Hetu, and its code can’t stand alone yet.' };
       const a = artifact.get(p.id);

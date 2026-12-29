@@ -31,6 +31,7 @@ type Settings struct {
 	ID     string   `json:"id"`
 	Name   string   `json:"name"`
 	Token  string   `json:"token"`
+	Work   bool     `json:"work,omitempty"` // it was paired with Work: work.go
 	Next   string   `json:"next,omitempty"` // the token that takes its place once Hetu has it: renew.go
 	Places []string `json:"places"`
 	Shared []Shared `json:"shared"`
@@ -123,6 +124,7 @@ func load() (Settings, error) {
 		return s, fmt.Errorf("%s can’t be read (%w). Move it away and pair again.", file, err)
 	}
 	s.judge()
+	s = s.onlyWork()
 	s.read, err = json.Marshal(s)
 	return s, err
 }

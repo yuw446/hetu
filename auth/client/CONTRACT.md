@@ -24,7 +24,7 @@ JSON in UTF-8. Every body is under 64 KB. All calls but the first carry `Authori
 
 | Call | Sends | Gets |
 |---|---|---|
-| `POST /desk/client/pair` | `{ contract: 1, code, name, system, version, abilities: ["model"] }`, and `"browser"`, `"open"`, `"light"`, `"tool"`, `"render"`, `"agent"` or `"card"` too from one that has live jobs, programs for files, lights, tools, renders, Claude Code for cards’ chats or a browser to draw cards with | `{ id, name, token }`, or `{ error }` in words to show |
+| `POST /desk/client/pair` | `{ contract: 1, code, name, system, version, abilities: ["model"] }`, and `"browser"`, `"open"`, `"light"`, `"tool"`, `"render"`, `"agent"` or `"card"` too from one that has live jobs, programs for files, lights, tools, renders, Claude Code for cards’ chats or a browser to draw cards with. `work: true` from one that keeps to “Paired with Work” | `{ id, name, token }`, or `{ error }` in words to show. `work: true` beside them: see “Paired with Work” |
 | `POST /desk/client/renew` | `{ contract: 1, code, version, abilities, token }`: a code made for this computer, all its client can do, and the token it wants from now on | `{ id, may }`, what it may do now, or `{ error }`. See “Doing more later” |
 | `GET /desk/client/jobs?run=<run>` | `run`: made up afresh each time the service starts | an event stream that stays open |
 | `POST /desk/client/offer` | `{ version, offers: [{ engine, id, name, sees, on, away?, plan? }], keeps?, can?, news? }`, `engine` being `"model"`, `"picture"` or `"browser"`. `can`: the abilities this client has, which may be more than it was paired for | `{}`, and `google` to one that offers Google, see “Google” |
@@ -472,11 +472,11 @@ Claude plan. They're `model` offers like the others, with `away: true` and `plan
 ## Agent
 
 Claude Code that works on one card, or answers about one board, with a few tools of Hetu's own and none of the computer's. Unlike "Claude Code as a model" it takes several steps,
-and it goes on with the same conversation. The Go client does it on a Mac and on Linux, not on Windows, with Claude Code 2.1.358 or newer that is signed in with a Claude plan.
+and it goes on with the same conversation. The Go client does it on a Mac, on Windows and on Linux, with Claude Code 2.1.358 or newer that is signed in with a Claude plan.
 
 - **Pairing:** it needs the ability `"agent"`. A computer paired before gets it by `renew`.
 - **Offer:** `{ engine: "agent", id, name, on, away: true, plan: true, alone: true, needs?, day? }`, one for each Claude model that is switched on for it there: `claude-sonnet`, `claude-opus`, `claude-haiku`, in that order.
-  Off at first. While `on` is false, `needs` says why: `"limit"`, the day's answers or the plan are used up; `"missing"`, Claude Code isn't installed; `"old"`, it's older than that; `"signin"`, it isn't signed in with a Claude plan. The day's number is one for all models together.
+  Off at first. While `on` is false, `needs` says why: `"limit"`, the day's answers or the plan are used up; `"missing"`, Claude Code isn't installed; `"old"`, it's older than that; `"signin"`, it isn't signed in with a Claude plan; `"account"`, it isn't signed in with the account chosen for Work. The day's number is one for all models together.
   `day`: `{ card: [used, most], look: [used, most], full?: true, opens?: true }` is how the day stands, for chats and boards apart. `on` stays true until both are used up, so Hetu waits with a card's
   message by itself when `card` is. `full`: the plan itself said no more today. Without `day` the client is an older one. It's offered again after each answer, right after a number was changed at that
   computer, and when a new day begins there. A run refused for this says `needs: "limit"` beside `error` and `offline`.
@@ -488,6 +488,7 @@ and it goes on with the same conversation. The Go client does it on a Mac and on
 - **Job:** `{ type: "job", job, try, engine: "agent", id, request: { for, chat, fresh, system, words, pass } }`. `job` is 24 hex characters, new for every try.
   - `for`: `"card"`, a card's chat, or `"look"`, a question about a board.
   - `chat`: 32 hex characters, for `card` only. It names the saved conversation. `fresh`: begin it. Otherwise go on with it, and if it isn't there say `{ job, n, lost: true }`, which ends the job.
+  - `sum`: sum the conversation up before the answer, if it's long enough. The client starts Claude Code with `--autocompact 100k` then, which sums up from about 70,000 tokens on and keeps the new message whole. It isn't sent with `fresh`, and a client that doesn't know it goes on with the whole conversation.
   - `system`, at most 8,000 characters, and `words`, at most 100,000, are text for Claude Code and never options. The client puts the line "From Hetu:" before the words, since Claude Code
     takes a text that begins with `/` as a command.
   - `pass`: `hetu_run_` and 43 characters, good for this job alone.
@@ -495,6 +496,11 @@ and it goes on with the same conversation. The Go client does it on a Mac and on
   `card` has `card_read`, `card_suggest` and `card_test`; `look` has `xray_board`, `xray_card`, `xray_parts` and `xray_show`. The names are a fixed list in the client.
 - **What the client says:** `took` at once. Before it starts Claude Code, every 20 seconds and right after the computer wakes it asks `GET` at that same address with its own token: 200 is go on, 404 is over.
   `{ job, n, text, new: true }` begins a new message, and what came before it isn't part of the answer. Then `done` or `error`.
+  - What Claude Code says of a summary goes to Hetu, whether Hetu asked for it or not: `{ job, n, sums: "begins" }`, then `sums: "done"` with `from` and `to`, the tokens before and after, or `sums: "failed"`, when it goes on with the whole conversation. Only those numbers: the summary stays on that computer.
+  - `held`, with `done` for a `card`: how many tokens the saved conversation takes, by the last request's `usage` (input, written to the cache and read from it). Without it Hetu doesn't offer to sum up.
+  - Claude Code goes on by itself, in the same run, after it summed up a conversation that got too long and after an answer that broke off. It writes a `user` line with `isSynthetic` then, which isn't the end:
+    the run is over at its `result`. Text that was cut off in the middle of a block goes on without `new`. Turns, time and the plan count as before.
+  - `cut` with `done` means that the last words aren't a whole answer. Hetu then goes on with the conversation once, as a new job for the same message. Clients up to 0.15.35 also send it where Claude Code would have gone on.
 - **Forgetting:** `{ type: "forget", chats: [id, ...] }` comes down the line. The client deletes those conversations and says so with `POST /desk/client/live/agent/forgot`, `{ chats }`. Hetu
   sends them again after each `hello` until then.
 - **The client's own limits**, whatever Hetu says: `card` 2 at once, 10 minutes, 30 turns, 100 answers a day; `look` 1 at once, 3 minutes, 15 turns, 40 a day; one answer at a time in a conversation. Someone at that
@@ -508,6 +514,20 @@ and it goes on with the same conversation. The Go client does it on a Mac and on
 - **The end:** `stop` from Hetu, the time, a minute without Hetu, "Stop Claude Code" at the computer, or switching it off. Claude Code is ended with everything it started.
 - **Saved conversations** are Claude Code's own files, plain text in `.claude` in the home folder, which any program that runs as that person can read. The question at switching on says so. They're deleted when Hetu says so, 30 days
   after the last message, when it's switched off, and when the computer is removed or told `forget`; if the client was off then, at its next start. A `look` saves none.
+
+## Paired with Work
+
+A code made in the owner's Work (`../src/people/README.md`, "Personal and Work") pairs the computer with Work alone. Hetu answers `work: true`, and only a client that sent `work: true` with the code gets in, because an older one would
+answer with whatever account is signed in. Which of the two it is goes by the token from then on: no job names a space, a folder or an account.
+
+- **Claude Code alone.** The client keeps `work` in its settings and passes over everything else in them, whoever switched it on. It has no other Hetu beside it, and one that has can't be paired with Work. Hetu takes only the ability and
+  the offers of `agent`, and answers 404 to such a computer for all but `renew`, `offer`, `say`, `jobs`, the agent's own address, and updates.
+- **One account.** Someone at the computer chooses it (`agent account`), after seeing its address and organization. Right before each run, in the same folder and with the same surroundings, the client asks Claude Code who is signed in, and
+  nothing is sent unless both are the chosen ones. If Claude Code can't name both, runs on a key or goes through another cloud, that's a no too. Before an account is chosen no model can be switched on.
+- **Hetu isn't told which.** It hears only `needs: "account"`. The account stays in the client's settings and in what a front shows.
+- Choosing another account deletes the conversations the old one had, and so does pairing the computer anew, which forgets the account as well.
+- **A gap that's left.** Someone could sign in with another account in the moment between the question and the start of Claude Code. Then that run goes on with the other one, and the next one doesn't.
+- Two accounts side by side on one computer aren't possible yet. With an account of its own on the computer, work is kept apart better.
 
 ## Boards kept on the computer
 
@@ -722,6 +742,8 @@ Hetu can tell the person at the computer that something happened, as a notificat
 
 `agent on|off [model]` lets Claude Code here answer in cards' chats, `agent chats|looks <number>` is the most a day, and `renew <code>` lets Hetu do more on a computer that's paired.
 
+`agent account` says who Claude Code is signed in as, on a computer paired with Work, and `agent account <mark>`, with the mark it gave, chooses that account.
+
 `browser on|off` lets Browser cards open a browser here, and `browser reads on|off` lets the AI connected to Hetu read a page there that its owner lets it. `cards on|off` lets heavy cards be drawn here for another screen. `open <program> on|off` lets File cards open files in one.
 
 `travel on` gets this computer ready for travel mode, or lets one more passkey in. `travel end` ends the days that are on, and `travel off` takes everything back.
@@ -751,6 +773,7 @@ The Go client (`../client-go`) has two forms of its commands for a front on the 
 - `start --front --alone` and `update --alone …` leave out the Hetu that removed this computer. Without a pairing they do so by themselves.
 - `update`: `{ version, day, size }` of the signed update there is, or an error in words. `update <version> <folder>` fetches that version into the
   folder and gives `{ file, sha256 }`. It takes no other than the one it was asked for.
+- `models --json` has `work: true` on a computer paired with Work, and `agent.account` then is the chosen account as it's shown, or empty. `agent account --json`: `{ who, mark, chosen }`, who is signed in now.
 - With `newer`, `start --front` also says `ready: true` when Hetu has it signed and this client can check it.
 
 ## Not in contract 1

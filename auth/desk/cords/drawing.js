@@ -2,7 +2,7 @@
 //
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
 import { whenAtRest } from '../boards/at-rest.js';
-import { CONTROLS, controlAt, portsOf, isLive, wideOf } from './patch.js';
+import { portsOf, isLive, wideOf } from './patch.js';
 import {
   routes,
   byPlace,
@@ -16,8 +16,7 @@ import {
   bumpWidth,
   portGap,
 } from './route.js';
-import { makeSides } from './sides.js';
-import { bothSides, makeOutSides } from './out-sides.js';
+import { makeSideEnds } from './side-ends.js';
 import { boxOf, goalOf, sideBox, standingOf } from './boxes.js';
 import { makeCordsFit, strands } from './strands.js';
 import { keepDrawn, putBumps } from './keep.js';
@@ -25,10 +24,8 @@ import { makeLately } from './lately.js';
 import { makeSteady } from '../boards/steady.js';
 import { roomOf, sockets } from '../boards/space.js';
 import { idleIn } from '../boards/layers.js';
-import { isFolder, coverOf, cordsAt } from '../boards/folder.js';
-import { icon, kindMark } from '../shared/icons.js';
+import { coverOf, cordsAt } from '../boards/folder.js';
 import { isToolCord } from '../agents/uses.js';
-import { openMenu } from '../shared/menu.js';
 import { modes } from '../settings/modes.js';
 
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,132 +33,34 @@ const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 export function makeDrawing(desk) {
   const {
     PHONE,
-    el,
     S,
     board,
-    touch,
     ui,
     paneEls,
     closed,
     fitEdges,
-    barOnly,
     paneById,
-    made,
-    synth,
     unseenCords,
     showTag,
     drawCordsNext,
     followCords,
     showAtHand,
-    portItems,
-    showPortMenu,
     freshFaces,
-    sfx,
     arrange,
     ownerOf,
   } = desk;
-  // ---------- the sockets of a card's controls, on its left side (sides.js) ----------
-  /** The sliders and pads in a card that a cord can go into: those it has now, and those with a cord. */
-  const controlsOf = (p) => {
-    if (!p || isFolder(p) || p.empty) return [];
-    const now =
-      (p.app === 'made'
-        ? made.here?.controls(p.id)
-        : p.app === 'pads'
-          ? CONTROLS.pads.map((c, i) => ({ ...c, label: synth.here?.padNames(p.id)[i + 1] || c.label }))
-          : Object.hasOwn(CONTROLS, p.app)
-            ? CONTROLS[p.app]
-            : null) || [];
-    return [...now, ...(p.controls || []).filter((c) => !now.some((x) => x.name === c.name))];
-  };
-  const controlOf = (id, name) => (controlAt(name) ? controlsOf(paneById(id)).find((c) => c.name === name) : null);
-  /** Where the controls in a card are, by the name of their inlet, from its top left corner. A synth card's Cutoff has one on top. */
-  function controlsIn(p, shows = false) {
-    // shows: its displays instead, which only a custom card names
-    const node = paneEls.get(p.id),
-      found = new Map();
-    if (!node || barOnly(p)) return found;
-    const box = node.getBoundingClientRect(),
-      k = box.width / node.offsetWidth || 1,
-      off = (r) => ({ x: (r.x - box.x) / k - node.clientLeft, y: (r.y - box.y) / k - node.clientTop });
-    if (p.app === 'made') {
-      const its = shows ? made.here?.displayPlaces(p.id) : made.here?.places(p.id),
-        at = its && off(its.frame.getBoundingClientRect()),
-        full = its?.frame;
-      for (const [name, r] of its?.places || []) {
-        // never more than its frame, whatever its code says
-        const x = Math.max(0, r.x),
-          y = Math.max(0, r.y),
-          w = Math.min(full.offsetWidth, r.x + r.w) - x,
-          h = Math.min(full.offsetHeight, r.y + r.h) - y;
-        if (w > 0 && h > 0) found.set(name, { ...r, x: at.x + x, y: at.y + y, w, h });
-      }
-      return found;
-    }
-    if (shows) return found;
-    for (const e of node.querySelectorAll('[data-control]')) {
-      const r = e.getBoundingClientRect(),
-        out = e.matches('.card-row') ? 6 : 0,
-        o = off(r);
-      if (r.width)
-        found.set(e.dataset.control, {
-          x: o.x - out,
-          y: o.y,
-          w: r.width / k + 2 * out,
-          h: r.height / k,
-          round: parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0,
-        });
-    }
-    if (!found.size && Object.hasOwn(CONTROLS, p.app)) setTimeout(drawCordsNext, 250); // its files are still on their way
-    return found;
-  }
-  const inSides = makeSides(
-    { el, icon, kindMark, isLive },
-    {
-      layout: () => board().layout,
-      controls: controlsOf,
-      inside: controlsIn,
-      bar: barOnly,
-      closed: () => closed(),
-      press: (p) => {
-        const it = paneById(p.id);
-        if (!it) return;
-        if (it.sockets) delete it.sockets;
-        else it.sockets = true;
-        sfx(it.sockets ? 'unfold' : 'fold');
-        touch();
-        drawCords();
-        paneEls.get(p.id)?.querySelector('.side-tab.slim')?.focus({ preventScroll: true });
-      },
-      list: (p, button) => {
-        const r = button.getBoundingClientRect();
-        openMenu(r.left, r.bottom + 4, controlItems(p), {
-          title: 'Its controls',
-          icon: desk.menuIcon,
-          size: desk.menuSize(),
-          restore: button,
-        });
-      },
-      menu: (port) => showPortMenu(port),
-    },
-  );
-  const sides = bothSides(inSides, makeOutSides(desk));
-  /** Every control of a card, each with what it can be plugged into. */
-  const controlItems = (p) =>
-    controlsOf(p).map((c) => ({
-      label: c.label,
-      icon: board().layout.cables.some((x) => x.to === p.id && x.in === c.name) ? 'check' : `kind:${c.type}`,
-      items: () => portItems(p.id, 'in', c.name),
-    }));
-  /** Draw the sockets that changed. Answers whether some did. */
-  function freshSides() {
-    let any = false;
-    for (const p of board().layout.panes) {
-      const node = paneEls.get(p.id);
-      if (node && !isFolder(p) && !node.matches('.tucked, .viewed')) any = sides.show(node, p) || any;
-    }
-    return any;
-  }
+  const {
+    controlsOf,
+    controlOf,
+    controlsIn,
+    putBumpsOn,
+    controlItems,
+    freshSides,
+    blocksOn,
+    blockItems,
+    sideEnd,
+    sideEnds,
+  } = makeSideEnds(desk, () => drawCords());
   const standing = () => standingOf(paneEls.values());
   /** The ports a socket stands for: one, or several that do the same (forms.js). */
   const namesOf = (port) => [port.dataset.port, ...(port.dataset.also?.split(' ') || [])];
@@ -175,7 +74,7 @@ export function makeDrawing(desk) {
       const { x, y, w, h } = box(node);
       return { x: x + w + 12, y: y + h / 2 };
     }
-    const end = !cover && node && sides.end(node, side, name);
+    const end = !cover && node && sideEnd(node, side, name);
     const r = end && sideBox(node, end, box);
     if (r) return { x: side === 'in' ? r.x : r.x + r.w, y: r.y + r.h / 2, side: true };
     const port = node?.querySelector(
@@ -416,12 +315,11 @@ export function makeDrawing(desk) {
     for (const x of ui.world.querySelectorAll('.air')) if (!x.port.isConnected) x.remove(); // its port was drawn again
     for (const [id, node] of paneEls)
       if (!node.matches('.tucked, .viewed'))
-        for (const end of sides.ends(node)) {
-          const [mine, off] = sides.atEnd(node, id, end),
-            at = paths.filter(({ cable }) => mine(cable)).map((c) => c[off]),
+        for (const { end, mine, off } of sideEnds(node, id)) {
+          const at = paths.filter(({ cable }) => mine(cable)).map((c) => c[off]),
             away = unseen.filter(mine),
             stub = !away.length ? null : at.length ? Math.max(...at) + portGap(true) : 0;
-          sides.bumps(end, away.length ? [...at, stub] : at);
+          putBumpsOn(end, away.length ? [...at, stub] : at);
           toTag.push([end, away, stub]);
         }
     for (const node of paneEls.values())
@@ -476,8 +374,10 @@ export function makeDrawing(desk) {
     controlsOf,
     controlOf,
     controlsIn,
-    sides,
+    sideEnd,
     controlItems,
+    blocksOn,
+    blockItems,
     standing,
     boxOf,
     portPoint,

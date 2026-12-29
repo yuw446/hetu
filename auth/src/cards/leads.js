@@ -42,6 +42,8 @@ const ASIDE = new Set([
   'collapsed',
   'sockets',
   'folded',
+  'column',
+  'arrange',
   'folder',
   'open',
   'view',

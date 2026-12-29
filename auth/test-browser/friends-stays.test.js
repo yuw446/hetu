@@ -82,11 +82,15 @@ test('a board stays shared: the other person opens it from their own Hetu, and t
       await win.getByRole('button', { name: 'Add' }).click();
     }
     await win.getByLabel('Your name').fill('Fran');
-    await win.getByLabel('What they see at the top').fill(name);
-    const all = win.getByRole('button', { name: /^Tick all/ });
-    if (await all.count()) await all.click();
+    await win.getByLabel('Board name they see').fill(name);
+    await win.getByRole('radio', { name: 'Edit all' }).check();
     await until('it may start', () => win.getByRole('button', { name: 'Share', exact: true }).isEnabled(), Boolean);
     await shot(page, `window-${on}`);
+    const about = win.getByRole('button', { name: 'About sharing until you end it' });
+    await about.click();
+    await win.getByText('If you don’t open Hetu for 30 days it pauses.').waitFor();
+    await shot(page, `about-${on}`);
+    await about.click();
     await win.getByRole('button', { name: 'Share', exact: true }).click();
     await page
       .locator('dialog.sure')

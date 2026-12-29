@@ -19,6 +19,8 @@ const OFTEN = {
   sun: 'Every Sunday',
   month: 'On the 1st of the month',
 };
+/** Only when it's pressed. The security check has no such choice: it's there to look by itself. */
+export const PRESSED = (r) => r.often === 'press';
 const FIRST =
   'Put new boards in the group they fit, and give each an icon, a colour and a name that says what it’s for.';
 const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -38,7 +40,7 @@ export function when(at, now = Date.now()) {
   return `${day}, ${clock(at)}`;
 }
 /** Why one that's due hasn't begun. where: its computer. */
-const HELD = {
+export const HELD = {
   halted: () => 'You stopped everything, so it waits',
   other: () => 'Begins after the one that’s running',
   day: () => 'Six runs in a day is the most, so it waits',
@@ -63,7 +65,7 @@ export function wentHow(r) {
 }
 
 /** desk: el, fill, icon, iconButton, took(got): the tabs are what an answer says, computers(): the page of Settings with them. at: the one to begin with. Answers { fresh() }. */
-export function openRoutines(desk, { at = '', restore, closed }) {
+export function openRoutines(desk, { at = '', often = 'mon', made = null, restore, closed }) {
   const { el, fill, icon, iconButton } = desk;
   let all = null, // what the server says: { routines, computers }
     // the one that's open: its id, 'new', or '' for the first
@@ -86,7 +88,7 @@ export function openRoutines(desk, { at = '', restore, closed }) {
       : {
           name: '',
           words: '',
-          often: 'mon',
+          often,
           time: '08:00',
           computer: all.computers.find((c) => !c.old)?.id || all.computers[0]?.id || '',
         };
@@ -104,7 +106,17 @@ export function openRoutines(desk, { at = '', restore, closed }) {
   // ---------- the list ----------
   const line = (r) => {
     const w = waits(r);
-    return r.on ? 'Running now' : w ? `${things(w.n)} to look at` : !r.live ? 'Off' : r.held ? 'Waits' : when(r.next);
+    return r.on
+      ? 'Running now'
+      : w
+        ? `${things(w.n)} to look at`
+        : !r.live
+          ? 'Off'
+          : r.held
+            ? 'Waits'
+            : r.next
+              ? when(r.next)
+              : 'When you start it';
   };
   function drawList() {
     const item = (id, sign, name, says, dot) =>
@@ -176,6 +188,7 @@ export function openRoutines(desk, { at = '', restore, closed }) {
       n = now(),
       keep = (k) => (e) => {
         draft = { ...now(), of: at, [k]: e.target.value };
+        time.hidden = PRESSED(now());
         foot();
       };
     const pick = (k, options) =>
@@ -203,6 +216,7 @@ export function openRoutines(desk, { at = '', restore, closed }) {
     name.value = n.name;
     const time = el('input', { type: 'time', required: true, 'aria-label': 'Time', oninput: keep('time') });
     time.value = n.time;
+    time.hidden = PRESSED(n);
     const places = all.computers;
     const past = r?.runs.filter((x) => x.state !== 'on') || [];
     const under = el('div', { class: 'win-foot' });
@@ -219,7 +233,12 @@ export function openRoutines(desk, { at = '', restore, closed }) {
           'div',
           { class: `routine-fields set-form${places.length > 1 ? ' more' : ''}` },
           field('Name', name),
-          el('div', { class: 'routine-when' }, field('When', pick('often', Object.entries(OFTEN))), time),
+          el(
+            'div',
+            { class: 'routine-when' },
+            field('When', pick('often', [['press', 'Only when I press Start'], ...Object.entries(OFTEN)])),
+            time,
+          ),
           places.length > 1
             ? field(
                 'On',
@@ -260,6 +279,7 @@ export function openRoutines(desk, { at = '', restore, closed }) {
           got = await send({ do: 'save', ...(r ? { id: r.id } : {}), ...x, tz: HERE }, say);
         if (!got) return;
         draft = null;
+        if (!r) made?.(got.id);
         at = got.id;
         // It's turned on only as it was saved here, not as another page may have changed it since.
         if (on && !(await send({ do: 'on', id: at, seen: one() }, (text) => (draw(), footSay(text))))) return;
@@ -274,7 +294,7 @@ export function openRoutines(desk, { at = '', restore, closed }) {
         r?.on
           ? act('Stop', async () => (await send({ do: 'stop', id: r.id }, say)) && draw())
           : r?.live && !dirty() && !w
-            ? act('Run now', async () => (await send({ do: 'run', id: r.id }, say)) && draw())
+            ? act(PRESSED(r) ? 'Start' : 'Run now', async () => (await send({ do: 'run', id: r.id }, say)) && draw())
             : null,
 
         dirty() && r ? act('Save', () => save(false), { class: r.live ? 'card-go' : 'plain' }) : null,
@@ -295,7 +315,9 @@ export function openRoutines(desk, { at = '', restore, closed }) {
       : r?.live
         ? r.held && HELD[r.held]
           ? HELD[r.held](where(r))
-          : `Next: ${when(r.next)}`
+          : r.next
+            ? `Next: ${when(r.next)}`
+            : 'Runs when you press Start'
         : all.computers.length
           ? 'Claude Code does it on your plan. You say yes to each change.'
           : '';

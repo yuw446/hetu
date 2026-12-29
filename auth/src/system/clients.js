@@ -6,6 +6,7 @@
 //
 // Its token is good for this and nothing else: fetching jobs meant for that computer and answering them. It opens no board,
 // note, key or app. Only a hash of it is kept here. What a client says is shown as text, like any answer of a card.
+import { abilitiesFor, isWork, offersFor, refusedFor } from './work-computers.js';
 import { dayIn, refusedByDay } from './agent-day.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -65,7 +66,7 @@ const KEEPS = 'keep',
   TAKES = 'hand', // files for the AIs that work there (../agents/takers.js), with two yeses too
   KEPT_ID = 'files';
 // Claude Code, which works on one card with the few tools Hetu hands it for that (agent.js). It has an ability of its own, and nothing but agent.js and xray-agent.js asks it.
-const AGENT_NEEDS = ['limit', 'missing', 'signin', 'old']; // why Claude Code can't answer there: the day's answers are used up, or it isn't installed, signed in or new enough
+const AGENT_NEEDS = ['limit', 'missing', 'signin', 'old', 'account']; // why Claude Code can't answer there: the day's answers are used up, it isn't installed, signed in or new enough, or another account than Work's is
 const AGENT = 'agent',
   RUN_MS = 30 * 60_000; // the computer stops one after ten minutes, unless someone there chose longer
 const TOKEN = /^hetu_pc_[A-Za-z0-9_-]{43}$/; // one a client made itself: 32 random bytes
@@ -201,7 +202,7 @@ export function makeClients({
     codes.delete(key);
     return { c };
   }
-  const asked = (b) => ABILITIES.filter((a) => Array.isArray(b.abilities) && b.abilities.includes(a));
+  const asked = (b, email) => abilitiesFor(email, ABILITIES, b.abilities);
   /** The client's half: the code, for a token of its own. */
   function pair(body) {
     const b = body && typeof body === 'object' ? body : {},
@@ -212,9 +213,11 @@ export function makeClients({
     const id = `pc-${crypto.randomBytes(4).toString('hex')}`,
       token = `hetu_pc_${crypto.randomBytes(32).toString('base64url')}`;
     const name = line(b.name, 40) || 'My computer',
-      may = asked(b);
+      may = asked(b, c.email),
+      refused = refusedFor(c.email, b, may);
+    if (refused) return { status: 400, error: refused };
     q.add.run(id, c.email, name, hash(token), line(b.system, 40), line(b.version, 20), JSON.stringify(may), now());
-    return { status: 200, id, name, token };
+    return { status: 200, id, name, token, ...(isWork(c.email) ? { work: true } : {}) };
   }
   /**
    * Let a paired computer do what its client can do now. It takes both: the token it has, and a code made for this very computer, typed there. It stays
@@ -226,11 +229,13 @@ export function makeClients({
     if (!TOKEN.test(String(b.token))) return { status: 400, error: 'That isn’t a pass Hetu can use.' };
     const { no } = taken(b, row.id);
     if (no) return no;
-    if (!q.renew.run(hash(b.token), JSON.stringify(asked(b)), line(b.version, 20), row.id, row.token).changes)
+    if (
+      !q.renew.run(hash(b.token), JSON.stringify(asked(b, row.email)), line(b.version, 20), row.id, row.token).changes
+    )
       return { status: 409, error: 'That computer changed just now. Get a new code and try again.' };
     endAll(row.id, `${row.name} is connecting again. Run it again.`);
     shut(row.id, 'renewed');
-    return { status: 200, id: row.id, may: asked(b) };
+    return { status: 200, id: row.id, may: asked(b, row.email) };
   }
   /** The computer a request comes from, by its token, or null. */
   function from(authorization) {
@@ -382,7 +387,7 @@ export function makeClients({
   function offer(row, body) {
     const may = JSON.parse(row.may);
     hears(row.id);
-    const list = (Array.isArray(body?.offers) ? body.offers : [])
+    const list = offersFor(row.email, body?.offers)
       .slice(0, MAX_OFFERS)
       .filter(
         (o) =>
@@ -419,13 +424,13 @@ export function makeClients({
       }));
     const offers = JSON.stringify([...new Map(list.map((o) => [`${o.engine} ${o.id}`, o])).values()]),
       version = line(body?.version, 20),
-      keeps = body?.keeps === true ? 1 : 0,
+      keeps = body?.keeps === true && !isWork(row.email) ? 1 : 0,
       t = now();
     seen.set(row.id, t);
     // Most say the same every minute. Writing that down would make everything that's kept until something is written (../boards/kept.js) be worked out again.
     if (offers !== row.offers || version !== row.version || keeps !== row.keeps || !(row.seen_at > t - SEEN))
       q.offer.run(offers, version, t, keeps, row.id);
-    could.set(row.id, asked({ abilities: body?.can }));
+    could.set(row.id, asked({ abilities: body?.can }, row.email));
     look(row.id);
     news.heard(row.id, body?.news);
     for (const tell of back) tell(row.email);
@@ -481,7 +486,8 @@ export function makeClients({
       } else if (j.agent && s.lost === true) {
         j.end(Object.assign(new ClientTrouble('That conversation isn’t on the computer any more.'), { lost: true }));
         continue;
-      } else if (MAX_TEXT[j.engine] && typeof s.text === 'string' && s.text) {
+      } else if (j.agent && s.sums) j.onSums?.(s);
+      else if (MAX_TEXT[j.engine] && typeof s.text === 'string' && s.text) {
         const anew = !!j.agent && s.new === true;
         if (anew) j.text = ''; // what it said before was between two steps, and isn't the answer
         const picture = drawn(j);
@@ -522,9 +528,9 @@ export function makeClients({
         );
       else if (s.done === true)
         j.end(null, {
-          text: j.text,
           tokens: { in: count(s.tokens?.in), out: count(s.tokens?.out) },
-          cut: s.cut === true,
+          ...{ text: j.text, cut: s.cut === true },
+          ...(j.agent ? { held: count(s.held) } : {}),
           by: j.by,
         });
     }
@@ -1102,10 +1108,10 @@ export function makeClients({
   /**
    * Start Claude Code on one of this person's computers, for agent.js and xray-agent.js. id: from list(email, 'agent'). make(job, computer): the request, made now
    * that the job has its number. onText(text, anew): what it says as it comes; anew: a new message begins, so what came before isn't the answer.
-   * Resolves to { text, tokens }: what it said last. Throws a ClientTrouble: with lost, its saved conversation isn't there; with offline or gone, the computer
+   * onSums({ sums, from, to }): it sums the conversation up. Resolves to { text, tokens, held }: what it said last, and how many tokens the conversation takes. Throws a ClientTrouble: with lost, its saved conversation isn't there; with offline or gone, the computer
    * wasn't there, or went away.
    */
-  function run(email, id, make, { signal, card = '', turn = 1, onText } = {}) {
+  function run(email, id, make, { signal, card = '', turn = 1, onText, onSums } = {}) {
     return new Promise((resolve, reject) => {
       const at = String(pick(email, id, AGENT) ?? ''),
         computer = at.slice(0, at.indexOf('/')),
@@ -1145,8 +1151,7 @@ export function makeClients({
         by: `${offered.name} on ${row.name}`,
         run: lines.get(computer).run,
         text: '',
-        next: 0,
-        onText,
+        ...{ next: 0, onText, onSums },
         took: () => silent(),
         cancel: stop,
         end(err, result) {

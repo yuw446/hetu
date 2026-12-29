@@ -22,8 +22,8 @@ const PRIVATE = new Set(
   ),
 );
 /** Yeses that hold for everything of their kind, so they're worth a look however new they are. */
-const WIDE = new Set(['yolo', 'sites', 'app-skip', 'gate-auto', 'board-auto', 'new-versions', 'judge']),
-  OLD = new Set(['files', 'api', 'board-people', 'board-users']);
+const WIDE = new Set(['yolo', 'sites', 'app-skip', 'gate-auto', 'board-auto', 'new-versions', 'judge', 'travel']),
+  OLD = new Set(['files', 'history', 'api', 'board-people', 'board-users']);
 const SAYS = {
   ai: 'Its code has words that speak to an AI',
   hidden: 'Its code has characters that don’t show, so it can read differently than it runs',

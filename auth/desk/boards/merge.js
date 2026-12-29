@@ -61,6 +61,16 @@ export function merge(base, mine, theirs) {
         controls: [...(p.controls || []), ...more.filter((c, k) => more.findIndex((x) => x.name === c.name) === k)],
       };
   }
+  // And so with the blocks of an answer that cords leave from (block-ports.js).
+  for (const [i, p] of panes.entries()) {
+    const more = [mine, theirs]
+      .flatMap((l) => find(l, p.id)?.blocks || [])
+      .filter(
+        (b) => !p.blocks?.some((x) => x.port === b.port) && cables.some((c) => c.from === p.id && c.out === b.port),
+      );
+    if (more.length)
+      panes[i] = { ...p, blocks: [...(p.blocks || []), ...new Map(more.map((b) => [b.port, b])).values()] };
+  }
   const deck = [...new Set([...mine.deck, ...theirs.deck])].filter((id) => ids.has(id));
   const look = {}; // the board's own icon and colour: a change of mine goes first
   for (const k of ['icon', 'colour']) {

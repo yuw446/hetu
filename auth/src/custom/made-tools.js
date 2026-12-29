@@ -1,6 +1,8 @@
+import { withoutBlocks } from './made-blocks.js';
 import { webKind } from '../../desk/cards/source-rules.js';
 import { endsOf, heldIn, saysEnds } from '../../desk/cards/number-rules.js';
 import { makeSiteTools } from './site-tools.js';
+import { inPassages, promptSays } from './prompt-edits.js';
 import crypto from 'node:crypto';
 import { KINDS } from './kinds.js';
 import { docsFor } from '../system/docs.js';
@@ -22,6 +24,7 @@ import { gatherIn, clearOut } from '../../desk/boards/insides.js';
 import { dressOf } from '../../desk/cards/dress.js';
 import { HOWTOS, hasHowto, kindNamed } from '../../desk/cards/howto.js';
 import { WEB_KINDS, madeWeb } from '../../desk/cards/howto-web.js';
+import { saysYours } from '../basics/yours.js';
 import { onBoards } from './loose.js';
 import { WAITS_FOR_TESTS, waitsForFran } from './waits-for.js';
 import { LINKED, ofBoard, STRANGE, strange } from './strange.js';
@@ -29,6 +32,7 @@ import { READS } from '../../desk/custom/room.js';
 import { makeSwap } from './made-swap.js';
 import { ONLY_CHAIN } from './shape-tools.js';
 import { makeCarry } from './made-carry.js';
+import { makeRemove } from './made-remove.js';
 import { makeHistory } from './lineage.js';
 import { makeBoardLook } from './made-boards.js';
 import { PLACED } from '../agents/access.js';
@@ -517,13 +521,14 @@ export function makeMadeTools(kit) {
         };
       };
       const ports = (p) => {
-        const { in: ins, out: outs } = portsOf(p);
+        const { in: ins, out: outs } = portsOf(p.id && closed(e).has(p.id) ? withoutBlocks(p) : p);
         return { inlets: ins.map((x) => ({ ...portSays(x), ...takesFor(x, p) })), outlets: outs.map(portSays) };
       };
       const kindly = (app, web = '') => ({
         kind: web || calledOf(app),
         howto:
           WEB_KINDS[web] || (hasHowto(app) ? HOWTOS[app] : 'This card shows one of Fran’s apps, and has no how-to.'),
+        ...saysYours(app),
         ...(a.history ? { history: hetuStory()?.toRead(app) ?? [] } : {}),
       });
       if (a.card !== undefined) {
@@ -682,6 +687,7 @@ export function makeMadeTools(kit) {
         p = b.layout.panes.find((x) => x.id === a.card);
       if (!p) throw new No(`There’s no card ${a.card} on ${b.name}.`);
       if (desk.isLocked(e, b.id)) throw new No(desk.shutTo(e, b.id));
+      a = inPassages(a, p, () => (closed(e).has(p.id) ? null : chains()?.asks(e).get(p.id)), No);
       if (p.app === 'shot') {
         sensitive(e, p.id);
         const given = ['prompt', 'seconds', 'shape', 'sharpness', 'pictures', 'frames'].filter(
@@ -730,15 +736,17 @@ export function makeMadeTools(kit) {
       }
       if (p.app === 'site') return whole(() => setSite(e, b, p, a));
       if (a.leaving !== undefined) throw new No('leaving is only for a Website card.');
-      if (p.app === 'made' || a.values !== undefined) return whole(() => kit.forShape(e, b, p, a));
+      if (['made', 'slider'].includes(p.app) || a.values !== undefined) return whole(() => kit.forShape(e, b, p, a));
       if (!(CHAIN(p.app) || ['usage', 'repo'].includes(p.app)) || !chains()) throw new No(ONLY_CHAIN);
       sensitive(e, p.id);
       if (a.prompt !== undefined && !['ai', 'paint'].includes(p.app))
         throw new No('prompt is only for a Semantic or a Picture card.');
       if (a.title !== undefined && !['ai', 'paint', 'loop'].includes(p.app))
         throw new No('title is only for a Semantic card, a Picture card or a loop.');
+      const { cards } = chains().state(e, b.id),
+        was = cards.find((c) => c.card === p.id)?.ask;
       const change = {
-        ...settingsOf(p.app, a, p),
+        ...settingsOf(p.app, a, p, a.prompt ?? was ?? '', a.fields && closed(e).has(p.id), b.layout.cables),
         ...(a.title === undefined ? {} : { title: words(a.title, 'title', 60, true) }),
         ...(a.holds === undefined
           ? {}
@@ -747,13 +755,10 @@ export function makeMadeTools(kit) {
             : no('holds isn’t for this kind of card.')),
       };
       if (!Object.keys(change).length && a.prompt === undefined) throw new No('Give what to change.');
-      if (a.prompt !== undefined && desk.lampsFrom(e).has(p.id)) throw new No(LIGHTS_LAMPS);
+      if ((a.prompt ?? a.fields) !== undefined && desk.lampsFrom(e).has(p.id)) throw new No(LIGHTS_LAMPS);
       if (p.app === 'route' && cordsLost(p, change, b.layout.cables).length)
         throw new No('Unplug the cords of the ways or outlets that go with this first.');
       return whole(() => {
-        const was = chains()
-          .state(e, b.id)
-          .cards.find((c) => c.card === p.id)?.ask;
         if (a.prompt !== undefined) savePrompt(e, p.id, a.prompt);
         done(
           desk.change(e, b.id, (layout) => {
@@ -770,7 +775,7 @@ export function makeMadeTools(kit) {
         return {
           board: { id: b.id, name: b.name },
           card: p.id,
-          ...(a.prompt !== undefined && was && !closed(e).has(p.id) ? { prompt_before: was } : {}),
+          ...(a.prompt !== undefined && was && !closed(e).has(p.id) ? promptSays(a, was) : {}),
           ...waiting(e, b.id),
         };
       });
@@ -922,36 +927,7 @@ export function makeMadeTools(kit) {
     ...makeSwap(kit),
     ...makeCarry(kit),
     ...makeHistory({ ...kit, lineage: kit.swaps.lineage }),
-    board_remove_card(e, a) {
-      const b = boardFor(e, a.board),
-        p = b.layout.panes.find((x) => x.id === a.card);
-      if (!p) throw new No(`There’s no card ${a.card} on ${b.name}.`);
-      sensitive(e, p.id);
-      whole(() => {
-        const want = p.app !== 'made' && { rule: 'remove', board: b.id, card: p.id };
-        if (want && !access()?.own?.may(e, want) && !access()?.use(e, a.conn, want))
-          throw new No(
-            access()?.own?.no() ||
-              'Only an artifact’s card can be taken off from here. Fran closes the others on the desk.',
-            '',
-            want,
-          );
-        const r = desk.change(e, b.id, (layout) => {
-          layout.panes = layout.panes.filter((x) => x.id !== p.id);
-          layout.deck = layout.deck.filter((x) => x !== p.id);
-          layout.cables = layout.cables.filter((c) => c.from !== p.id && c.to !== p.id);
-        });
-        done(r);
-      });
-      return {
-        board: { id: b.id, name: b.name },
-        removed: p.id,
-        note:
-          p.app === 'made'
-            ? 'The artifact is kept, with its versions.'
-            : 'Fran can bring it back from the board’s closed cards.',
-      };
-    },
+    ...makeRemove(kit),
   };
 
   return { TOOLS };

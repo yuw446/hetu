@@ -81,8 +81,8 @@ type Event struct {
 var abilities = abilitiesOn(runtime.GOOS)
 
 func abilitiesOn(system string) []string {
-	if system == "windows" { // nothing there can ask about a tool yet, and a .cmd, such as npx, reads what it's given a second time
-		return []string{"model", "browser", "open", "light", kindRender, kindDraw}
+	if system == "windows" { // nothing there can ask about a tool of an MCP server yet, and a .cmd, such as npx, reads what it's given a second time
+		return []string{"model", "browser", "open", "light", kindAgent, kindRender, kindDraw}
 	}
 	if system == "darwin" {
 		return []string{"model", "browser", "open", "light", kindTool, kindAgent, kindRender, kindRead, kindDraw}

@@ -238,12 +238,16 @@ export function makeUndoing(desk) {
       portsOf(l.panes.find((p) => p.id === c.to)).in.find((x) => x.name === c.in)?.single &&
       l.cables.some((x) => x.to === c.to && x.in === c.in)
     );
+  const MOST_WAIT = 3, // so that ⌘Z held down doesn't go on long after it's let go
+    pressed = []; // Undo and Redo pressed while a card's words were on their way to the server: they come after
+  let writing = false;
   /** Take back the last thing they did here, or do it again. pieces: notes made with the cards that go, still empty, which go too. of: only what's about this card (card-undo.js). */
   async function takeStep(again, pieces = [], card = false, of = '') {
     const away = () => S.focused && S.focused.id !== of,
       next = () => (of ? cardSteps.top(of, again) : desk.steps.top(boardsHere(), again));
     cardSteps.settle();
-    if (desk.stepping || away() || desk.beside?.on() || document.body.classList.contains('dragging')) return;
+    if (desk.stepping) return void (writing && pressed.length < MOST_WAIT && pressed.push([again, pieces, card, of]));
+    if (away() || desk.beside?.on() || document.body.classList.contains('dragging')) return;
     noteStep();
     const tab = !card && !desk.tabs.carrying() && tabStep(again);
     if (tab) return takeTabStep(tab, again);
@@ -275,9 +279,12 @@ export function makeUndoing(desk) {
         let words = null,
           less = 0;
         if (s.words) {
+          writing = true;
           const r = card
             ? await (await REWRITES[s.words.kind]()).rewrite(card.id, s.words, (change) => notHers(change))
             : { changed: true };
+          writing = false;
+          if (r.error || r.changed) pressed.length = 0; // they hear of it first
           desk.typedIn = null;
           if (r.error) return flash(`Not ${again ? 'redone' : 'undone'}: ${s.says}. ${r.error}`);
           if (r.changed) {
@@ -333,8 +340,13 @@ export function makeUndoing(desk) {
         if (kept) flash('Some of it was changed since, so that part stays as it is.');
         return;
       }
+    } catch (e) {
+      pressed.length = 0;
+      throw e;
     } finally {
-      desk.stepping = false;
+      desk.stepping = writing = false;
+      const then = pressed.shift();
+      if (then) takeStep(...then);
     }
   }
   /** Put a step on the board, and say so. */

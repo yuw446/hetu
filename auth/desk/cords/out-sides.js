@@ -155,16 +155,3 @@ export function makeOutSides(desk) {
     ends: (node) => [...new Set(drawn.get(node)?.ends.values() || [])],
   };
 }
-
-/** The sockets on both sides of a card as one: those of its controls (ins, sides.js) and those of its parts (outs). */
-export const bothSides = (ins, outs) => ({
-  show: (node, p) => [ins.show(node, p), outs.show(node, p)].some(Boolean),
-  end: (node, side, name) => (side === 'in' ? ins : outs).end(node, name),
-  ends: (node) => [...ins.ends(node), ...outs.ends(node)],
-  bumps: ins.bumps,
-  /** Which cords end here, and which end of a drawn one says how far from the middle: [whether a cord does, 'inAt' or 'outAt']. */
-  atEnd: (node, id, end) =>
-    end.dataset.side === 'out'
-      ? [(c) => c.from === id && outs.end(node, c.out) === end, 'outAt']
-      : [(c) => c.to === id && ins.end(node, c.in) === end, 'inAt'],
-});

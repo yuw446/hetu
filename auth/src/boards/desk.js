@@ -3,6 +3,7 @@
 // A board's shape, and how older ones are brought to it, is in desk/boards/layout.js.
 
 import crypto from 'node:crypto';
+import { keepTheirs } from '../../desk/cards/dial-rules.js';
 import { ID, MAX_BOARDS, MAX_DESK_BYTES, keepLook, migrate, num } from '../../desk/boards/layout.js';
 import { USUAL, bytesOf, mostOf } from '../../desk/boards/grow-rules.js';
 import { SYSTEM, inPlace, systemCards, trustCard, homeOnly, withoutHome } from '../../desk/cards/system-rules.js';
@@ -452,7 +453,7 @@ export function makeDesk({ db, now = Date.now, seals = null }) {
     const position = Math.trunc(num(b.position, 0, 0, 1000));
     const have = q.get.get(e, id),
       read = migrate(keepLook(b.layout, have && JSON.parse(have.layout))),
-      next = String(id) === SYSTEM ? read : withoutHome(read),
+      next = keepTheirs(String(id) === SYSTEM ? read : withoutHome(read), have && JSON.parse(have.layout)),
       room = have ? mostOf(JSON.parse(have.layout)) : USUAL;
     if (by === 'claude' && mostOf(next) > room) return { status: 400, error: `A board like this holds ${room} cards.` }; // only they make room (grow)
     if (room > mostOf(next)) next.most = room; // room that was made stays, also on going back to a version from before

@@ -135,6 +135,7 @@ export function makeShares({
   function suggest(r, at, a, looked, wary, { named = [], far = [] } = {}) {
     const e = r.email;
     if (!at.board) throw new No('Only the chat of the board can hand work to several cards.');
+    if (at.spot) throw new No('Leave a plan instead: card_suggest with only plan. Fran takes it to the board’s chat.');
     if (Object.keys(a).some((k) => !['give', 'why'].includes(k)))
       throw new No('To hand work out, pass only give and why. Other changes go in a call of their own.');
     if (!Array.isArray(a.give) || a.give.length < FEWEST || a.give.length > MOST)

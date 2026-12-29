@@ -47,6 +47,7 @@ export function makeOwnDesk(hetu) {
     itemsFor,
     tasksFor,
     thoughtsFor,
+    clients,
     clientsFor,
     liveFor,
     devMode,
@@ -74,6 +75,7 @@ export function makeOwnDesk(hetu) {
               ),
               worked: auth.profiles.has(email),
               workAis: auth.profiles.together(email).slice(1).flatMap(auth.connections).length,
+              workComputers: clients ? auth.profiles.together(email).slice(1).flatMap(clients.computers).length : 0,
             }
           : {}),
         apps: auth.appsFor(email, { dev: devMode(email) && !noDev(req) }),
@@ -83,6 +85,9 @@ export function makeOwnDesk(hetu) {
         ...(came ? { welcome: came, beside } : {}),
         ...(ours && !home ? { ours: ours.mine(email) } : {}),
         ...(terms?.ready ? { terms: terms.forDesk(email) } : {}),
+        ...(!home && !auth.isOwner(email) && auth.sessionEmail(req) === email
+          ? { vouch: { asks: auth.sharing.vouches.asks(email, auth.maySignIn).length, by: terms?.name || '' } }
+          : {}),
         ...(auth.check ? { passkeys: true, sensitive: sensitiveFor(req, email) } : {}),
         settings: { ...desk.settings(email), dev: devMode(email), canDev },
         notes: notesFor(email),

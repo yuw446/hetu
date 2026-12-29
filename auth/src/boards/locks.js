@@ -28,6 +28,8 @@ export const LOOKS = new Set([
   'collapsed',
   'sockets',
   'folded',
+  'column',
+  'arrange',
   'folder',
   'icon',
   'colour',

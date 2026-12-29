@@ -124,7 +124,7 @@ export function profilePick({ el, icon, fill }, { S, shut, flash }) {
       'Open Work?',
       [
         'Work starts empty, with boards, notes, cards and keys of its own. Neither profile shows what’s in the other.',
-        'AI cards there need a key you add in Work. Claude and other AIs you connected stay in Personal, and Work can have its own.',
+        'AI cards there need a key you add in Work. Your computers, Claude and other AIs you connected stay in Personal, and Work can have its own.',
         'It opens in all of this browser’s tabs. You can come back at any time.',
       ],
       { sign: 'work', text: 'Open Work', go: () => go({ open: 'work' }) },

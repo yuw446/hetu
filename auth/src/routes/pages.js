@@ -11,6 +11,7 @@ import { makeShown, SHOWN } from '../boards/shown.js';
 import { packLink, readLink } from '../../desk/shared/links.js';
 import { openPage, openCsp } from '../system/open.js';
 import { makeMacPage, FILE as MAC_FILE, MAC } from '../system/mac-page.js';
+import { chatsFor } from '../agents/work-agent.js';
 import { zip, Http, html, noDev, redirect, NEXT } from '../system/web.js';
 import {
   DESK_FILES,
@@ -198,7 +199,7 @@ export function makePagesOfDesk(hetu) {
     const tested = TRYOUT.exec(p);
     if (tryouts && tested && req.method === 'GET') {
       const email = atDesk(req),
-        body = email && auth.isOwner(email) && tryouts.page(email, tested[1], Number(tested[2] || 0));
+        body = email && chatsFor(auth)(email) && tryouts.page(email, tested[1], Number(tested[2] || 0));
       if (!body) throw new Http(email ? 404 : 401, 'That test is over.');
       res.writeHead(200, { ...headersOf(body), 'Cache-Control': 'no-store' });
       return res.end(body);

@@ -1,4 +1,4 @@
-// The Story in a card's chat (talks.js): what changed on the card and why, version by version, as it stays once the talk that led to it has gone.
+// The Story in a card's chat (talks.js): what changed on the card and why, version by version, also when the talk that led to it was taken off.
 import { render } from '../notes/markdown.js';
 import { FIRST, isFirst } from './kinds-of-change.js';
 import { foldButton, folded, kindWord, named, tryRows } from './tries.js';

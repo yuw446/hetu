@@ -61,6 +61,7 @@ const ALSO = {
   act: 'do view zoom reset whole board jump go to theme dark light sound mute shortcut mod 动作',
   flyer: 'invitation party website web page guests event rsvp flyer 邀请函 请柬 派对',
   apppage: 'notion page document connected app wiki read live 页面 笔记 文档',
+  routine: 'launch pad launcher start button run agent tidy tabs clean up steps procedure 启动 例行 整理',
   gmail: 'email mail google draft send invitation letter 邮件 草稿 谷歌邮箱',
   system: 'hetu settings mods cursor performance disk memory server computers paired 系统 设置',
   invites: 'people friends members sharing invitation lineage family tree who invited whom 邀请 朋友',

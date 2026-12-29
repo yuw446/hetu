@@ -14,6 +14,13 @@ export const APPS = {
 - It’s read again when you open the board, and every few minutes while you look. The round arrow reads it now.
 - **Text** gives the page’s name and words to another card or a note. They’re in that card too then, so mind where it goes.
 - Only you see it. Friends, live shows and board files get an empty card, and connected AIs can’t read it here.`,
+  routine: `Starts a routine when you press **Start**, and shows its steps. A few of these on a pinned board make a launch pad.
+- Choose a routine, or make one. The pencil opens its steps, and when it runs by itself, if it does.
+- The first Start asks for your passkey. After that a press is enough.
+- Claude Code does it on your computer, on your plan. With that computer off it waits, and **Don’t wait** calls it off.
+- What it suggests waits for your yes. Until you answer, it doesn’t start again.
+- Six runs a day is the most, for all routines together. The security check is free and doesn’t count.
+- Nothing else can press it: no cord, no timer, no AI. Friends see an empty card.`,
   gmail: `Puts an email for each guest into your own Gmail, as drafts. You send them from there.
 - **Connect Gmail**. Google’s permission also covers sending, but Hetu only makes and changes drafts. After 14 days without one it disconnects.
 - Plug a **Records** card’s rows into **Guests**: it needs a Name and an Email column. Or type them.

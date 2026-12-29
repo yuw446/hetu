@@ -21,6 +21,10 @@ export const KINDS = {
   note: ['next', 'Leaving a note', 'Left a note for the next agent'],
   offer: ['check', 'Thinking of the next step', 'Offered the next step'],
   lacks: ['flag', 'Passing on what Hetu lacks', 'Passed on what Hetu lacks'],
+  picture: ['image', 'Looking at the picture', 'Looked at the picture'],
+  prompt: ['pencil', 'Suggesting new words for the prompt', 'Suggested a new prompt'],
   words: ['pencil', 'Suggesting a change to a note', 'Suggested a change to a note'],
+  sum: ['shrink', 'Summarizing earlier messages', 'Earlier messages summarized'],
+  goes: ['next', 'Going on', 'Not done yet, so Hetu sent it on'],
   move: ['enter', 'Moving the work to', 'Moved the work to'],
 };

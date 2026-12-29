@@ -430,16 +430,7 @@ export async function bootAuth(
   desk.allowMore((e) => more.extra(e, 'boards'));
   feedback.allowMore((e) => more.extra(e, 'tickets'));
   const agreed =
-    terms || source
-      ? makeTerms({
-          db,
-          trail: trail || { tell() {} },
-          isOwner: auth.isOwner,
-          page: auth.page,
-          details: { source },
-          ...terms,
-        })
-      : null;
+    terms || source ? makeTerms({ db, trail: trail || { tell() {} }, auth, details: { source }, ...terms }) : null;
   const talks = makeTalks({
     db,
     desk,

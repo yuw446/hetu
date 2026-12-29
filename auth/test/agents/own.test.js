@@ -313,6 +313,8 @@ test('the tools and kinds are these, and nothing else opens', async (t) => {
       'pending_messages',
       'wish_take',
       'wish_done',
+      'wish_comment',
+      'privacy_notice',
     ],
   );
   assert.deepEqual(KINDS, [
@@ -355,7 +357,7 @@ test('the tools and kinds are these, and nothing else opens', async (t) => {
   const listed = await s.post(bo.token, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
   assert.deepEqual(
     listed.body.result.tools.map((x) => x.name),
-    TOOLS.map((x) => x.name),
+    TOOLS.map((x) => x.name).filter((x) => x !== 'privacy_notice'), // this Hetu has no notice (own-terms.test.js)
   );
   for (const name of [
     ...mcpTools,

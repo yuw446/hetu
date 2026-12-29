@@ -240,3 +240,16 @@ body:is(.narrow, :not(.side)) .bar-routines > .routine-dot {
     grid-template-columns: 8.5rem minmax(0, 1fr);
   }
 }
+
+/* The Routine card (routine-card.js). */
+.routine-steps {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  overflow-wrap: anywhere;
+}
+.routine-steps > li::marker {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}

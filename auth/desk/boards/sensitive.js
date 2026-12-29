@@ -16,6 +16,8 @@ const LOOKS = [
   'collapsed',
   'sockets',
   'folded',
+  'column',
+  'arrange',
   'folder',
   'icon',
   'colour',

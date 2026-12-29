@@ -7,11 +7,15 @@ import { MAX_JOIN } from '../cords/patch.js';
 import { short } from '../agents/usage.js';
 import { watch } from '../boards/written.js';
 import { lackOf } from '../boards/due.js';
+import { promptFields } from '../agents/fields.js';
 import { calledIn } from './dress.js';
+import { comparing } from './compare-item.js';
+import { savePicture } from './picture-save.js';
 import { eachAs } from '../cords/passed.js';
 import { goingOf, passedThumbs, passedTile, sentLine, sumOfAll, some, went } from './passed-view.js';
 import { atHome, lentNo, lentNotice, lentSays } from './lent.js';
 import { startIn } from '../shared/typing.js';
+import { askedOf } from '../agents/past-prompt.js';
 // The Picture card (app 'paint'): it has a picture made from what's written on it and the text that comes in, by OpenAI, by Gemini or by a
 // program on their own computer. It runs on the server like a Semantic card (src/agents/ai.js), which also keeps the pictures. This only draws it;
 // ai.js, which it's a part of, knows how far each card is and lends it the rest.
@@ -257,7 +261,7 @@ export function makePaint(h, x) {
       if (open) startIn(ask);
     };
     const wide = () => v.wide ?? v.root.clientWidth; // known already when all cards are brought up to date (show in ai.js)
-    const narrow = () => (wide() || pane(p.id)?.w || 0) < 460; // as in card.css
+    const narrow = () => pane(p.id)?.arrange?.ask !== 'top' && (wide() || pane(p.id)?.w || 0) < 460; // as in card.css
     // A press costs money, so it says so in words, and how much.
     const go = el('button', { type: 'button', class: 'card-go paint-go' }),
       said = el('span', { class: 'card-said', role: 'status' }),
@@ -324,12 +328,14 @@ export function makePaint(h, x) {
         icon('palette'),
         lookName,
       );
+    const fields = promptFields(h, { id: p.id, ask, pane, set, plugged: x.plugged, setup: () => x.setup(p.id) });
     const boxed = el('span', { class: 'paint-boxes', hidden: true }, icon('places'), el('span'));
     const page = el(
         'div',
         { class: 'card-page' },
         thumbs,
-        ask,
+        fields.box.root,
+        fields.line,
         boxed,
         el('div', { class: 'paint-set' }, mind.open, look),
         mind.more,
@@ -351,6 +357,7 @@ export function makePaint(h, x) {
         cant,
         missing,
         unlooked,
+        fields.row,
         el('div', { class: 'card-pages' }, tab, page, out, list),
         bar,
       ),
@@ -371,13 +378,17 @@ export function makePaint(h, x) {
     async function save() {
       clearTimeout(v.saving);
       v.saving = 0;
+      fields.sockets(false);
       const text = ask.value,
         r = await (v.sent = x.saveAsk(p.id, text));
       if (!r.ok) v.trouble = `Not saved: ${r.error || 'try again'}`;
       return r.ok;
     }
     const words = watch(ask, (was, now) =>
-      x.wrote(p.id, 'ask', { ask: was }, { ask: now }, 'wrote in', { typing: true }),
+      x.wrote(p.id, 'ask', { ask: was }, { ask: now }, 'wrote in', {
+        typing: true,
+        about: { blanks: pane(p.id)?.blanks || [] },
+      }),
     );
     v.put = words.set;
     ask.addEventListener('input', () => {
@@ -389,6 +400,10 @@ export function makePaint(h, x) {
       }, 700);
       const title = x.titled(ask.value);
       if (title !== (pane(p.id)?.title || '')) set(p.id, { title: title || undefined });
+    });
+    ask.addEventListener('blur', () => {
+      fields.sockets(true);
+      v.refresh();
     });
     ask.addEventListener('keydown', (e) => {
       e.stopPropagation();
@@ -616,28 +631,9 @@ export function makePaint(h, x) {
       begin();
     });
     async function download() {
-      const id = cards.get(p.id)?.answer;
-      try {
-        const r = await fetch(address(id));
-        if (!r.ok) throw new Error('gone');
-        const blob = await r.blob(),
-          url = URL.createObjectURL(blob),
-          a = el('a', {
-            href: url,
-            download: `${(calledIn(pane(p.id)) || 'Picture')
-              .replace(/[\\/:*?"<>|]+/g, ' ')
-              .trim()
-              .slice(0, 60)}.${{ 'image/png': 'png', 'image/webp': 'webp' }[blob.type] || 'jpg'}`,
-            hidden: true,
-          });
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      } catch {
-        v.trouble = 'The download didn’t work. Try again.';
-        v.refresh();
-      }
+      if (await savePicture(el, address(cards.get(p.id)?.answer), calledIn(pane(p.id)))) return;
+      v.trouble = 'The download didn’t work. Try again.';
+      v.refresh();
     }
     const picture = (id, alt) =>
       el('img', {
@@ -656,6 +652,7 @@ export function makePaint(h, x) {
       if (!v.past) return;
       fill(
         list,
+        r.runs?.length > 1 && comparing.button(p.id),
         !r.ok
           ? el('p', { class: 'card-empty' }, r.error || 'The content version history can’t be read just now.')
           : !r.runs.length
@@ -681,7 +678,7 @@ export function makePaint(h, x) {
                     ),
                     y.cameIn
                       .map((c) => [
-                        el('h4', {}, `Came in from ${c.title}`),
+                        el('h4', {}, `Came in from ${c.title}${c.into ? ` for “${c.into}”` : ''}`),
                         c.refs
                           ? passedThumbs({ el, icon }, c.refs)
                           : c.kept
@@ -691,7 +688,7 @@ export function makePaint(h, x) {
                               : x.answerEl(c.text),
                       ])
                       .flat(),
-                    y.ask ? [el('h4', {}, 'Asked'), el('p', {}, y.ask)] : null,
+                    askedOf(el, y.ask, ask, () => (closePast(), turn(true))),
                     y.went ? went({ el, icon }, y.went, y.by) : null,
                   ),
                   y.answer && y.answer !== cards.get(p.id)?.answer
@@ -726,6 +723,7 @@ export function makePaint(h, x) {
       }
     }
 
+    v.fit = fields.box.fit;
     v.refresh = () => {
       const c = cards.get(p.id),
         now = pane(p.id),
@@ -734,6 +732,8 @@ export function makePaint(h, x) {
         its = modelOf(now);
       x.ended(v, c);
       if (c && !v.saving && ask.value !== c.ask && document.activeElement !== ask) words.set(c.ask);
+      const quiet = !!v.trouble || (state === 'idle' && !!c?.problem);
+      fields.refresh({ known: !!c, quiet, later: v.wide !== undefined });
       // A picture that came along a cord turns a narrow card to it, unless they're writing.
       if (v.shown !== null && c?.answer && c.answer !== v.shown && v.open && narrow() && document.activeElement !== ask)
         v.open = false;
@@ -822,6 +822,7 @@ export function makePaint(h, x) {
       out.hidden = v.past;
       pin.hidden = down.hidden = !c?.answer || state !== 'idle' || v.past;
       past.hidden = state !== 'idle' && !v.past;
+      fields.arranged(v.root, { past: [past, v.past], pin: [pin, pinned], down: [down] });
       setIcon(
         pin,
         'pin',

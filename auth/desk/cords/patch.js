@@ -8,6 +8,7 @@ import { APPS } from './app-ports.js';
 import { SITE } from './site-ports.js';
 import { fromSite, statsThatStart } from './site-stats.js';
 import { BLANK_PORT } from '../agents/blanks.js';
+import { blockPort } from './block-ports.js';
 import { apiPorts, blankInlets } from './api-ports.js';
 import { isSocket, isToolCord, toolOf, toolsOf, leadsTo } from '../agents/uses.js';
 import { POWER_IN, POWER_OUT } from './power.js';
@@ -443,13 +444,14 @@ export const MAX_ROUNDS = 200;
 export const roundsOf = (pane) => pane?.rounds || 10;
 /** An If or a Switch (switch-rules.js): one that asks an AI takes a key too. */
 const routePorts = (pane) => ({ in: asksOne(pane) ? [...PORTS.ask.in, KEY] : PORTS.ask.in, out: switchOut(pane) });
-/** A Semantic card has an inlet for each placeholder in its prompt (blanks.js), after its own. */
-const blankPorts = (pane) => ({
-  in: [...PORTS.ai.in, ...blankInlets(pane.blanks, ' in the prompt')],
-  out: PORTS.ai.out,
+/** A Semantic or a Picture card has an inlet for each placeholder in its prompt (blanks.js), after its own, and a Semantic card an outlet for each block of its answer that's plugged in. */
+const promptPorts = (pane) => ({
+  in: [...PORTS[pane.app].in, ...blankInlets(pane.blanks, ' in the prompt')],
+  out: pane.app === 'ai' && pane.blocks ? [...PORTS.ai.out, ...pane.blocks.map(blockPort)] : PORTS[pane.app].out,
 });
+const BLANKED = new Set(['ai', 'paint', 'api']);
 /** Whether text coming in here sets off the step it reaches: into its text inlet or a placeholder, but not in place of its prompt. */
-const starts = (cord, pane) => cord.in === 'text' || (['ai', 'api'].includes(pane?.app) && BLANK_PORT.test(cord.in));
+const starts = (cord, pane) => cord.in === 'text' || (BLANKED.has(pane?.app) && BLANK_PORT.test(cord.in));
 const NONE = { in: [], out: [] };
 /** What can happen in each app: the type of a new record in Hetu's graph, and what to call it. The first is the usual one. */
 export const EVENTS = {
@@ -682,7 +684,8 @@ function ownPorts(pane) {
   if (pane?.app === 'inventory')
     return Object.hasOwn(INVENTORY_PORTS, pane.part ?? '') ? INVENTORY_PORTS[pane.part] : NONE;
   if (pane?.app === 'route') return routePorts(pane);
-  if (pane?.app === 'ai' && pane.blanks?.length) return blankPorts(pane);
+  if ((['ai', 'paint'].includes(pane?.app) && pane.blanks?.length) || (pane?.app === 'ai' && pane.blocks?.length))
+    return promptPorts(pane);
   if (pane?.app === 'api') return apiPorts(pane);
   return !pane || (pane.app === 'note' && !pane.piece) || !Object.hasOwn(PORTS, pane.app) ? NONE : PORTS[pane.app];
 }
@@ -1247,7 +1250,7 @@ export function foldChain(layout, id, newId) {
   if (
     layout.cables.some(
       (c) =>
-        (c.in === 'prompt' || (['ai', 'api'].includes(at.get(c.to)?.app) && BLANK_PORT.test(c.in))) &&
+        (c.in === 'prompt' || (BLANKED.has(at.get(c.to)?.app) && BLANK_PORT.test(c.in))) &&
         ids.has(c.to) &&
         !ids.has(c.from),
     )

@@ -49,6 +49,7 @@ export const SETS = new Set([
   'follow',
   'skips',
   'flip',
+  'dial',
   'span',
   'shapes',
   'leaving',

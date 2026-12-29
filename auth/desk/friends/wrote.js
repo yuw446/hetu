@@ -1,6 +1,6 @@
 // What friends write in notes, on the owner's board: a line at the foot of a note while one writes there and once they wrote, what changed, the way back, and a line on each
 // card that waits because their words reach it. The server says all of it (src/friends/writing.js, visitors.js).
-import { changeIn } from '../agents/note-offer.js';
+import { changeIn } from '../agents/words-changed.js';
 import { changes } from '../custom/difference.js';
 import { api } from '../shared/api.js';
 import { fadeAway } from '../shared/fading.js';

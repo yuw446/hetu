@@ -15,6 +15,7 @@
   const DATA_PART = null; // src/custom/made-data.js, as text, for a card with a data part: what runs it in a worker
   const SAVED = null; // src/custom/saved-part.js, for a card that states what it saves
   const SPACE = null; // view3d.js, for the cards that are in 3D
+  const TINT = null; // shared/tint.js, for the cards that colour code in a field
   const EFFECTS = null; // video/gpu.js, for the cards that put effects on live video
   const MORE_ICONS = null; // and those it names of the rest (more-icons.js)
   const ICONS = null; // the desk's icons (icons.js), for a card written for Hetu: put in there too
@@ -868,14 +869,13 @@
     notes: (x, list) => drawNotes(x, list),
     /** Give a slider marks, points that hold it, fine steps and a value to type (kit.js). el: it, or a selector for it. */
     slider: (el, how) => makeSlider(typeof el === 'string' ? document.querySelector(el) : el, how),
+    code: (el, how) => TINT?.tintField(el, how), // colour the code in a textarea (shared/tint.js)
     /** A view of a small space in 3D, plan and elevation, in a <div class="card-space"> (view3d.js). */
     space: (box, how) => SPACE.makeSpace(box, how),
     /** Handles that move, turn and size what's picked, over any drawing (view3d.js). */
     gumball: (box, how) => SPACE.makeGumball(box, how),
-    /** The three directions of a thing that's turned, in degrees, for a gumball. */
-    axes: (turn) => SPACE.turnedAxes(turn),
-    /** Effects on the pictures of a video inlet, drawn on the graphics card and shown on this canvas (video/gpu.js). */
-    effects: (canvas) => EFFECTS.makeEffects(canvas),
+    axes: (turn) => SPACE.turnedAxes(turn), // the three directions of a thing that's turned, in degrees, for a gumball
+    effects: (canvas) => EFFECTS.makeEffects(canvas), // on the pictures of a video inlet, shown on this canvas (video/gpu.js)
     /** Call fn with the item this card stands for, now and each time something about it changes, or with null when it has none. Only a
      *  type of card from a package that takes an item is ever given one: { name, qty, box, tags, notes, photo, gone, facts }. */
     item(fn) {
@@ -1548,10 +1548,10 @@
     mine = false,
     grab = null; // mine: this run of the wheel is the card's
   const scrolls = (e) => {
-    const can = (v) => v === 'auto' || v === 'scroll',
-      root = document.scrollingElement;
+    const root = document.scrollingElement;
     for (let n = e.target; n instanceof Element; n = n.parentElement) {
       const s = getComputedStyle(n),
+        can = (v) => v === 'auto' || v === 'scroll' || (v === 'visible' && n.localName === 'textarea'), // Firefox says visible of a text field
         open = n === root,
         tall = n.scrollHeight > n.clientHeight + 1,
         wide = n.scrollWidth > n.clientWidth + 1;

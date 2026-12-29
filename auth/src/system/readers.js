@@ -12,6 +12,34 @@ export const noteReader =
     return r.ok ? (await r.json()).note : r.status === 404 ? gone : null;
   };
 
+/** The bytes of a file in one of this person's notes, for a File card that's shown to friends (friends/results.js). Null when it's larger than `most`, or can't be read. */
+export const fileReader =
+  (pieces, fetchImpl = fetch) =>
+  async (email, id, most) => {
+    if (!pieces) return null;
+    const r = await fetchImpl(`${pieces.url}/desk/files/${id}`, {
+      headers: { authorization: `Bearer ${pieces.token}`, 'x-pieces-email': email },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok || !r.body || Number(r.headers.get('content-length')) > most) {
+      await r.body?.cancel();
+      return null;
+    }
+    // Where its size is known it goes straight to its place: a large one isn't in memory twice.
+    const size = Number(r.headers.get('content-length')) || 0,
+      whole = size && !r.headers.get('content-encoding') ? Buffer.alloc(size) : null,
+      all = [];
+    let n = 0;
+    for await (const piece of r.body) {
+      if (n + piece.length > (whole ? size : most)) return null;
+      if (whole) whole.set(piece, n);
+      else all.push(piece);
+      n += piece.length;
+    }
+    if (whole) return n === size ? whole : null;
+    return Buffer.concat(all);
+  };
+
 /** How a change to a note that a chat's agent suggested gets into it (agents/note-offers.js): the pieces service's 'edit' or 'restore', as that person. Null without that service. */
 export const noteEditor = (pieces, fetchImpl = fetch) =>
   pieces &&

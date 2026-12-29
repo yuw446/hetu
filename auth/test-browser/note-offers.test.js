@@ -92,7 +92,7 @@ for (const [size, dark] of [
     assert.equal(await box.locator('li').count(), 7);
     assert.equal(await box.locator('li').nth(1).locator('del').innerText(), 'five');
     assert.equal(await box.locator('li').nth(1).locator('ins').innerText(), 'six');
-    await box.scrollIntoViewIfNeeded();
+    await box.evaluate((el) => el.scrollIntoView({ block: 'nearest' })); // in one step: the chat may draw it anew for its new size
     await shot('1-waits');
     await shot('1-whole', box);
     await page.waitForTimeout(700);

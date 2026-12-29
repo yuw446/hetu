@@ -10,7 +10,7 @@ import { E, boot } from './agent-boot.js';
 
 /** The MCP's tools that change something and can't be suggested from a chat yet, since Hetu has no words for what they do. */
 const LATER =
-  'artifact_make artifact_update artifact_test artifact_keep board_make board_move_cards board_pin access_ask board_send card_working board_working board_show view_ask card_use computer_use video_make note_add_files app_use feedback_send wish_take wish_done wish_plan card_chat_add card_history'.split(
+  'artifact_make artifact_update artifact_test artifact_keep board_make board_move_cards board_pin access_ask board_send card_working board_working board_show view_ask card_use computer_use video_make note_add_files app_use feedback_send wish_take wish_done wish_plan wish_plant wish_comment card_chat_add card_history'.split(
     ' ',
   );
 

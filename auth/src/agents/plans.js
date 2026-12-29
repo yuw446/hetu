@@ -65,7 +65,7 @@ export function makePlans({ db, talks, made, trail, clients, halted, heard, wait
   }
   /** A run r, in the chat of the card at { p, b }, leaves a plan for the board to. read: the cards it has read. named: what of other boards goes along. Says what's wrong, or ''. */
   function leave(r, at, plan, read, to = at.b, named = []) {
-    if (at.board && to.id === at.b.id)
+    if (at.board && !at.spot && to.id === at.b.id)
       return 'You’re in the chat of the board already. Say the plan in your answer, and end there.';
     if (r.duty) return 'Nobody is there to say yes to a plan just now. Say it in your answer.';
     if (r.strange)

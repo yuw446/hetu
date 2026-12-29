@@ -145,7 +145,7 @@ of either (`cardFor` and `outsOf` in `src/custom/made.js`), and a card shown in 
 ## Older saves of custom cards
 
 `desk_made_cards` has only the last thing a custom card saved. `desk_made_data` (`src/custom/card-saves.js`) keeps what it had before. "Content version history…" in the card's
-menu (`desk/custom/card-versions.js`) shows them under the version of the code that saved them, and goes back to one.
+menu (`desk/custom/card-versions.js`) shows them under the version of the code that saved them, and goes back to one. "Compare versions" there shows what changed between two (`desk/cards/README.md`).
 
 - A save counts as `you` when someone pressed or typed in the card just before (the page's word, used only for sorting, since the card's code can save right
   after a press too), else as `itself`. Saves with `you` within two minutes are one version, and what was there before them is kept as well. `itself` gets one an hour.

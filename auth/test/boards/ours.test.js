@@ -125,7 +125,7 @@ test('starting fresh puts a new one in its place, closed or on the desk, and mak
   assert.deepEqual([c.status, c.fresh, desk.away.all(E)], [200, true, []]);
   assert.deepEqual(
     [c.board.layout.panes.length, c.board.layout.cables.length],
-    [21, 25],
+    [30, 34],
     'all of 洛书, the cards about components too',
   );
   assert.deepEqual(desk.openAgain(E, b.board.id).status, 404);

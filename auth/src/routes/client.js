@@ -4,6 +4,7 @@ import { MAX_PACKED } from '../boards/back.js';
 import { PART as SAVED_PART } from '../cards/opened.js';
 import { clientUpdate, updateFor } from '../system/client-files.js';
 import { MAX_SHOWN, MAX_PART } from '../system/clients.js';
+import { isWork, mayAskFrom } from '../system/work-computers.js';
 import { makeOpenUpdate } from '../system/open-update.js';
 import { zip, Http, readBody, readRaw, json, NEXT } from '../system/web.js';
 
@@ -68,6 +69,7 @@ export function makeClient(hetu) {
       }
       const row = clients.from(req.headers.authorization);
       if (!row) throw new Http(401, 'This computer isn’t paired with Hetu.');
+      if (!mayAskFrom(row.email, req.method, p)) throw new Http(404, 'Not found');
       // It may do more from now on, by a code made for this very computer.
       if (p === '/desk/client/renew' && req.method === 'POST') {
         const r = clients.renew(row, await readBody(req));
@@ -81,7 +83,9 @@ export function makeClient(hetu) {
       if (p === '/desk/client/offer' && req.method === 'POST') {
         const said = await readBody(req),
           r = clients.offer(row, said);
-        return answer({ ...r, ...farGoogle?.saysOf(row), ...travel?.offered(row, said?.travel) });
+        return answer(
+          isWork(row.email) ? r : { ...r, ...farGoogle?.saysOf(row), ...travel?.offered(row, said?.travel) },
+        );
       }
       // What a computer answers about travel mode (../system/travel.js).
       if (travel && p === '/desk/client/travel' && req.method === 'POST')

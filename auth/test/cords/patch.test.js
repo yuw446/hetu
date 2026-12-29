@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearSpot } from '../../desk/boards/space.js';
+import { byNearest, nearSpot } from '../../desk/boards/space.js';
 import {
   portsOf,
   madePorts,
@@ -530,4 +530,13 @@ test('every socket has a word that fits in it, and a line on what it is for', ()
   );
   for (const label of ['Something far too long to fit', '長'.repeat(30)])
     assert.ok([...made({ name: 'a_very_long_port_nam', type: 'text', label })[0][0]].length <= MAX_WORD);
+});
+
+test('from a phone, a new card goes by the card nearest the view, however far off that view is', () => {
+  const cards = [
+    { id: 'a', x: 0, y: 0, w: 600, h: 720 },
+    { id: 'b', x: 864, y: 216, w: 288, h: 168 },
+  ];
+  assert.deepEqual(byNearest(cards, 12456, 8364), { x: 1008, y: 300 });
+  assert.deepEqual(byNearest([], 5, 6), { x: 5, y: 6 });
 });

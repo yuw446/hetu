@@ -212,6 +212,7 @@ export function frame(h, { doc, title, label, dress, notes, include = null, firs
       fact('Filter', c.filter && `${c.filter.kind}, ${Math.round(c.filter.amount * 100)}%`),
       fact('Set to', c.value === undefined ? '' : endsSet(c) ? minus(c.value) : `${Math.round(c.value * 100)}%`),
       fact('Goes from', endsSet(c) ? saysEnds(limitsOf({ app: c.kind, ...c })) : ''),
+      fact('Label', c.dial?.label),
       fact('Shape', c.shape),
       fact(
         'Limit',

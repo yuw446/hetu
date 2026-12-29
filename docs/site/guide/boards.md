@@ -60,7 +60,7 @@ Where to find it:
 - Restoring an old version makes a new one, so you can always go forward again.
 - The **Story** plays a card's versions in order, with what changed and what you asked for each time.
 - Hetu keeps the last 50 versions of a card's code that you saved. Older content is kept too, fewer saves of it when they're large.
-- Messages from a chat with Claude Code are deleted after 30 days. The Story stays.
+- Messages from a chat with Claude Code stay, up to 5,000 in one chat.
 - Moving and resizing cards don't make versions.
 
 ## Tests

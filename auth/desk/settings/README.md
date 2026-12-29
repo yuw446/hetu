@@ -19,6 +19,9 @@ The windows for a person’s own choices, connecting an AI, and feedback. File n
 - Connected apps (`desk/settings/linked.js`) is a window of that kind too, for owners: what agents may look up and change in apps outside Hetu (`desk/agents/README.md`,
   "When an agent uses a connected app"). Settings leads to it, and so does the way back from an app's sign-in (`/?apps`).
   The rows of an app are in `linked-rows.js`, and what's for all of it at once in `linked-all.js`. YOLO mode (`yolo.js`) is a row under Developer, there only while Developer mode is on.
+- In Work, Computers is about Claude Code alone (`desk/settings/work-computers.js`): before the code comes what happens to the words, and each computer says how its Claude Code stands. Personal's page has a row with how many Work has.
+- Vouching (`desk/settings/vouching.js`), for everyone but an owner: whom they vouch for and who asks to vouch for them (`src/people/README.md`, "Vouching"). While somebody
+  waits for an answer the Hetu menu's button has a dot (`vouch-dot.js`), and the menu a row that leads there.
 - Under Computers stands what's lent to friends (`desk/settings/lending.js`): to whom, how each picture went, and Stop lending. How lending works: `src/system/README.md`.
 - "Who runs the AI" in Settings opens a window over it: one choice for all boards (`desk/agents/chains.md`, "Who runs its AI").
 - "Agent instructions" in Settings (`desk/settings/agent-words.js`), for owners: the words every board's agent gets now, read-only, and the ways to change them on the board "How agents work",

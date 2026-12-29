@@ -8,6 +8,7 @@ export const WAY = {
   missing: 'Claude Code isn’t installed on your computer.',
   signin: 'Claude Code isn’t signed in on your computer.',
   old: 'Claude Code on your computer is too old for this.',
+  account: 'Claude Code on your computer isn’t signed in with your account for work.',
 };
 export function makeDuty({
   L,

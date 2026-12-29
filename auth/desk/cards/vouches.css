@@ -1,0 +1,66 @@
+/* Who vouches for whom on the Invite tree card (invites-vouches.js). While it shows, the tree's own lines step back. */
+.invites-tree > .vouch-curves {
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.vouches .vouch-curves {
+  opacity: 1;
+}
+.card-root .vouch-curves > .vouch {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  transition: opacity 0.2s;
+}
+.card-root .vouch-curves > .vouch.on {
+  stroke-width: 2.5;
+}
+.card-root .vouch-curves > .vouch.off {
+  opacity: 0.14;
+}
+.vouch-curves .vouch-point {
+  fill: var(--accent);
+  stroke: none;
+}
+.vouches .invites-tree > svg:first-child > path {
+  stroke: color-mix(in oklab, var(--fg) 16%, var(--surface));
+  stroke-width: 1.5;
+}
+/* A curve that passes a name goes behind it. */
+.vouches .invites-tree > button:not([aria-selected="true"]) > span:last-child {
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+}
+.card-root .vouches .invites-tree > button.on:not([aria-selected="true"]) {
+  font-weight: inherit;
+}
+/* Whoever has nothing to do with the chosen one. Mixed, not see-through, or the lines would show through the dots. */
+.vouches .invites-tree > .vouch-far {
+  color: color-mix(in oklab, var(--fg) 45%, var(--surface));
+}
+.vouches .vouch-far > .invites-dot {
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--surface));
+}
+.vouches .vouch-far.may > .invites-dot {
+  background: color-mix(in oklab, var(--accent) 40%, var(--surface));
+}
+.vouches .vouch-far.root > .invites-dot {
+  border-color: var(--dim);
+  background: var(--dim);
+}
+.vouch-count {
+  margin-left: var(--s-2);
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+@container card (max-width: 420px) {
+  .vouch-count {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invites-tree > .vouch-curves,
+  .card-root .vouch-curves > .vouch {
+    transition: none;
+  }
+}

@@ -18,6 +18,9 @@ import (
 // lacks is what this client could do and wasn't paired for.
 func (s Settings) lacks() (all []string) {
 	for _, a := range abilities {
+		if s.Work && a != kindAgent {
+			continue
+		}
 		if s.Token != "" && !slices.Contains(s.May, a) {
 			all = append(all, a)
 		}

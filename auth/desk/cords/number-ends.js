@@ -26,6 +26,7 @@ export function makeEnds({ cordInto, cordsFrom, pane, read, say }) {
   function from(id, out) {
     const p = pane(id);
     if (p?.app === 'slider' || p?.app === 'range') return limitsOf(p);
+    if (p?.app === 'ai') return endsOf(portsOf(p).out.find((x) => x.name === out));
     if (p?.app === 'made')
       return endsNow(
         id,

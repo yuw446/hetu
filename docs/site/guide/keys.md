@@ -20,6 +20,8 @@
 | --- | --- |
 | `F` | Show only what the card under the mouse is connected to |
 | `Shift` and press | Select several cards |
+| Arrow keys | Move the card whose title bar is focused, or the selected cards |
+| `Shift` and arrow keys | Change its size |
 | `Ctrl` `D` | Duplicate |
 | `Ctrl` `G` | Stack the selected cards |
 | `Delete` | Close the selected cards, or disconnect the selected cord |

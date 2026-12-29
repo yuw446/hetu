@@ -19,6 +19,7 @@ The log of every call, how the server is doing, people’s own computers, and th
   seconds to come back; pieces of an answer are numbered, so none is heard twice. The client is `client-go/`, a program in Go, and
   `client-mac/`, a menu bar app that runs it. `client-front/` is the menu, the Settings window and the questions of both apps, and the one for Windows. `client/` holds the first one, in Node: the tests still use it, and its `CONTRACT.md` is what any client keeps to.
   Settings offers what was built from them; `client-files/README.md` says how that's kept.
+- A computer paired with an owner's Work has Claude Code alone, and may ask for little else (`src/system/work-computers.js`; `src/people/README.md`, "Personal and Work").
 - Lending a computer to a friend (`src/system/loans.js`, `client-lent.js`, `lendable.js`, `src/agents/ai-lent.js`, `src/routes/api/lending.js`), pictures on Windows so far. It's
   switched on at the computer, which then offers `picture-lent`, an engine of its own that no card's list shows. The owner lends it to one person in Settings after a fresh check
   (`desk/settings/lending.js`), and that person agrees on the Picture card, with a press of their own, to who sees what (`desk/cards/lent.js`).

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { makeClients } from '../../src/system/clients.js';
 import { makeAgent } from '../../src/agents/agent.js';
 import { makeBoardOffers } from '../../src/agents/board-offers.js';
+import { makePromptChat } from '../../src/agents/prompt-chat.js';
 import { makeUses } from '../../src/agents/uses.js';
 import { makeStory } from '../../src/agents/story.js';
 import { bootAuth } from '../helpers.js';
@@ -34,6 +35,8 @@ export async function boot(
     webs = null,
     code = null,
     editNote = null,
+    chained = null,
+    pictures = null, // as board-pictures.js
     env = {},
     site: more = {},
   } = {},
@@ -70,6 +73,7 @@ export async function boot(
     ...more,
     clients,
     records,
+    ...(chained ? { chained: (x) => (box.ai = chained(x)) } : {}),
     adminToken: 'a'.repeat(40),
     env: { SIGNIN_EMAILS: 'fran@example.com,friend@example.com', OWNER_EMAILS: E, APP_HETU_EMAILS: E, ...env },
     agented: ({
@@ -117,11 +121,12 @@ export async function boot(
           story,
           tryouts,
           files: talkFiles,
+          ...(chained ? { textOf: async (e, board, p) => box.ai.asks(e).get(p.id) ?? '' } : {}),
           working,
           jobs,
           news,
           atOnce: (...a) => box.undoing?.take(...a),
-          orders: makeProcess({ db, desk, wishes }).told,
+          orders: makeProcess({ db: (box.db = db), desk, wishes }).told,
           slow: (box.slow = makeSlowLog({ db, desk, made, now: Date.now })).tool,
           offers: makeBoardOffers({
             slow,
@@ -134,6 +139,10 @@ export async function boot(
             now,
             clients: box.c,
             editNote,
+            prompts: (box.prompts = makePromptChat({
+              ...{ db, desk, pictures, now },
+              promptOf: (e, card) => box.ai?.asks(e).get(card) ?? '',
+            })),
             wrote: (e, note) => wrote.push(note),
             halted: { at: () => box.halted },
             may: () => box.rule?.may ?? 'as', // what agents may do on a board

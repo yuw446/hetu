@@ -82,6 +82,7 @@ export const BY_KIND = {
   key: 'key',
   gmail: 'gmail',
   apppage: 'yours',
+  routine: () => ['ai', 'computer'],
   flyer: 'page',
   made: 'code',
   listen: 'mic',

@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { askGiving } from '../../desk/agents/given-outputs.js';
+import { inShape } from '../../desk/agents/strict.js';
 import { FORMATS, DECIDERS, chat, refusal, SYSTEM, events } from '../../desk/agents/minds.js';
 import { FRAMES, unwanted, inStyle, whichIsWhich } from '../cards/painters.js';
 import { PAINTS } from '../../desk/cards/style-rules.js';
@@ -88,6 +90,7 @@ export function makeAiAsking(ai) {
       throw Object.assign(free(no.said ? `${no.text} It said: “${no.said}”` : no.text, no.again), {
         keyless: r.status === 401,
         fix: no.fix,
+        status: r.status,
       });
     }
     return r;
@@ -255,12 +258,13 @@ export function makeAiAsking(ai) {
       );
     return Buffer.from(got.picture, 'base64');
   }
-  /** One call to an AI. Answers { answer, cut }, or throws Trouble; free: true on it when nothing was written, so it doesn't count. */
+  /** One call to an AI. Answers { answer, cut }, or throws Trouble; free: true on it when nothing was written, so it doesn't count.
+   *  outputs: what the answer has to have in it (desk/agents/given-outputs.js), asked for in the AI's strict format where it has one (strict.js). */
   async function write(
     mind,
-    { prompt, image: still, kept, file: own, files = [] },
+    { prompt: plain, image: still, kept, file: own, files = [] },
     signal,
-    { onText, onUse, effort = 'medium', system = SYSTEM, tools = [], more = [], last = false },
+    { onText, onUse, effort = 'medium', system = SYSTEM, tools = [], more = [], last = false, outputs = [] },
   ) {
     const { name } = mind,
       seen = lent(mind.email, still, kept, own),
@@ -272,12 +276,14 @@ export function makeAiAsking(ai) {
     let answer = '',
       stopped = '',
       calls = [],
-      turn = [];
+      turn = [],
+      how = null;
     const take = (text) => {
       if (!text) return;
       answer += text;
       if (answer.length > MAX_ANSWER) throw new Trouble(`${name} wrote more than a card can hold.`);
-      onText(text);
+      const shows = how ? how.hear(text) : text;
+      if (shows) onText(shows);
     };
     const broke = (err) => {
       if (signal.aborted || err instanceof Trouble) throw err;
@@ -287,7 +293,8 @@ export function makeAiAsking(ai) {
     if (mind.client) {
       if (image && mind.blind) throw free(`${name} doesn’t take pictures. Choose another model.`, false);
       // With cards to use it's asked in words, and a block that asks for them is never shown or kept as its answer.
-      const asked = tools.length ? askInWords({ system, prompt, tools, more, last }) : null,
+      const prompt = outputs.length ? `${plain}\n\n${askGiving(outputs)}` : plain,
+        asked = tools.length ? askInWords({ system, prompt, tools, more, last }) : null,
         out = asked ? hidingBlocks(take) : { take, end: () => '' },
         q = asked || { system, prompt };
       try {
@@ -322,24 +329,17 @@ export function makeAiAsking(ai) {
         broke(err);
       }
     } else {
-      const r = await post(
-        mind,
-        FORMATS[mind.format].ask({
-          ...mind,
-          system,
-          prompt,
-          image,
+      const send = (prompt, h = null) => {
+        const ask = FORMATS[mind.format].ask({
+          ...{ ...mind, system, prompt, image, effort, tools, more, last },
           refs: refs.map(([stand]) => stand),
-          effort,
           most: MAX_ANSWER_TOKENS,
-          tools,
-          more,
-          last,
-        }),
-        signal,
-        limited,
-        { image, file, refs },
-      );
+        });
+        return post(mind, h ? h.request(mind.format, ask) : ask, signal, limited, { image, file, refs });
+      };
+      let r;
+      if (!outputs.length) r = await send(plain);
+      else ({ r, how } = await inShape(mind, outputs, (h) => send(h.prompt(plain), h), tools.length > 0));
       const read = FORMATS[mind.format].read(mind.model);
       try {
         for await (const ev of events(r.body)) {
@@ -362,6 +362,7 @@ export function makeAiAsking(ai) {
     }
     if (stopped === 'refused') throw new Trouble(`${name} declined this one.`);
     if (!stopped) throw new Trouble(`${name} stopped partway. Try again.`);
+    if (how?.strict) answer = how.whole();
     if (!answer.trim() && !calls.length)
       throw new Trouble(
         stopped === 'cut'

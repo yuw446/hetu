@@ -10,6 +10,7 @@
 // - At most AN_HOUR an hour, for all of someone's AIs together.
 // - Off with "Let AIs see your view" in Settings.
 // - It's a drawing and not a photo of the screen, and a custom card's page makes its own. The answer says so.
+import { theirWords } from '../../desk/cards/dial-rules.js';
 import { films } from '../boards/filmed.js';
 
 const KINDS = new Set(
@@ -50,6 +51,8 @@ export function makeCardLooks({ desk, shrinks, now = Date.now }) {
       return 'Fran turned this off (Settings, Board, “Let AIs see your view”). Don’t ask to have it on again: ask what Fran sees.';
     if (films(pane) || desk.filmed.now(email).has(pane.id))
       return 'A webcam, a shared screen or a browser is on this card, or led to it before, so how it looks isn’t shown to an AI. Go on without it.';
+    if (theirWords(pane).length)
+      return 'A visitor wrote words on this slider, so how it looks isn’t shown to an AI. board_get says how it’s set.';
     if (!KINDS.has(pane.app)) return 'How this kind of card looks isn’t shown to an AI. board_get says what’s on it.';
     return '';
   }

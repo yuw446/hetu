@@ -78,6 +78,7 @@ export const TYPE_ICONS = {
   flyer: 'mail',
   gmail: 'mail',
   apppage: 'webpage',
+  routine: 'rocket',
   guide: 'book',
   terms: 'shield',
   ais: 'wireless',

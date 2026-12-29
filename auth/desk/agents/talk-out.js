@@ -3,11 +3,18 @@
 //
 // Each has a key, which the server keeps with it (src/agents/sent-once.js), so sending one again never makes two of it. What isn't sent waits in this tab,
 // also through a reload. After that it's never sent by itself: Claude Code would begin to work on it unasked.
+//
+// While the server is slow or away for a moment it's sent again by itself, under the same key, and the chat says that it's still on its way. Only when that
+// doesn't help either does it stand there as not sent.
 import { yourWords } from './talk-links.js';
 
 const LATE = 'Hetu didn’t answer. It’s safe to try again.',
   LEFT = 'The page closed before it was sent.',
-  WAIT = 30_000;
+  STILL = 'Still sending, Hetu is slow',
+  WAIT = 30_000,
+  SLOW = 5000, // on its way for this long, the chat says so
+  BETWEEN = [1000, 2000, 4000], // before each further try
+  AWAY = [502, 503, 504]; // the server is restarting, or didn't answer whoever stands in front of it
 
 const newKey = () =>
   [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -16,10 +23,22 @@ const newKey = () =>
  * send(body, on): puts it on the server and answers what's wrong, or ''. on: { signal, told(status) }. saved(): once the board is, answers what's wrong, or ''.
  * look(): ask the server how the chats stand, which tells got() what it has.
  * keep: { get(), set(text) }, where they wait in this tab. changed(card): draw that chat again. now: the clock.
+ * wait, slow, rests: as above, in ms. online(): whether this device has a network.
  * A message: { key, card, words: as it's sent, files: [{ id, name, href, shown }], also: what goes with it from a board (board-panel.js), text, links: as they
- * were in the field, at, state: 'going' or 'failed', why, moved: something it goes with isn't as it was, so the same can't be sent again }.
+ * were in the field, at, state: 'going' or 'failed', slow: it takes long, why, moved: something it goes with isn't as it was, so the same can't be sent again }.
  */
-export function makeOutbox({ send, look, saved, keep, changed, now = Date.now }) {
+export function makeOutbox({
+  send,
+  look,
+  saved,
+  keep,
+  changed,
+  now = Date.now,
+  wait = WAIT,
+  slow = SLOW,
+  rests = BETWEEN,
+  online = () => globalThis.navigator?.onLine !== false,
+}) {
   let all = [];
   const busy = new Set(), // cards a message of which is under way: they go one by one, in order
     came = new Map(); // key → since when it stands in a chat, so that it fades in once
@@ -33,7 +52,7 @@ export function makeOutbox({ send, look, saved, keep, changed, now = Date.now })
   async function one(m) {
     let status;
     const late = new AbortController(),
-      timer = setTimeout(() => late.abort(), WAIT);
+      timer = setTimeout(() => late.abort(), wait);
     try {
       const no =
         (await Promise.race([
@@ -50,21 +69,39 @@ export function makeOutbox({ send, look, saved, keep, changed, now = Date.now })
           },
           { signal: late.signal, told: (s) => (status = s) },
         ));
-      const lost = no && status === undefined;
+      const lost = !!no && (status === undefined || AWAY.includes(status));
       if (lost) await look();
-      return { no: lost ? LATE : no, moved: status === 409 };
+      return { no: lost ? LATE : no, moved: status === 409, lost };
     } catch (e) {
       console.error(e);
-      return { no: LATE, moved: false };
+      return { no: LATE, moved: false, lost: true };
     } finally {
       clearTimeout(timer);
+    }
+  }
+  /** The same, and again when no answer came. It may have arrived all the same: look() tells got(), and then it's gone from here. */
+  async function tries(m) {
+    const says = setTimeout(() => {
+      m.slow = true;
+      changed(m.card);
+    }, slow);
+    try {
+      for (let n = 0; ; n++) {
+        const came = await one(m);
+        if (!came.lost || !all.includes(m) || n >= rests.length || !online()) return came;
+        await new Promise((go) => setTimeout(go, rests[n]));
+        if (!all.includes(m)) return came;
+      }
+    } finally {
+      clearTimeout(says);
+      m.slow = false;
     }
   }
   async function run(card) {
     if (busy.has(card)) return;
     busy.add(card);
     for (let m; (m = all.find((x) => x.card === card && x.state === 'going'));) {
-      const { no, moved } = await one(m);
+      const { no, moved } = await tries(m);
       // It may have been found on the server meanwhile (got), and is gone from here then.
       if (all.includes(m)) {
         if (no) Object.assign(m, { state: 'failed', why: no, moved });
@@ -128,7 +165,7 @@ export function makeOutView({ el, icon }, { out, long, words, files, when, wrong
   /** cued: what's under way is said where the answer will come. */
   return (m, cued) => {
     const failed = m.state === 'failed',
-      stands = failed ? 'Not sent' : cued ? '' : 'Sending';
+      stands = failed ? 'Not sent' : cued ? '' : m.slow ? STILL : 'Sending';
     return el(
       'div',
       { class: `talk-you${failed ? ' talk-unsent' : ''}`, 'data-out': m.key },
@@ -230,7 +267,9 @@ export function cueOf(said, workFor, agent, going) {
     };
   }
   const next = going.find((x) => x.state === 'going');
-  return next && ['on', 'away', 'limit'].includes(agent.there) ? { id: next.key, sign: 'up', text: 'Sending' } : null;
+  return next && ['on', 'away', 'limit'].includes(agent.there)
+    ? { id: next.key, sign: 'up', text: next.slow ? STILL : 'Sending' }
+    : null;
 }
 const RESTS = 30_000; // the client opens that window once in this time (client/CONTRACT.md, "Showing the number")
 const shownAt = new Map(); // computer → when it was last asked to

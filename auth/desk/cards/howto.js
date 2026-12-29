@@ -14,12 +14,12 @@ export const MAX_HOWTO = 4000; // characters
 /** By kind of card (a pane's app). Say what to do first, then what isn't plain to see. The sockets are listed under it by themselves. */
 export const HOWTOS = {
   note: `Press the text to write. Type **/** for a heading, a list or a table, and **[[** for another note. In play mode, press the pencil on its bar.
-- Paste or drop a picture, video, sound or any file. Press a picture to see it large.
+- Paste or drop any file. Press a picture to see it large.
 - Text from a cord shows under the note’s own. Save on it puts it in.
 - **Newest first** turns the note round; what you save goes on top.
 - In a journal, a heading that starts with a date is a block. The button over the first puts the newest on top.
 - A dropped text file opens here. **Open with** a File card saves your changes in it.
-- **Keep draft** marks a text in **Content version history**.
+- **Keep draft** marks a text in **Content version history**, beside **Compare versions**.
 - The card gives out both, so one note can gather several.`,
   notes: `All your notes, to search, write and read.
 - Open a note and press the pin to put it on the board as a card of its own.
@@ -59,7 +59,8 @@ export const HOWTOS = {
 - On an iPad or a phone it stops when you leave Hetu for another app, so that app has the sound.`,
   mouse: `Gives out where the pointer is: across and up, each from 0 to 1. Plug either into a filter’s slider or a custom card.`,
   slider: `Drag it. It stops at the marks: hold Alt to pass them, or Shift for fine steps. Press the number to type one, and double-click to go back to the middle. It gives out a number for a filter’s slider, a custom card or a Pd patch.
-- **Min** and **Max** are how far it goes: 0 to 1 until you type others, and they can lie below zero, like −12 to 12. Most cards take 0 to 1, and Hetu says so when yours goes further than the card it’s plugged into. A **Range** card in between fits it.`,
+- **Min** and **Max** are how far it goes: 0 to 1 until you type others, and they can lie below zero, like −12 to 12. Most cards take 0 to 1, and Hetu says so when yours goes further than the card it’s plugged into. A **Range** card in between fits it.
+- The button beside them opens its settings: a label, a unit, the step it goes by, how it looks, and if it stands upright.`,
   wave: `Gives out a number that goes up and down by itself, from 0 to 1. Choose its shape and how fast it goes, then plug it into a filter’s slider or a custom card.
 - A number into **Speed**, from another **Wave** or a **Slider**, sets how fast it goes: 0 is one cycle in 30 seconds, 1 is four a second.
 - **Invert** turns it upside down: 0 becomes 1, and 1 becomes 0.
@@ -127,16 +128,17 @@ export const HOWTOS = {
 - A link to another site stops at the card, which offers to open that site’s first page.`,
   ai: `Write a prompt behind the tab on the left, plug in what it should read, and press **Run**. Each run costs money.
 - Text that arrives from a chain sets it off. When it’s done, the next Semantic card on its cord runs by itself.
-- \`{{topic}}\` in the prompt makes an inlet that fills that spot.
-- The pin keeps an answer, so the cards after it can be tried without asking again.
-- **Evolve** keeps one answer and lets you chat to change it.
-- **Content version history**, and which AI answers, are on the card too.`,
+- \`{{topic}}\` in the prompt makes an inlet. **Fields and layout…**, under Look in the menu, puts a control for it on the card.
+- The pin keeps an answer for the cards after it. **Evolve** keeps one, and you chat to change it.
+- The tab on its right has a socket for each part of the answer. Its plus adds an output, like a score, that the card always gives.
+- **Content version history**, with **Compare versions**, and which AI answers, are on the card too.`,
   paint: `Say what to show, or plug in the words, and press the button. Its figure is about what one picture costs.
-- With a picture plugged in, it changes that one. With several, up to 6, it joins them: name each, like Face or Outfit, and say in the prompt what to take from which.
-- Tap a picture to put its name in the prompt. Its arrow moves it forward, and its palette takes only its style.
-- **Style** plugs in a **Style** card, one look for all your pictures.
-- Its picture can go into a **Semantic** card, which looks at it, or another Picture card.
-- Behind the settings button: shape, detail and who makes it, also a computer lent to you. The clock has its last 20 pictures, and what was sent.`,
+- A picture plugged in gets changed. Up to 6 get joined: name each, like Face or Outfit, and say what to take from which.
+- Tap a picture to put its name in the prompt. Its palette takes only its style.
+- **Style** plugs in one look for all your pictures.
+- \`{{season}}\` in the prompt makes an inlet. **Fields and layout…**, under Look in the menu, puts a control for it on the card.
+- Its picture can go into a **Semantic** card or another Picture card.
+- Behind the settings button: shape, detail and who makes it, also a computer lent to you. The clock has its last 20 pictures.`,
   shot: `Add pictures of who and what is in the clip, say what happens, and press **Make**. Its figure is about what the clip costs.
 - Tap a picture to put its tag in the prompt, so Google knows which one you mean.
 - Behind the settings button: length, shape, your limit a day, and **Pictures are**, to have the clip start and end with yours instead.
@@ -261,6 +263,7 @@ export const HOWTOS = {
   invites: `Who invited whom, back to you. Only you can see it.
 - Press someone to see the way from you to them, which apps they’re in, and since when. The arrow keys go from one to the next.
 - A filled dot may invite others.
+- The handshake shows who vouches for whom, as arrows. People ask and agree in Settings, under **Vouching**, and it opens nothing for anyone.
 - The arrow in the bar opens the account page, where you invite people or cut someone off.`,
   ...APPS,
   inventory: `Your own boxes and items, kept by Hetu. Only you can see them, and they have nothing to do with the Invento app.

@@ -312,6 +312,9 @@ func (a *app) Quit() {
 	_, _, _ = postQuit.Call(0)
 }
 
+// Copy puts a line on the clipboard, for PowerShell.
+func (a *app) Copy(line string) { copyText(line) }
+
 // Open: a web page, a folder, or a text file, and nothing that could run.
 func (a *app) Open(what string) error {
 	if strings.HasPrefix(what, "https://") || strings.HasPrefix(what, "http://") {

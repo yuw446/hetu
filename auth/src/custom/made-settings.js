@@ -11,6 +11,8 @@ import { FROM, madeWeb } from '../../desk/cards/howto-web.js';
 import { pageIn, wordsIn } from '../../desk/cards/source-rules.js';
 import { PLACED } from '../agents/access.js';
 import { callFrom } from './call-set.js';
+import { outputsAsked, outputsLost } from './made-blocks.js';
+import { UNREAD_FIELDS, arrangeFrom, fieldsFrom } from './field-set.js';
 import { unread, UNREAD } from '../boards/unread.js';
 // The settings an agent may give a card, checked.
 
@@ -54,9 +56,10 @@ export function makeSettings(kit) {
     'lang',
     'on',
     'busy',
+    'arrange',
   ];
-  /** A chain card's settings, as the board keeps them. Whatever isn't given isn't in the answer. */
-  function settingsOf(app, a, was = {}) {
+  /** A chain card's settings, as the board keeps them. ask: its prompt. Whatever isn't given isn't in the answer. */
+  function settingsOf(app, a, was = {}, ask = '', shut = false, cables = []) {
     const s = {},
       only = (k, apps, ok, why) => {
         if (a[k] === undefined) return;
@@ -103,6 +106,15 @@ export function makeSettings(kit) {
       },
       'is a time zone like "America/New_York".',
     );
+    only('outputs', ['ai'], () => true, '');
+    if (s.outputs) {
+      const { blocks, error } = outputsAsked(s.outputs, was);
+      if (error) throw new No(`outputs ${error}`);
+      if (outputsLost(was, { blocks }, cables))
+        throw new No('Unplug the cords of the outputs that go or change first.');
+      delete s.outputs;
+      s.blocks = blocks;
+    }
     only('watch', ['arrival'], (v) => WATCHABLE.includes(v), `is one of: ${WATCHABLE.join(', ')}.`);
     only('look', ['spot'], (v) => /^[a-z][a-z ]{1,29}$/.test(v), 'is an everyday object, in lowercase, like "cup".');
     only('lang', ['listen'], (v) => /^[a-z]{2}-[A-Z]{2}$/.test(v), 'is a language like "en-US".');
@@ -153,6 +165,16 @@ export function makeSettings(kit) {
       if (why) throw new No(why);
       delete s.call;
       Object.assign(s, set);
+    }
+    for (const [k, from] of [
+      ['fields', () => fieldsFrom(a.fields, was, ask)],
+      ['arrange', () => arrangeFrom(a.arrange, app, was)],
+    ]) {
+      only(k, ['ai', 'paint'], () => true, '');
+      if (!(k in s)) continue;
+      const got = from();
+      if (got.why) throw new No(shut && k === 'fields' ? UNREAD_FIELDS : got.why);
+      s[k] = got[k];
     }
     only(
       'busy',
@@ -242,7 +264,7 @@ export function makeSettings(kit) {
           ...(app === 'route' && !a.ways ? { ways: [''] } : {}),
           ...(app === 'spot' ? { look: 'person' } : {}),
           ...(app === 'source' ? { from } : {}),
-          ...settingsOf(app, a, { from }),
+          ...settingsOf(app, a, { from }, String(a.prompt ?? '')),
           ...(app === 'chain' ? held(e, a.holds, on) : {}),
           ...(title ? { title } : {}),
           wait: true,

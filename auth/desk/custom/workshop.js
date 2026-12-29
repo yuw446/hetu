@@ -11,6 +11,7 @@ import { fleeting } from '../boards/fleeting.js';
 import { get } from '../shared/parts.js';
 import { friends } from '../friends/friends.js';
 import { modes } from '../settings/modes.js';
+import { comparing } from '../cards/compare-item.js';
 import { makeSavedItem } from './saved-item.js';
 
 export function makeWorkshop(desk) {
@@ -219,7 +220,7 @@ export function makeWorkshop(desk) {
         icon,
         iconButton,
         restore,
-        card: { ...named(p), board: b.name, rows, room: !!made.inspect(id)?.room?.used },
+        card: { ...named(p), id, board: b.name, rows, room: !!made.inspect(id)?.room?.used },
         call: (path, method) => older.call(id, path, method),
         readers: { ask: (body) => older.readers(id, body), openMenu },
         look: () => older.look(id),
@@ -457,6 +458,10 @@ export function makeWorkshop(desk) {
     if (PHONE.matches) paneEls.get(id)?.scrollIntoView({ block: 'start' });
   }
 
+  comparing.begin({
+    ...{ el, fill, icon, iconButton, S, openPart, paneById, named, board: here },
+    saved: (id) => made.inspect(id)?.state ?? null,
+  });
   return {
     openRepoCode,
     lookInside,

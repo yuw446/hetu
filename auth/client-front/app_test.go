@@ -48,6 +48,11 @@ func TestMain(m *testing.M) {
 			_, _ = os.Stdout.Write(b)
 			return
 		}
+		if strings.Join(os.Args[1:], " ") == "agent account --json" {
+			b, _ := os.ReadFile(told + ".account")
+			_, _ = os.Stdout.Write(b)
+			return
+		}
 		f, _ := os.OpenFile(told, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		fmt.Fprintln(f, strings.Join(os.Args[1:], " "))
 		_ = f.Close()
@@ -71,7 +76,8 @@ type fakeUI struct {
 	opened  []string
 	news    []string
 	mayNews int
-	said    int // presses that are over
+	told    string // the file that the stand-in for the service writes in
+	said    int    // presses that are over
 }
 
 func (u *fakeUI) Main(f func())    { u.work <- f }
@@ -146,6 +152,7 @@ func anApp(t *testing.T) (*App, *fakeUI, func() []string) {
 	a.Service.now = State{State: "connected", Name: "PC"}
 	a.Service.wanted = true
 	a.Draw()
+	u.told = told
 	return a, u, func() []string { // once what was pressed is over
 		select {
 		case f := <-u.work:

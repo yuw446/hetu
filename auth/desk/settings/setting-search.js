@@ -15,6 +15,7 @@ const ALSO = {
   Computers: 'device devices mac windows pc linux laptop client app pair download install blender 电脑',
   'Agent instructions': 'prompt rules system luoshu memory tell ai 洛书 指令',
   Claude: 'call routine task answer messages',
+  Vouching: 'vouch trust friend friends people know introduce handshake 担保 信任',
   Passkeys: 'password login sign in security fingerprint face touch id 2fa 密码 登录',
   Sites: 'website network internet permission domain block allow fetch 网站',
   Files: 'open with default card app type opens drop file font text sound pd 文件 默认 打开',

@@ -22,7 +22,7 @@ Zooming, going from place to place, finding a card, and what shows from far away
   ways and a third, that it only moves the board, kept on the device. No browser says which it was, so `byMouse` tells by the numbers, and mice that
   glide by their own software pass for a trackpad: for those there's "Zooms" in Settings. A run stays what it began as, and while the board takes it the
   cards' frames are covered (`.turning`), so a card that comes under the pointer doesn't take the rest of a swipe. Over something that scrolls, in a
-  card, it scrolls that. The middle button, held, moves the board, over cards too, and two clicks of it in one place go back to 100%
+  card, it scrolls that, a long text field too, whose overflow Firefox calls visible (`slides`). The middle button, held, moves the board, over cards too, and two clicks of it in one place go back to 100%
   about the pointer (`makeTwice`); it does nothing else there. A custom card's frame hands on both, unless it scrolls there or takes
   them (`preventDefault`); the apps' own frames, PDFs and 3D models keep theirs.
 - What's drawn over the board, X-ray's map and the inside of a repo's part, moves the same way (`makeRoam` in `desk/boards/roam.js`): the wheel, a pinch, the middle button, a drag that may begin on a
@@ -114,4 +114,6 @@ card's bar always says (at work, "Needs you", messages).
   search or a new card opens the card it brings into view.
 - It's only how that phone shows the board: nothing is saved in it. What was opened or folded by hand is kept on the device (`foldsHere` in `desk/cards/framing.js`)
   and goes before the list. Anything new that asks how a card starts out on a phone asks `phoneList.startOf` and `phoneList.isLaidOut`, not `collapsed` and `open`.
+- A card added from a phone lands beside the card nearest the board's own view (`byNearest` in `desk/boards/space.js`), since that view can't be seen there. The board has no size
+  while the column shows, so what works out a view there takes `PHONE_VIEW` instead.
 - Whether a board is a list is settled as it opens, so a card more or less doesn't fold the rest meanwhile.

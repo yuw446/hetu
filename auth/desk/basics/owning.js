@@ -2,7 +2,7 @@
 // card whose code can change, or by Hetu's own code again. The server makes the custom card and keeps what it began as (src/custom/own.js).
 import { portsOf } from '../cords/patch.js';
 import { OPEN, api } from '../shared/api.js';
-import { isOpenKind } from './open-kinds.js';
+import { isOpenKind, markOf } from './open-kinds.js';
 
 /** What belongs to the place on the board, whoever's code runs there. */
 const STAYS = ['id', 'x', 'y', 'w', 'h', 'name', 'icon', 'colour', 'edge', 'edgeColour', 'folder', 'collapsed', 'off'];
@@ -55,12 +55,16 @@ export function makeOwning(desk) {
     redraw(p);
     drawCords();
   }
-  const mine = (id) =>
-    alone(id, async () => {
+  /** Answers whether it's theirs now. open: its code opens too. mark: only while it's as it was when that was offered (markOf). */
+  const mine = async (id, open = true, mark = null) => {
+    let done = false;
+    if (mark !== null && !can(id, mark))
+      return (flash('The card changed after Claude offered this. Ask again, or use its menu.'), false);
+    await alone(id, async () => {
       const was = paneById(id),
         { app } = was,
         r = await ask(id, { kind: app, keeps: was });
-      if (!r.ok) return flash(r.error || 'It couldn’t be made yours just now. Try again in a moment.');
+      if (!r.ok) return void flash(r.error || 'It couldn’t be made yours just now. Try again in a moment.');
       const p = paneById(id);
       if (p?.app !== app) return; // it went meanwhile
       const m = r.made;
@@ -70,8 +74,16 @@ export function makeOwning(desk) {
         become(p, { app: 'made', made: m.id, title: m.name, ports: m.ports, fits: 0 }),
         `made the ${labelFor(app)} yours`,
       );
-      editCode(id);
+      done = true;
+      if (open) editCode(id);
     });
+    return done;
+  };
+  /** Whether it can be made theirs here and now. */
+  const can = (id, mark = null) => {
+    const p = paneById(id);
+    return may() && !S.offline && isOpenKind(p?.app) && (mark === null || markOf(p) === mark);
+  };
   const back = (id) =>
     alone(id, async () => {
       const { made: art } = paneById(id);
@@ -127,5 +139,5 @@ export function makeOwning(desk) {
       },
     ];
   }
-  return { items };
+  return { items, mine, can };
 }

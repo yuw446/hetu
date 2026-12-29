@@ -1,0 +1,16 @@
+/* What a card came to, on the page of who works together on somebody else's board (shown.js). */
+.shown-card .shown-table {
+  padding-block: 0;
+  justify-content: flex-start;
+}
+.shown-card .card-table {
+  flex: 1;
+  min-height: 0;
+}
+.shown-card .shown-plain {
+  white-space: pre-wrap;
+  font-size: var(--t--1);
+}
+.shown-card audio {
+  width: 100%;
+}

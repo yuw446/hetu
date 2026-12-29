@@ -16,7 +16,7 @@ import { makeCordsLately } from './cords-lately.js';
 const TOGETHER = 2 * 60_000; // a person's changes this close together are one version
 const GONE_DAYS = 30; // how long a deleted board's versions are kept, as long as a note in the bin
 const PAGE = 100; // how many versions the popup gets at a time
-const PLACE = ['x', 'y', 'w', 'h', 'fits', 'collapsed', 'sockets', 'folded', 'open', 'view', 'value', 'wait']; // how a card sits or stands, not what it does. Going back to one that waited for Start makes it wait again
+const PLACE = 'x y w h fits collapsed sockets folded column arrange open view value wait'.split(' '); // how a card sits or stands, not what it does. Going back to one that waited for Start makes it wait again
 const RECORDS = new Set(['capture', 'camera', 'screen', 'media', 'mic', 'listen']); // cards that hold a picture, a recording or a file in the page
 
 const zip = (x) => zlib.gzipSync(JSON.stringify(x)),
@@ -27,12 +27,14 @@ const unpack = (b) => {
 };
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const cordKey = (c) => `${c.from} ${c.out} ${c.to} ${c.in}`;
-/** A card without how it sits. Its controls follow from its cords, which are compared by themselves. A Semantic card's title and its placeholders are from its prompt, which is compared by itself. */
+/** A card without how it sits. Its controls, and the blocks of its answer that are plugged in, follow from its cords, which are compared by themselves. A Semantic card's title and its placeholders are from its prompt, which is compared by itself. */
 const settings = (p) =>
   Object.entries(p)
     .filter(
       ([k]) =>
-        !PLACE.includes(k) && k !== 'controls' && !(['title', 'blanks'].includes(k) && ['ai', 'paint'].includes(p.app)),
+        !PLACE.includes(k) &&
+        !['controls', 'blocks'].includes(k) &&
+        !(['title', 'blanks'].includes(k) && ['ai', 'paint'].includes(p.app)),
     )
     .sort(([a], [b]) => (a < b ? -1 : 1));
 const setting = (p) => JSON.stringify(settings(p));

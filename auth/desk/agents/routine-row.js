@@ -5,7 +5,7 @@ import { get } from '../shared/parts.js';
 import { api } from '../shared/api.js';
 import { waiting } from './all-waits.js';
 
-/** desk: el, icon, S, ui, openPart and what openRoutines takes, by the names they have there. */
+/** desk: el, icon, S, ui, openPart, pane(id), touch, retitle(pane) and what openRoutines takes, by the names they have there. */
 export function makeRoutineRow(desk) {
   const { el, icon, S, ui, openPart } = desk;
   // The security check found something that wasn't looked at yet. It isn't a yes that waits, so it's no part of that list.
@@ -13,12 +13,12 @@ export function makeRoutineRow(desk) {
   const dot = () => (S.routines?.news ? el('span', { class: 'routine-dot' }) : null);
   let win = null,
     begun = false;
-  const open = (restore = null, at = '') =>
+  const open = (restore = null, at = '', more = {}) =>
     openPart('agents/routines.js', (m) => {
       win = m.openRoutines(
         { ...desk, took },
         {
-          at,
+          ...{ at, ...more },
           restore: restore || (node.checkVisibility() ? node : ui.menuButton),
           closed: () => {
             win = null;
@@ -82,6 +82,7 @@ export function makeRoutineRow(desk) {
     if (!was !== !now.news) desk.drawn();
     waiting.fresh();
     win?.fresh();
+    card.fresh();
   }
   /** What an answer changed: the page has the tabs at once, and the boards' new names come with the next look. run: a list that was answered. */
   function took(got, run = '') {
@@ -107,5 +108,31 @@ export function makeRoutineRow(desk) {
       return routinePart({ ...desk, took, when, words: (id) => open(null, id) }, row, frame);
     },
   });
-  return { node, draw, listed, news: () => !!S.routines?.news, open, heard, bring: () => get('agents/routines.js') };
+  /** What's on a Routine card (routine-card.js). */
+  const card = desk.part(async () =>
+    (await get('agents/routine-card.js')).makeRoutineCard(desk, {
+      pane: desk.pane,
+      set(id, change) {
+        const p = desk.pane(id);
+        if (!p) return;
+        Object.assign(p, change);
+        desk.touch();
+      },
+      renamed(id) {
+        const p = desk.pane(id);
+        if (p) desk.retitle(p);
+      },
+      open: (at, more) => open(null, at, more),
+    }),
+  );
+  return {
+    card,
+    node,
+    draw,
+    listed,
+    news: () => !!S.routines?.news,
+    open,
+    heard,
+    bring: () => get('agents/routines.js'),
+  };
 }

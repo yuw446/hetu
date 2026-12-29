@@ -2,6 +2,7 @@
 // What was passed on says where its ticket stands, and can be taken back while it's new. One that waits for a press shows all that would be sent.
 import { askTwice } from './chat-bits.js';
 import { late } from '../shared/late.js';
+import { promptChanged } from './prompt-changed.js';
 import { makeTalkNote } from './talk-note.js';
 
 /** Where the ticket stands, in the words of the Feedback card (settings/feedback.js). */
@@ -12,7 +13,7 @@ const WAITS = {
 };
 
 /** el, icon, iconButton: as everywhere. card: the chat's. chip, when: as in talk-note.js. told(path, body): a press, answering what's wrong or ''. tell(words, wrong): says it.
- *  its(): { note, passed } as the server gave them last, passed by message. Answers under(m): what goes under that message. */
+ *  its(): { note, passed, prompts } as the server gave them last, passed and prompts by message. Answers under(m): what goes under that message. */
 export function makeUnder({ el, icon, iconButton }, { card, chip, when, told, tell, its }) {
   const noted = makeTalkNote(
     { el, icon },
@@ -25,6 +26,7 @@ export function makeUnder({ el, icon, iconButton }, { card, chip, when, told, te
         ),
     },
   );
+  const open = new Set(); // where what changed in the prompt is open
   const came = new Map(); // since when each stands as it does, so that a press meant for what was there before counts for nothing
   function view(id, x) {
     if (came.get(id)?.state !== x.state) came.set(id, { state: x.state, at: performance.now() });
@@ -71,8 +73,9 @@ export function makeUnder({ el, icon, iconButton }, { card, chip, when, told, te
     );
   }
   return (m) => {
-    const { note, passed } = its(),
-      x = m.id && m.to && passed[m.to];
-    return [x ? view(m.to, x) : null, noted(m, note)];
+    const { note, passed = {}, prompts = {} } = its(),
+      x = m.id && m.to && passed[m.to],
+      heard = m.wish && prompts[m.wish];
+    return [heard ? promptChanged({ el, icon }, heard, open, m.wish) : null, x ? view(m.to, x) : null, noted(m, note)];
   };
 }

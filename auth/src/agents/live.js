@@ -68,7 +68,16 @@ export function safely(go) {
     return undefined;
   }
 }
-export const NO_LIVE = { begin() {}, end() {}, look() {}, refused() {}, poke() {}, touched() {}, wrote() {} };
+export const NO_LIVE = {
+  begin() {},
+  end() {},
+  look() {},
+  refused() {},
+  poke() {},
+  touched() {},
+  wrote() {},
+  saved() {},
+};
 
 /**
  * connections(email): what may call as this person: [{ conn, name, since }], oldest first. waiting(email): the questions that wait for
@@ -175,6 +184,17 @@ export function makeLive({
     for (const [id, at] of P.notes) if (t - at > HOUR) P.notes.delete(id);
     P.notes.set(note, t);
     poke(P.email);
+  }
+  /** Boards of theirs were saved: the open pages hear which versions there are now, once for several saves in a row, and ask for what they don't have (desk/boards/hearing.js). stamps(): [{ id, version }]. */
+  function saved(who, stamps) {
+    const P = people.get(String(who).toLowerCase());
+    if (!P?.pages.size || P.saves) return;
+    P.saves = true;
+    after(() => {
+      P.saves = false;
+      const all = Object.fromEntries(stamps().map((b) => [b.id, b.version]));
+      for (const tell of [...P.pages.keys()]) safely(() => tell(all, 'saved'));
+    });
   }
   function add(call, state) {
     if (!call.who) return;
@@ -315,7 +335,7 @@ export function makeLive({
     state(email)
       .connections.filter((c) => !c.ended && /^c-/.test(c.conn))
       .map(({ conn, name }) => ({ conn, name }));
-  return { calledBy, callable, begin, look, end, refused, poke, touched, wrote, state, watch };
+  return { calledBy, callable, begin, look, end, refused, poke, touched, wrote, saved, state, watch };
 }
 
 /** The kind of device a page is on, by what its browser says. One of these words, never the browser's own. */

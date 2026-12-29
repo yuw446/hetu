@@ -1,0 +1,6 @@
+{
+  "cards": {
+    "ai": "new: A placeholder in the prompt can have a control on the card, and the card can be laid out your way.",
+    "paint": "new: The prompt can have placeholders, each with a control on the card, and the card can be laid out your way."
+  }
+}

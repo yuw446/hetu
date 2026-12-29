@@ -6,6 +6,7 @@ import { coverOf } from '../boards/folder.js';
 import { ownId } from '../boards/nest.js';
 import { icon } from '../shared/icons.js';
 import { api, OPEN } from '../shared/api.js';
+import { theirWords } from '../cards/dial-rules.js';
 import { colourHex } from '../cards/dress.js';
 import { openMenu } from '../shared/menu.js';
 import { safe } from '../settings/safe.js';
@@ -13,10 +14,13 @@ import { backTo } from '../custom/newer.js';
 import { get } from '../shared/parts.js';
 import { boardLink } from '../shared/links.js';
 import { asksWith } from './ask-chat.js';
+import { makePress } from './apply-go.js';
 import { chatOf, makeBoardTalk } from './board-talk.js';
 import { whichOf } from './card-chip.js';
 import { waiting } from './all-waits.js';
 import { drawnBy, point } from '../cords/pointing.js';
+import { isSpot, spots, tagsNow } from './planted.js';
+import { SAYS } from './order-words.js';
 
 export function makeChats(desk) {
   const {
@@ -107,8 +111,23 @@ export function makeChats(desk) {
       r.bottom <= s.bottom
     );
   }
+  /** A planted wish of the open board has a chat too, at its tag (planted-panel.js). */
+  const spotHere = (id) => isSpot(id) && spots.get(id)?.board === S.current,
+    nearOf = ({ cord }) =>
+      cord && paneById(cord.from) && paneById(cord.to)
+        ? `Between ${nameOnFor(cord.from)} and ${nameOnFor(cord.to)}`
+        : SAYS.one;
   /** A card by its id, or a board by its chat's, with how to go there. */
   function cardOf(id) {
+    const spot = isSpot(id) && spots.get(id);
+    if (spot)
+      return {
+        name: nearOf(spot.place),
+        icon: SAYS.icon,
+        accent: 'var(--agent)',
+        on: spotHere(id) ? '' : waitsDesk.board(spot.board),
+        go: () => spotHere(id) || whoDesk.go(spot.board),
+      };
     const own = boardOfChat(id);
     if (own)
       return {
@@ -137,6 +156,7 @@ export function makeChats(desk) {
   /** What the window of all that waits says of a chat (chat-waits.js). */
   const waitsDesk = {
     place(id) {
+      if (isSpot(id)) return { board: waitsDesk.board(spots.get(id)?.board) || 'A board', chat: SAYS.one };
       const own = boardOfChat(id),
         b = own || onBoard(id),
         p = b?.layout.panes.find((x) => x.id === id);
@@ -154,13 +174,19 @@ export function makeChats(desk) {
         {
           api,
           explain: desk.explainCard,
-          whole: (id) => !!boardOfChat(id),
-          has: (id) => id === boardTalk.chat() || !!paneById(id),
-          name: (id) => boardOfChat(id)?.name || nameOnFor(id),
-          leaf: (id, from, make) => (boardOfChat(id) ? boardTalk.open(id, make) : openLeaf(id, 'talk', from, make)),
+          whole: (id) => (isSpot(id) ? 'spot' : !!boardOfChat(id)), // the two never stand open together
+          has: (id) => id === boardTalk.chat() || spotHere(id) || !!paneById(id),
+          name: (id) => (isSpot(id) ? SAYS.this : boardOfChat(id)?.name || nameOnFor(id)),
+          leaf: async (id, from, make) =>
+            isSpot(id)
+              ? (await theWishes()).open(id, make)
+              : boardOfChat(id)
+                ? boardTalk.open(id, make)
+                : openLeaf(id, 'talk', from, make),
           face: (conn) => ais.face(conn),
           theme: () => (boardColour() ? colourHex(boardColour(), DARK.matches) : ''),
           node: (id) => {
+            if (isSpot(id)) return tagsNow.of(id);
             if (id === boardTalk.chat()) return boardTalk.sign;
             const p = paneById(id);
             return p ? paneEls.get(coverOf(seen(), p)?.id || id) : null;
@@ -191,9 +217,17 @@ export function makeChats(desk) {
               : '',
           outbox: waits,
           news: () => lookForChanges(),
+          press: makePress({
+            ai: () => desk.aiNow()?.here,
+            pane: paneById,
+            node: (id) => paneEls.get(id),
+            news: () => lookForChanges(),
+          }),
           point,
-          takes: () => S.notes && !S.offline,
+          work: !S.owner, // Work's chats: no files, no other boards, and only a computer of Work's answers
+          takes: () => S.notes && !S.offline && S.owner,
           shoot: async (id) => {
+            if (theirWords(paneById(id)).length) return null; // a visitor's words on a picture would reach the agent
             const src = await (await desk.frozen.come()).take(paneById(id), paneEls.get(id));
             const [, type, bits] = src.match(/^data:(image\/(?:webp|png|jpeg));base64,(.+)$/) || [];
             return type ? new Blob([Uint8Array.from(atob(bits), (c) => c.charCodeAt(0))], { type }) : null;
@@ -214,10 +248,11 @@ export function makeChats(desk) {
             return p && canEdit(p) ? () => editCode(id, n) : null;
           },
           story: (id, from) => (paneById(id)?.made ? () => desk.openCardStory(id, from) : null),
+          own: { can: desk.owning().can, make: (id, mark) => desk.owning().mine(id, false, mark), name: nameOnFor },
           thing: (id) => paneById(id)?.made || id,
           back: backTo,
           orders: (id) => ({
-            board: boardOfChat(id).id,
+            board: boardOfChat(id)?.id || spots.get(id)?.board,
             open: async (card) => (await agentSteps.come()).tell(card),
           }),
           offer: (id) => (made.here ? made.offerOn(id) : null),
@@ -232,7 +267,9 @@ export function makeChats(desk) {
           },
           // What a message can link to: this board's cards, those of the others, and the boards.
           places: () => {
-            const all = [...S.boards].sort((a, b) => (b.id === S.current) - (a.id === S.current));
+            const all = (S.owner ? [...S.boards] : S.boards.filter((b) => b.id === S.current)).sort(
+              (a, b) => (b.id === S.current) - (a.id === S.current),
+            );
             return [
               ...all.flatMap((b) =>
                 b.layout.panes
@@ -244,7 +281,7 @@ export function makeChats(desk) {
                     ...(b.id === S.current ? { about: 'this board' } : { about: b.name, on: b.name }),
                   })),
               ),
-              ...all.map((b) => ({
+              ...(S.owner ? all : []).map((b) => ({
                 board: b.id,
                 name: b.name,
                 icon: 'board',
@@ -259,6 +296,7 @@ export function makeChats(desk) {
       talked.watch(() => {
         boardTalk.show(); // whether a computer answers there comes with them
         waiting.fresh();
+        tagsNow.show();
       });
       waiting.source('chats', chatWaits({ ...helpers, iconButton, icon }, talked.offers, waitsDesk));
       return talked;
@@ -270,7 +308,7 @@ export function makeChats(desk) {
     },
     redrawTalks = () => talked?.redraw();
   function hearTalks(rev) {
-    if (rev !== undefined || (!OPEN && !S.home && S.owner && waits.get()))
+    if (rev !== undefined || (!OPEN && !S.home && S.chats && waits.get()))
       theTalks().then(
         (t) => t.heard(rev),
         (e) => console.error(e),
@@ -279,7 +317,7 @@ export function makeChats(desk) {
   const canTalk = (p) => !board().inside && !p.empty;
   /** On every card's bar, before the first message too. talks.js shows on it how its chat stands. */
   const talkButton = (p) =>
-    OPEN || S.home || !S.owner
+    OPEN || S.home || !S.chats
       ? null
       : iconButton(
           'chat',
@@ -295,7 +333,7 @@ export function makeChats(desk) {
   asksWith({
     // A card inside a board card has its chat on its own board.
     can: (id) =>
-      !OPEN && !S.home && !!S.owner && !board()?.inside && (id ? ownId(id) === id : !!board() && boardTalk.can()),
+      !OPEN && !S.home && !!S.chats && !board()?.inside && (id ? ownId(id) === id : !!board() && boardTalk.can()),
     ask: (id, say, bring) => {
       if (id && bring && !inSight(id)) whoDesk.go(S.current, id);
       theTalks()
@@ -305,7 +343,7 @@ export function makeChats(desk) {
   });
   /** Two lines in a card's menu. A wish for a card is written in its chat. Explaining it is for X-ray, which keeps nothing of it, or for the chat where X-ray can't be used. */
   function talkItems(p) {
-    if (OPEN || S.home || !S.owner) return [];
+    if (OPEN || S.home || !S.chats) return [];
     const explain =
       desk.canXray() && !p.empty
         ? { label: 'Explain it', icon: 'xray', disabled: S.offline, onSelect: () => desk.explainCard(p.id) }

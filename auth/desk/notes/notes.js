@@ -10,6 +10,7 @@ import { entriesOf, isDated, splitAt } from './entries.js';
 import { wordsBack, wordsTurned } from '../boards/written.js';
 import { heldNote } from './note-held.js';
 import { makeDrafts } from './drafts.js';
+import { withCopy } from './code-copy.js';
 import { boxesIn, keepAddress, keepLinks, linkIn, tagsFrom, tickIn, unticked } from './note-lines.js';
 // Fran's notes (Hetu's pieces) on the desk. A note lives on a board as a card: it reads as formatted Markdown and
 // is written in the same shape when they click it (writer.js). The + panel makes a new one, or finds any note and puts it on the board.
@@ -329,7 +330,7 @@ export function notesView(
   };
   const formatted = (md) => {
     try {
-      return render(md, { onWiki: wiki, onFile: files.draw });
+      return withCopy(render(md, { onWiki: wiki, onFile: files.draw }), iconButton);
     } catch {
       return el('pre', {}, md);
     } // anything the formatter can't handle shows as it is
@@ -895,7 +896,7 @@ export function notesView(
     if (onlyId) tools.append(iconButton('check', 'Done', done));
     const about = el(
       'div',
-      { class: 'card-more notes-about', hidden: !(fresh || note.binned || !onlyId) },
+      { class: 'card-more notes-about', hidden: !(note.binned || !onlyId) },
       el('label', { class: 'card-row' }, el('span', {}, 'Name'), title),
       el('label', { class: 'card-row' }, el('span', {}, 'Tags'), tags),
       rich?.extra,
@@ -962,6 +963,8 @@ export function notesView(
       }
     };
     if (note.binned) for (const box of [title, body, tags]) box.disabled = true;
+    else if (fresh && onlyId)
+      body.focus(); // a new card: they write at once, and its name waits behind the tune button
     else if (fresh) {
       title.focus();
       title.select();
@@ -1111,6 +1114,7 @@ export function notesView(
     if (mine !== turn) return;
     root.classList.remove('writing');
     await drafts.list(root, {
+      card: root.closest('.pane')?.dataset.id,
       id,
       binned: !!current?.binned,
       still: () => mine === turn,

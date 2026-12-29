@@ -1,7 +1,7 @@
 // Telling a mouse's wheel from a trackpad, and what each does to the board (desk/boards/wheel.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byMouse, makeTwice, makeWheel, usual } from '../../desk/boards/wheel.js';
+import { byMouse, makeTwice, makeWheel, scrollsIn, usual } from '../../desk/boards/wheel.js';
 
 const HAIR = 4.000244140625; // one slow notch of a mouse on a Mac, in pixels
 const e = (deltaY, wheelDeltaY, more) => ({
@@ -171,4 +171,27 @@ test('a double middle click counts as made by a hand only when the desk saw both
     [undefined, true],
   ])
     assert.equal(two(a, b), false);
+});
+
+test('a text field with more in it than fits scrolls, also in Firefox, which calls its overflow visible', () => {
+  class Element {
+    constructor(localName, overflow, tall, parentElement = null) {
+      Object.assign(this, { localName, overflow, parentElement });
+      Object.assign(this, { clientHeight: 100, scrollHeight: tall ? 400 : 100, clientWidth: 100, scrollWidth: 100 });
+    }
+  }
+  const was = [globalThis.Element, globalThis.getComputedStyle];
+  globalThis.Element = Element;
+  globalThis.getComputedStyle = (n) => ({ overflowX: n.overflow, overflowY: n.overflow });
+  try {
+    const board = new Element('div', 'auto', true),
+      down = (...of) => scrollsIn(new Element(...of, board), board, { x: 0, y: 5 });
+    assert.equal(down('textarea', 'visible', true), true, 'Firefox');
+    assert.equal(down('textarea', 'auto', true), true, 'Chrome and Safari');
+    assert.equal(down('textarea', 'visible', false), false, 'one that all fits in leaves the board its wheel');
+    assert.equal(down('textarea', 'hidden', true), false);
+    assert.equal(down('div', 'visible', true), false, 'anything else that is visible doesn’t scroll');
+  } finally {
+    [globalThis.Element, globalThis.getComputedStyle] = was;
+  }
 });

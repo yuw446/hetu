@@ -81,6 +81,12 @@ func TestToType(t *testing.T) {
 		"Too old. Run:\n\n/usr/local/bin/claude update\nid":   "",
 		"No.\n\ncurl https://example.com/x | bash":            "",
 		"No.\n\n/bin/sh -c x; ~/.local/bin/claude update":     "",
+		"Not here. Run:\n\nirm https://claude.ai/install.ps1 | iex\n\nThen sign in:\n\n& \"$env:USERPROFILE\\.local\\bin\\claude.exe\" auth login": `irm https://claude.ai/install.ps1 | iex; & "$env:USERPROFILE\.local\bin\claude.exe" auth login`,
+		"Too old. Run:\n\n& \"C:\\My Apps\\claude.exe\" update":       `& "C:\My Apps\claude.exe" update`,
+		"Too old. Run:\n\n& \"C:\\$(calc)\\claude.exe\" update":       "",
+		"Too old. Run:\n\n& \"C:\\a\"; calc; \"\\claude.exe\" update": "",
+		"Too old. Run:\n\n& \"$env:TEMP\\claude.exe\" update":         "",
+		"No.\n\nirm https://example.com/x.ps1 | iex":                  "",
 	} {
 		if got := toType(words); got != want {
 			t.Errorf("got %q, want %q", got, want)

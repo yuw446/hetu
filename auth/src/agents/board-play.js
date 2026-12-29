@@ -86,7 +86,9 @@ export function makeBoardPlay({
         : Array.isArray(v)
           ? v.map(real)
           : v && typeof v === 'object'
-            ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'prompt' ? x : real(x)]))
+            ? Object.fromEntries(
+                Object.entries(v).map(([k, x]) => [k, ['prompt', 'prompt_edits'].includes(k) ? x : real(x)]),
+              )
             : v;
     for (const [at, { tool, args: given }] of steps.entries()) {
       const i = before + at;

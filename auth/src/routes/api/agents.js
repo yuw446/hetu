@@ -1,7 +1,10 @@
 // Working with agents: chats, wishes, X-ray, the picked card, tours, and what they may do.
 import { Http, readBody, json, NEXT } from '../../system/web.js';
+import { makeOrderTalk } from '../../agents/order-talk.js';
 import { makeWishStart } from '../../agents/wish-start.js';
 import { plainWish } from '../../agents/own-wishes.js';
+import { chatsFor, refusedInWork } from '../../agents/work-agent.js';
+import { isSpace } from '../../people/profiles.js';
 
 export function makeAgents(hetu) {
   const {
@@ -38,23 +41,37 @@ export function makeAgents(hetu) {
     mayTouch,
     atDesk,
   } = hetu;
+  const orderTalk = wishes && desk && makeOrderTalk({ desk, wishes });
   const startWish = wishes && agent && talks && made && makeWishStart({ desk, made, talks, wishes, agent, trail });
   /** Whose Claude Code a wish can start: { maker: { on: the computer's name, there } }, or nothing when it isn't switched on. */
   const maker = (email) => {
     const at = agent?.standing(email);
     return at?.on ? { maker: { on: at.on, there: at.there } } : {};
   };
+  /** A planted wish goes by its board's level (spots.js). */
+  const withSpots = (levels, email) => {
+    for (const s of wishes?.spots.all(email) ?? []) if (levels[s.board]) levels[s.id] = levels[s.board];
+    return levels;
+  };
+  const chats = chatsFor(auth);
+  /** What isn't there in Work's chats, said as an error. */
+  const inWork = (email, b) => {
+    const no = refusedInWork(desk, email, b);
+    if (no) throw new Http(no.status, no.error);
+  };
   return async (req, res, url, p, email) => {
     // The chats of the cards (talks.js).
     if (talks && p === '/desk/api/talks') {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       if (!['GET', 'POST', 'PUT', 'DELETE'].includes(req.method)) throw new Http(404, 'Not found');
       const b = req.method === 'GET' ? null : await readBody(req),
         key = req.method === 'POST' ? b?.key : undefined;
+      inWork(email, b);
       if (key !== undefined && (!sentOnce.fits(key) || sentOnce.other(email, b)))
         throw new Http(400, 'That isn’t this message’s key.');
       /** It was kept already: the page asks again when no answer came, and another tab may have. Then it hears how the chats stand, and nothing is written. */
       const kept = () => key !== undefined && sentOnce.has(email, b);
+      const much = { card: url.searchParams.get('card'), last: Number(url.searchParams.get('last')) || 0 }; // more of an open chat
       const files = b?.files !== undefined && !(Array.isArray(b.files) && !b.files.length);
       let held = { status: 200, files: [] },
         sent = null;
@@ -62,15 +79,15 @@ export function makeAgents(hetu) {
         if (files)
           held = talkFiles ? await talkFiles.hold(email, b.files) : { status: 404, error: 'Files can’t be kept here.' };
         if (held.status !== 200 && !kept()) return json(res, held.status, { error: held.error });
-        sent = agent && !kept() ? await agent.along.take(email, b) : null;
+        sent = agent && !isSpace(email) && !kept() ? await agent.along.take(email, b) : null;
         if (sent && sent.status !== 200 && !kept()) return json(res, sent.status, { error: sent.error });
       }
       // From here to the write nothing waits, so of two of the same only one is kept.
       const again = kept();
       const { status, ...rest } =
         req.method === 'GET' || again
-          ? { status: 200, ...talks.list(email) }
-          : talks.act(email, req.method, b, held.files);
+          ? { status: 200, ...talks.list(email, much) }
+          : talks.act(email, req.method, b, held.files, much);
       if (status === 200 && !again) {
         sent?.put();
         if (key !== undefined)
@@ -103,9 +120,10 @@ export function makeAgents(hetu) {
               auto: agent.offers.auto(email),
               plans: agent.offers.plans.list(email),
               edits: agent.offers.notes.list(email),
+              prompts: agent.offers.prompts?.seen.list(email.toLowerCase()) ?? {},
             }
           : {}),
-        ...(boardGate ? { levels: boardGate.users.chatLevels(email) } : {}),
+        ...(boardGate ? { levels: withSpots(boardGate.users.chatLevels(email), email) } : {}),
         ...(agent ? { along: agent.along.list(email), shares: agent.shares.list(email) } : {}),
         keys: sentOnce.keys(email),
         ...((x) => (x?.length ? { canHear: x } : {}))(visitorWishes?.canHear(email)),
@@ -122,7 +140,7 @@ export function makeAgents(hetu) {
     // What the Claude Code in a card's chat does, as it does it (run-steps.js). Open while it works and that chat is open.
     if (agent && p === '/desk/api/agent/watch' && req.method === 'GET') {
       // Asked again with every write: signing out ends it.
-      const still = () => atDesk(req) === email && auth.isOwner(email);
+      const still = () => atDesk(req) === email && chats(email);
       if (!still()) throw new Http(403, 'Not for you.');
       let stop = null,
         beat = null;
@@ -157,8 +175,9 @@ export function makeAgents(hetu) {
       (agent && p === '/desk/api/agent' && req.method === 'POST') ||
       (story && p === '/desk/api/story' && ['POST', 'PUT', 'DELETE'].includes(req.method))
     ) {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       const b = await readBody(req);
+      if (p.endsWith('/agent')) inWork(email, b);
       // Letting changes to the boards through without a press (board-offers.js). Only here: no tool reaches it.
       if (p.endsWith('/agent') && b?.do === 'auto' && agent.offers) {
         const on = b.on === true;
@@ -171,7 +190,7 @@ export function makeAgents(hetu) {
     }
     // The last pieces of work agents did to custom cards, and undoing one (undoing.js).
     if (undoing && p === '/desk/api/jobs') {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       if (!['GET', 'POST'].includes(req.method)) throw new Http(404, 'Not found');
       if (req.method === 'GET') return json(res, 200, { jobs: undoing.list(email) });
       const { status, ...rest } = await undoing.undo(email, (await readBody(req)) || {});
@@ -288,11 +307,19 @@ export function makeAgents(hetu) {
       clearInterval(beat);
       return void res.end();
     }
-    // A wish that's made now: Claude Code begins on it in a new card's chat (wish-start.js).
+    // What Fran presses on a wish: plant it for Claude Code, and what comes of that (wish-start.js).
     if (startWish && p === '/desk/api/wishes/start' && req.method === 'POST') {
       if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
       const { status, ...rest } = await startWish(email, await readBody(req));
       return json(res, status, { ...rest, ...maker(email) });
+    }
+    // A comment on a work order that waits (order-talk.js). Whoever has wishes on their own boards may leave one there.
+    if (orderTalk && p === '/desk/api/wishes/comments') {
+      const owner = auth.isOwner(email);
+      if (!owner && !liveFor(email)) throw new Http(403, 'Not for you.');
+      if (!['POST', 'DELETE'].includes(req.method)) throw new Http(404, 'Not found');
+      const { status, message: _, ...rest } = orderTalk.act(email, req.method, await readBody(req));
+      return json(res, status, { ...rest, ...(owner ? maker(email) : {}) });
     }
     // What Fran wishes for on a board (wishes.js).
     if (wishes && p === '/desk/api/wishes') {
@@ -304,6 +331,7 @@ export function makeAgents(hetu) {
         const { body, error } = plainWish(req.method, await readBody(req));
         if (error) throw new Http(400, error);
         const { status, ...rest } = wishes.act(email, req.method, body);
+        if (status === 200 && chats(email)) agent?.look(email); // in Work, a message in a card's chat that was taken back or off
         return json(res, status, rest);
       }
       const { status, ...rest } = wishes.act(email, req.method, await readBody(req));
@@ -315,7 +343,7 @@ export function makeAgents(hetu) {
     // A card an agent tests on this page (tryout.js): the page takes it, and says how it went. Or a picture it made smaller for one (shrinks.js):
     // at the same address, the one where nginx lets as much through.
     if (tryouts && p === '/desk/api/tryouts' && req.method === 'POST') {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       const b = await readBody(req, 3 * 1024 * 1024);
       const { status, ...rest } = (b?.shrink ? tryouts.shrinks : tryouts).tell(email, b);
       return json(res, status, rest);
@@ -334,7 +362,7 @@ export function makeAgents(hetu) {
     }
     // What some cords carry, for the Claude Code that asked (cord-values.js).
     if (cordValues && p === '/desk/api/cord-values' && req.method === 'POST') {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       const { status, ...rest } = cordValues.tell(email, await readBody(req, 512 * 1024));
       return json(res, status, rest);
     }

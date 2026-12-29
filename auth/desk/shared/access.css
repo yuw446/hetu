@@ -1,0 +1,67 @@
+/* For whoever uses Hetu with the keys, a screen reader, or colours of their own. The last of the desk's styles, so that it holds for every part. */
+
+/* What a screen reader says (speak.js), and names that are only for one: there, but not to be seen. */
+.said-aloud,
+.only-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The way past the side bar's boards. It shows once the keys are on it. */
+.skip {
+  position: fixed;
+  z-index: 80;
+  top: calc(env(safe-area-inset-top, 0px) + var(--s-2));
+  left: calc(env(safe-area-inset-left, 0px) + var(--s-2));
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem; /* as high as the mark it covers */
+  padding: 0 var(--s-3);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift);
+  font: inherit;
+  font-size: var(--t-row);
+  font-weight: 500;
+  line-height: normal;
+  outline: 2px solid var(--accent);
+}
+@media (hover: hover) {
+  .skip:hover {
+    background: color-mix(in oklab, var(--fg) 7%, var(--surface));
+  }
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* Where the keys are in a menu. The tint of a row under the mouse is too faint to find it by. */
+:is(.ctx-item, .ctx-chip, .menu button, .menu a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ctx-item.ctx-danger:focus-visible {
+  outline-color: currentColor;
+}
+
+/* Quiet words on a row with a colour behind it, which leaves them just short of readable (4.5 to 1). */
+.v-item:is(:hover, [aria-current]) :is(small, .u-level),
+.win-item[aria-current] small {
+  color: color-mix(in oklab, var(--fg) 75%, var(--surface));
+}
+/* The same for the word in a socket, on its card's colour: one that's too light for white words gets darker, and in the dark the other way round. */
+.port.worded:is(.plugged, :hover, :focus-visible, .aimed) {
+  background: light-dark(oklch(from var(--accent) min(l, 0.55) c h), oklch(from var(--accent) max(l, 0.65) c h));
+}
+/* What the keys are on in the + panel isn't left behind the line at its foot. */
+.panel {
+  scroll-padding: var(--s-3) 0 3rem;
+}

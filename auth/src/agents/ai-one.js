@@ -1,5 +1,9 @@
 import { EVOLVE, REMEMBERS, evolvePrompt, readEvolved } from './evolve.js';
-import { blanksIn, filledIn } from '../../desk/agents/blanks.js';
+import { askKeeping, goesBy, pluggedBlocks } from '../../desk/agents/going-out.js';
+import { askGiving } from '../../desk/agents/given-outputs.js';
+import { outputsOf } from '../../desk/cords/block-ports.js';
+import { makeFitting } from './ai-outputs.js';
+import { makeFillIn } from './fill-in.js';
 import crypto from 'node:crypto';
 import { ROUNDS, WORDS, kitOf, work } from './tooling.js';
 import { WORDS as SEARCHING } from '../cards/web-search.js';
@@ -54,6 +58,8 @@ export function makeAiOne(ai) {
     offFor,
     free,
   } = ai;
+  const fitting = makeFitting({ Trouble, afford, patiently });
+  const fillIn = makeFillIn(ai);
   /** A card that didn't finish: those waiting for it in this chain have nothing new to work from. */
   function cutOff(chain, id, said = 'Didn’t run: a card before it didn’t finish.') {
     const layout = layoutOf(chain.email, chain.board);
@@ -64,33 +70,6 @@ export function makeAiOne(ai) {
       }
   }
   /** Run one card, then those next in line. Never throws. had: what it was going to send, when it has waited for its computer. */
-  /** A typed prompt with its placeholders filled: { ask, fills }, fills being what came in for them. What comes in is only
-   *  text: a placeholder written in it stays as it is. Without anything to put in, the card doesn't run. */
-  async function fillIn(chain, layout, pane, typed) {
-    const again = chain.over?.card === pane.id ? chain.over.parts.filter((p) => p.into) : [],
-      fills = [],
-      values = new Map();
-    for (const { name, otherwise } of blanksIn(typed)) {
-      if (values.get(name)) continue;
-      const port = pane.blanks?.find((b) => b.name === name)?.port,
-        plugged = !!port && layout.cables.some((c) => c.to === pane.id && c.in === port);
-      const before = again.filter((p) => p.into === name),
-        came = before.length ? before : port ? await comingIn(chain, layout, pane.id, port) : [];
-      const text = came
-        .map((p) => p.text.trim())
-        .filter(Boolean)
-        .join('\n\n');
-      if (text) fills.push(...came.map((p) => ({ ...p, into: name })));
-      else if (otherwise === undefined)
-        throw new Trouble(
-          plugged
-            ? `Nothing has come in for “${name}” yet.`
-            : `Plug something into “${name}”, or write what to use instead, like {{${name}: something}}.`,
-        );
-      values.set(name, text || otherwise || '');
-    }
-    return { ask: filledIn(typed, (name) => values.get(name)).trim(), fills };
-  }
   async function one(chain, id, why, layout, had = null) {
     const { email } = chain,
       abort = new AbortController(),
@@ -204,10 +183,17 @@ export function makeAiOne(ai) {
           (chain.over?.card === id && chain.over.outside !== 0) ||
           (!!pane.evolve && (ai.uses.outside(email, id) || before.some((r) => r.outside))));
       let raw = '';
+      // The blocks of its answer that go to other cards keep their names, which came from an answer of its own: so that one's words are in this run too.
+      // Its outputs are asked for where it's written (ai-asking.js), or here when it writes in the form of a card that evolves.
+      const blocks = pluggedBlocks(layout, pane),
+        outputs = outputsOf(pane),
+        kept = askKeeping(ask, blocks),
+        asked = pane.evolve && outputs.length ? `${kept}\n\n${askGiving(outputs)}` : kept;
+      if (pane.blocks?.length) outside ||= !!ai.uses?.outside(email, id);
       const wording = !pane.evolve
-        ? { prompt: promptFor(ask, parts), onText: (t) => wrote(chain, id, me, t) }
+        ? { prompt: promptFor(asked, parts), onText: (t) => wrote(chain, id, me, t) }
         : {
-            prompt: evolvePrompt({ ask, parts, current, before, say }),
+            prompt: evolvePrompt({ ask: asked, parts, current, before, say }),
             system: EVOLVE,
             onText: (t) => {
               raw += t;
@@ -235,10 +221,22 @@ export function makeAiOne(ai) {
           waits: paid ? RETRY_LOOP : RETRY,
           ...(wording.system ? { system: wording.system } : {}),
           onText: wording.onText,
+          ...(pane.evolve ? {} : { outputs }),
           onUse: (u) => {
             used = { in: spentBefore.in + u.in, out: spentBefore.out + u.out, uses: [...spentBefore.uses, ...u.uses] };
           },
         };
+      /** One more call in this run: it counts, and what it writes takes the place of what was written. */
+      const oneMore = (n) => {
+        counts = n;
+        q.rounds.run(n, row);
+        spend(chain, 1);
+        spentBefore = used;
+        raw = '';
+        me.partial = '';
+        me.run = crypto.randomUUID().slice(0, 8);
+        changed(chain);
+      };
       const budget = () =>
         Math.min(left(email), (pane.rounds || ROUNDS.usual) - q.countOf.get(email, id, now() - DAY).n);
       try {
@@ -259,16 +257,7 @@ export function makeAiOne(ai) {
             left: () => budget() + (begun ? 0 : 1), // the first round was counted when the run was written down
             begin: (n) => {
               begun = true;
-              counts = n;
-              if (n > 1) {
-                q.rounds.run(n, row);
-                spend(chain, 1);
-                spentBefore = used;
-                raw = '';
-                me.partial = '';
-                me.run = crypto.randomUUID().slice(0, 8);
-                changed(chain);
-              }
+              if (n > 1) oneMore(n);
             },
             ask: (round) =>
               patiently(mind, what, abort.signal, {
@@ -333,7 +322,18 @@ export function makeAiOne(ai) {
         }
         q.save.run(email, id, q.get.get(email, id)?.ask || '', now());
       }
-      answer ||= got.answer;
+      if (!pane.evolve && outputs.length)
+        got = await fitting({
+          ...{ mind, what, how, outputs, got, signal: abort.signal, run: { chain, id } },
+          wrote: (text) => {
+            answer = text;
+          },
+          again: () => {
+            if (paid) paid = pay(chain, id, row);
+            oneMore(counts + 1);
+          },
+        });
+      answer = answer || got.answer;
       q.answer.run(
         answer,
         now(),
@@ -394,7 +394,14 @@ export function makeAiOne(ai) {
       failed(email, id, problem, err);
     } finally {
       if (wait) park(chain, id, wait);
-      else done(chain, id, { row, answer, problem, used, counts, same, stays: !!chain.say && id === chain.from });
+      else
+        done(chain, id, {
+          ...{ row, answer, problem, used, counts, same, stays: !!chain.say && id === chain.from },
+          outlets: goesBy(
+            layoutOf(email, chain.board)?.panes.find((p) => p.id === id),
+            answer,
+          ),
+        });
     }
   }
   /** A person's own Claude plan is for what they ask themselves. A run that nobody pressed, or a second time round in one that

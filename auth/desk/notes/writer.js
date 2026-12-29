@@ -1,6 +1,7 @@
 import { MARK, lineOf } from './caret-mark.js';
 import { FILE_URL, render } from './markdown.js';
 import { blocks as asMarkdown, whole } from './markdown-out.js';
+import { codeView } from './code-copy.js';
 import { icon } from '../shared/icons.js';
 // The writing box: a note is written in the same shape it's read in, and kept as Markdown. The engine (writer/engine.js,
 // which is Tiptap) comes when a note is first pointed at. What's here is ours: the bar, the menus for / and [[, and
@@ -193,6 +194,7 @@ export async function writer(
   editor.setOptions({
     editorProps: {
       ...editor.options.editorProps,
+      nodeViews: { ...editor.view.props.nodeViews, codeBlock: codeView(iconButton) },
       handleClick: (_, at, e) => {
         const a = (e.metaKey || e.ctrlKey) && e.target.closest?.('a[href]');
         if (a && a.dispatchEvent(new CustomEvent('note-link', { bubbles: true, cancelable: true })))

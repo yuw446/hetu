@@ -116,7 +116,7 @@ export async function openCardStory({
     play = iconButton('play', 'Play the versions', () => (playing ? pause() : begin()), { class: 'icon s-play' }),
     see = el('button', { type: 'button', class: 'v-plain', onclick: () => open() }, 'See its code');
   const foot = el('footer', { class: 'v-foot s-foot', hidden: true }, play, dots, see);
-  const body = el('div', { class: 'v-changes' });
+  const body = el('div', { class: 'v-changes', role: 'group', 'aria-label': 'What changed', tabindex: '0' });
   const dialog = el(
     'dialog',
     { class: 'connect versions of-card of-story', 'aria-labelledby': 'card-story-title' },

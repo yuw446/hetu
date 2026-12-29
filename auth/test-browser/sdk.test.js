@@ -67,7 +67,7 @@ async function lamps(t, how) {
   };
 }
 
-test('a card has every steady call, and Undo leaves it running', async (t) => {
+test('a card has every stable call, and Undo leaves it running', async (t) => {
   const { page, errors, inside, starts, undo, redo, heard, set, is } = await lamps(t, 'take(now);'),
     [sdk, calls] = JSON.parse(await inside.locator('#calls').textContent());
   assert.equal(sdk, SDK);
@@ -80,7 +80,12 @@ test('a card has every steady call, and Undo leaves it running', async (t) => {
   await is('one step back', first);
   await undo.click();
   await is('and one more', '0.5');
-  assert.equal(await undo.isDisabled(), true);
+  // The card has the older state before the server does, and the button waits for the server.
+  await until(
+    'nothing is left to undo',
+    () => undo.isDisabled(),
+    (x) => x,
+  );
   await redo.click();
   await is('and forward', first);
   assert.deepEqual([starts(), await heard()], [0, '3'], 'the same page heard all three');
@@ -93,6 +98,29 @@ test('a card has every steady call, and Undo leaves it running', async (t) => {
   await page.waitForTimeout(2500);
   await page.reload();
   await is('and that is what was kept', first);
+  assert.deepEqual(errors, []);
+});
+
+test('Undo pressed again while the server is slow goes back twice', async (t) => {
+  const { page, errors, undo, redo, set, is } = await lamps(t, 'take(now);');
+  await set(0.8);
+  const second = await set(0.3);
+  await undo.waitFor();
+  await page.route(/\/api\/made\/cards\//, async (r) => {
+    if (r.request().method() === 'PUT') await new Promise((done) => setTimeout(done, 700));
+    await r.continue();
+  });
+  await undo.click();
+  await undo.click();
+  await is('both steps back', '0.5');
+  await until(
+    'nothing is left to undo',
+    () => undo.isDisabled(),
+    (x) => x,
+  );
+  await redo.click();
+  await redo.click();
+  await is('and both forward', second);
   assert.deepEqual(errors, []);
 });
 

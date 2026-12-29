@@ -656,9 +656,11 @@ button {
   width: fit-content;
   max-width: min(18rem, 100% - 2 * var(--s-2));
   padding: var(--s-2);
+  border: var(--hair) solid var(--rule);
   border-radius: var(--radius);
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift, 0 4px 16px rgb(0 0 0 / 0.16));
   font-size: var(--t--1);
   line-height: 1.45;
   text-align: left;
@@ -994,7 +996,7 @@ button {
   opacity: 1;
 }
 
-:is(.pane-body, .card-root) select {
+:is(.pane-body, .card-root, .setup) select {
   height: var(--button);
   min-width: 0;
   padding: 0 1.75rem 0 0.625rem;

@@ -1,0 +1,48 @@
+/* Code in a textarea, coloured by a copy of its text that lies over it (hetu.code, shared/tint.js). The field's own letters are clear, and what's
+   chosen in it shows behind the copy. */
+.card-root textarea.coded {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: var(--t--1);
+  line-height: round(1.5em, 1px); /* whole pixels, or lines of the two drift a hair apart */
+  color: transparent;
+  caret-color: var(--fg);
+}
+.card-root textarea.coded::selection {
+  color: transparent;
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+.card-code {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--fg);
+}
+.card-code[hidden] {
+  display: none;
+}
+.card-code > div {
+  box-sizing: border-box;
+}
+::highlight(code-comment) {
+  color: var(--dim);
+}
+::highlight(code-call) {
+  color: var(--axis-z);
+}
+::highlight(code-number),
+::highlight(code-text) {
+  color: var(--axis-y);
+}
+::highlight(code-word) {
+  color: var(--axis-x);
+}
+@media (forced-colors: active) {
+  .card-root textarea.coded {
+    color: FieldText;
+  }
+  .card-code {
+    display: none;
+  }
+}

@@ -3,22 +3,31 @@
 **Share live…** in the menu of a card, a stack or a board lets friends watch cards while you use them, and try a copy of their own. Owners only, and off until `FRIENDS_HOST` is
 set, once that name leads to the server (`../../../deploy/nginx-friends.conf`). It takes the rules of the websites (`src/cards/site-board.js`), so `SITES_HOST` must be set too, and email.
 
-In this folder, for both ways: `friends.js` (the menu's item, the pill in the bar, which of your pages is shown), `friends-window.js` (the window), `card-list.js` (the cards in it, and which are ticked), `along.js` (what a ticked card takes along), `staying.js` and `with-me.js` (a board that stays shared, on both sides), `watch-picks.js` (the ticks for Present), `visitor-wishes.js` (the wishes friends leave), `ways.js` (Present or Work together, and each friend's level), `friend-link.js` (a friend's link and QR code in it), `leading.js` (what the shown page sends), `pointing.js` and `pointers.js` (everybody's pointers),
+In this folder, for both ways: `friends.js` (the menu's item, the pill in the bar, which of your pages is shown), `friends-window.js` (the window), `card-list.js` (the cards in it, and which are ticked), `presets.js` (See all and Edit all), `along.js` and `along-result.js` (what a ticked card takes along), `came.js`, `shown.js` and `look-menu.js` (an answer, a picture, a clip or a file on a friend’s page, and its menu), `staying.js` and `with-me.js` (a board that stays shared, on both sides), `watch-picks.js` (the ticks for Present), `visitor-wishes.js` (the wishes friends leave), `ways.js` (Present or Work together, and each friend's level), `friend-link.js` (a friend's link and QR code in it), `leading.js` (what the shown page sends), `pointing.js` and `pointers.js` (everybody's pointers),
 `my-hold.js` (which card is in your hands), `holds.js` (the line round a card in somebody's hands, here and on a friend's page), `my-caret.js` and `carets.js` (where a friend's caret is in your note: what their page says, and how yours draws it) and
 `wrote.js` (the line on a note that a friend writes or wrote in, what changed, and the line on a card that waits).
-On the server, `src/friends/`: `open.js` (puts it together), `shows.js` (what's shown and by whom), `door.js` (links, codes, the key, cookies), `offering.js` (what the window offers and what was asked), `words.js`, `filter.js` (what may go out), `stays.js` (boards that stay shared), `ending.js` (what ends by itself), `streams.js` and `watching.js` (the open pages, and how many), `hands.js` (where friends point), `holding.js` (whose hands are on which card), `carets.js` (where friends' carets are in notes), `writing.js` (who has the pen, and each save),
+On the server, `src/friends/`: `open.js` (puts it together), `shows.js` (what's shown and by whom), `door.js` (links, codes, the key, cookies), `offering.js` (what the window offers and what was asked), `kinds.js` (which kinds of card can be shown), `results.js` (what a card came to), `files.js` (the cleaned files, on disk), `checking.js` (what's held back), `setting.js` (what friends may set, made safe), `stacks.js`, `last-time.js` (the names filled in from the last time), `words.js`, `filter.js` (what may go out), `stays.js` (boards that stay shared), `ending.js` (what ends by itself), `streams.js` and `watching.js` (the open pages, and how many), `hands.js` (where friends point), `holding.js` (whose hands are on which card), `carets.js` (where friends' carets are in notes), `writing.js` (who has the pen, and each save),
 `lines.js` (the lines a friend gets of a note, and back), `notes.js` (those rules for all that a note's words reach), `visitors.js` (what's kept about who wrote, and which cards wait), and the friend's page:
-`page.html`, `enter.js` (the door), `reading.js` (how a note is drawn), `write.js` (notes), `follow.js`, `moves.js` (moving around, with the desk's own camera, wheel and pinch), `meet.js` (everybody's pointers) and `point.js` (asking and wishing, with `point.css`), on top of the websites' player `src/site/board.js`.
+`page.html`, `enter.js` (the door), `reading.js` (how a note is drawn), `came.js` (how an answer, a picture, a clip or a file is), `write.js` (notes), `follow.js`, `moves.js` (moving around, with the desk's own camera, wheel and pinch), `meet.js` (everybody's pointers) and `point.js` (asking and wishing, with `point.css`), on top of the websites' player `src/site/board.js`.
 
 ## Two ways to share
 
 The window asks first which one it is. **Present** is what the rest of this page is about: friends watch, on a page of its own. **Work together** gives them Hetu's own desk with this one board,
 and what they do there happens on yours.
 
+What the window explains is one short sentence in the open, and the rest is behind an info icon beside it (`info` of `../settings/window.js`). What a friend gets to know of its owner, that only ticked cards go, and that what they see can't be taken back stay in the open.
+
+**See all** and **Edit all**, above the cards, set every tick in one press, and each friend's Edit or Look (`presets.js`). Edit all turns to Work together and ticks every note to write in. Any tick can still be changed after, and then
+neither is chosen. While it's shared, See all counts at once and Edit all waits for **Update**, with its one check. Cards that are added to the board later aren't in it until they're ticked. What can't be shown is counted right below, with why (`outOf` in `src/friends/words.js`).
+
+**The names are filled in**: the board's own name, or what it was called for friends the last time, and the owner's own name (`src/friends/last-time.js`). They're kept once something was really shared. Friends and the email get only what stands in the field.
+
 ### Work together
 
-- **What they may do, and what goes to their page, is all in one file: `src/friends/may.js`.** What isn't named there doesn't go out and can't be done. Now: move, resize and fold the ticked cards, set
-  sliders, plug in and pull out cords, write in the ticked notes, and add notes, sliders and buttons. Only what they added themselves can be closed by them. They give no names: agents read those on the board, and a stranger's words would look like yours there.
+- **What they may do, and what goes to their page, is all in one file: `src/friends/may.js`.** What isn't named there doesn't go out and can't be done. Now: move, resize and fold the ticked cards and stacks, set
+  sliders and signal cards (Range, Wave, Scope and those that make sound), plug in and pull out cords, write in the ticked notes, and add notes, sliders and buttons. Only what they added themselves can be closed by them. They give no names: agents read those on the board, and a stranger's words would look like yours there.
+- **A slider they added takes a label and a unit from them**, and those two are marked as theirs (`theirs` in its `dial`, `desk/cards/dial-rules.js`). The card says so to you, and no agent gets them: not on the board, not in a picture, and not in a board file or in
+  a card made yours. The server sets the mark (`keepTheirs`), so a save without it doesn't take it off. A word you type anew is yours. How a ticked slider stands and looks they may change too, but not what it says.
 - A value or a cord counts only where all it leads to, on every board, is harmless: a kind named in `HARMLESS` in `may.js`, and none of the eight kinds of risk that the board's window says people can't start (`desk/agents/risks.js`). So nothing they do can start an AI, send, reach a device or get to a card with a microphone. `test/friends/sets-off.test.js` tries every step on every kind of card.
 - **Edit or Look** for each friend, beside their name. It's the level of `src/agents/board-people.js`, asked anew with every step, so a lower one counts at once.
 - **Whoever came by the link with a key only watches**, in Work together too: nobody knows who they are. They can't write in a note or ask you to look either.
@@ -31,6 +40,7 @@ and what they do there happens on yours.
 How it goes: `src/friends/room.js` sends the desk's page and only the files it names. There `visiting.js` answers what the desk asks of `/desk/api`, from what `src/friends/together.js` made of the
 board. A save is turned into small steps (`steps.js`), which go to `src/friends/doing.js`, the one way in. Notes go by `their-notes.js` and the rules below. `with-them.js` is the bar (with a link to Hetu's privacy notice, where it has one),
 `no-keeping.js` keeps their browser empty, and `did.js` is the list under a friend's name.
+What one does shows on the others' screens as soon as it's saved, a fraction of a second later: their page hears of it on its own line (`together.send`), and yours as `../boards/README.md` says (`hearing.js`).
 
 ### Until you end it
 
@@ -80,20 +90,27 @@ In the code, the addresses and the saved data they're called wishes.
 
 - A request waits in a table of its own (`src/friends/visitor-wishes.js`), and on the desk as a tag on its card (`visitor-wishes.js`). It makes no sound. **No agent hears of it**: no tool reads that
   table. One a minute, 5 an hour and 10 a show for each friend, also when they come back, with 5 waiting for each and 30 in all.
-- **Accept** makes it a message in that card's chat. Your own words, if you add any, are yours (`fran_wrote`). Theirs go beside them, unchanged and without their address, as `visitor_wrote`
+- **Comments** come before you accept or decline (`src/friends/request-talk.js`), and look as those on a work order (`../agents/order-said.js`). Only that friend sees yours, while what you showed is still
+  on, and can reply on their page. They can't begin, and a reply reaches nobody else. Nothing starts, and no agent hears of any of it. The tag says **Reply** when the last word is theirs. At most 300
+  characters each and 20 on a request. Once the show is over the field is for instructions to the agent instead.
+- **Accept** makes it a message in that card's chat. It's for what was on your screen: a reply that came since is a 409, and the buttons rest a moment after each new comment. What you add for the agent is yours (`fran_wrote`): after the show from the
+  field, and during it from a comment that you didn't send, once you press Accept again. What you two said goes along as an account (`what_was_said`), so your "Yes" to a friend is no order to the agent. Theirs go beside them, unchanged and without their address, as `visitor_wrote`
   (part `visitor` in `src/agents/handed.js`), and are never said to be your instruction.
 - **Only Claude Code on your own computer gets them**, so it has to be on in the chats. An agent on the MCP and a Claude that Hetu calls hear at most that a visitor's request waits there, and can't take it
   (`wish_take` in `src/agents/wishes.js`, `place` in `src/agents/talks.js`): nothing would hold them to the next line.
 - Theirs count as text from outside. The message and its chat are marked at your press (`src/agents/heard.js`), before a run begins and until the chat is emptied, so with Auto allow on, too, what's
   suggested there waits for your press.
-- **Decline** deletes it, and the friend isn't told. One that nobody answers goes after 30 days, and at once when you take that friend off or cut them off. Cutting them off also takes them off what's shown (`forget` in `door.js`). One that was accepted stays as long as its message in the chat. Whose it was is
+- **Decline** deletes it with its comments, and the friend is told only when you had commented on it. One that nobody answers goes after 30 days, and at once when you take that friend off or cut them off. Cutting them off also takes them off what's shown (`forget` in `door.js`). One that was accepted stays as long as its message in the chat. Whose it was is
   shown until it's done.
 - The friend hears that you accepted it. When an agent is done, the chat has **Tell the visitor it's done**, while what you showed is still on.
 
-
 ## What goes out
 
-- Custom cards, sliders, buttons and notes that are ticked, and the cords between them. Not AI answers, the webcam or other kinds.
+- Custom cards, sliders, buttons, notes and what's below, where they're ticked, and the cords between them. `src/friends/kinds.js` is the list, with why another kind can't: not the webcam, screen or microphone, private data, keys or anything that sends.
+- **Of a Semantic, API call, Picture, Video or File card only what it came to**, to look at (`src/friends/results.js`): the last answer, picture, clip or file. Never what was asked, of which AI, at which address, with which key, what it cost or what the file is called.
+  Words go by the rules of a note's. An address of the API that its answer names is left out. A picture, video or sound is written anew without where, when and with what it was made (`src/cards/bare.js`, `bare-media.js`); one that can't be read that way doesn't go. At most 32 MB each (a picture 16), 64 MB in one show. The cleaned files are on disk (`src/friends/files.js`), 1 GB for all boards together, and go within an hour once nobody shows them.
+  They're never ticked for you, but by See all and Edit all. In a show a new one goes out as soon as it's there; on a board that stays shared it waits for **Update**. A hidden card that leads to it holds it back as below.
+- **Sound and signal cards, and stacks, only in Work together**, since the page of Present has no such parts. They run in each browser by themselves: what's set is shared, how loud it's played is each one's own. A stack goes along when a card in it does, by its name and place; whether it's open is each one's own.
 - **Of a note only its words**, each line by the rules of `lines.js`: without addresses inside Hetu, files, pictures, comments, codes of boxes and your own email address. Not its title, tags or versions. **What they
   read** in the window shows the very words. A note is never ticked for you. What an AI or another card writes in it later shows too, so a note that a hidden card writes in isn't held back.
   A note that goes to the bin leaves the show. At most 60,000 characters of it are shown.

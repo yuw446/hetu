@@ -1,6 +1,8 @@
+import { makeWordsIn } from './apply-go.js';
 import { renew } from './renew.js';
+import { when } from '../shared/day.js';
 import { api, OPEN } from '../shared/api.js';
-import { blanksFor, titled } from './blanks.js';
+import { backAs, blanksFor, titled } from './blanks.js';
 import { FROZEN } from '../cards/frozen-rules.js';
 import { WAITS } from '../cords/patch.js';
 import { gaveBy } from '../cords/switch-rules.js';
@@ -17,17 +19,20 @@ import { wordsFirst } from '../boards/rest.js';
 import { asRun, followed, aiKind, paidByUse } from './board-ai.js';
 import { calledIn } from '../cards/dress.js';
 import { makeAnswers } from './ai-answer.js';
+import { makeAiBlocks } from './ai-blocks.js';
 import { makeAskSaves } from './ask-saves.js';
 import { makeMinds } from './ai-mind.js';
 import { get } from '../shared/parts.js';
 import { makeStarters } from './ai-starters.js';
 import { tellWaiting } from './waiting.js';
 import { makeSemantic } from './ai-semantic.js';
+import { makeSetup } from './fields.js';
 import { makeWays } from './ai-ways.js';
 import { makeChains } from './ai-chain.js';
 import { makeDoing } from './ai-doing.js';
 import { makeStages } from './stage-keeper.js';
 import { takesAnew } from './left-out.js';
+import { isFault } from './why.js';
 // Semantic cards (app 'ai'), and the cards that set them off. A Semantic card holds what Fran asks for; the AI it's set to works on
 // the text plugged into it and gives out its answer, which sets off the next Semantic card in line. A Button starts a chain by hand; a
 // Timer, or an Event trigger with an app plugged into it (something new in Invento, say), starts one by itself. The chain itself runs on the
@@ -47,12 +52,6 @@ const call = async (path, method = 'GET', body) => {
 };
 const LOOK = 1568,
   PIECE = 48 * 1024; // a picture's longest side, and how much of it goes in one piece
-const when = (ms) => {
-  const d = new Date(ms);
-  return `${d.toDateString() === new Date().toDateString() ? '' : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, `}${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-};
-/** What a card says when nothing went wrong with it itself: it was stopped, or a card before it failed. */
-const QUIET = /^(?:Stopped\b|Taken out of the line\b|Didn’t run: )/;
 
 /** As makeAi, once the Button card's open code is here (basics/). */
 export const bringAi = async (h, desk) => makeAi(h, { ...desk, button: await get('basics/card-button.js') });
@@ -115,6 +114,7 @@ export function makeAi(
     shown = () => {},
     change = { on: () => null },
     button = null,
+    takeOut = null,
   },
 ) {
   const { el, fill, iconButton, setIcon } = h;
@@ -151,7 +151,7 @@ export function makeAi(
       ? c.problem && c.problem !== 'Stopped.'
         ? `**${calledIn(pane(id)) || 'A card'}** didn’t finish: ${c.problem}`
         : ''
-      : c.answer;
+      : blocks.outOf(c.answer, outlet, pane(id));
   };
 
   /** How sure a Switch's decision model was, 0 to 1, or null. */
@@ -201,8 +201,10 @@ export function makeAi(
     return true;
   }
 
-  /** Ask the server how the board's cards are, and again soon while any is at work. */
-  async function refresh() {
+  /** Ask the server how the board's cards are, and again soon while any is at work. It's done once the newest look is in, also when that overtook this one, and answers whether it got through. */
+  let latest = null;
+  const refresh = () => (latest = look());
+  async function look() {
     clearTimeout(timer);
     if (!saved()) {
       show();
@@ -213,7 +215,7 @@ export function makeAi(
       mine = ++turn,
       answered = asking(),
       r = await call(`?board=${encodeURIComponent(id)}`);
-    if (mine !== turn || id !== boardId()) return;
+    if (mine !== turn || id !== boardId()) return mine !== turn && latest;
     if (r.ok) {
       minds = r.minds || null;
       painters = r.painters || painters;
@@ -233,10 +235,9 @@ export function makeAi(
         if (
           had &&
           c.state === 'idle' &&
-          c.problem &&
-          (had.problem !== c.problem || had.state !== 'idle') &&
-          !QUIET.test(c.problem) &&
-          ![WAITS, FROZEN].includes(c.problem)
+          isFault(c.problem) &&
+          c.problem !== FROZEN &&
+          (had.problem !== c.problem || had.state !== 'idle')
         )
           fallen.push({ id: c.card, problem: c.problem });
         catchUp(c);
@@ -280,6 +281,7 @@ export function makeAi(
         () => (document.hidden && !pictured(null).length ? null : refresh()),
         busy ? (OPEN ? 200 : wire?.es.readyState === 1 ? 5000 : 1200) : pictured(null).length ? 5000 : 20_000,
       );
+    return r.ok;
   }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && views.size) refresh();
@@ -429,7 +431,8 @@ export function makeAi(
     return r.ok ? '' : r.error || 'That didn’t start. Try again.';
   }
 
-  const { answerEl, partly, grow } = makeAnswers({ el, fill });
+  const { answerEl, partly, grow } = makeAnswers({ el, fill, iconButton }),
+    blocks = makeAiBlocks({ el, cards, pane, desk: takeOut });
 
   let prompts = new Map(); // what is plugged into each Semantic card's prompt inlet: pane id → [{ title, text }]
   /** That it didn't stop when asked no longer matters once it has ended by itself. */
@@ -509,8 +512,10 @@ export function makeAi(
       return heldBy;
     },
   });
+  const { setup, setupItem } = makeSetup(h, { pane, set, views });
   const { semanticView } = makeSemantic({
     call,
+    setup,
     saveAsk,
     when,
     titled,
@@ -544,6 +549,7 @@ export function makeAi(
     mindRow,
     onPlan,
     tell,
+    blocks,
     stage,
     sending,
     get minds() {
@@ -663,6 +669,8 @@ export function makeAi(
 
   const paint = makePaint(h, {
       wrote,
+      setup,
+      plugged,
       joined,
       arrange,
       boxesOf,
@@ -728,7 +736,7 @@ export function makeAi(
                           : p.app === 'button'
                             ? buttonView(p)
                             : starterView(p);
-  /** Give a new Semantic card its prompt (from the quick search). It isn't run: that costs money, and is for them to press. */
+  /** Give a new Semantic card its prompt (from the quick search). It isn't run: that's for them to press. */
   const given = new Map();
   function write(id, text) {
     const v = [...views].find((x) => x.id === id && x.write);
@@ -741,21 +749,15 @@ export function makeAi(
     if (v?.saving && !(await v.save())) return { error: v.trouble };
     await v?.sent;
     await refresh();
-    const was = wordsBack(step.words, { ask: cards.get(id)?.ask ?? '' }),
-      back = was?.ask;
+    const was = wordsBack(step.words, { ask: cards.get(id)?.ask ?? '' });
     if (!was) return { changed: true };
-    const r = await saveAsk(id, back, { keep: false });
+    const r = await saveAsk(id, was.ask, { keep: false });
     if (!r.ok) return { error: r.error };
-    v?.put(back);
+    v?.put(was.ask);
     const had = pane(id)?.blanks || [],
-      next = blanksFor(back, step.blanks || had);
+      next = blanksFor(was.ask, step.blanks || had);
     // The placeholders get the inlets they had, so that their cords fit again.
-    by(() =>
-      set(id, {
-        title: titled(back) || undefined,
-        ...(pane(id)?.app === 'ai' ? { blanks: next.length ? next : undefined } : {}),
-      }),
-    );
+    by(() => set(id, backAs(pane(id), titled(was.ask), next)));
     v?.refresh();
     changed();
     return { now: { ...step, words: wordsTurned(step.words), blanks: had } };
@@ -799,8 +801,10 @@ export function makeAi(
     /** A board was saved, as was before and as now: ask again if its AIs may get something else of what's plugged in. */
     savedAs: (was, now) => takesAnew(was, now) && refresh(),
     allowRuns,
+    setupItem,
     started,
     write,
+    wordsIn: makeWordsIn({ views, cards, refresh }),
     rewrite,
     prompts: setPrompts,
     /** Whether a card's runs are paid by use, as it stands on its board. */
@@ -820,6 +824,7 @@ export function makeAi(
     /** One of their yeses to use a card began or ended: what a card's AI gets may be another now. */
     allowed: () => refresh(),
     textOf,
+    blocks,
     pictureOf,
     sureOf,
     start,

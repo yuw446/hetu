@@ -203,6 +203,34 @@ test('wide yeses can be ended, by the list of what’s allowed and with its stam
   assert.deepEqual([r.ended, r.not, box.back], [1, [], [{ kind: 'yolo', id: 'yolo', stamp: 's1' }]]);
   assert.equal(r.check.found.length, 3);
 });
+test('travel mode is named while it’s on, and a yes to read older content once it’s old', async (t) => {
+  const { box, looked, act } = await world(t);
+  box.yes = [
+    {
+      kind: 'travel',
+      id: 'pc',
+      stamp: 's1',
+      what: 'Travel mode: Browser cards open on “Mac” without a yes there',
+      says: '',
+    },
+    {
+      kind: 'history',
+      id: 'a1 c1',
+      stamp: 's2',
+      what: 'Reads what Diary had in it before',
+      says: '',
+      at: T0 - 40 * DAY,
+    },
+    { kind: 'history', id: 'a2 c1', stamp: 's3', what: 'Reads what Notes had in it before', says: '', at: T0 - DAY },
+  ];
+  const { found } = await looked();
+  assert.deepEqual(
+    found.map((f) => f.end?.stamp),
+    ['s1', 's2'],
+  );
+  const r = await act({ do: 'end', some: found });
+  assert.deepEqual([r.ended, r.not, box.back.map((b) => b.kind)], [2, [], ['travel', 'history']]);
+});
 test('apps, programs, computers, keys and passkeys that are quiet or changed', async (t) => {
   const old = T0 - 200 * DAY;
   const { looked, auth } = await world(t, {

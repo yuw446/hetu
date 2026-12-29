@@ -7,6 +7,7 @@ import { icon } from '../shared/icons.js';
 import { named } from '../agents/trust.js';
 import { sumOf, watch, wordsBack, wordsTurned } from '../boards/written.js';
 import { startIn } from '../shared/typing.js';
+import { comparing } from './compare-item.js';
 
 const SHAPES = [
     ['16:9', 'Wide'],
@@ -701,6 +702,7 @@ export function makeShot(
       const some = (s?.runs || []).filter((r) => r.state !== 'asking' && r.state !== 'working');
       fill(
         list,
+        some.length > 1 && comparing.button(p.id),
         !some.length
           ? el('p', { class: 'card-empty' }, 'It hasn’t made any yet.')
           : some.map((r) => {

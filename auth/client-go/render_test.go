@@ -471,7 +471,7 @@ func TestRightBlender(t *testing.T) {
 }
 
 func TestAbilities(t *testing.T) {
-	if x := abilitiesOn("windows"); slices.Contains(x, kindTool) || !slices.Contains(x, kindRender) {
+	if x := abilitiesOn("windows"); slices.Contains(x, kindTool) || !slices.Contains(x, kindRender) || !slices.Contains(x, kindAgent) {
 		t.Errorf("Windows: %v", x)
 	}
 	if x := abilitiesOn("darwin"); !slices.Contains(x, kindTool) || !slices.Contains(x, kindRender) {

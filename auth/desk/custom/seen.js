@@ -11,14 +11,17 @@ export function makeSeen(say) {
   if (getContext)
     Canvas.getContext = function (kind, ...how) {
       const got = Reflect.apply(getContext, this, [kind, ...how]);
-      if (got && /^(experimental-)?webg/.test(kind)) deep.add(this);
+      if (got && /^(experimental-)?webg/.test(kind)) {
+        deep.add(this);
+        three = true;
+      }
       return got;
     };
-  let real = true, // as the desk says
+  let three = false, // whether anything here is drawn in 3D
+    real = true, // as the desk says
     posing = 0; // how many pictures of the card are being taken, for which it draws as if it were seen
   const now = () => real || posing > 0;
-  const changed = (was) => {
-    if (was || !now()) return;
+  const drawAnew = () => {
     for (const fn of fns) {
       try {
         const late = fn();
@@ -28,10 +31,15 @@ export function makeSeen(say) {
       }
     }
   };
+  const changed = (was) => {
+    if (!was && now()) drawAnew();
+  };
+  // A test of the card (tryout-frame.js) is about to take a picture. 3D that was drawn a moment ago is gone from its canvas by then.
+  globalThis.addEventListener?.('hetu:picture', () => three && drawAnew());
   return {
     /** Whether it's seen now, or drawn for a picture. */
     now,
-    /** Call fn each time the card comes back into sight. */
+    /** Call fn each time the card comes back into sight, and when its 3D has to be drawn once more for a picture. */
     when(fn) {
       if (typeof fn === 'function') fns.push(fn);
       else say(new Error('hetu.whenSeen takes a function.'));
@@ -43,6 +51,7 @@ export function makeSeen(say) {
       changed(was);
     },
     /** A picture of the card, for the desk: as text, or '' when it can't be made. What it drew last may be old, so it first draws as if it were seen.
+     *  3D that stands still is gone from its canvas, so what the card gave to when() draws it once more (again).
      *  look: how a picture is made (still-look.js), as text. frame: the browser's own requestAnimationFrame. draw(): run the frames that wait. */
     async pictured({ look, n: _, ...how }, frame, draw) {
       const was = now();
@@ -57,6 +66,7 @@ export function makeSeen(say) {
           h: innerHeight,
           frame,
           draw,
+          again: drawAnew,
           deep: (c) => deep.has(c),
         });
       } catch {

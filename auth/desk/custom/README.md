@@ -18,7 +18,7 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
 - A card's code uses `window.hetu`: `on(inlet, fn)`, `send(outlet, value)`, `save(value)`, `name(text)` and `ready`. Ports carry text, numbers,
   triggers or video, and plug into the built-in cards. A card that gives text to a Semantic card starts it only by a trigger cord.
 - Which of those calls stay as they are is in `desk/custom/sdk.js`, with a number for cards to read (`hetu.sdk`). `test/custom/sdk.test.js` holds a copy of what each number promised, so a
-  steady call can't go by accident. A new call goes on trial there, and into `desk/docs/sdk.md`.
+  stable call can't go by accident. A new call starts there as experimental, and into `desk/docs/sdk.md`.
 - What a card saved can change from outside (Undo, another page). Code that called `hetu.changed` goes on with it (`desk/custom/changes.js`, `tellSaved` in `desk/custom/made-saved.js`), and any
   other starts again. Until the page answers that it heard, the desk takes no save from it, since that would be of the old state.
 - A card's data and its drawing are two parts. The data part is a `<script type="hetu/data">`: the page starts it in a worker (`src/custom/made-data.js`, put into
@@ -33,7 +33,8 @@ Hetu's MCP (`artifact_…` and `board_…` tools, `../src/boards.js`), which sit
   about 30 times a second while it's scrolled away, collapsed or in a closed stack. Its bar shows a button for it while it's on. It doesn't hold on a board in the background, and a file of the board leaves it out.
   A card whose video a card in view takes needs none of this: that one's pictures are asked for anyway (`nudge`).
 - The card's code knows whether anyone sees it: `hetu.seen` and `hetu.whenSeen(fn)` (`desk/custom/seen.js`, put into every card's page). It goes by the same `rest` the desk sends, so "Run out of view"
-  doesn't make a card seen. A card woken for the cards after it can then leave out its own face. For a frozen card's picture it counts as seen, and draws first (`pictured`).
+  doesn't make a card seen. A card woken for the cards after it can then leave out its own face. For a picture of it, it counts as seen and draws first (`pictured`). 3D that stands still is gone from its canvas by then, so a card in sight
+  whose 3D is blank gets its `whenSeen` once more, for a chat's or an agent's picture, a frozen card's and a test's.
 - A card that people play with shows friends how it goes: `hetu.live(state)` on the owner's page, `hetu.follow(fn)` in the friend's copy (`desk/custom/live-play.js`, put into every card's page). It says
   nothing before the desk tells it that it's watched. How it reaches friends: `../friends/README.md`.
 - `name(text)` names one card after what it shows (`ownName` in `desk/cards/dress.js` makes it one short line). It's kept with the card (`called` in

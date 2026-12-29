@@ -28,6 +28,8 @@
     "wish_take",
     "wish_done",
     "wish_plan",
+    "wish_plant",
+    "wish_comment",
     "card_chat_add",
     "board_swap_card",
     "card_history",
@@ -141,7 +143,7 @@
           },
           "settings": {
             "type": "object",
-            "description": "How a wave, range or sound card starts; leave out what you don’t mind. Knobs go from 0 to 1. wave: shape (sine, triangle, saw, square), flip. range: low, high (any numbers, 0 and 1 without them), flip. slider: low, high (the same, such as -12 and 12) and value; most inlets take 0 to 1 and get no more, so fit it with a range card or into an inlet with from and to. piano: octave (\"-2\" to \"2\"). oscillator: shape, octave (\"-2\" to \"2\", or \"slow\": too slow to hear, to move another card), knobs { tune (0.5 is in tune, 0 to 1 is an octave down to an octave up), bend }. envelope: knobs { attack, decay, sustain, release, attackBend, decayBend, releaseBend }; a time is 0.003 × 2667^knob seconds. sound_filter: mode (low, band, high: what it lets through), knobs { cutoff (30 × 600^knob Hz), peak, sweep }. scope: span (5, 10, 30 or 60 seconds). volume: knobs { level }, 0.6 at most. picture_boxes: boxes (up to 12 of { box: [top, left, bottom, right], whole numbers 0 to 1000; name; words: what goes there; what: stays or goes, for a thing in the picture plugged in; was: the box a thing that stays had before it moves }), frame (square, wide, tall). sample: shape (kick, snare, hat, clap), mode (once, held, loop), pad (1 to 16: the one pad it answers), knobs { start, end, tune }. Example: { \"shape\": \"saw\", \"octave\": \"-1\", \"knobs\": { \"tune\": 0.503 } }"
+            "description": "How a wave, range or sound card starts; leave out what you don’t mind. Knobs go from 0 to 1. wave: shape (sine, triangle, saw, square), flip. range: low, high (any numbers, 0 and 1 without them), flip. slider: low, high (the same, such as -12 and 12) and value; most inlets take 0 to 1 and get no more, so fit it with a range card or into an inlet with from and to; and how it reads: label (what it sets, up to 40 characters), unit (like \"dB\", up to 12), step (how far it goes at a time), upright, look (line, filled: a bar, large: its value large). On a slider that’s there, board_set_card changes these last five. piano: octave (\"-2\" to \"2\"). oscillator: shape, octave (\"-2\" to \"2\", or \"slow\": too slow to hear, to move another card), knobs { tune (0.5 is in tune, 0 to 1 is an octave down to an octave up), bend }. envelope: knobs { attack, decay, sustain, release, attackBend, decayBend, releaseBend }; a time is 0.003 × 2667^knob seconds. sound_filter: mode (low, band, high: what it lets through), knobs { cutoff (30 × 600^knob Hz), peak, sweep }. scope: span (5, 10, 30 or 60 seconds). volume: knobs { level }, 0.6 at most. picture_boxes: boxes (up to 12 of { box: [top, left, bottom, right], whole numbers 0 to 1000; name; words: what goes there; what: stays or goes, for a thing in the picture plugged in; was: the box a thing that stays had before it moves }), frame (square, wide, tall). sample: shape (kick, snare, hat, clap), mode (once, held, loop), pad (1 to 16: the one pad it answers), knobs { start, end, tune }. Example: { \"shape\": \"saw\", \"octave\": \"-1\", \"knobs\": { \"tune\": 0.503 } }"
           },
           "at": {
             "type": "object",
@@ -166,6 +168,51 @@
           "title": {
             "type": "string",
             "description": "For semantic, picture and loop: its name, a few words. The next card is told whose text it reads by this name"
+          },
+          "outputs": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "A word or a few, like \"Score\""
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "yesno",
+                    "choice",
+                    "list",
+                    "table"
+                  ]
+                },
+                "from": {
+                  "type": "number",
+                  "description": "For number, with to: its lowest"
+                },
+                "to": {
+                  "type": "number",
+                  "description": "For number, with from: its highest"
+                },
+                "choices": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "For choice: two or more"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ]
+            },
+            "description": "For semantic: values it always gives, each from an outlet of its own (board_get with card has them in outputs), there before it has run. The answer is checked, and asked for once more when it doesn’t fit, which is a second AI run; if it still doesn’t, nothing goes on. A number goes only into a number inlet; choose text for one that goes into a prompt. This list takes the place of the one it had"
           },
           "rounds": {
             "type": "number",
@@ -296,6 +343,18 @@
           "call": {
             "type": "object",
             "description": "For api_call: { does: read, send, change, change_part or delete; address, without a secret in it; sends: the JSON for a send or change; headers; key: true when that site needs a key, which Hetu puts in; takes: { city: [\"Boston\", \"New York\"], days: \"number\" } to hold a placeholder to those; outlets: [{ name: \"temp\", path: [\"now\", \"temp\"] }] }. {{city}} or {{city: Boston}} in the address or in sends makes an inlet. Leave out what stays"
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object"
+            },
+            "description": "For semantic and picture: controls on the card, each for a {{placeholder}} in its prompt, by name. Fran sets them there without touching the prompt, and a cord into that placeholder goes before its field. { name: \"tone\", kind: \"choice\", options: [\"plain\", \"warm\"] }, { name: \"words\", kind: \"slider\", low: 50, high: 400, step: 10 }, { name: \"rhyme\", kind: \"switch\", on: \"Make it rhyme.\", off: \"\" } or { name: \"for\", kind: \"line\" }, each with a value if you like. Fields you leave out stay, only name and value sets one that’s there, and kind \"none\" takes one away"
+          },
+          "arrange": {
+            "type": "object",
+            "description": "For semantic and picture, how the card is laid out: ask: side or top, where its open prompt is; text: small, usual or large (semantic); hides: the buttons to put away, of evolve, past, pin, note (semantic) or past, pin, down (picture). Change it when Fran asks"
           },
           "busy": {
             "type": "string",
@@ -387,7 +446,7 @@
     },
     {
       "name": "board_set_card",
-      "description": "Change a semantic or picture card's prompt or title, a loop's rounds, a switch's ways, the board a chain card holds, the settings of a trigger, a usage or a repo card, or what's on a video card that an agent added. Whatever you leave out stays. The card then waits until Fran presses Start on the board again, a usage card until Fran turns it on, and a video card until Make is pressed. Answers the prompt it had before. For a custom card whose picture goes to a Website card, screen and values give its settings another value on screens of one shape, like a phone held upright. Every other screen keeps what Fran set. It goes in at once, and what the card had is kept as an older save.",
+      "description": "Change a semantic or picture card's prompt, title, fields or layout, a loop's rounds, a switch's ways, the board a chain card holds, the settings of a trigger, a usage or a repo card, or what's on a video card that an agent added. Whatever you leave out stays. The card then waits until Fran presses Start on the board again, a usage card until Fran turns it on, and a video card until Make is pressed. Answers the prompt it had before. For a custom card whose picture goes to a Website card, screen and values give its settings another value on screens of one shape, like a phone held upright. Every other screen keeps what Fran set. It goes in at once, and what the card had is kept as an older save. For a slider, settings changes its label, unit, step, upright and look.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -406,6 +465,51 @@
           "title": {
             "type": "string",
             "description": "For semantic, picture and loop: its name, a few words. The next card is told whose text it reads by this name"
+          },
+          "outputs": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "A word or a few, like \"Score\""
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "yesno",
+                    "choice",
+                    "list",
+                    "table"
+                  ]
+                },
+                "from": {
+                  "type": "number",
+                  "description": "For number, with to: its lowest"
+                },
+                "to": {
+                  "type": "number",
+                  "description": "For number, with from: its highest"
+                },
+                "choices": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "For choice: two or more"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ]
+            },
+            "description": "For semantic: values it always gives, each from an outlet of its own (board_get with card has them in outputs), there before it has run. The answer is checked, and asked for once more when it doesn’t fit, which is a second AI run; if it still doesn’t, nothing goes on. A number goes only into a number inlet; choose text for one that goes into a prompt. This list takes the place of the one it had"
           },
           "rounds": {
             "type": "number",
@@ -537,6 +641,18 @@
             "type": "object",
             "description": "For api_call: { does: read, send, change, change_part or delete; address, without a secret in it; sends: the JSON for a send or change; headers; key: true when that site needs a key, which Hetu puts in; takes: { city: [\"Boston\", \"New York\"], days: \"number\" } to hold a placeholder to those; outlets: [{ name: \"temp\", path: [\"now\", \"temp\"] }] }. {{city}} or {{city: Boston}} in the address or in sends makes an inlet. Leave out what stays"
           },
+          "fields": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object"
+            },
+            "description": "For semantic and picture: controls on the card, each for a {{placeholder}} in its prompt, by name. Fran sets them there without touching the prompt, and a cord into that placeholder goes before its field. { name: \"tone\", kind: \"choice\", options: [\"plain\", \"warm\"] }, { name: \"words\", kind: \"slider\", low: 50, high: 400, step: 10 }, { name: \"rhyme\", kind: \"switch\", on: \"Make it rhyme.\", off: \"\" } or { name: \"for\", kind: \"line\" }, each with a value if you like. Fields you leave out stay, only name and value sets one that’s there, and kind \"none\" takes one away"
+          },
+          "arrange": {
+            "type": "object",
+            "description": "For semantic and picture, how the card is laid out: ask: side or top, where its open prompt is; text: small, usual or large (semantic); hides: the buttons to put away, of evolve, past, pin, note (semantic) or past, pin, down (picture). Change it when Fran asks"
+          },
           "busy": {
             "type": "string",
             "enum": [
@@ -546,6 +662,31 @@
               "beside"
             ],
             "description": "For a trigger: what to do when it goes off while its last run is still going (default queue)"
+          },
+          "settings": {
+            "type": "object",
+            "description": "For a slider only: label, unit, step, upright, look, as in board_add_card"
+          },
+          "prompt_edits": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "description": "Semantic and picture cards, in place of prompt: only the passages that change, in order, all or none. old is a passage of the prompt as it is now, to the letter, that is there exactly once; new takes its place, and \"\" takes it out. What Fran wrote in the rest of it stays",
+            "items": {
+              "type": "object",
+              "properties": {
+                "old": {
+                  "type": "string"
+                },
+                "new": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "old",
+                "new"
+              ]
+            }
           },
           "screen": {
             "type": "string",

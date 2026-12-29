@@ -160,6 +160,7 @@ function callsOf(w) {
     artifact_page: [{ view: 'v-0000000000000000', artifact: art, version: 1, part: 0 }],
     artifact_keep: [{ view: 'v-0000000000000000', state: '1' }],
     start_here: [{}],
+    privacy_notice: [{}, { whole: 'privacy' }],
     board_get: [
       {},
       { board: w.board },
@@ -240,6 +241,11 @@ function callsOf(w) {
     wish_take: w.wish.map((wish) => ({ wish })),
     wish_done: w.wish.map((wish) => ({ wish, answer: 'Done' })),
     wish_plan: w.wish.map((wish) => ({ wish, cards: [{ name: 'x', how: 'change', id: art }] })),
+    wish_plant: [
+      { board: w.board, words: 'Something to see this with', place: { x: 0, y: 0 } },
+      { board: w.board, words: 'Something to see this with', place: { cord: cord('nope', 'x', 'text', 'text') } },
+    ],
+    wish_comment: w.wish.map((wish) => ({ wish, words: 'Something about it' })),
     feedback_send: [{ kind: 'idea', text: 'x' }],
     feedback_list: [{}],
     feedback_get: [{ ticket: 'x' }],

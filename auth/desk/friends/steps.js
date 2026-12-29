@@ -1,8 +1,12 @@
 // What somebody changed on a board they work on together (visiting.js), as small steps for their host's Hetu (src/friends/doing.js), and that board as the desk shows it.
 
+import { DIAL_SETS } from '../cards/dial-rules.js';
+
 const cordKey = (c) => `${c.from} ${c.out} ${c.to} ${c.in}`,
   same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null),
   byId = (l) => new Map(l.panes.map((p) => [p.id, p]));
+/** How a slider reads and looks is one field on the board (dial), and its parts go as steps of their own. */
+const valueOf = (p, k) => (p.app === 'slider' && DIAL_SETS.includes(k) ? p.dial?.[k] : p[k]);
 
 /** From one layout to another. can: src/friends/may.js, as the page got it. A new note's step says which note it is here (note). What can't be done here at all is { no }. */
 export function stepsFrom(was, is, can) {
@@ -11,8 +15,8 @@ export function stepsFrom(was, is, can) {
     steps = [];
   const changed = (p, old) => {
     const to = {};
-    for (const k of [...can.place, ...(can.sets[p.app] || []), ...(can.own[p.app] || [])])
-      if (!same(p[k], old[k])) to[k] = p[k] ?? null;
+    for (const k of [...can.place, ...(can.stands[p.app] || []), ...(can.sets[p.app] || []), ...(can.own[p.app] || [])])
+      if (!same(valueOf(p, k), valueOf(old, k))) to[k] = valueOf(p, k) ?? null;
     return to;
   };
   const cordsWas = new Map(was.cables.map((c) => [cordKey(c), c])),
@@ -34,7 +38,7 @@ export function stepsFrom(was, is, can) {
       continue;
     }
     const { x, y, w, h } = p,
-      more = changed(p, { x, y, w, h });
+      more = changed(p, { app: p.app, x, y, w, h });
     steps.push({ do: 'add', card: p.id, app: p.app, x, y, w, h, ...(p.app === 'note' ? { note: p.piece } : {}) });
     if (Object.keys(more).length) steps.push({ do: 'set', card: p.id, ...more });
   }
@@ -43,20 +47,33 @@ export function stepsFrom(was, is, can) {
   return steps;
 }
 
+/** What the host's Hetu says of such a card, if there's anything to say: a field that isn't among these is this page's own. */
+const knownOf = (app, can) => [
+  ...can.every,
+  ...(can.shows[app] || []),
+  ...(app === 'folder' ? ['view', 'front', 'around'] : []),
+  'name',
+  'folder',
+];
 /** Their board for the desk here: theirs in all it says, and what only this page knows of a card (its fold, its place in front) as it is here. */
-export function showOf(theirs, here, { known, piece }) {
+export function showOf(theirs, here, { can, piece }) {
   const had = byId(here);
   return {
     ...here,
     panes: theirs.panes.map((p) => {
-      const own = Object.fromEntries(Object.entries(had.get(p.id) || {}).filter(([k]) => !known.includes(k)));
-      return { ...own, ...p, ...(p.piece ? { piece: piece(p.id) } : {}) };
+      const h = had.get(p.id),
+        known = knownOf(p.app, can),
+        own = Object.fromEntries(Object.entries(h || {}).filter(([k]) => !known.includes(k)));
+      // Whether a stack is open is each one's own, once it's there.
+      const { open, ...rest } = p,
+        is = p.app === 'folder' && h ? rest : p;
+      return { ...own, ...is, ...(p.piece ? { piece: piece(p.id) } : {}) };
     }),
     cables: theirs.cables,
   };
 }
 /** Whether the desk has to hear of this one. */
-export function unlike(is, here, known) {
+export function unlike(is, here, can) {
   const had = byId(here),
     cords = (l) => l.cables.map(cordKey).sort().join('\n');
   return (
@@ -64,7 +81,7 @@ export function unlike(is, here, known) {
     cords(is) !== cords(here) ||
     is.panes.some((p) => {
       const h = had.get(p.id);
-      return !h || [...new Set([...Object.keys(p), ...known])].some((k) => !same(p[k], h[k]));
+      return !h || [...new Set([...Object.keys(p), ...knownOf(p.app, can)])].some((k) => !same(p[k], h[k]));
     })
   );
 }

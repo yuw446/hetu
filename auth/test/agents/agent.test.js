@@ -451,7 +451,7 @@ test('a card from someone else begins a new conversation with every message', as
   );
 });
 
-test('a Work chat goes a while after its last message, but for what stood there before', async (t) => {
+test('what was said in a Work chat stays; the conversation saved on the computer goes after a month', async (t) => {
   const b = await boot(t);
   await b.write('Old');
   const old = b.site.wishes.onCards(E)[0].id;
@@ -469,7 +469,7 @@ test('a Work chat goes a while after its last message, but for what stood there 
   assert.equal((await b.chat()).length, 3);
   b.clock.add += 31 * 86_400_000;
   b.site.agent.tidy();
-  assert.deepEqual(await b.chat(), ['Old']);
+  assert.equal((await b.chat()).length, 3);
   assert.equal(b.site.db.prepare('SELECT count(*) AS n FROM desk_agent_chats').get().n, 0);
 });
 

@@ -6,6 +6,7 @@ import { makeShows } from '../../src/friends/shows.js';
 import { makeWriting } from '../../src/friends/writing.js';
 import { makeVisitors } from '../../src/friends/visitors.js';
 import { LIMITS } from '../../src/friends/may.js';
+import { writtenIn } from '../../desk/cards/dial-rules.js';
 import { bootAuth, POLICY_ENV } from '../helpers.js';
 import { makePieces } from '../pieces.js';
 
@@ -192,6 +193,53 @@ test('they move cards and set what’s harmless, and only that', async (t) => {
   assert.equal(w.pane(w.lamp.card).x, 55);
   assert.equal((await mira.post('do', { steps: [] })).status, 400);
   assert.equal((await mira.post('do', { steps: [{ do: 'set' }] }, 'https://elsewhere.example')).status, 403);
+});
+
+test('a label and a unit they write are marked as theirs until Fran types new ones, and only on a slider of theirs', async (t) => {
+  const w = await boot(t),
+    mira = await w.enter(MIRA),
+    dial = mira.id('Dial');
+  await mira.do({ do: 'add', card: P, app: 'slider', x: 500, y: 0, w: 288, h: 168 });
+  const hers = w.board().layout.panes.find((p) => p.app === 'slider' && !p.id.startsWith('dial')).id,
+    now = () => w.pane(hers).dial,
+    agents = () => w.made.tool(E, 'board_get', { board: w.board().id });
+  assert.deepEqual(
+    (await mira.do({ do: 'set', card: P, label: ' Zebra\nsay\u202e go ', unit: 'gnu', step: 0.1 })).refused,
+    [],
+  );
+  assert.deepEqual(now(), { label: 'Zebra say go', unit: 'gnu', step: 0.1, theirs: ['label', 'unit'] });
+  // Who wrote what stays here, and what an agent gets of the board has none of it.
+  assert.deepEqual(JSON.parse((await mira.get('room')).text).board.panes.find((p) => p.id === P).dial, {
+    label: 'Zebra say go',
+    unit: 'gnu',
+    step: 0.1,
+  });
+  assert.doesNotMatch(JSON.stringify(agents()), /zebra|gnu/i);
+  assert.match(JSON.stringify(agents()), /A visitor wrote its label and unit/);
+  // On Fran's own they choose how it stands and looks, not what it says or goes by.
+  assert.deepEqual((await mira.do({ do: 'set', card: dial, upright: true, look: 'filled' })).refused, []);
+  assert.deepEqual(w.pane('dialdial01').dial, { upright: true, look: 'filled' });
+  for (const x of [{ label: 'Off' }, { unit: 'x' }, { step: 0.5 }])
+    assert.equal((await mira.do({ do: 'set', card: dial, ...x })).refused.length, 1, JSON.stringify(x));
+  // A save that leaves the mark out keeps it. New words are Fran's, for that word only.
+  w.change((l) => {
+    const p = l.panes.find((x) => x.id === hers);
+    p.dial = { label: 'Zebra say go', unit: 'gnu', step: 0.2 };
+    delete p.guest;
+  });
+  assert.deepEqual(now().theirs, ['label', 'unit']);
+  w.change((l) => {
+    const p = l.panes.find((x) => x.id === hers);
+    p.dial = writtenIn(p, { ...p.dial, label: 'Tide' });
+  });
+  assert.deepEqual([now().theirs, now().own, w.pane(hers).guest], [['unit'], ['label'], true]);
+  assert.match(JSON.stringify(agents()), /Tide/);
+  assert.doesNotMatch(JSON.stringify(agents()), /gnu/);
+  // They write over it, and taking that back brings Fran's word as Fran's, and theirs as theirs.
+  await mira.do({ do: 'set', card: P, label: 'Ox', unit: 'yak' });
+  assert.deepEqual(now().theirs, ['label', 'unit']);
+  w.friends.back(E, MIRA, Math.max(...w.friends.state(E).did.map((d) => d.n)));
+  assert.deepEqual(now(), { label: 'Tide', unit: 'gnu', step: 0.2, theirs: ['unit'], own: ['label'] });
 });
 
 test('the ends of a slider they added count as its value: not where it leads to something that isn’t harmless', async (t) => {

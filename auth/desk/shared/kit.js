@@ -261,6 +261,7 @@ export function makeSlider(
     const text = says(read());
     if (out && !out.querySelector('input')) setText(out, text);
     input.setAttribute('aria-valuetext', text);
+    input.style.setProperty('--to', String(place())); // for one that's filled up to there
   };
   const put = (v) => {
     input.value = String(even ? v : line.at(v));
@@ -275,6 +276,9 @@ export function makeSlider(
     tell('input');
   };
   input.addEventListener('shown', show); // a cord moved it (driven.js)
+  /** It stands upright in a row that says so (guide/fader.css, which turns it): up is on, and along it is up and down. */
+  const upright = () => !!input.closest('.upright'),
+    along = (e) => (upright() ? -e.clientY : e.clientX);
   input.addEventListener('input', () => {
     show();
     on?.(read());
@@ -312,7 +316,7 @@ export function makeSlider(
         .sort((a, b) => a[0] - b[0] || a[1] - b[1])
         .map((x) => x[2])) {
         const mid = 8 + (wide - 16) * Number(s.style.getPropertyValue('--p')),
-          half = s.firstChild.offsetWidth / 2;
+          half = s.firstChild[upright() ? 'offsetHeight' : 'offsetWidth'] / 2;
         if (kept.some(([m, h]) => Math.abs(m - mid) < h + half + 4)) s.firstChild.hidden = true;
         else kept.push([mid, half]);
       }
@@ -330,16 +334,20 @@ export function makeSlider(
     input.focus({ preventScroll: true });
     input.setPointerCapture(e.pointerId);
     const r = input.getBoundingClientRect(),
-      wide = Math.max(1, r.width - 16 * (r.width / (input.offsetWidth || r.width)));
-    const at = (e.clientX - r.left - (r.width - wide) / 2) / wide,
-      twice = start !== undefined && e.timeStamp - before.t < TWICE && Math.abs(e.clientX - before.x) < 12;
-    before = { t: twice ? -1e9 : e.timeStamp, x: e.clientX };
+      [long, from, middle] = upright()
+        ? [r.height, -r.bottom, r.left + r.width / 2]
+        : [r.width, r.left, r.top + r.height / 2],
+      wide = Math.max(1, long - 16 * (long / (input.offsetWidth || long)));
+    const x = along(e),
+      at = (x - from - (long - wide) / 2) / wide,
+      twice = start !== undefined && e.timeStamp - before.t < TWICE && Math.abs(x - before.x) < 12;
+    before = { t: twice ? -1e9 : e.timeStamp, x };
     // Pressed on the thumb, it stays where it is until the hand moves.
     const on = Math.abs(at - place()) * wide <= 10;
     hand = {
       id: e.pointerId,
-      x: e.clientX,
-      middle: r.top + r.height / 2,
+      x,
+      middle,
       wide,
       p: on ? place() : at,
       was: read(),
@@ -352,9 +360,9 @@ export function makeSlider(
     } else if (!on) go(e);
   });
   const go = (e) => {
-    const slow = e.shiftKey || Math.abs(e.clientY - hand.middle) > AWAY;
-    hand.p = Math.max(0, Math.min(1, hand.p + ((e.clientX - hand.x) / hand.wide) * (slow ? 0.1 : 1)));
-    hand.x = e.clientX;
+    const slow = e.shiftKey || Math.abs((upright() ? e.clientX : e.clientY) - hand.middle) > AWAY;
+    hand.p = Math.max(0, Math.min(1, hand.p + ((along(e) - hand.x) / hand.wide) * (slow ? 0.1 : 1)));
+    hand.x = along(e);
     const near =
       slow || e.altKey
         ? null
@@ -366,7 +374,7 @@ export function makeSlider(
     move(near !== null ? holds.find((h) => h.p === near).n : fit(line.of(hand.p), slow || e.altKey ? fine : step));
   };
   input.addEventListener('pointermove', (e) => {
-    if (hand?.id !== e.pointerId || (hand.still && Math.abs(e.clientX - hand.x) < 2)) return;
+    if (hand?.id !== e.pointerId || (hand.still && Math.abs(along(e) - hand.x) < 2)) return;
     hand.still = false;
     go(e);
   });

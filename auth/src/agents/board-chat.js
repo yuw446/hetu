@@ -12,12 +12,14 @@ import { unread } from '../boards/unread.js';
 export { chatOf };
 /** Cards where Fran gives a yes: an agent's words don't belong beside that question (as in working.js). */
 const YES = ['ask', 'key', 'send'];
-/** Whether a wish is a message in a board's chat. w: a row of wishes.js, with its place read. */
-export const inBoardChat = (w) => w.place.card === chatOf(w.board);
+/** Whether a chat is that of a planted wish (spots.js), which works as its board's does. */
+export const isSpot = (id) => /^spot-[0-9a-f]{12}$/.test(id);
+/** Whether a wish is a message in a board's chat, or in a planted wish's. w: a row of wishes.js, with its place read. */
+export const inBoardChat = (w) => w.place.card === chatOf(w.board) || isSpot(w.place.card);
 
 /** Every card on this person's boards but those that agents get nothing of, and the boards themselves: id → { p, b, closed }, with board: true for a board.
- *  closed: no agent reads what's on it, so none reads its chat either (private.js). */
-export function chatsOf(desk, email) {
+ *  closed: no agent reads what's on it, so none reads its chat either (private.js). spots: the wishes planted there (spots.js), which have board and spot. */
+export function chatsOf(desk, email, spots = []) {
   const all = new Map(),
     boards = desk.look(email).filter((b) => !desk.isLocked(email, b.id)),
     hidden = new Set([...desk.privateCards(email), ...desk.rowCards(email), ...unread(desk, email).cards]);
@@ -28,7 +30,21 @@ export function chatsOf(desk, email) {
     const id = chatOf(b.id);
     all.set(id, { p: { id, app: 'board', x: 0, y: 0 }, b, closed: false, board: true });
   }
+  for (const s of spots) {
+    const b = boards.find((x) => x.id === s.board);
+    if (b)
+      all.set(s.id, {
+        p: { id: s.id, app: 'board', x: s.place.x, y: s.place.y },
+        b,
+        closed: false,
+        board: true,
+        spot: s,
+      });
+  }
   return all;
 }
-/** These ids of cards, and those of the boards that are there or can come back. */
-export const withBoards = (desk, email, cards) => new Set([...cards, ...desk.all(email).map((b) => chatOf(b.id))]);
+/** These ids of cards, and those of the boards that are there or can come back, with the wishes planted there. */
+export function withBoards(desk, email, cards, spots = []) {
+  const boards = desk.all(email).map((b) => b.id);
+  return new Set([...cards, ...boards.map(chatOf), ...spots.filter((s) => boards.includes(s.board)).map((s) => s.id)]);
+}

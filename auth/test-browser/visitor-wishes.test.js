@@ -80,7 +80,7 @@ test('a friend leaves a request, the owner accepts it, and says that it’s done
   await friend.getByText('Fran has your request').waitFor();
   await shot(friend, 'wish-4-left');
 
-  const tag = card(page, bar).getByRole('button', { name: 'A visitor’s request' });
+  const tag = card(page, bar).getByRole('button', { name: /^A visitor’s request/ });
   await tag.waitFor({ timeout: 15_000 });
   await shot(page, 'wish-5-tag');
   await tag.click();
@@ -105,8 +105,49 @@ test('a friend leaves a request, the owner accepts it, and says that it’s done
     await tag.click();
     await page.waitForTimeout(700);
   }
-  await panel.getByLabel('Instructions').fill('Only when the lamp is on');
+  // The owner comments first, and the friend answers. Nothing is accepted by that.
+  const field = panel.getByLabel('Add a comment');
+  await field.fill('Only when the lamp is on?');
+  await panel.getByRole('button', { name: 'Accept' }).click();
+  await panel.getByText('Not sent to mira. Press Accept again').waitFor(); // it isn't accepted by that
   await shot(page, 'wish-7-own');
+  await panel.getByRole('button', { name: 'Send the comment' }).click();
+  await panel.locator('li', { hasText: 'Only when the lamp is on?' }).waitFor();
+  assert.equal(await field.inputValue(), '');
+  await friend.getByText('Fran commented on your request').waitFor();
+  await looks(friend, 'talk-1-notice', theirs);
+  await friend.getByRole('button', { name: 'Comments on your requests, with a new one' }).waitFor({ timeout: 20_000 });
+  await looks(friend, 'talk-2-rest', theirs);
+  await friend.setViewportSize({ width: 360, height: 700 });
+  assert.ok(await apart());
+  await friend.setViewportSize(theirs);
+  await friend.getByRole('button', { name: 'Comments on your requests' }).click();
+  await friend.getByLabel('Reply to Fran').fill('Yes, and very slowly. Like something that sleeps.');
+  await looks(friend, 'talk-3-panel', theirs);
+  await friend.getByRole('button', { name: 'Send' }).click();
+  await friend.locator('li', { hasText: 'Yes, and very slowly' }).waitFor();
+  await panel.locator('li', { hasText: 'Yes, and very slowly' }).waitFor({ timeout: 15_000 });
+  await shot(page, 'talk-4-owner');
+  if (process.env.SHOTS) {
+    const wide = page.viewportSize();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await shot(page, 'talk-4-owner-dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 760 });
+    await tag.click();
+    await shot(page, 'talk-4-owner-phone');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize(wide);
+    await page.waitForTimeout(500);
+    await shot(page, 'talk-5-tag');
+    await tag.click();
+    await page.waitForTimeout(700);
+  }
+  await field.fill('Keep it below half');
+  await panel.getByRole('button', { name: 'Accept' }).click();
+  await panel.getByText('Press Accept again to give it to Claude Code as your instructions').waitFor();
+  await page.waitForTimeout(700);
   await panel.getByRole('button', { name: 'Accept' }).click();
   await friend.getByText('Fran accepted your request').waitFor();
   await shot(friend, 'wish-8-taken');
@@ -114,7 +155,8 @@ test('a friend leaves a request, the owner accepts it, and says that it’s done
   const said = page.locator('.talk-came');
   await said.getByText(WISH).waitFor();
   await said.getByText('mira@example.com').waitFor();
-  await page.getByText('Only when the lamp is on').first().waitFor();
+  await said.getByText('Only when the lamp is on?').waitFor();
+  await page.getByText('Keep it below half').first().waitFor();
   await shot(page, 'wish-9-chat');
 
   // Claude Code on the owner's computer makes it, and the owner says so.

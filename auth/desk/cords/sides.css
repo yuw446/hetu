@@ -70,6 +70,19 @@
   background: var(--accent);
   color: var(--surface);
 }
+/* The plus after the last one, which makes a new output. */
+.side-tab.plus {
+  justify-self: start;
+  width: 22px;
+  padding: 0;
+  color: var(--accent);
+}
+.side-tab.plus > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
 /* A socket lies across the card's edge, as far in as the ones above and below, whole, so the outer line of one that streams is even all
    round. Only the part outside the card takes a press (::before): the rest is over the card's own content. */
 .port.side,
@@ -123,6 +136,72 @@
 }
 .port.side.live .bump {
   z-index: 1;
+}
+/* The blocks of an answer, on the right side: the same, the other way round. */
+.side-sockets.right {
+  right: auto;
+  left: 100%;
+}
+.right > :is(.side-tab, .port.side) {
+  padding: 0 calc(8px - var(--line, 1px)) 0 8px;
+  border: var(--line, 1px) solid var(--accent);
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+}
+.right > .side-tab {
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--rule));
+}
+.right > .side-tab.slim {
+  justify-self: start;
+  padding: 0;
+}
+.right > .side-tab.slim > svg {
+  rotate: 180deg;
+}
+.right > .side-tab.slim[aria-expanded="true"] > svg {
+  rotate: none;
+}
+.right > :is(.side-tab.plugged, .side-tab:hover, .side-tab:focus-visible) {
+  border-color: var(--accent);
+}
+.right > :is(.port.side, .side-tab.more) {
+  margin: 0 0 0 -7px;
+  padding-left: calc(9px - var(--line, 1px));
+  border-left: var(--line, 1px) solid var(--accent);
+  border-radius: var(--round);
+}
+.right > .port.side {
+  justify-content: flex-start;
+}
+.right > .port.side > svg:not(.kind) {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+/* An output is always there, so it's filled like the tab; the blocks under it come and go with the answer. */
+.right > .port.side.given:not(.plugged) {
+  background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+}
+.right > .port.side.missing:not(.given) {
+  border-style: dashed;
+  background: var(--surface);
+  color: var(--dim);
+}
+.right > .port.side.missing.given {
+  border-style: dashed;
+}
+body:not(.less-motion) .right > .port.side:hover {
+  transform-origin: 0 50%;
+}
+.right > :is(.side-tab, .port.side)::before {
+  inset: -2px -0.625rem -2px 0;
+}
+.right > :is(.port.side, .side-tab.more)::before {
+  left: 6px;
+}
+.right > :is(.side-tab, .port.side) .bump {
+  left: auto;
+  right: calc(-4px - var(--line, 1px));
 }
 /* Its controls light up while a cord is pulled that they could take. The ring is an outline on the control's own box, so its corners run along. */
 .control-spot {
@@ -194,6 +273,11 @@
   left: auto;
   top: -2.75px;
   width: 16px;
+  height: 5.5px;
+  background: linear-gradient(var(--line) 1.75px, var(--bg) 1.75px 3.75px, var(--line) 3.75px);
+}
+.air.right.live::before {
+  top: -2.75px;
   height: 5.5px;
   background: linear-gradient(var(--line) 1.75px, var(--bg) 1.75px 3.75px, var(--line) 3.75px);
 }

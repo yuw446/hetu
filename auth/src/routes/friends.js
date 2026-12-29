@@ -2,10 +2,12 @@
 // share and no other, and hetu.home.test answers 404 for it. A sign-in to Hetu is never looked at here, and there's nothing else at that address.
 import { ICONS } from '../../desk/shared/icons.js';
 import fs from 'node:fs';
+import { pipeline } from 'node:stream';
 import { headersOf } from '../custom/made.js';
 import { PLAYER, ROUTE, LOOK, STYLE, inlined } from '../cards/site-board.js';
 import { inScript } from '../site/text.js';
 import { Http, NEXT, json, readBody } from '../system/web.js';
+import { rangeOf } from '../cards/shots.js';
 import { roomFile, roomHeaders, roomPage } from '../friends/room.js';
 
 /** What the desk and this page draw pointers with. */
@@ -30,7 +32,7 @@ const FILES = {
   'enter.js': ['text/javascript', read('enter.js')],
   'follow.js': [
     'text/javascript',
-    `const { placeAmong, makePointers } = (() => {\n${POINTERS}\nreturn { placeAmong, makePointers };\n})();\nconst { makeHolds } = (() => {\n${HOLDS}\nreturn { makeHolds };\n})();\n${['meet.js', 'reading.js', 'write.js', 'follow.js'].map(read).join('\n')}\nconst POINT_ICONS = ${JSON.stringify({ look: ICONS.eye, wish: ICONS.mail })};\n${read('point.js')}`,
+    `const { placeAmong, makePointers } = (() => {\n${POINTERS}\nreturn { placeAmong, makePointers };\n})();\nconst { makeHolds } = (() => {\n${HOLDS}\nreturn { makeHolds };\n})();\n${['meet.js', 'reading.js', 'came.js', 'write.js', 'follow.js'].map(read).join('\n')}\nconst POINT_ICONS = ${JSON.stringify({ look: ICONS.eye, wish: ICONS.mail, talk: ICONS.chat, send: ICONS.send })};\n${read('point.js')}`,
   ],
   'page.css': ['text/css', CSS],
 };
@@ -48,8 +50,31 @@ export const headersAt = (origin) => ({
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy':
     'camera=(), microphone=(), geolocation=(), midi=(), display-capture=(), payment=(), usb=(), publickey-credentials-get=(), publickey-credentials-create=()',
-  'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src ${origin}/card/; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
+  'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src ${origin}/card/; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
 });
+
+/** One of these files, or the part that's asked for: a video's page asks for it piece by piece. It goes out bit by bit from the disk. Opened by itself it's nothing but that file. */
+function sendFile(req, res, f, head) {
+  const some = rangeOf(req.headers.range, f.size),
+    all = {
+      ...head,
+      'Content-Security-Policy': "default-src 'none'; sandbox; frame-ancestors 'none'",
+      'Content-Disposition': 'inline',
+      'Accept-Ranges': 'bytes',
+    };
+  if (some === false) {
+    res.writeHead(416, { ...all, 'Content-Range': `bytes */${f.size}` });
+    return res.end();
+  }
+  const { from, to } = some || { from: 0, to: f.size - 1 };
+  res.writeHead(some ? 206 : 200, {
+    ...all,
+    'Content-Type': f.kind,
+    'Content-Length': to - from + 1,
+    ...(some ? { 'Content-Range': `bytes ${from}-${to}/${f.size}` } : {}),
+  });
+  pipeline(fs.createReadStream(f.path, { start: from, end: to }), res, () => {});
+}
 
 export function makeFriendsPage(hetu) {
   const { friends, trail, ipOf, terms, auth } = hetu;
@@ -132,8 +157,8 @@ export function makeFriendsPage(hetu) {
       return res.end(body);
     }
     // The desk's own files, for the page of who works together: only those that friends/room.js names.
-    const file = at.startsWith('desk/') && roomFile(at);
-    if (file) return file(req, res);
+    const ours = at.startsWith('desk/') && roomFile(at);
+    if (ours) return ours(req, res);
     let me = friends.of(cookieOf(req));
     if (at === 'me')
       return say(
@@ -176,6 +201,9 @@ export function makeFriendsPage(hetu) {
       if (friends.together(me)) return res.end(page); // the desk speaks with a card's page as it is
       return res.end(page.replace('<meta charset="utf-8">', (x) => `${x}<script>${FRAME}</script>`));
     }
+    // The picture, video or sound of a card (friends/results.js). The page adds which one it has after the address, so that it asks again for another.
+    const file = card && friends.cardFile(me, card);
+    if (file) return sendFile(req, res, file, HEAD);
     if (at === 'live') {
       res.setHeader('X-Accel-Buffering', 'no');
       if (another(me, url.searchParams.get('show'))) return say(res, ANOTHER);

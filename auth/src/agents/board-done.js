@@ -3,9 +3,9 @@
 // - The newest stands at the end of the chat for a day, or until the owner puts it away. From then on it's a line in the conversation, after the answer
 //   that made it (desk/agents/board-did.js), and so are all before it.
 // - Undo is there for a day, while the board is still as that left it, wherever it stands. Afterwards only what it did is kept.
-// - They go with the chat: when it's emptied, and as old as a chat gets. No agent reads them.
+// - They go with the chat: when it's emptied, and a month after it's gone. No agent reads them.
 const DAY = 86_400_000,
-  KEPT = 30 * DAY,
+  KEPT = 30 * DAY, // without a chat it belongs to
   EACH = 30, // for one chat
   LONG = 4000; // characters: texts in the lines go after a day when there's more
 const SINCE = { status: 409, error: 'The board was changed since. Its versions are in the board’s settings.' };
@@ -28,7 +28,8 @@ export function makeBoardDone({ db, desk, talks, trail, conn, moves, code, No, t
     over: db.prepare(`DELETE FROM desk_board_done WHERE email = ? AND card = ? AND id NOT IN
       (SELECT id FROM desk_board_done WHERE email = ? AND card = ? ORDER BY at DESC, rowid DESC LIMIT ${EACH})`),
     clear: db.prepare('DELETE FROM desk_board_done WHERE email = ? AND card = ? AND id != ?'),
-    old: db.prepare('DELETE FROM desk_board_done WHERE at < ?'),
+    old: db.prepare('SELECT DISTINCT email, card FROM desk_board_done WHERE at < ?'),
+    drop: db.prepare('DELETE FROM desk_board_done WHERE email = ? AND card = ? AND at < ?'),
     past: db.prepare('SELECT email, id, did FROM desk_board_done WHERE at < ?'),
     slim: db.prepare('UPDATE desk_board_done SET did = ? WHERE email = ? AND id = ?'),
   };
@@ -115,7 +116,8 @@ export function makeBoardDone({ db, desk, talks, trail, conn, moves, code, No, t
   /** The chat was emptied. What still stands at its end stays there, for its Undo. */
   const cleared = (e, card) => q.clear.run(e, card, list(e).find((x) => x.card === card && !x.away)?.id ?? '');
   function tidy() {
-    q.old.run(now() - KEPT);
+    const was = now() - KEPT;
+    for (const r of q.old.all(was)) if (!talks.withChats(r.email).has(r.card)) q.drop.run(r.email, r.card, was);
     for (const r of q.past.all(now() - DAY)) {
       const less = slim(JSON.parse(r.did));
       if (less !== r.did) q.slim.run(less, r.email, r.id);

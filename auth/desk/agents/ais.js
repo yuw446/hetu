@@ -11,6 +11,7 @@ import { makeAtWork } from './at-work.js';
 import { makeDoneLately, makeStopAll } from './done-lately.js';
 import { makeAllowedList } from './allowed.js';
 import { waiting } from './all-waits.js';
+import { hearing } from '../boards/hearing.js';
 import { makeRim } from '../boards/rim.js';
 import { makeDoingBar } from './doing-bar.js';
 import { busyOf, wouldDo } from './ais-out.js';
@@ -106,6 +107,7 @@ export function makeAis(
     for (const c of x.calls) if (c.state !== 'running' && !ended.has(c.n)) ended.set(c.n, (c.done || c.at) - skew);
     const was = last;
     last = x;
+    hearing.pages(x.pages.length);
     if (x.presses?.waits.length) dispatchEvent(new CustomEvent('hetu:presses', { detail: x.presses.waits })); // harmless-press.js
     draw();
     if (was && ableNow(was) !== ableNow(x)) dispatchEvent(new Event('hetu:computers')); // lists of who can answer look again
@@ -143,11 +145,13 @@ export function makeAis(
     mine.onmessage = (e) => {
       if (line === mine) hear(JSON.parse(e.data));
     };
+    mine.addEventListener('saved', (e) => hearing.told(JSON.parse(e.data)));
     // Without a line nothing here is known to be true any more, so it stops saying that someone is at work.
     mine.onerror = () => {
       if (line !== mine) return;
       mine.close();
       line = null;
+      hearing.pages(1);
       if (last) {
         last = { ...last, lost: true };
         draw();
@@ -766,7 +770,7 @@ export function makeAis(
     marked: () => {
       if (panel().hidden) return;
       atWork.refresh();
-      lately.refresh();
+      if (allowed) lately.refresh();
     },
     close: who.close,
     runs: doing.runs,

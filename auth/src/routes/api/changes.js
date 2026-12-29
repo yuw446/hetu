@@ -1,4 +1,5 @@
 // What changed elsewhere, and what’s pinned.
+import { chatsFor } from '../../agents/work-agent.js';
 import { Http, readBody, json, NEXT } from '../../system/web.js';
 
 /** Changes made on a computer without internet, which wait to be brought in (boards/back.js). */
@@ -48,6 +49,7 @@ export function makeChanges(hetu) {
     shutFor,
     sensitiveFor,
   } = hetu;
+  const chats = chatsFor(auth);
   return async (req, res, url, p, email) => {
     // What changed since a page last looked: each board's version, and each artifact's.
     if (p === '/desk/api/changes' && req.method === 'GET') {
@@ -56,7 +58,7 @@ export function makeChanges(hetu) {
         toSee = looks && auth.isOwner(email) ? looks.heard(email, quiet) : [],
         wished = visitorWishes && auth.isOwner(email) ? visitorWishes.list(email) : [],
         test =
-          !quiet && tryouts && auth.isOwner(email) && url.searchParams.has('tests')
+          !quiet && tryouts && chats(email) && url.searchParams.has('tests')
             ? tryouts.offer(
                 email,
                 url.searchParams.get('tests') === 'sealed',
@@ -64,12 +66,12 @@ export function makeChanges(hetu) {
                 url.searchParams.has('joins'),
               )
             : null,
-        keeps = keptTests && auth.isOwner(email) ? keptTests.state(email) : {},
+        keeps = keptTests && chats(email) ? keptTests.state(email) : {},
         shrink = !quiet && tryouts && auth.isOwner(email) ? tryouts.shrinks.offer(email) : null,
         pick = !quiet && !!picked && auth.isOwner(email) && picked.heard(email),
         eyes = !quiet && !!view && auth.isOwner(email) && view.heard(email),
-        carried = !quiet && !!cordValues && auth.isOwner(email) && cordValues.heard(email),
-        atWork = working && auth.isOwner(email) ? working.marks(email) : [],
+        carried = !quiet && !!cordValues && chats(email) && cordValues.heard(email),
+        atWork = working && chats(email) ? working.marks(email) : [],
         goes = auth.isOwner(email) ? agent?.offers?.together.marks(email) : null,
         unopened = desk.unopened(email),
         settled = boardStorage && auth.isOwner(email) ? boardStorage.notices.settled(email) : 0,
@@ -120,7 +122,7 @@ export function makeChanges(hetu) {
         ...(wishes && (auth.isOwner(email) || liveFor(email)) && wishes.rev(email)
           ? { wishes: wishes.rev(email) }
           : {}),
-        ...(talks && auth.isOwner(email) && talksRev(email) ? { talks: talksRev(email) } : {}),
+        ...(talks && chats(email) && talksRev(email) ? { talks: talksRev(email) } : {}),
         ...(test ? { test } : {}),
         ...(shrink ? { shrink } : {}),
         ...(pick ? { pick } : {}),
@@ -158,7 +160,7 @@ export function makeChanges(hetu) {
     }
     // The mark an agent put on a card it's working on, cleared by them (working.js).
     if (working && p === '/desk/api/working' && req.method === 'POST') {
-      if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+      if (!chats(email)) throw new Http(403, 'Not for you.');
       const { status, ...rest } = working.clear(email, (await readBody(req))?.card);
       return json(res, status, rest);
     }

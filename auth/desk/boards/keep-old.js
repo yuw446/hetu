@@ -73,3 +73,33 @@ export function keepJoined(sent, stored) {
     }),
   };
 }
+/** A page from before v59 doesn't know the lists that steps go into, nor their cords. */
+export function keepLists(sent, stored) {
+  const had = new Map(
+    (stored.panes || [])
+      .map((p) => [p.id, { made: p.made, lists: (p.controls || []).filter((c) => c.type === 'list') }])
+      .filter(([, x]) => x.lists.length),
+  );
+  if (!had.size || !Array.isArray(sent.panes)) return sent;
+  const there = new Set(sent.panes.map((p) => p?.id)),
+    same = (p) => p?.app === 'made' && had.get(p.id)?.made === p.made,
+    cables = Array.isArray(sent.cables) ? sent.cables : [],
+    back = new Set();
+  const panes = sent.panes.map((p) => {
+    if (!same(p)) return p;
+    const now = Array.isArray(p.controls) ? p.controls : [],
+      lists = had.get(p.id).lists.filter((c) => !now.some((x) => x?.name === c.name));
+    for (const c of lists) back.add(`${p.id} ${c.name}`);
+    return lists.length ? { ...p, controls: [...now, ...lists] } : p;
+  });
+  return {
+    ...sent,
+    panes,
+    cables: [
+      ...cables,
+      ...(stored.cables || []).filter(
+        (c) => back.has(`${c.to} ${c.in}`) && there.has(c.from) && !cables.some((x) => x && sameCord(x, c)),
+      ),
+    ],
+  };
+}

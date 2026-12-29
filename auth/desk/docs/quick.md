@@ -19,6 +19,10 @@ hetu.on('video', (picture) => {
 hetu.whenSeen(drawFace);
 ```
 
+**3D that draws only on a change needs `hetu.whenSeen` too.** The browser empties a WebGL canvas right after showing it, so a picture of the card, for a chat, an agent or a test,
+would come out without it. Hetu then runs what you gave to `whenSeen` once more, and takes the picture right after. A page brought from elsewhere can't call it: ask for its
+context with `preserveDrawingBuffer: true`.
+
 An `IntersectionObserver` can't tell: in a closed stack a card still counts as in view there. And never let what you send depend on `hetu.seen`, or the cards after yours
 change when somebody folds a stack.
 

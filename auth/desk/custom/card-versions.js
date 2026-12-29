@@ -2,22 +2,15 @@
 // and on the right the card itself, opened with that data to look at. From there one goes back to the data, alone or with its code, or deletes it. The server
 // keeps them (src/custom/card-saves.js) and does the going back (goBack in src/custom/made-saves.js).
 import { seenIn } from '../cards/shape-rules.js';
+import { comparing } from '../cards/compare-item.js';
 import { preview } from './card-look.js';
 import { ofAnotherKind, few } from './fits.js';
 import { fadeAway } from '../shared/fading.js';
 import { showWindow } from '../shared/typing.js';
+import { when } from '../shared/when.js';
 import { makeCardReaders } from './card-readers.js';
 
-const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-/** When it was, as short as it can be: the time alone today. */
-export const when = (ms, now = Date.now()) => {
-  const d = new Date(ms),
-    t = new Date(now),
-    y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
-  if (d.toDateString() === t.toDateString()) return clock(ms);
-  if (d.toDateString() === y.toDateString()) return `Yesterday, ${clock(ms)}`;
-  return `${d.toLocaleDateString([], { month: 'short', day: 'numeric', ...(d.getFullYear() === t.getFullYear() ? {} : { year: 'numeric' }) })}, ${clock(ms)}`;
-};
+export { when };
 /** How each came to be kept. Never that someone chose it: a card can save by itself right after a press. */
 const HOW = {
   you: ['pencil', 'After you used it'],
@@ -75,7 +68,12 @@ export function openCardVersions({ el, fill, icon, iconButton, card, restore, ca
           ),
           iconButton('close', 'Close', () => dialog.close()),
         ),
-        el('div', { class: 'v-body' }, el('div', { class: 'v-side-list' }, list, agents.root), panel),
+        el(
+          'div',
+          { class: 'v-body' },
+          el('div', { class: 'v-side-list' }, list, comparing.button(card.id, 'v-sealed'), agents.root),
+          panel,
+        ),
       ),
     );
   const small = () => window.matchMedia('(max-width: 720px)').matches,

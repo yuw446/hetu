@@ -32,7 +32,7 @@ import { keepLink, readLink, takeLink } from './shared/links.js';
 import { compose, ownId, wayOf } from './boards/nest.js';
 import './cards/info.js';
 import './cards/fades.js';
-import { fleeting } from './boards/fleeting.js';
+import { makeSayFell } from './agents/say-fell.js';
 import { makeTouring } from './agents/touring.js';
 import { makeXraying } from './agents/xraying.js';
 import { makeBars, tellingBars } from './boards/bars.js';
@@ -50,6 +50,7 @@ import { makePassing } from './boards/passing.js';
 import { makeAdding } from './cards/adding.js';
 import { makeKeeping } from './boards/keeping.js';
 import { makeGestures } from './boards/gestures.js';
+import { menuKeys, skipTo } from './shared/by-keys.js';
 import { makeTracing } from './cords/tracing.js';
 import { makeSockets } from './cords/sockets.js';
 import { makeDrawing } from './cords/drawing.js';
@@ -133,6 +134,7 @@ import { safe, keyboard, makeSafePanel } from './settings/safe.js';
 import { makeSensitive } from './boards/sensitive.js';
 import { makeScheme } from './settings/scheme.js';
 import { chartLook, lookCss, namesFor, notesLook } from './custom/looks.js';
+import { setOn } from './cards/dial-rules.js';
 import { makeParts, get, Updated } from './shared/parts.js'; // everything else comes when it's needed
 
 watchPile();
@@ -684,7 +686,7 @@ function build() {
       title: 'Hetu menu',
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
-      onclick: () => toggleMenu(),
+      onclick: (e) => toggleMenu(undefined, !e.detail),
     },
     logo(),
     el('span', { class: 'bar-name' }, 'Hetu ', el('span', { lang: 'zh' }, '河图')),
@@ -733,16 +735,21 @@ function build() {
     ? null
     : makeRoutineRow({
         ...{ el, fill, icon, iconButton, S, ui, openPart, look: () => lookForChanges() },
-        drawn: () => renderTabs(),
-        computers: () => settings({ at: 'Computers' }),
+        ...{ drawn: () => renderTabs(), computers: () => settings({ at: 'Computers' }) },
         ...{ settings: (at) => settings({ at }), toCard: goPinned, app: (at) => linkedApps({ at }) },
+        ...{ part: (load) => parts.part(load), pane: (id) => paneById(id), touch: () => touch() },
+        retitle: (p) => showTitle(p.id, titleOf(p)),
       });
   ui.bar = el(
     'header',
     { class: 'bar' },
     el('div', { class: 'bar-top' }, ui.menuButton),
     ui.tabs,
-    el('span', { class: 'offline-note', role: 'status' }, 'Offline. Changes save when you’re back.'),
+    el(
+      'span',
+      { class: 'offline-note', role: 'status', 'aria-live': 'off' },
+      'Offline. Changes save when you’re back.',
+    ),
     (ui.home = el('button', {
       class: 'home-note',
       type: 'button',
@@ -1069,7 +1076,7 @@ function build() {
   );
   ui.undo = el('div', { class: 'picked undo', hidden: true });
   ui.panel = el('div', { class: 'panel', hidden: true, role: 'dialog', 'aria-label': 'Open an app' });
-  ui.menu = el('div', { class: 'menu', hidden: true, role: 'menu' });
+  ui.menu = el('div', { class: 'menu', hidden: true, role: 'menu', 'aria-label': 'Hetu', onkeydown: menuKeys });
   ui.spend = el('div', { class: 'spend', hidden: true, role: 'dialog', 'aria-label': 'Tokens used' });
   ui.aiList = el('div', { class: 'spend', hidden: true, role: 'dialog', 'aria-label': 'Connected AIs' });
   ui.whoCard = el('div', { class: 'spend who-card', hidden: true, role: 'dialog', 'aria-label': 'Who this is' });
@@ -1152,6 +1159,7 @@ function build() {
     g.of(ui.spent, () => (usage.here ? usage.glance() : null));
     g.of(ui.trusted, () => (trust.here ? trust.glance() : null));
   }
+  document.body.prepend(skipTo({ el }, ui, PHONE));
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', pointToStart, true);
   document.addEventListener('pointerdown', (e) => {
@@ -2808,6 +2816,7 @@ const { frameFor, redraw, reloadApps, paneTools } = makeFrames({
   get appPage() {
     return appPage;
   },
+  routineCard: () => ui.routineRow?.card,
   get pd() {
     return pd;
   },
@@ -3129,6 +3138,7 @@ const {
   get appPage() {
     return appPage;
   },
+  routineCard: () => ui.routineRow?.card,
   get key() {
     return key;
   },
@@ -3270,8 +3280,7 @@ const numbers = parts.part(async () =>
     save: (id, change) => {
       const p = paneById(id);
       if (p && !refused(p, change)) {
-        Object.assign(p, change);
-        for (const k of Object.keys(change)) if (change[k] === undefined) delete p[k];
+        if (setOn(p, change)) place(paneEls.get(id), p);
         touch();
         if ('low' in change) ends.moved(id);
       }
@@ -3284,6 +3293,7 @@ const givesNumber = new Map([
   ['usage', (id) => usage.level(id)],
   ['ais', (id) => ais.level(id)],
   ['route', (id) => (ai.here ? ai.sureOf(id) : null)],
+  ['ai', (id, out) => ai.here?.blocks.numberOf(id, out) ?? null],
   ['midi', (id, out) => midi.read(id, out)],
   ['pd', (id, out) => pd.read(id, out)],
 ]);
@@ -3434,58 +3444,11 @@ const { hooksOff, happen, didIt, homeLight } = acting;
 /** Capture cards the last trigger found no video for: what they froze before isn't the new picture it asked for. */
 const missed = new Set();
 /** The Semantic cards and what sets them off (ai.js). */
-/** A run failed on a card that's out of sight: say so over the board, with the way there. The card itself keeps its problem. */
-let fellNote = null;
-function sayFell(all) {
-  const r = ui.stage.getBoundingClientRect(),
-    seen = ({ id }) => {
-      const n = paneEls.get(id),
-        at = n?.getBoundingClientRect();
-      return PHONE.matches
-        ? (!!at && at.bottom > r.top && at.top < innerHeight && !S.deckOpen) || S.deckOpen === id
-        : !!at &&
-            at.width > 0 &&
-            (!S.focused || S.focused.id === id) &&
-            at.right > r.left + 40 &&
-            at.left < r.right - 40 &&
-            at.bottom > r.top + 40 &&
-            at.top < r.bottom - 40;
-    };
-  const lost = all.filter((x) => paneById(x.id) && !seen(x));
-  if (!lost.length) return;
-  const [{ id, problem }] = lost,
-    note = el(
-      'div',
-      { class: 'trouble fell card-fade', role: 'alert' },
-      el(
-        'p',
-        {},
-        el('b', {}, lost.length > 1 ? `${lost.length} cards didn’t finish.` : `${titleFor(id)} didn’t finish.`),
-        lost.length > 1 ? null : ` ${problem.length > 140 ? `${problem.slice(0, 139)}…` : problem}`,
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          onclick: () => {
-            away();
-            if (paneById(id)) whoDesk.go(S.current, id);
-          },
-        },
-        'Show it',
-      ),
-      iconButton('close', 'Put this away', () => away()),
-    );
-  const away = () => {
-    note.hidden = true;
-    setTimeout(() => note.remove(), 300);
-    if (fellNote === note) fellNote = null;
-  };
-  fellNote?.remove();
-  fellNote = note;
-  document.body.append(note);
-  fleeting(note, 9000, away);
-}
+const sayFell = makeSayFell({
+  ...{ ui, paneEls, PHONE, S, paneById, el, iconButton },
+  titleFor: (id) => titleFor(id),
+  go: (id) => whoDesk.go(S.current, id),
+});
 const {
   ai,
   spot,
@@ -3511,6 +3474,14 @@ const {
   trust,
   showTrusts,
 } = makeAnswering({
+  takeOut: {
+    ...{ ui, board, addPane, pinNote, openPart, held, flash, touch, iconButton },
+    ...{ canNote: () => S.notes, can: () => !OPEN, drawSides: () => drawCordsNext(), icon: (n) => menuIcon(n) },
+    drag: (...a) => drag(...a),
+    get records() {
+      return records;
+    },
+  },
   get page() {
     return page;
   },
@@ -4007,8 +3978,10 @@ const {
   controlsOf,
   controlOf,
   controlsIn,
-  sides,
+  sideEnd,
   controlItems,
+  blocksOn,
+  blockItems,
   standing,
   boxOf,
   portPoint,
@@ -4022,6 +3995,11 @@ const {
   lines,
   drawCords,
 } = makeDrawing({
+  blocksOf: (id) => ai.here?.blocks.blocksOf(id) || [],
+  answered: (id) => !!ai.here?.blocks.answered(id),
+  pointBlock: (id, port) => ai.here?.blocks.point(id, port),
+  outputFits: (id, output) => !!ai.here?.blocks.fits(id, output),
+  addOutput: (id) => (ai.here && !isFixed(shutBy(id)) ? ai.here.blocks.adding(id) : null),
   PHONE,
   el,
   fill,
@@ -4134,6 +4112,7 @@ const {
   cordItems,
   drives,
 } = makeWiring({
+  takeOutItems: (id, port) => ai.here?.blocks.items(id, port) || [],
   numberTold: ends.told,
   numberInto,
   toCard: (id) => (PHONE.matches ? whoDesk.go(S.current, id) : goAlong(id)),
@@ -4185,8 +4164,10 @@ const {
   controlsOf,
   controlOf,
   controlsIn,
-  sides,
+  sideEnd,
   controlItems,
+  blocksOn,
+  blockItems,
   standing,
   portPoint,
   cordEnds,
@@ -4812,7 +4793,7 @@ const {
   wholeView,
   recenter,
 } = makeDistance({
-  PHONE,
+  ...{ PHONE, wishesZoomed: () => wished?.zoomed() },
   S,
   board,
   touch,
@@ -5015,6 +4996,8 @@ const { holds, zooms, drag, fadeIn, settle, wireBoard, onKey } = makeGestures({
   showAtHand,
   unplug,
   pullCord,
+  placeFrames,
+  flowSoon,
   settleFrames,
   openStacks,
   foldCards,
@@ -5386,6 +5369,7 @@ const { theTalks, showTalks, redrawTalks, hearTalks, canTalk, talkButton, talkIt
     openCardStory,
     theWishes,
     lookForChanges,
+    aiNow: () => ai,
     get frozen() {
       return frozen;
     },
@@ -5398,12 +5382,9 @@ const { theTalks, showTalks, redrawTalks, hearTalks, canTalk, talkButton, talkIt
     get explainCard() {
       return explainCard;
     },
-    get menuIcon() {
-      return menuIcon;
-    },
-    get menuSize() {
-      return menuSize;
-    },
+    menuIcon: (...a) => menuIcon(...a),
+    menuSize: () => menuSize(),
+    owning: () => owning,
   });
 const {
   canXray,
@@ -5650,7 +5631,7 @@ const { renderDeck, arrange, openDeckView, closeDeckView } = makeColumn({
     return wished;
   },
 });
-const { menuIcon, menuSize, KEY, paneMenu } = makeMenus({
+const { menuIcon, menuSize, KEY, paneMenu, owning } = makeMenus({
   ...{ held, touch, redraw, nameStep, drawCords, openCompare }, // for owning.js
   takesItem,
   boardOf,

@@ -5,6 +5,7 @@
 //   - Nothing is kept in this browser, and nothing else is asked of anyone: any other request is answered "not here".
 import { migrate } from '../boards/layout.js';
 import { makeGiven } from '../boards/given.js';
+import { came } from './came.js';
 import { followCaret } from './my-caret.js';
 import { showOf, stepsFrom, unlike } from './steps.js';
 import { makeTheirNotes } from './their-notes.js';
@@ -46,8 +47,8 @@ export async function makeVisiting() {
     return () => answer(503, {});
   }
   const room = (now.room = await r.json()),
-    { can } = room,
-    known = [...can.every, ...Object.values(can.shows).flat(), 'name'];
+    { can } = room;
+  came.take(room.shown, true);
   let theirs = room.board, // as the host's Hetu sent it last
     layout = migrate(theirs), // as the desk has it, at this version
     version = 1,
@@ -67,12 +68,12 @@ export async function makeVisiting() {
   const board = () => ({ id: BOARD, name: room.title, position: 0, version, layout });
 
   /** The board as it is there, with what this page alone knows of its cards. */
-  const truth = () => showOf(theirs, layout, { known, piece: notes.idOf });
+  const truth = () => showOf(theirs, layout, { can, piece: notes.idOf });
   /** The desk hears of it, where it differs from what it has. */
   function settle() {
     if (busy) return;
     const is = truth();
-    if (!unlike(is, layout, known)) return;
+    if (!unlike(is, layout, can)) return;
     layout = migrate(is);
     version++;
     page.look();
@@ -121,6 +122,7 @@ export async function makeVisiting() {
     const m = JSON.parse(e.data);
     if (m.end) return over();
     if (m.again || (m.turn && m.turn !== room.turn)) return location.reload();
+    if (m.shown) came.take(m.shown);
     if (m.notes) notes.take(m.notes);
     if (m.board) take(m.board);
     if (m.may) page.room(Object.assign(room, { may: m.may }));

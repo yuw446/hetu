@@ -112,7 +112,7 @@ test('the shield of a trusted agent folds away too, and the arrow keeps a sign o
   assert.equal(await dot(), '0', 'nobody is trusted yet');
   assert.equal(await turn.getAttribute('aria-label'), 'Show these as rows');
 
-  const db = new DatabaseSync(file),
+  const db = new DatabaseSync(file, { timeout: 5000 }),
     now = Date.now();
   db.prepare(
     "INSERT INTO oauth_grants (email, client, app, resource, refresh_hash, expires_at, conn, program) VALUES (?, 'x', 'hetu', 'y', 'h', ?, 'c-0123456789abcdef', 'Claude')",

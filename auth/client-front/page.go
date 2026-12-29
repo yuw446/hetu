@@ -102,6 +102,10 @@ func Window(now State, l List, running bool, sys System) Page {
 		add("copies", "Copies", "disk", copies(l, sys))
 		return p
 	}
+	if l.Work {
+		p.Groups = inWork(now, l, running, sys)
+		return p
+	}
 	add("ai", "AI", "spark", models(l), claude(l, sys), pictures(l), friends(l), google(now, l, running))
 	add("programs", "Programs", "window", programs(now, l, sys), renders(l, sys), tools(l, sys))
 	add("lights", "Lights", "bulb", lamps(l), strip(l))

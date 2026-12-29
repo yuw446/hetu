@@ -10,8 +10,9 @@ import { risksAhead } from '../../desk/agents/risks.js';
 import { ahead } from '../../desk/agents/uses.js';
 import { joined } from '../../desk/boards/nest.js';
 import { circles, plugged, portsOf, refusal, sameCord } from '../../desk/cords/patch.js';
-import { limitsOf, heldIn } from '../../desk/cards/number-rules.js';
-import { ADDS, CORDS, HARMLESS, LIMITS, LOOKS, OWN, PLACE, SETS } from './may.js';
+import { DIAL_SETS, dialOf, plainDial, writtenIn } from '../../desk/cards/dial-rules.js';
+import { ADDS, CORDS, HARMLESS, LIMITS, LOOKS, OWN, PLACE, SETS, STANDS } from './may.js';
+import { settled } from './setting.js';
 
 const MINUTE = 60_000,
   THEIR_ID = /^p-[a-z0-9]{8,36}$/,
@@ -19,6 +20,7 @@ const MINUTE = 60_000,
   bad = (status, error) => ({ status, error });
 const pick = (from, names) => Object.fromEntries(names.filter((k) => Object.hasOwn(from, k)).map((k) => [k, from[k]]));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const setDial = (p, dial) => void (dial ? (p.dial = dial) : delete p.dial);
 /** Plain values only: a number, a short text or a yes. */
 const isPlain = (v) =>
   v === null ||
@@ -67,28 +69,39 @@ export function makeDoing({
       paneOf = (c) => c && layout.panes.find((p) => p.id === c.real),
       mine = (c) => c.by === who;
     if (x.do === 'set') {
-      const c = known(x.card),
+      const c = known(x.card) || s.stacks?.find((y) => y.id === x.card),
         p = paneOf(c);
       if (!p) return { no: 'That card isn’t here any more.' };
-      const to = pick(x, [...PLACE, ...(SETS[p.app] || []), ...(mine(c) ? OWN[p.app] || [] : [])]);
+      const to = pick(x, [
+        ...PLACE,
+        ...(STANDS[p.app] || []),
+        ...(SETS[p.app] || []),
+        ...(mine(c) ? OWN[p.app] || [] : []),
+      ]);
       if (Object.keys(to).some((k) => !((SETS[p.app] || []).includes(k) ? may.use : may.change)))
         return { no: `${hostOf(s)} lets you look here, not change it.` };
-      if (!Object.keys(to).length || !Object.values(to).every(isPlain))
+      const set = settled(p, pick(to, SETS[p.app] || []));
+      if (!set) return { no: 'It can’t be set to that.' };
+      Object.assign(to, set);
+      if (!Object.keys(to).length || !Object.entries(to).every(([k, v]) => k in set || isPlain(v)))
         return { no: `Only ${hostOf(s)} can change that.` };
       for (const k of ['x', 'y', 'w', 'h'])
         if (k in to && typeof to[k] !== 'number') return { no: 'That isn’t a place.' };
       if (Object.keys(to).some((k) => !LOOKS.has(k)) && !harmless(s, layout, p.id))
         return { no: `This one sets more than you see, so only ${hostOf(s)} can move it.` };
-      for (const k of SETS[p.app] || [])
-        if (k in to) {
-          if (typeof to[k] !== 'number') return { no: 'That isn’t a number.' };
-          to[k] = heldIn(to[k], limitsOf(p));
-        }
-      const was = Object.fromEntries(Object.keys(to).map((k) => [k, p[k] ?? null]));
+      const inDial = p.app === 'slider' ? DIAL_SETS.filter((k) => k in to) : [],
+        had = dialOf(p) || {},
+        was = Object.fromEntries(Object.keys(to).map((k) => [k, (inDial.includes(k) ? had[k] : p[k]) ?? null]));
+      if (inDial.length) {
+        if (inDial.some((k) => ['label', 'unit'].includes(k))) p.guest = true;
+        setDial(p, writtenIn(p, { ...had, ...pick(to, inDial) }, true));
+        for (const k of inDial) to[k] = p.dial?.[k] ?? null; // as it was taken
+      }
       for (const [k, v] of Object.entries(to))
-        if (v === null || v === false || v === '') delete p[k];
+        if (inDial.includes(k)) continue;
+        else if (v === null || v === false || v === '') delete p[k];
         else p[k] = v;
-      return { did: { kind: 'set', card: p.id, was, is: to } };
+      return { did: { kind: 'set', card: p.id, was, is: to, ...(had.theirs ? { theirs: had.theirs } : {}) } };
     }
     if (x.do === 'add') {
       const id = String(x.card ?? '');
@@ -110,6 +123,7 @@ export function makeDoing({
           app: x.app,
           ...at,
           ...(x.app === 'note' ? { piece: notes.shift(), title: 'Untitled note' } : {}),
+          ...(x.app === 'slider' ? { guest: true } : {}),
         };
       layout.panes.push(p);
       if (Array.isArray(layout.deck)) layout.deck.push(real);
@@ -326,7 +340,11 @@ export function makeDoing({
       const p = has(d.card);
       if (d.kind === 'set' && p) {
         for (const [k, v] of Object.entries(d.was))
-          if (same(p[k], d.is[k] || null)) {
+          if (p.app === 'slider' && DIAL_SETS.includes(k)) {
+            if (!same(dialOf(p)?.[k], d.is[k])) continue;
+            setDial(p, writtenIn(p, { ...plainDial(p), [k]: v }, !!d.theirs?.includes(k)));
+            done++;
+          } else if (same(p[k], d.is[k] || null)) {
             if (v === null) delete p[k];
             else p[k] = v;
             done++;

@@ -216,7 +216,7 @@ const EDITION = Object.fromEntries(
     crypto
       .createHash('sha256')
       .update(
-        (k === 'part' ? s + START.space + START.film + JSON.stringify(MORE_ICONS) : s + LIBS_EDITION) +
+        (k === 'part' ? s + START['space-code'] + START.film + JSON.stringify(MORE_ICONS) : s + LIBS_EDITION) +
           DATA_PART +
           SAVED_PART,
       )
@@ -1130,6 +1130,8 @@ export function makeMade({
     boardFor,
     done,
     waiting,
+    chains,
+    closed,
     clipped: (...a) => clipped(...a),
   });
   const inCord = makeInCord({
@@ -1661,7 +1663,7 @@ export function makeMade({
 
   return {
     linked,
-    ...{ foreign, strangers },
+    ...{ foreign, strangers, sensitive },
     checkHistory: check,
     thing,
     boardOf,

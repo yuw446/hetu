@@ -5,7 +5,7 @@
 // And what's being written in: the editor would take the copy for something typed, and keep it in the note.
 (() => {
   const SHOWN = '.card-look, .card-off, .notes',
-    LIVE = '.card-big, .card-figure, .card-said, [data-gone], .writer-text, [contenteditable="true"]',
+    LIVE = '.card-big, .card-figure, .card-said, .card-code, [data-gone], .writer-text, [contenteditable="true"]',
     FIELDS = 'input, textarea, select, canvas, video, iframe, [contenteditable]';
   const OFTEN = 1500,
     TYPED = 400; // ms: what changes more often than this, or this soon after a key, doesn't fade

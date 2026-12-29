@@ -42,6 +42,7 @@ those for a Hetu, and ticking one list never changes the other.
   it's in front. Coming up answers nothing: a yes waits for its second, and a key counts for nothing in the first one, not even as a no.
 - One question at a time. Names and values from a card, an AI, a file or a tool stand in a box, apart from Hetu's own words. The link to the card is made by
   the app and never by the page, and following it answers nothing.
+- Paired with Work (`work.go`), the window has General and AI alone. Claude Code can only be switched on once an account was chosen in a question that names who is signed in, and before that one says where the words go.
 - The look helps to recognise a question and proves nothing, as anyone can draw such a window. So it never asks for a password or a code.
 - Windows' own dialog asks before anything is installed, replaced or removed, about an older client, and wherever the page can't be shown in three seconds, or isn't drawn three seconds after its window came up. The page hears that it's drawn from `requestAnimationFrame`, which WebView2 calls only for a page on the screen.
 - A notification is the system's own, with words made here. It names a card only if Hetu gave the name, goes away once nothing waits, and a press opens the card and answers nothing.
@@ -59,6 +60,9 @@ It's `../client-go`, built with `-tags app`, which adds `app_windows.go` there:
 ```bash
 win/build.sh <folder for the result>
 ```
+
+Claude Code in chats can be tried without a PC, in Wine and with the real `claude.exe` (npm's `@anthropic-ai/claude-code-win32-x64`), as far as needs no sign-in: in `../client-go`, `GOOS=windows go test -c -o t.exe .`, then
+`HETU_TRY_CLAUDE='Z:\path\to\claude.exe' wine t.exe -test.run 'RealClaude|StartAlone|HelpWindows'`.
 
 The window needs Microsoft's WebView2, which Windows 11 has. Without it, the same rows come as a menu. `win/resources.sh` makes the icon and manifest again after a change.
 

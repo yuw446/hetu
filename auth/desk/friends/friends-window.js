@@ -5,7 +5,10 @@ import { makeCardList } from './card-list.js';
 import { didOf } from './did.js';
 import { ANYONE, linkPanel } from './friend-link.js';
 import { makePicks } from './watch-picks.js';
+import { setLevel } from '../agents/board-people.js';
+import { makePresets } from './presets.js';
 import { makeStaying } from './staying.js';
+import { windowParts } from '../settings/window.js';
 import { makeWays } from './ways.js';
 
 const HOURS = [
@@ -14,16 +17,20 @@ const HOURS = [
   [8, 'In 8 hours'],
   [24, 'In a day'],
 ];
+/** Friends who were taken off while the link with the key was on: they can still come in with it. Kept while the page is open, till that link is off. */
+const taken = { board: '', who: new Set() };
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 /** board, behind, cards: what it was opened from. named(id): a board's name. visit(id, again): go to a board, and open its window. now(): how it stands. stays(): the boards that stay shared. news(x, stays): how it stands has changed. lead(): this page is shown. call(path, body): ask Hetu. ask(): hear anew how it stands. */
 export function openFriends(h, { board, behind, cards, named: nameOf, visit, now, stays, news, lead, call, ask }) {
-  const { el, fill, iconButton } = h;
+  const { el, fill, iconButton } = h,
+    { info } = windowParts({ el, iconButton, hear() {} });
   const what = { board, ...(behind ? { behind } : {}), ...(cards ? { cards } : {}) };
   let seen = null, // the last look
     turn = 0,
     timer = 0,
     busy = false,
+    failed = '', // what went wrong with a friend's level, to be said once the window has looked again
     late = false; // something was changed since the last look, so its go-ahead no longer counts
   const unfolded = new Set(); // whose changes are open
   const live = () => {
@@ -47,7 +54,7 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     wrong(r.error || 'That didn’t work. Try again in a moment.');
   };
   const stay = makeStaying({
-    ...{ el, fill, iconButton, board, what, all: stays, named: nameOf },
+    ...{ el, info, fill, iconButton, board, what, all: stays, named: nameOf },
     press: (body) => press('stay', body),
     visit: (id) => (dialog.close(), visit(id, true)),
   });
@@ -55,7 +62,7 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     const input = el('input', { type: 'text', id, autocomplete: 'off', ...more });
     return { input, row: el('div', { class: 'site-at' }, el('label', { for: id }, label), input) };
   };
-  const title = field('show-title', 'What they see at the top', { maxlength: '60' }),
+  const title = field('show-title', 'Board name they see', { maxlength: '60' }),
     by = field('show-by', 'Your name', { maxlength: '40', placeholder: 'What friends call you' }),
     who = field('show-who', 'Friends', {
       maxlength: '254',
@@ -67,7 +74,7 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     known = el('datalist', { id: 'show-known' }),
     add = el('button', { type: 'button', class: 'plain', onclick: () => addWho() }, 'Add'),
     people = el('ul', { class: 'show-people' }),
-    links = linkPanel(h, { call, wrong: (t) => wrong(t) }),
+    links = linkPanel({ ...h, info }, { call, wrong: (t) => wrong(t) }),
     ends = el('select', { id: 'show-ends' }, ...HOURS.map(([n, t]) => el('option', { value: String(n) }, t))),
     picks = makePicks({
       ...{ el, what, call, live: () => live(), news: (x) => news(x) },
@@ -75,7 +82,7 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
       wrong: (t) => wrong(t),
     }),
     ways = makeWays({
-      ...{ el, board, what, stays: stay.about },
+      ...{ el, info, board, what },
       chosen: (on) => chooseWay(on),
       levels: () => ({ people: seen?.people, chosen: seen?.chosen.levels }),
       told: (is) => ((seen.people = is), drawPeople()),
@@ -83,8 +90,22 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
       wrong: (t) => wrong(t),
     }),
     key = el('input', { type: 'checkbox' }),
+    presets = makePresets({
+      ...{ el, what },
+      seen: () => seen,
+      live: () => live(),
+      less: (body) => less(body),
+      together: () => chooseWay(true),
+      soon: (ms) => soon(ms),
+      async lower(address) {
+        const { people: is, error } = await setLevel({ board, address, level: 'look' });
+        delete what.levels[address];
+        if (error) return void (failed = error); // they edit still, and the window says so after its next look
+        seen.people = is;
+      },
+    }),
     list = makeCardList({
-      ...{ el, fill, what, behind, cards },
+      ...{ el, info, fill, what, behind, cards, presets },
       seen: () => seen,
       live: () => live(),
       less: (body) => less(body),
@@ -109,7 +130,8 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
       ),
       openLink,
     );
-  who.row.append(el('div', { class: 'show-add' }, who.input, known, add), people, open, links.el);
+  const stillIn = el('p', { class: 'show-told show-still', role: 'status', hidden: true });
+  who.row.append(el('div', { class: 'show-add' }, who.input, known, add), ways.about, people, open, stillIn, links.el);
   const dialog = el(
     'dialog',
     { class: 'connect share site-look show-look', 'aria-labelledby': 'show-head' },
@@ -133,9 +155,13 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
           ways.row,
           who.row,
           el('div', { class: 'show-two' }, by.row, title.row),
-          el('div', { class: 'site-at show-line' }, el('label', { for: 'show-ends' }, 'Ends'), ends),
+          el(
+            'div',
+            { class: 'site-at show-line' },
+            el('div', { class: 'show-more' }, el('label', { for: 'show-ends' }, 'Ends'), stay.about),
+            ends,
+          ),
           ...picks.rows,
-          ways.about,
           stay.others,
         ),
         el('div', { class: 'site-goes' }, list.el),
@@ -240,6 +266,10 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
         ? iconButton('link', label, () => (links.choose(x), drawPeople()), { 'aria-pressed': String(x === shown) })
         : null;
     key.checked = !!what.key;
+    if (!on?.key || taken.board !== board) Object.assign(taken, { board, who: new Set() });
+    const back = [...taken.who].filter((x) => !inside.has(x));
+    stillIn.hidden = !back.length;
+    stillIn.textContent = `${back.join(' and ')} can still come in with the key, until you untick this.`;
     openSays.textContent = on?.key?.watching
       ? `${on.key.watching} watching`
       : on && what.key && !on.key
@@ -263,12 +293,16 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
               : on && !inside.has(x)
                 ? el('small', {}, ' gets in after Update')
                 : null,
+            inside.has(x) && presets.rises(x) ? el('small', {}, ' Edit after Update') : null,
           ),
           what.together ? ways.levelOf(x, inside.has(x)) : null,
           linkOf(x, `Show the link for ${x}`),
           iconButton('close', `Take ${x} off`, async () => {
             what.people = what.people.filter((y) => y !== x);
-            if (inside.has(x)) await less({ person: x });
+            if (inside.has(x)) {
+              if (on?.key) taken.who.add(x);
+              await less({ person: x });
+            }
             drawPeople();
             soon();
           }),
@@ -287,6 +321,8 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     const x = who.input.value.trim().toLowerCase();
     if (!x) return;
     if (!who.input.checkValidity()) return wrong(`“${x}” isn’t an email address.`);
+    // After “See all”, whoever comes later only looks too.
+    if (what.together && presets.now() === 'see') what.levels = { ...what.levels, [x]: 'look' };
     what.people = [...new Set([...(what.people || []), x])];
     who.input.value = '';
     drawPeople();
@@ -305,10 +341,12 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     const first = !seen;
     seen = r;
     heard(r);
+    presets.settle();
     if (first) {
       what.stays = r.chosen.stays;
       by.input.value = r.by;
       title.input.value = r.title;
+      unnamed();
       if (!what.stays) ends.value = String(r.chosen.hours);
       fill(known, ...(r.known || []).map((x) => el('option', { value: x })));
       if (live()?.news) call('stay', { share: live().id, do: 'looked' });
@@ -317,7 +355,6 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
       what.together = r.chosen.together;
       drawWay();
       what.key = r.chosen.key;
-      own = !!live();
       drawPeople();
     }
     Object.assign(what, {
@@ -336,6 +373,9 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     drawPeople();
     list.draw();
     foot();
+    if (failed) wrong(failed);
+    failed = '';
+    presets.go();
   }
   function soon(wait = 300) {
     turn++;
@@ -344,14 +384,17 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     clearTimeout(timer);
     timer = setTimeout(look, wait);
   }
-  let own = false; // the title was typed: until then it follows their name
+  /** What it's called for them while its own field is empty. */
+  function unnamed() {
+    title.input.placeholder = `${by.input.value.trim() || 'A friend'}’s board`;
+    if (!title.input.value.trim()) what.title = '';
+  }
   by.input.addEventListener('input', () => {
     what.by = by.input.value;
-    if (!own) title.input.value = what.title = by.input.value.trim() ? `${by.input.value.trim()}’s board` : '';
+    unnamed();
     soon();
   });
   title.input.addEventListener('input', () => {
-    own = !!title.input.value;
     what.title = title.input.value;
     soon();
   });
@@ -391,7 +434,11 @@ export function openFriends(h, { board, behind, cards, named: nameOf, visit, now
     if (r.failed?.length) wrong(r.failed.join(' '));
     if (document.activeElement === document.body) go.focus(); // the pressed button was off meanwhile
   }
-  const start = () => press('start', { what, stamp: seen.stamp }, what.stays ? null : lead),
+  const start = () =>
+      press('start', { what, stamp: seen.stamp }, async (r) => {
+        if (!what.stays) await lead(r);
+        if (Object.keys(what.levels || {}).length) soon(0); // so each friend's level shows as it is now
+      }),
     end = () => (what.stays ? press('stay', { share: live().id, do: 'end' }) : press('stop', {})),
     /** The page itself, as a friend gets it. The tab is opened with the press, or the browser would hold it back. */
     preview = () => {

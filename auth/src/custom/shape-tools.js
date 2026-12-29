@@ -6,15 +6,17 @@
 // - What the card had is kept as an older save first, so that it can be taken back.
 import { KEY, WIDE, joined, partsOf, shapesOf } from '../../desk/cards/shape-rules.js';
 import { isOwn } from '../../desk/custom/paste-names.js';
+import { makeSliderSet } from './slider-set.js';
 import { makeCanTell, shapesTold, simple } from '../agents/settings-told.js';
 
 export const ONLY_CHAIN =
-  'Only a card of a chain can be changed here: a Semantic or Picture card, a loop, a switch, a chain or a trigger; and a Usage, Repo or Video card. A custom card takes screen and values. artifact_update changes its code.';
+  'Only a card of a chain can be changed here: a Semantic or Picture card, a loop, a switch, a chain or a trigger; and a Usage, Repo or Video card. A slider takes settings, and a custom card screen and values. artifact_update changes its code.';
 const MOST = 40;
 const isGroup = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 
 export function makeShapeTools({ desk, made, No }) {
-  const canTell = makeCanTell({ desk, made });
+  const canTell = makeCanTell({ desk, made }),
+    setSlider = makeSliderSet({ desk, No });
   /** The settings an agent may give a value, with what they are now: { name: value }. */
   const open = (shared, own) =>
     Object.fromEntries(
@@ -29,6 +31,7 @@ export function makeShapeTools({ desk, made, No }) {
     );
   /** b: the board, p: the card on it, a: { screen, values }. */
   return function forShape(e, b, p, a) {
+    if (p.app === 'slider') return setSlider(e, b, p, a);
     if (p.app !== 'made') throw new No('values is only for a custom card.');
     const locked = desk.locks.agent(e, p.id);
     if (locked) throw new No(locked.error);

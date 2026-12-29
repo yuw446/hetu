@@ -7,7 +7,7 @@
 // - It keeps by Hetu's own record which cards were read for it, those behind the answers and the note it got too. When one of them is closed to AIs, or
 //   gone, the whole note goes, since nobody can tell which sentence came from it. That text from outside Hetu was read (heard.js) goes along the same way.
 // - After reading what a stranger wrote, only what Hetu saw is left.
-// - It goes with the message or the answer it belongs to, with "Start fresh", and once it's as old as a chat's words may get.
+// - It goes with the message or the answer it belongs to, with "Start fresh", and when the chat is gone for good.
 import { sawSays } from '../../desk/agents/note-says.js';
 import { closedNow } from './handed.js';
 import { line, withoutKeys } from './xray.js';
@@ -38,7 +38,7 @@ const plain = (v) =>
 
 /** What a run did, from its steps (run-steps.js). Null when that's nothing the next one would miss. */
 export function sawOf(r, ended) {
-  const did = (r.steps ?? []).filter((s) => !['say', 'think', 'note', 'offer'].includes(s.do)),
+  const did = (r.steps ?? []).filter((s) => !['say', 'think', 'goes', 'sum', 'note', 'offer'].includes(s.do)),
     tests = did.filter((s) => s.do === 'test'),
     last = tests.at(-1),
     ok = (kind) => did.some((s) => s.do === kind && !s.bad && !s.live);
@@ -54,7 +54,7 @@ export function sawOf(r, ended) {
 }
 
 /** talks, made: as in agent.js. outside(r): whether text from outside Hetu is in that run's chat, and outside(r, true) says that it is. No: the error whose words the AI gets. */
-export function makeNotes({ db, talks, made, No, outside = () => false, keep = 30 * 86_400_000, now = Date.now }) {
+export function makeNotes({ db, talks, made, No, outside = () => false, now = Date.now }) {
   // wish: the message of the run it's from. done: that one was answered. words: what the agent wrote, and saw: what Hetu did, both as JSON. wary: text from outside is in it.
   db.exec(`CREATE TABLE IF NOT EXISTS desk_agent_notes (email TEXT NOT NULL, card TEXT NOT NULL, agent TEXT NOT NULL, wish TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
       words TEXT NOT NULL DEFAULT '', written INTEGER NOT NULL DEFAULT 0, saw TEXT NOT NULL DEFAULT '', looked TEXT NOT NULL DEFAULT '[]', wary INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (email, card));`);
@@ -77,7 +77,7 @@ export function makeNotes({ db, talks, made, No, outside = () => false, keep = 3
   }
   /** Whether a note still stands. */
   function stands(n, as) {
-    if (now() - n.at > keep || as.at(n.card)?.closed !== false || as.shut(JSON.parse(n.looked))) return false;
+    if (as.at(n.card)?.closed !== false || as.shut(JSON.parse(n.looked))) return false;
     const said = as.said(n.card);
     return (
       said.some((m) => m.text !== undefined && m.id === n.wish) &&

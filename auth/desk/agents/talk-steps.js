@@ -4,18 +4,19 @@
 import { settle } from '../shared/settle.js';
 import { lasted, running } from './chat.js';
 import { KINDS } from './step-kinds.js';
+import { makeTalkSummed } from './talk-summed.js';
 
 const QUIET = 1200, // after this long without a word or a step it's thinking
   AGAIN = [1000, 3000, 8000, 20_000];
 
-/** The texts and the steps between them, in order: { say, i } and { steps, n }, where n counts the texts before it. going: it works on, so there's a line at the end for what it does now. */
+/** The texts and the steps between them, in order: { say, i } and { steps, n }, where n counts the texts before it. A summary has a line of its own: { sum, i }. going: it works on, so there's a line at the end for what it does now. */
 export function rolled(steps, going = false) {
   const out = [];
   let n = 0,
     roll = null;
   for (const [i, s] of steps.entries()) {
-    if (s.do === 'say') {
-      out.push({ say: s, i });
+    if (s.do === 'say' || (s.do === 'sum' && !s.live)) {
+      out.push(s.do === 'say' ? { say: s, i } : { sum: s, i });
       n++;
       roll = null;
     } else {
@@ -34,6 +35,7 @@ export function rolled(steps, going = false) {
  */
 export function makeTalkSteps({ el, icon, words, name }, desk, { card, head, moved, ended }) {
   const views = new Map(); // by the message it's about: { root, open, seen (it was watched) }. The one that was watched becomes the one that stays, so nothing jumps
+  const summed = makeTalkSummed({ el, icon });
   let following = null; // { wish, abort, state, tries }
 
   function viewOf(id) {
@@ -148,7 +150,7 @@ export function makeTalkSteps({ el, icon, words, name }, desk, { card, head, mov
       el(
         'ul',
         {},
-        all.map((x, i) => (x.say ? said(x) : roll(x, v, i === all.length - 1 ? now : null))),
+        all.map((x, i) => (x.say ? said(x) : x.sum ? summed(x, v) : roll(x, v, i === all.length - 1 ? now : null))),
       ),
     ]);
     if (v.root.parentNode !== block) block.append(v.root);
@@ -248,7 +250,7 @@ export function makeTalkSteps({ el, icon, words, name }, desk, { card, head, mov
         el(
           'ul',
           {},
-          rolled(steps).map((x) => (x.say ? said(x) : roll(x, v, null))),
+          rolled(steps).map((x) => (x.say ? said(x) : x.sum ? summed(x, v) : roll(x, v, null))),
         ),
       ]);
     v.draw();

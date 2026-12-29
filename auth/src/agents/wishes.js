@@ -7,13 +7,14 @@
 // done; it can't write or change one. A wish allows nothing: whatever asks Fran first goes on asking.
 // A message in a card's chat is a wish on that card, and so is asking to have it explained. Once it's answered it's kept there (talks.js).
 import crypto from 'node:crypto';
-import { roomOf } from '../../desk/boards/space.js';
 import { unread, UNREAD } from '../boards/unread.js';
-import { coverOf } from '../../desk/boards/folder.js';
 import { makeNewCards } from './new-card.js';
-import { chatOf, inBoardChat } from './board-chat.js';
+import { chatOf, inBoardChat, isSpot } from './board-chat.js';
+import { makeSpots } from './spots.js';
+import { ATTACHED, FROM_AIS, NEXT, STANDS } from './wish-words.js';
+import { CORD, NO_CORD, middle, where } from './wish-place.js';
+import { LATELY } from './order-notes.js';
 import { VISITOR_LEFT } from './handed.js';
-import { ATTACHED, NEXT, STANDS } from './wish-next.js';
 
 export const FOR_AGENTS = ['pending_messages', 'wish_take', 'wish_done'];
 export const MAX_TEXT = 2000;
@@ -21,8 +22,7 @@ const TOLD = 24 * 3_600_000,
   MOST = 100,
   AT_ONCE = 3,
   FAR = 1e6;
-const ID = /^wish-[0-9a-f]{12}$/,
-  CORD = ['from', 'out', 'to', 'in'];
+const ID = /^wish-[0-9a-f]{12}$/;
 class No extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -43,7 +43,11 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
     db.exec(
       "ALTER TABLE desk_wishes ADD COLUMN read_at INTEGER NOT NULL DEFAULT 0; ALTER TABLE desk_wishes ADD COLUMN read_by TEXT NOT NULL DEFAULT ''",
     );
+  // used: the cards that do it now, by the word of the agent that says it's done.
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('desk_wishes') WHERE name = 'used'").get())
+    db.exec("ALTER TABLE desk_wishes ADD COLUMN used TEXT NOT NULL DEFAULT ''");
   const q = {
+    used: db.prepare('UPDATE desk_wishes SET used = ? WHERE id = ?'),
     all: db.prepare('SELECT * FROM desk_wishes WHERE email = ? ORDER BY created_at, rowid'),
     any: db.prepare('SELECT 1 FROM desk_wishes WHERE email = ? LIMIT 1'),
     add: db.prepare(
@@ -58,7 +62,8 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
     added: db.prepare('UPDATE desk_wishes SET added = ? WHERE id = ?'),
     drop: db.prepare('DELETE FROM desk_wishes WHERE id = ?'),
   };
-  const fresh = makeNewCards(db); // the empty cards that were put there for a wish
+  const fresh = makeNewCards(db), // the empty cards that were put there for a wish
+    spots = makeSpots({ db, now }); // those that Claude Code looks at, each in a chat of its own
   let talks = null; // the chats of the cards (talks.js), which hold what an agent answers
   // Changes with every change here, and after a restart, so that an open page knows when to ask for them again.
   const began = now();
@@ -67,15 +72,11 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
     turn++;
   };
   const lower = (email) => String(email).toLowerCase();
-  const boardOf = (email, id) => desk.look(email).find((b) => b.id === id && !desk.isLocked(email, b.id));
+  const reach = (email) => desk.look(email).filter((b) => !desk.isLocked(email, b.id)),
+    boardOf = (email, id) => reach(email).find((b) => b.id === id);
   /** This person's wishes with the board each is on. One on a board that's gone stays, since a deleted board can come back. */
   const here = (email) => {
-    const boards = new Map(
-      desk
-        .look(email)
-        .filter((b) => !desk.isLocked(email, b.id))
-        .map((b) => [b.id, b]),
-    );
+    const boards = new Map(reach(email).map((b) => [b.id, b]));
     return q.all
       .all(lower(email))
       .filter((w) => boards.has(w.board))
@@ -117,8 +118,11 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
         ...(w.conn ? { conn: w.conn } : {}),
         ...(w.made ? { made: w.made } : {}),
         ...readOf(w),
+        ...(w.place.card ? {} : { notes: spots.notes.of(email, w.id) }),
+        ...(w.used ? { used: JSON.parse(w.used) } : {}),
         at: w.updated_at,
       })),
+    spots: spots.list(email, new Set(desk.list(email).map((b) => b.id))),
   });
   function said(text) {
     const t = typeof text === 'string' ? text.trim() : '';
@@ -134,13 +138,13 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
     };
     const place = { x: at(p?.x), y: at(p?.y) };
     if (p.card !== undefined) {
-      if (p.card !== chatOf(b.id) && !b.layout.panes.some((x) => x.id === p.card))
+      if (p.card !== chatOf(b.id) && !isSpot(p.card) && !b.layout.panes.some((x) => x.id === p.card))
         throw new No('That card isn’t on the board any more.');
       return { ...place, card: p.card };
     }
     if (p.cord === undefined) return place;
     const cord = (b.layout.cables || []).find((c) => CORD.every((k) => c[k] === p.cord?.[k]));
-    if (!cord) throw new No('That cord isn’t on the board any more.');
+    if (!cord) throw new No(NO_CORD);
     return { ...place, cord: Object.fromEntries(CORD.map((k) => [k, cord[k]])) };
   }
   const DOES = {
@@ -167,7 +171,10 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
           );
         q.text.run(said(a.text), now(), w.id);
       }
-      if (a.state === 'waiting') q.move.run('waiting', '', '[]', '', now(), w.id);
+      if (a.state === 'waiting') {
+        q.move.run('waiting', '', '[]', '', now(), w.id);
+        q.used.run('', w.id);
+      }
       // Seen, or what came of it stays: it's over, and goes on standing in its card's chat.
       if (a.state === 'kept' && w.place.card && w.state === 'ready')
         q.move.run('kept', w.conn, '[]', w.made, now(), w.id);
@@ -193,34 +200,21 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
 
   // ---------- for agents ----------
   const given = (email, id) => {
+    if (isSpot(id)) throw new No('That one only Fran starts. You can comment on it with wish_comment.', 409);
     const w = find(email, id);
     if (inBoardChat(w)) throw new No('That wish isn’t there any more.', 404);
     if (unread(desk, email).cards.has(w.place.card)) throw new No(UNREAD, 403);
     return w;
   };
-  /** Where it is, in ids that board_get explains. No names: a card's name can be a stranger's words, and this is said to be Fran's. */
-  function where(w) {
-    const { cord, card, x, y } = w.place,
-      l = w.on.layout,
-      has = (id) => l.panes.some((p) => p.id === id);
-    if (cord)
-      return {
-        cord,
-        ...(l.cables.some((c) => CORD.every((k) => c[k] === cord[k]))
-          ? {}
-          : { gone: 'This cord isn’t there any more.' }),
-      };
-    if (card) return { card, ...(has(card) ? {} : { gone: 'This card isn’t there any more.' }) };
-    return { empty_place: { x, y } };
-  }
   const theirs = (w) => !!talks?.handed.visitor(w.email, w.id); // a visitor's wish, or work that went on from one
-  const forAgent = (w, conn) => ({
+  const forAgent = (w, conn, most = LATELY) => ({
     wish: w.id,
     board: w.on.id,
     where: where(w),
     fran_wrote: w.text,
     ...(theirs(w) ? { visitor: VISITOR_LEFT } : {}),
     ...((f) => (f.length ? { attached: f } : {}))(w.place.card ? attached(w.email, w.id) : []),
+    ...spots.notes.forAgent(w.email, w.id, conn, most),
     stands: STANDS[w.state] || (w.conn === conn ? 'taken by you' : 'taken by another agent'),
   });
   const TOOLS = {
@@ -228,9 +222,13 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
       const all = forAny(email).filter(
         (w) => w.state !== 'kept' && (a.board === undefined || w.board === a.board || w.on.name === a.board),
       );
-      const wishes = all.map((w) => forAgent(w, conn));
+      const wishes = all.map((w) => forAgent(w, conn)),
+        ideas = spots
+          .ideas(email, conn, new Map(reach(email).map((b) => [b.id, b])))
+          .filter((x) => a.board === undefined || x.board === a.board || boardOf(email, x.board).name === a.board);
       return {
         wishes,
+        ...(ideas.length ? { from_ais: ideas, about_from_ais: FROM_AIS } : {}),
         ...(wishes.some((w) => w.attached) ? { about_attached: ATTACHED } : {}),
         ...(all.some((w) => w.state === 'waiting')
           ? {
@@ -264,7 +262,7 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
         moved();
       }
       return {
-        ...forAgent({ ...w, state: 'taken', conn }, conn),
+        ...forAgent({ ...w, state: 'taken', conn }, conn, Infinity),
         next: w.place.cord ? NEXT.cord : w.place.card ? NEXT.card : NEXT.place,
       };
     },
@@ -288,7 +286,9 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
         const no = talks.answer(email, w, conn, a.answer);
         if (no) throw new No(no);
       }
+      const does = Array.isArray(a.cards) ? a.cards.filter((id) => w.on.layout.panes.some((p) => p.id === id)) : [];
       q.move.run('ready', conn, '[]', made, now(), w.id);
+      q.used.run(does.length ? JSON.stringify([...new Set(does)].slice(0, 6)) : '', w.id);
       moved();
       onReady(email, w.place.card || made);
       return {
@@ -297,7 +297,7 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
         next:
           w.place.card && !made
             ? `${a.answer === undefined ? 'The card’s chat says it’s done, without a word of yours' : 'It’s in the card’s chat'}. Tell Fran the same here. If you two go on about this card, keep that with card_chat_add.`
-            : 'Its tag on the board now says it’s ready. Tell Fran what you made, and what you didn’t or couldn’t test.',
+            : 'Its tag on the board now says it’s ready. Tell Fran what does it now, and what you didn’t or couldn’t test.',
       };
     },
   };
@@ -308,13 +308,6 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
       .sort((a, b) => a.updated_at - b.updated_at)
       .at(-1);
     return w ? middle(w.on.layout, w.place) : null;
-  }
-  /** The middle of where a wish was left. The cards may have moved since: on a cord it's between the two that it joins, unless one is in a stack. */
-  function middle(layout, { x, y, cord }) {
-    const ends = cord && [cord.from, cord.to].map((id) => layout.panes.find((p) => p.id === id));
-    if (!ends?.every(Boolean) || ends.some((p) => coverOf(layout, p))) return { x, y };
-    const [a, b] = ends.map(roomOf);
-    return { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: (a.y + a.h + b.y) / 2 };
   }
   /** For wish-start.js: the wish to begin now, looked at as if it were saved: { id, board, place, text, spot }. One that waits (id) goes by its own words here, and stamp says which ones were shown. */
   const toStart = (email, a) =>
@@ -460,13 +453,12 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
       .map((w) => JSON.parse(w.place).card)
       .filter(Boolean);
   const people = () => q.people.all().map((r) => r.email);
-  const withTalks = (t) => {
-    talks = t;
-  };
+  const withTalks = (t) => (talks = t);
   /** Where one is, for who's here (place.js): { board, card }, or null. */
   const placeOf = (email, id) => {
-    const w = ID.test(id) && here(email).find((x) => x.id === id);
-    return w ? { board: w.board, card: w.place.card || '' } : null;
+    const w = ID.test(id) && here(email).find((x) => x.id === id),
+      s = isSpot(id) && spots.get(email, id);
+    return w ? { board: w.board, card: w.place.card || '' } : s ? { board: s.board, card: '' } : null;
   };
   return {
     news,
@@ -491,6 +483,9 @@ export function makeWishes({ db, desk, now = Date.now, attached = () => [], onRe
     added,
     heldBy,
     toStart,
+    placeIn: placeOn,
+    moved,
     fresh,
+    spots,
   };
 }

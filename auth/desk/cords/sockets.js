@@ -32,10 +32,12 @@ export function makeSockets(desk) {
   } = desk;
   /** One port: a button on its card's edge, with the mark of what it carries (icons.js). One that streams has a double edge, as its cord has. */
   const portEl = (side, port, i, label, word, data = {}, many = false) => {
-    const name =
-      label.toLowerCase().includes(port.type) || (port.type === 'image' && /picture/i.test(label))
-        ? label
-        : `${label} (${port.type === 'image' ? 'picture' : port.type})`;
+    const full =
+        label.toLowerCase().includes(port.type) || (port.type === 'image' && /picture/i.test(label))
+          ? label
+          : `${label} (${port.type === 'image' ? 'picture' : port.type})`,
+      // The word that shows is in the name too, or who says "press Failed" to the computer gets nothing.
+      name = !word || word.endsWith('…') || full.toLowerCase().includes(word.toLowerCase()) ? full : `${word}. ${full}`;
     return el(
       'button',
       {
@@ -158,7 +160,7 @@ export function makeSockets(desk) {
   let noteFor = null,
     noteTimer = 0;
   function notePort(port = null, soon = 250) {
-    if (port && (fixed(port.closest('.pane')?.dataset.id) || port.matches('.side:not([data-side="out"])'))) port = null;
+    if (port && (fixed(port.closest('.pane')?.dataset.id) || port.matches('.side:not(.side-outs > *)'))) port = null;
     if (port === noteFor) return;
     noteFor = port;
     clearTimeout(noteTimer);

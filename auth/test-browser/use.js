@@ -41,3 +41,14 @@ export const middle = async (at) => {
   const r = await at.boundingBox();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 };
+
+/** Wait until something has kept its place for a while. */
+export async function still(at, ms = 400) {
+  for (let was = '', since = Date.now(), i = 0; i < 200; i++) {
+    const now = JSON.stringify(await at.boundingBox());
+    if (now !== was) [was, since] = [now, Date.now()];
+    else if (Date.now() - since >= ms) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error('it never came to rest');
+}

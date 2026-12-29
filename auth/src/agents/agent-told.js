@@ -1,5 +1,6 @@
 // What the Claude Code in a Work chat is told with a message (agent.js): the owner's own words first, and then everything else as data, in JSON, so
 // that nothing in it can seem to end there. For a card's chat that's the card with what's plugged into it and its Story, for a board's the board.
+import { saysYours } from '../basics/yours.js';
 import { line } from './xray.js';
 
 const WORDS = 100_000;
@@ -24,7 +25,7 @@ export function makeTold({ talks, made, near, news, board, story, files, along =
             ...(a.about ? { about: a.about } : {}),
             ...(a.given ? { from_someone_else: 'Its code came in a file or a link from someone else.' } : {}),
           }
-        : {}),
+        : saysYours(at.p.app, true)),
       cords: l.cables
         .filter((c) => c.from === at.p.id || c.to === at.p.id)
         .slice(0, 40)
@@ -41,6 +42,7 @@ export function makeTold({ talks, made, near, news, board, story, files, along =
     name: made.foreign(e, at) ? 'a board from someone else' : line(at.b.name, 80),
     how_many_cards: at.b.layout.panes.length,
     how_many_cords: at.b.layout.cables.length,
+    ...(at.spot ? talks.spots.forAgent(at.spot, at.b.layout) : {}),
   });
   /** For a run that a board's agent handed out, or the one that hears what came of it (shares.js). */
   const sharedOf = ({ part, results }) =>
@@ -72,7 +74,7 @@ export function makeTold({ talks, made, near, news, board, story, files, along =
       ...(share ? sharedOf(share) : near.came(e, m)),
       ...along?.of(e, m.id, at).data,
       ...news?.along(e, [at.p.id]),
-      ...board.told(e, at.p.id),
+      ...board.told(e, at.p.id, m.id, fresh),
       ...(at.board ? {} : { story: story.forAgent(e, at) }),
       ...(fresh ? notes?.data(e, at.p.id) : {}),
       ...(earlier.length ? { said_before: earlier } : {}),

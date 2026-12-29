@@ -248,9 +248,10 @@ func split(do string) (what, with string) {
 }
 
 // typed is all that can be copied for a terminal: the lines of ../client-go/agent.go's agentHelp. No spaces in the path, as they would let in another command.
-var typed = regexp.MustCompile(`^(curl -fsSL https://claude\.ai/install\.sh \| bash|~?(/[A-Za-z0-9._-]+)*/claude (update|auth login))$`)
+// On Windows the path is in quotes, where a “$” or a “`” would still be read as more than a name, so only the one variable stands there.
+var typed = regexp.MustCompile(`^(curl -fsSL https://claude\.ai/install\.sh \| bash|~?(/[A-Za-z0-9._-]+)*/claude (update|auth login)|irm https://claude\.ai/install\.ps1 \| iex|& "(\$env:USERPROFILE|[A-Za-z]:)(\\[A-Za-z0-9._ -]+)*\\claude\.exe" (update|auth login))$`)
 
-// toType is what a message says to type in Terminal, as one line, or "". Such a line stands in a paragraph of its own.
+// toType is what a message says to type in Terminal or PowerShell, as one line, or "". Such a line stands in a paragraph of its own.
 func toType(words string) string {
 	all := []string{}
 	for _, p := range strings.Split(words, "\n\n") {
@@ -258,5 +259,12 @@ func toType(words string) string {
 			all = append(all, p)
 		}
 	}
+	if forPowerShell(strings.Join(all, "")) {
+		return strings.Join(all, "; ") // the PowerShell that comes with Windows doesn't know "&&"
+	}
 	return strings.Join(all, " && ")
+}
+
+func forPowerShell(line string) bool {
+	return strings.HasPrefix(line, "irm ") || strings.HasPrefix(line, "& ")
 }

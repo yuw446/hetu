@@ -17,7 +17,9 @@ import { performancePart } from './performance.js';
 import { listSays } from './list-says.js';
 import { settingSearch } from './setting-search.js';
 import { termsRows } from './terms.js';
+import { vouchingPart } from './vouching.js';
 import { sitesPart } from '../custom/sites.js';
+import { WORK, workComputersRow } from './work-computers.js';
 import { storagePart } from './storage.js';
 import { icon } from '../shared/icons.js';
 import { webPart } from './web-rows.js';
@@ -39,9 +41,11 @@ import { openWindow } from './window.js';
  * linked: an address opened it at that page (links.js), so nothing there goes on by itself.
  * passkeys: whether this Hetu has them (a copy on a computer doesn't).
  * sites: { cardAt, changed } for the page of sites that cards may ask (sites.js), or null.
+ * work: whether it's Work's Settings and its cards have chats, for a computer that answers there. workComputers: how many Work has, in Personal's.
  * performance: whether there's a page for how the server is doing (performance.js).
  * ours: { open(key, { fresh }), go(id), colour(name) } for the page of boards that come with Hetu (oursPart), or null.
  * storage: whether there's a page for what this person keeps on the server (storage.js).
+ * vouch: { asks, by, told(asks) } for the page of who vouches for whom (vouching.js), or null.
  * terms: the privacy notice and the user agreement, as the server gives them (terms.js), or null.
  * files: what opening.js gives for the page of which card a file opens in, or null.
  * caller: whether Hetu can call a Claude for messages on cards (callerPart).
@@ -73,11 +77,14 @@ export function openSettings(has) {
     agents = null,
     passkeys = false,
     sites = null,
+    work = false,
+    workComputers = 0,
     performance = false,
     ours = null,
     storage = false,
     caller = false,
     terms = null,
+    vouch = null,
     files = null,
     dev = null,
     restore,
@@ -100,10 +107,13 @@ export function openSettings(has) {
   const yolo = dev?.on && apps ? yoloPart({ el, fill, settingRow }) : null;
   const perf = performance && owner ? performancePart({ el, fill, iconButton, info }) : null;
   const store = storage ? storagePart({ el, fill, info, knob }) : null;
-  const computers = keys && owner ? computersPart({ el, fill, iconButton, info, words, line, hear }) : null,
-    travel = computers && passkeys ? travelPart({ el, fill, info, words, line, hear }) : null,
-    lending = computers && lendingPart({ el, fill, iconButton, info, words, line, hear }),
-    passes = computers && appPassesPart({ el, fill, iconButton, info, words, line, hear });
+  const computers =
+      keys && (owner || work)
+        ? computersPart({ el, fill, iconButton, info, words, line, hear }, work ? WORK : null)
+        : null,
+    travel = computers && owner && passkeys ? travelPart({ el, fill, info, words, line, hear }) : null,
+    lending = computers && owner && lendingPart({ el, fill, iconButton, info, words, line, hear }),
+    passes = computers && owner && appPassesPart({ el, fill, iconButton, info, words, line, hear });
 
   const sure = passkeys ? passkeysPart({ el, fill, iconButton, info, words, line, choiceRow }) : null;
   const asks = sites
@@ -120,6 +130,15 @@ export function openSettings(has) {
 
   const come = ours ? oursPart({ el, fill, iconButton, words, line, shut: () => dialog.close(), ...ours }) : null;
 
+  let says = null;
+  /** How many wait for an answer, beside the page's name and on the menu's button. */
+  const vouchSays = (n) => {
+    vouch.told(n);
+    says?.say('Vouching', n ? `${n} new` : '');
+  };
+  const vouches = vouch
+    ? vouchingPart({ el, fill, iconButton, info, words, hear, line }, { ...vouch, told: vouchSays })
+    : null;
   const pages = [
     { name: 'Board', icon: 'board', rows: boardPage(kit, has) },
     quick ? { name: 'Double-click menu', icon: 'click', rows: quickPage(kit, quick) } : null,
@@ -140,13 +159,11 @@ export function openSettings(has) {
               el('div', { class: 'set-actions' }, computers.add),
             ),
             computers.view,
-            travel?.view,
-            lending.view,
-            passes.view,
+            owner ? [travel?.view, lending.view, passes.view, workComputersRow({ ...kit, hear }, workComputers)] : null,
           ),
           load: () => {
             travel?.load();
-            passes.load();
+            passes?.load();
           },
         }
       : null,
@@ -159,6 +176,7 @@ export function openSettings(has) {
       ? { name: 'Sites', icon: 'globe', rows: [asks.view, asks.foot], load: () => (web?.load(), asks.load()) }
       : null,
     store ? { name: 'Storage', icon: 'disk', rows: store.view, load: store.load, stop: store.stop } : null,
+    vouches ? { name: 'Vouching', icon: 'persons', rows: vouches.view, load: vouches.load } : null,
     terms ? { name: 'Privacy', icon: 'shield', rows: termsRows({ el, icon }, terms) } : null,
     perf ? { name: 'Performance', icon: 'pulse', rows: perf.view, load: perf.load, ahead: false } : null,
     mods && !dev
@@ -238,7 +256,7 @@ export function openSettings(has) {
   fill(list, rows);
   const search = settingSearch({ el, fill, iconButton, hear, list, rows, page, pages, open, doors });
   list.before(search.node);
-  listSays(
+  says = listSays(
     { el, rows, heard: search.heard },
     {
       modes: !!change,
@@ -250,6 +268,7 @@ export function openSettings(has) {
       keys: !!keys && owner,
     },
   );
+  if (vouch?.asks) says.say('Vouching', `${vouch.asks} new`);
   const first = pages.find((p) => p.name === (cards ? 'Double-click menu' : at)) || pages[0];
   open(first);
   if (cards) dialog.querySelector('.quick-card')?.focus();

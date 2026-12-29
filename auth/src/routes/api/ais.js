@@ -8,6 +8,7 @@ export function makeAis(hetu) {
     auth,
     boardGate,
     boardPeople,
+    desk,
     friends,
     halt,
     harmless,
@@ -23,6 +24,8 @@ export function makeAis(hetu) {
     askedOf,
     letsIn,
   } = hetu;
+  // Their open pages hear of each save on the line below, and then ask for what they don't have (desk/boards/hearing.js).
+  desk?.onChange((email) => live?.saved(email, () => desk.stamps(email)), 'acts');
   return async (req, res, url, p, email) => {
     // Notes: passed on to the pieces service as they are, with who is asking. It checks that it's Fran.
     // Changes to boards that they suggest (board-gate.js): an answer to one, and who has to suggest at all.
@@ -167,9 +170,11 @@ export function makeAis(hetu) {
       if (!still()) throw new Http(404, 'No AI can be connected here.');
       let stop = null;
       const first = [];
-      const tell = (x) => {
-        if (!res.headersSent) first.push(x);
-        else if (still() && res.writableLength < 1e6) res.write(`data: ${JSON.stringify(x)}\n\n`);
+      /** kind: what else it's about than the AIs, a page that's older than this passing it by. */
+      const tell = (x, kind = '') => {
+        if (!res.headersSent) first.push([x, kind]);
+        else if (still() && res.writableLength < 1e6)
+          res.write(`${kind && `event: ${kind}\n`}data: ${JSON.stringify(x)}\n\n`);
         else res.destroy();
       };
       if (!(stop = live.watch(email, tell, deviceOf(req.headers['user-agent']))))
@@ -180,7 +185,7 @@ export function makeAis(hetu) {
         'X-Accel-Buffering': 'no',
         'X-Content-Type-Options': 'nosniff',
       });
-      first.forEach(tell);
+      for (const x of first) tell(...x);
       const beat = setInterval(() => safely(() => stop.again()), 20_000); // also so that the hour's count goes down
       beat.unref();
       res.on('error', () => {});

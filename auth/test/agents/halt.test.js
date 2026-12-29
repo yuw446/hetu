@@ -68,7 +68,7 @@ test('it ends what is under way in every profile, and holds in each', () => {
     ended = [],
     halted = makeHalted({ db, together: () => [E, WORK] }),
     { halt } = halts({ halted, shots: null, ai: { stopAll: (e) => (ended.push(e), { stopped: 1 }) } });
-  assert.equal(halt.stop(E).stopped, 4);
+  assert.equal(halt.stop(E).stopped, 6); // of each, two cards and two chats
   assert.deepEqual(ended, [E, WORK]);
   assert.ok(halted.at(WORK));
   halt.letGo(E);

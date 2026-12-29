@@ -5,7 +5,12 @@
 import { FORMATS, MINDS, SYSTEM, events, listed, listing, promptFor, refusal } from './minds.js';
 import { SERVICES, FOR_ALL, KEYS } from '../custom/services.js';
 import { nextInLine, passing, reaches, ready, setOff, sources, texts } from '../cords/patch.js';
-import { blanksIn, filledIn } from './blanks.js';
+import { blanksIn } from './blanks.js';
+import { askKeeping, goesBy, outOf, pluggedBlocks } from './going-out.js';
+import { askAgain, unfit, unfitSaid } from './given-outputs.js';
+import { inShape } from './strict.js';
+import { outputsOf } from '../cords/block-ports.js';
+import { filledWith } from './field-rules.js';
 import { calledIn, calledWith } from '../cards/dress.js';
 
 // The keys' own entry, KEYS, isn't among the boards and notes, so a saved copy can't have one in it.
@@ -312,12 +317,9 @@ export function makeLocalAi({
         : { status: 502, error: `${ALL[id]?.name || 'It'} can’t say which models it has just now.` };
     }
   }
-  /** One call to an AI: { answer, cut, tokens }, or Trouble. */
-  async function write(mind, { prompt, image }, signal, onText) {
-    const { name } = mind,
-      late = AbortSignal.timeout(MAX_MS),
-      limited = AbortSignal.any([late, signal]),
-      ask = FORMATS[mind.format].ask({ ...mind, system: SYSTEM, prompt, image, effort: 'medium', most: MAX_TOKENS });
+  /** Send one request to an AI and answer what came back, or throw Trouble. */
+  async function post(mind, ask, limited, late, signal, image) {
+    const { name } = mind;
     let r;
     try {
       r = await out(mind.service, ask.url, {
@@ -332,9 +334,26 @@ export function makeLocalAi({
     }
     if (!r.ok) {
       const no = refusal(mind, r.status, await r.json().catch(() => null), image);
-      throw free(no.text, no.again);
+      throw Object.assign(free(no.text, no.again), { status: r.status });
     }
+    return r;
+  }
+  /** One call to an AI: { answer, cut, tokens }, or Trouble. outputs: what the answer has to have in it (given-outputs.js). */
+  async function write(mind, { prompt, image, outputs = [] }, signal, onText) {
+    const { name } = mind,
+      late = AbortSignal.timeout(MAX_MS),
+      limited = AbortSignal.any([late, signal]);
+    const send = (words, h = null) => {
+      const ask = FORMATS[mind.format].ask({
+        ...{ ...mind, system: SYSTEM, prompt: words, image, effort: 'medium', most: MAX_TOKENS },
+      });
+      return post(mind, h ? h.request(mind.format, ask) : ask, limited, late, signal, image);
+    };
+    const { r, how } = outputs.length
+      ? await inShape(mind, outputs, (h) => send(h.prompt(prompt), h))
+      : { r: await send(prompt), how: null };
     const read = FORMATS[mind.format].read(mind.model);
+    let shown = '';
     let answer = '',
       stopped = '';
     try {
@@ -343,7 +362,8 @@ export function makeLocalAi({
         if (text) {
           answer += text;
           if (answer.length > MAX_ANSWER) throw new Trouble(`${name} wrote more than a card can hold.`);
-          onText(answer);
+          shown += how ? how.hear(text) : text;
+          if (shown) onText(shown);
         }
         stopped = read.stopped();
         if (ev.type === 'error' || ev.type === 'response.failed' || ev.error) {
@@ -357,6 +377,7 @@ export function makeLocalAi({
     }
     if (stopped === 'refused') throw new Trouble(`${name} declined this one.`);
     if (!stopped) throw new Trouble(`${name} stopped partway. Try again.`);
+    if (how?.strict) answer = how.whole();
     if (!answer.trim())
       throw new Trouble(
         stopped === 'cut'
@@ -459,8 +480,9 @@ export function makeLocalAi({
     const own = (p, outlet) => {
       if (p.app !== 'ai') return note(p)?.body ?? '';
       const mine = chain.given[p.id];
-      if (mine !== undefined) return (chain.out[p.id] === 'failed') === (outlet === 'failed') ? mine : '';
-      return outlet === 'failed' ? '' : cardOf(p.id, doc).answer || '';
+      if (mine !== undefined)
+        return (chain.out[p.id] === 'failed') === (outlet === 'failed') ? outOf(mine, outlet, p) : '';
+      return outlet === 'failed' ? '' : outOf(cardOf(p.id, doc).answer || '', outlet, p);
     };
     const parts = texts(layout, own)(id, inlet)
       .map((x) => {
@@ -472,31 +494,34 @@ export function makeLocalAi({
       throw new Trouble('That’s too much text at once. Plug in less.');
     return parts;
   }
-  /** The typed prompt with its placeholders filled: { ask, fills }. */
+  /** The typed prompt with its placeholders filled: { ask, fills }, as on the server (src/agents/fill-in.js). */
   function fillIn(chain, layout, pane, typed) {
     const again = chain.over?.card === pane.id ? chain.over.parts.filter((p) => p.into) : [],
       fills = [],
-      values = new Map();
-    for (const { name, otherwise } of blanksIn(typed)) {
-      if (values.get(name)) continue;
-      const port = pane.blanks?.find((b) => b.name === name)?.port,
-        plugged = !!port && layout.cables.some((c) => c.to === pane.id && c.in === port);
+      texts = new Map(),
+      portOf = (name) => pane.blanks?.find((b) => b.name === name)?.port;
+    for (const { name } of blanksIn(typed)) {
+      if (texts.has(name)) continue;
       const before = again.filter((p) => p.into === name),
+        port = portOf(name),
         came = before.length ? before : port ? comingIn(chain, layout, pane.id, port) : [],
         text = came
           .map((p) => p.text.trim())
           .filter(Boolean)
           .join('\n\n');
+      texts.set(name, text);
       if (text) fills.push(...came.map((p) => ({ ...p, into: name })));
-      else if (otherwise === undefined)
-        throw new Trouble(
-          plugged
-            ? `Nothing has come in for “${name}” yet.`
-            : `Plug something into “${name}”, or write what to use instead, like {{${name}: something}}.`,
-        );
-      values.set(name, text || otherwise || '');
     }
-    return { ask: filledIn(typed, (name) => values.get(name)).trim(), fills };
+    const { ask, lacks } = filledWith(typed, pane, (name) => texts.get(name));
+    if (lacks !== null) {
+      const port = portOf(lacks);
+      throw new Trouble(
+        port && layout.cables.some((c) => c.to === pane.id && c.in === port)
+          ? `Nothing has come in for “${lacks}” yet.`
+          : `Plug something into “${lacks}”, or write what to use instead, like {{${lacks}: something}}.`,
+      );
+    }
+    return { ask, fills };
   }
   async function one(chain, id, why, layout) {
     const abort = new AbortController(),
@@ -532,11 +557,27 @@ export function makeLocalAi({
       if (from) parts.unshift({ title: STILLS[from.app] || 'A card', text: '', picture: true });
       back = count();
       run = { ask, cameIn: [...parts, ...fills], by: mind.name };
-      const got = await patiently(mind, { prompt: promptFor(ask, parts), image }, abort.signal, (text) => {
-        me.partial = text;
-      });
-      answer = got.answer;
-      run.tokens = got.tokens;
+      const prompt = promptFor(askKeeping(ask, pluggedBlocks(layout, pane)), parts),
+        outputs = outputsOf(pane);
+      const go = async (words) => {
+        const r = await patiently(mind, { prompt: words, image, outputs }, abort.signal, (text) => {
+          me.partial = text;
+        });
+        answer = r.answer;
+        run.tokens = (run.tokens || 0) + r.tokens;
+        return r;
+      };
+      // What doesn't have its outputs is asked for once more, and then nothing of it goes on (src/agents/ai-outputs.js).
+      let got = await go(prompt),
+        wrong = unfit(answer, outputs);
+      if (wrong.length && !got.cut) {
+        back = count();
+        me.partial = '';
+        me.run = `r${++lastId}`;
+        got = await go(askAgain(prompt, answer, wrong));
+        wrong = unfit(answer, outputs);
+      }
+      if (wrong.length) throw new Trouble(`${unfitSaid(wrong)}. Nothing went on.`);
       change(id, {
         answer,
         answeredAt: now(),
@@ -576,7 +617,13 @@ export function makeLocalAi({
     if ((!problem || failing) && !chain.ended && layout) {
       chain.given[id] = failing ? `**${calledIn(pane) || 'A card'}** didn’t finish: ${problem}` : answer;
       chain.out[id] = failing ? 'failed' : 'text';
-      for (const next of steps(layout, nextInLine(layout, id, chain.out[id])))
+      const by = failing
+        ? 'failed'
+        : goesBy(
+            layout.panes.find((p) => p.id === id),
+            answer,
+          );
+      for (const next of steps(layout, nextInLine(layout, id, by)))
         if (!chain.ran.has(next)) chain.waiting.set(next, 'chain'); // once each, so a circle in a stored board ends
     }
     for (const board of new Set([chain.board, ...chains.map((c) => c.board)])) go(board);

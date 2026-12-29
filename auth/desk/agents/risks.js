@@ -120,6 +120,7 @@ export const BY_KIND = {
     ...yours,
     does: { personal: 'Reads a page in an app you connected.', internet: 'Others may have written in that page.' },
   },
+  routine: { does: { computer: 'Your press starts Claude Code on your computer, on your plan.' } },
   note: { ...yours, takes: { changes: 'Can put text into a note.' } },
   records: {
     ...yours,

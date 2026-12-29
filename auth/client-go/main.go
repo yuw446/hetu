@@ -255,6 +255,9 @@ func pair(ctx context.Context, s Settings, args []string) error {
 	}
 	more, may := s.Token != "", abilities
 	if more {
+		if s.Work {
+			return errors.New("This computer is paired with Work, and with nothing else beside it. To use it for something else, run \"forget\" first.")
+		}
 		if sameHetu(s.Hetu, hetu) || pairedToo(others, hetu) {
 			return fmt.Errorf("This computer is already paired with %s. To pair it again, run \"forget %s\" first.", host(hetu), strings.TrimPrefix(hetu, "https://"))
 		}
@@ -269,11 +272,14 @@ func pair(ctx context.Context, s Settings, args []string) error {
 		system = runtime.GOOS
 	}
 	body, err := json.Marshal(map[string]any{"contract": 1, "code": args[0], "name": homeName.ReplaceAllString(name, ""),
-		"system": system + " (" + runtime.GOARCH + ")", "version": version, "abilities": may}) // it covers pictures too, which need a switch of their own here
+		"system": system + " (" + runtime.GOARCH + ")", "version": version, "abilities": may, "work": true}) // it covers pictures too, which need a switch of their own here
 	if err != nil {
 		return err
 	}
-	var r struct{ ID, Name, Token, Error string }
+	var r struct {
+		ID, Name, Token, Error string
+		Work                   bool
+	}
 	status, err := post(ctx, hetu+"/desk/client/pair", "", body, &r)
 	if err != nil {
 		return fmt.Errorf("Hetu can’t be reached at %s: %w", host(hetu), errors.Unwrap(err))
@@ -283,6 +289,9 @@ func pair(ctx context.Context, s Settings, args []string) error {
 			r.Error = fmt.Sprintf("Hetu couldn’t pair this computer (error %d).", status)
 		}
 		return errors.New(oneLine(r.Error, 200)) // one line, so a server’s words can’t look like a line this client asks to type
+	}
+	if more && r.Work {
+		return errors.New("Work can’t be added beside another Hetu on one computer yet. Remove this computer again in Work’s Settings.")
 	}
 	if more {
 		if err := alterMore(func(all []Another) ([]Another, error) {
@@ -297,7 +306,8 @@ func pair(ctx context.Context, s Settings, args []string) error {
 		show("Paired with %s too, as %s. It gets nothing yet. To let it use a model that runs on this computer:\n  %s other %s share <model>\n%s goes first when both ask. If this computer is ever lost, remove it in the Settings of both.", hetu, r.Name, me(), host(hetu), host(s.Hetu))
 		return nil
 	}
-	s.Hetu, s.ID, s.Name, s.Token, s.May = hetu, r.ID, r.Name, r.Token, may
+	s.Hetu, s.ID, s.Name, s.Token, s.May, s.Work = hetu, r.ID, r.Name, r.Token, may, r.Work
+	s.Agent = s.agentAnew()
 	s.Lend = nil // lent again only by a new yes
 	if err := save(s); err != nil {
 		return err
@@ -306,6 +316,10 @@ func pair(ctx context.Context, s Settings, args []string) error {
 		if err := leave(hetu); err != nil {
 			return err
 		}
+	}
+	if r.Work {
+		show("Paired with Work at %s, as %s. Only Claude Code can be switched on here, for your cards’ chats in Work. To choose its account:\n  %s agent account", host(hetu), r.Name, me())
+		return nil
 	}
 	show("Paired with %s as %s. If this computer is ever lost, remove it in Hetu’s Settings: whoever has it could answer your cards, and show you false pages in a Browser card.\n", host(hetu), r.Name)
 	showModels(ctx, s)
@@ -593,7 +607,7 @@ func modelsForFront(ctx context.Context, s Settings) error {
 	if err != nil {
 		return err
 	}
-	return json.NewEncoder(os.Stdout).Encode(map[string]any{"mine": own, "travel": s.travelForFront(), "hands": hands, "lend": s.lendForFront(plan), "paired": s.Token != "", "name": plain(s.Name), "hetu": s.Hetu, "others": othersForFront(more, there), "keep": s.Keep, "quick": s.Quick, "browser": s.Browser, "browses": browses(s), "browserReads": s.BrowserReads, "mayRead": slices.Contains(s.May, kindRead), "cards": s.Cards, "draws": drawsHere(), "mayDraw": slices.Contains(s.May, kindDraw), "opens": can, "mayOpen": slices.Contains(s.May, "open"), "lights": s.lightsForFront(), "strip": s.stripForFront(), "mayLight": slices.Contains(s.May, "light"), "render": s.rendersForFront(), "tools": s.toolsForFront(), "mayTool": slices.Contains(s.May, kindTool), "files": files, "boards": s.Boards, "figures": s.Figures, "plans": s.Plans, "awake": s.awakeForFront(), "news": s.News, "copies": s.Copies, "google": s.googleForFront(plan), "agent": s.agentForFront(plan), "mayAgent": slices.Contains(s.May, kindAgent), "lacks": s.lacks(), "kept": keptBoards(), "unsent": unsent(), "home": home, "daily": s.daily(), "used": plan.Used, "full": plan.Full, "pictures": s.pictures(), "made": plan.Pictures, "painters": paintersForFront(), "models": rows})
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{"mine": own, "travel": s.travelForFront(), "hands": hands, "lend": s.lendForFront(plan), "paired": s.Token != "", "work": s.Work, "name": plain(s.Name), "hetu": s.Hetu, "others": othersForFront(more, there), "keep": s.Keep, "quick": s.Quick, "browser": s.Browser, "browses": browses(s), "browserReads": s.BrowserReads, "mayRead": slices.Contains(s.May, kindRead), "cards": s.Cards, "draws": drawsHere(), "mayDraw": slices.Contains(s.May, kindDraw), "opens": can, "mayOpen": slices.Contains(s.May, "open"), "lights": s.lightsForFront(), "strip": s.stripForFront(), "mayLight": slices.Contains(s.May, "light"), "render": s.rendersForFront(), "tools": s.toolsForFront(), "mayTool": slices.Contains(s.May, kindTool), "files": files, "boards": s.Boards, "figures": s.Figures, "plans": s.Plans, "awake": s.awakeForFront(), "news": s.News, "copies": s.Copies, "google": s.googleForFront(plan), "agent": s.agentForFront(plan), "mayAgent": slices.Contains(s.May, kindAgent), "lacks": s.lacks(), "kept": keptBoards(), "unsent": unsent(), "home": home, "daily": s.daily(), "used": plan.Used, "full": plan.Full, "pictures": s.pictures(), "made": plan.Pictures, "painters": paintersForFront(), "models": rows})
 }
 
 func share(ctx context.Context, s Settings, names []string) error {

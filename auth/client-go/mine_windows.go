@@ -23,5 +23,8 @@ func alone(c *exec.Cmd) {
 	}
 }
 
+// startAlone starts such a program so that Windows ends it and all it started together with this client too, however this client ends.
+func startAlone(c *exec.Cmd) (release func(), err error) { return startTied(c) }
+
 // oneName: no program gets a file on Windows yet (programs.go).
 func oneName(fs.FileInfo) bool { return true }

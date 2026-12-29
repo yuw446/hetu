@@ -9,7 +9,8 @@
 //   - No id of Hetu's and no address of its owner goes along: that's looked for in each card and on the finished page, since what a card saved can hold one.
 //   - Each custom card runs in a sealed frame of its own (site/board.js), which reaches the others only along the cords.
 import { seenIn } from '../../desk/cards/shape-rules.js';
-import { limitsOf, stepOver } from '../../desk/cards/number-rules.js';
+import { limitsOf } from '../../desk/cards/number-rules.js';
+import { stepOf } from '../../desk/cards/dial-rules.js';
 import fs from 'node:fs';
 import { portsOf } from '../../desk/cords/patch.js';
 import { colourCss, isColour } from '../../desk/cards/dress.js';
@@ -148,10 +149,11 @@ export function buildBoard({ title, by, cards, cords }) {
 }
 
 /** open, madeOn: from site.js, what may be public. */
+/** more: kinds that go besides those above, { app: what goes }, where it isn't a website (friends/kinds.js). */
 export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
   const boardOf = (e, id) => desk.list(e).find((b) => b.id === id) || null;
   /** The board's cards, each with why it can't go, or ''. */
-  function cardsOn(e, b) {
+  function cardsOn(e, b, more = {}) {
     const shut = new Set([...desk.privateCards(e), ...desk.rowCards(e), ...unread(desk, e).cards]),
       locked = new Set(desk.locks.list(e));
     return b.layout.panes
@@ -161,9 +163,9 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
           one = { p, a, name: nameOn(p, a) };
         const why = () => {
           if (p.empty) return 'It’s empty.';
-          if (!goes(p.app)) return 'This kind of card can’t go on a website yet.';
+          if (!goes(p.app) && !Object.hasOwn(more, p.app)) return 'This kind of card can’t go on a website yet.';
           if (locked.has(p.id)) return 'It’s marked as sensitive.';
-          if (p.app === 'note' && !p.piece) return 'It’s empty.';
+          if (['note', 'file'].includes(p.app) && !p.piece) return 'It’s empty.';
           open(e, p, shut);
           if (p.app === 'made') madeOn(e, p, true);
           return '';
@@ -188,12 +190,14 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
     );
   /** What was ticked and typed, made whole. what: { cards, saved: { card: whether what it saved goes }, title, by, spread }. The browser only names cards:
    *  whether each can go is looked at here, each time. */
-  function chosenOf(b, list, what, behind = (id) => behindOf(b.layout, id)) {
+  function chosenOf(b, list, what, behind = (id) => behindOf(b.layout, id), more = {}) {
     const asked = new Set(what.cards),
       go = list.filter((c) => !c.why && asked.has(c.p.id)),
       on = new Set(go.map((c) => c.p.id)),
       feeders = new Map(go.map((c) => [c.p.id, [...behind(c.p.id)].filter((x) => !on.has(x))])), // cards that stay and lead to it
-      saves = go.filter((c) => KINDS[c.p.app].includes('saved')).map((c) => c.p.id),
+      saves = go
+        .filter((c) => (KINDS[c.p.app] || more[c.p.app]).some((x) => x === 'saved' || x === 'result'))
+        .map((c) => c.p.id),
       saved = Object.fromEntries(
         saves.map((id) => {
           const said = Object.hasOwn(what.saved || {}, id) ? what.saved[id] : null,
@@ -207,16 +211,17 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
   }
 
   /** What the window shows: all cards of the board, those ticked, and what goes with each. Null without such a board. */
-  async function offer(e, what, behind, words) {
+  async function offer(e, what, behind, words, more) {
     const b = boardOf(e, what.board);
     if (!b) return null;
-    const list = cardsOn(e, b),
+    const list = cardsOn(e, b, more),
       near = what.behind ? behindOf(b.layout, what.behind) : null,
-      nameOf = new Map(list.map((c) => [c.p.id, c.name]));
-    // At first: those behind the card it was opened from, or all of them. Notes only by their own tick.
+      nameOf = new Map(list.map((c) => [c.p.id, c.name])),
+      byItself = (app) => app === 'note' || !!more?.[app]?.includes('result');
+    // At first: those behind the card it was opened from, or all of them. Notes, answers and files only by their own tick.
     const cards =
-        what.cards || list.filter((c) => c.p.app !== 'note' && (!near || near.has(c.p.id))).map((c) => c.p.id),
-      { go, feeders, saved, title, by, spread } = chosenOf(b, list, { ...what, cards }, behind),
+        what.cards || list.filter((c) => !byItself(c.p.app) && (!near || near.has(c.p.id))).map((c) => c.p.id),
+      { go, feeders, saved, title, by, spread } = chosenOf(b, list, { ...what, cards }, behind, more),
       on = new Set(go.map((c) => c.p.id));
     const shown = [];
     for (const { p, a, name, why } of list) {
@@ -239,6 +244,12 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
             after: feeders.get(p.id).map((x) => nameOf.get(x) || 'A card'),
           });
         else if (p.app === 'note') one.words = await wordsOf(e, p, name, words);
+        else if (p.id in saved)
+          Object.assign(one, {
+            result: true,
+            keeps: saved[p.id],
+            after: feeders.get(p.id).map((x) => nameOf.get(x) || 'A card'),
+          });
       }
       shown.push(one);
     }
@@ -257,11 +268,11 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
 
   /** The ticked cards with all that goes out of each, and the cords between them. carried: the kinds of cord that count. behind(id): every card that leads to one, where more than
    *  its own board counts (friends/shows.js). */
-  async function pick(e, what, { carried = CARRIED, behind, words } = {}) {
+  async function pick(e, what, { carried = CARRIED, behind, words, more } = {}) {
     const b = boardOf(e, what.board);
     if (!b) throw new No('That board isn’t saved yet.');
-    const list = cardsOn(e, b),
-      { go, feeders, saved, title, by, spread } = chosenOf(b, list, what, behind);
+    const list = cardsOn(e, b, more),
+      { go, feeders, saved, title, by, spread } = chosenOf(b, list, what, behind, more);
     if (!go.length) throw new No('Tick at least one card.');
     if (go.length > MAX_BOARD_CARDS) throw new No(`A website can have ${MAX_BOARD_CARDS} cards of a board.`);
     if (!title) throw new No('Give the page a name.');
@@ -342,7 +353,7 @@ export function makeBoards({ desk, made, host = '', readNote, open, madeOn }) {
         kept.texts = { text: [{ card: p.id, from: '', label: 'Its words', text: one.text }] };
       } else if (p.app === 'slider') {
         const ends = limitsOf(p);
-        Object.assign(one, ends, { step: stepOver(ends), value: valueOf(p) });
+        Object.assign(one, ends, { step: stepOf(p), value: valueOf(p) });
         kept.saved = { value: one.value };
       }
       // Looked for in the whole card: on the finished page its code is cut where it begins to differ from another card's, and that can be inside an id.

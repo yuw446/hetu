@@ -157,13 +157,13 @@
   gap: var(--s-3);
   margin-top: var(--s-2);
 }
-.keep-form > label > span {
+.keep-form label > span {
   display: block;
   margin-bottom: var(--s-1);
   font-size: var(--t--1);
   font-weight: 600;
 }
-.keep-form > label > input {
+.keep-form label > :is(input:not([type="checkbox"]), select) {
   width: 100%;
   min-height: var(--target);
   padding: 0 var(--s-2);
@@ -172,6 +172,19 @@
   background: var(--bg);
   color: inherit;
   font: inherit;
+}
+/* What an output of a Semantic card is (agents/output-editor.js). */
+.output-form {
+  display: grid;
+  gap: var(--s-3);
+}
+.output-ends {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+.output-form [hidden] {
+  display: none;
 }
 /* The settings a new card begins with (library-keeps.js), in the rows of compute.css. */
 .keep-ticks :is(h3, p) {
@@ -228,4 +241,8 @@
   .panel {
     width: 34rem;
   }
+}
+/* Opened by a finger, the window itself has the focus, and a ring around all of it says nothing. */
+.keep:focus-visible {
+  outline: none;
 }

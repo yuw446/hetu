@@ -14,7 +14,7 @@ export function makePicks({ el, what, live, call, news, wrong, soon }) {
         el('span', { class: 'share-name' }, el('b', {}, name), el('small', {}, says)),
       ),
     rows = [
-      row(copy, 'They may try it themselves', 'On a copy in their own browser. Nothing they do reaches your board.'),
+      row(copy, 'They may try it themselves', 'On their own copy, not on your board.'),
       row(pointers, 'Friends’ pointers', 'You all see where each points, by name.'),
       row(wishes, 'They may leave requests', 'Each waits on its card until you accept it.'),
     ];

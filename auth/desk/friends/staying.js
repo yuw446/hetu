@@ -5,9 +5,14 @@ const day = (ms) => new Date(ms).toLocaleDateString([], { month: 'short', day: '
 const short = (who) => who.split('@')[0];
 
 /** board, what: of the window. all(): every board that stays shared. named(id): a board's name. press(body): ask Hetu for a change of one. visit(id): open that board's window. */
-export function makeStaying({ el, fill, iconButton, board, what, all, named, press, visit }) {
+export function makeStaying({ el, info, fill, iconButton, board, what, all, named, press, visit }) {
   const others = el('div', { class: 'show-others', hidden: true }),
     choice = el('option', { value: STAYS }, 'When I end it');
+  const about = info(
+    'show-stays',
+    'About sharing until you end it',
+    'Friends can come and work on it any time, also while you’re away. Nothing they do runs an AI, sends anything or costs you money. What an agent writes in a shared note waits until you’ve seen it. If you don’t open Hetu for 30 days it pauses.',
+  );
   const has = () => all().find((x) => x.board === board) || null;
   /** This board's, in the words the window has for one that's live. Null while the window is about a show. */
   function live() {
@@ -53,6 +58,7 @@ export function makeStaying({ el, fill, iconButton, board, what, all, named, pre
     ends(select) {
       if (what.together && !choice.isConnected) select.append(choice);
       if (!what.together) choice.remove();
+      about.hidden = !what.stays;
       if (what.stays) select.value = STAYS;
       else if (what.hours) select.value = String(what.hours);
       select.disabled = !!live();
@@ -74,7 +80,6 @@ export function makeStaying({ el, fill, iconButton, board, what, all, named, pre
       const inside = x.people.filter((p) => p.watching).map((p) => short(p.who));
       return `Shared since ${day(x.since)}. ${inside.length ? `${inside.join(' and ')} ${inside.length > 1 ? 'are' : 'is'} here.` : 'Nobody is here just now.'}`;
     },
-    about:
-      'They can come and work on it any time, also while you’re away. Nothing they do runs an AI, sends anything or costs you money. What an agent writes in a shared note waits until you’ve seen it. If you don’t open Hetu for 30 days it pauses. What they saw can’t be taken back.',
+    about,
   };
 }

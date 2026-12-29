@@ -4,10 +4,11 @@
 import { screenToWorld, READS } from '../boards/camera.js';
 import { portsOf, isLive } from '../cords/patch.js';
 import { portSlots } from '../cords/route.js';
-import { GRID, snap, freeSpot, nearSpot } from '../boards/space.js';
+import { GRID, PHONE_VIEW, snap, freeSpot, nearSpot, byNearest } from '../boards/space.js';
 import { isFolder, widthFor, cordsAt, roomsOf } from '../boards/folder.js';
 import { filterOf } from '../video/filters.js';
 import { OPEN } from '../shared/api.js';
+import { say } from '../shared/speak.js';
 import { fits, grows } from '../boards/growing.js';
 
 export function makePlacing(desk) {
@@ -63,6 +64,7 @@ export function makePlacing(desk) {
   function flash(text) {
     const note = ui.bar.querySelector('.offline-note');
     note.textContent = text;
+    say(text);
     desk.flashing = true;
     document.body.classList.add('offline');
     clearTimeout(desk.flashTimer);
@@ -77,7 +79,8 @@ export function makePlacing(desk) {
   const narrowest = (p) => {
     if (isFolder(p)) return Math.max(MIN_W, widthFor(board().layout, p.id));
     const l = board().layout,
-      ports = portsOf(p);
+      all = portsOf(p),
+      ports = { in: all.in.filter((x) => !x.side), out: all.out.filter((x) => !x.side) };
     return Math.max(
       MIN_W,
       ...['in', 'out'].map(
@@ -153,10 +156,10 @@ export function makePlacing(desk) {
   /** Where something new of this size goes: at a spot they chose, or in a free place. at.free: the room that's taken, for the free place nearest that spot. */
   function landing(w, h, at) {
     const b = board();
-    // The phone has no view of the board: there it's as if a usual window showed it.
-    const r = PHONE.matches ? { width: 1200, height: 800 } : ui.stage.getBoundingClientRect();
-    // At a spot they chose (a double-click), or the free spot nearest the middle of the view.
-    const c = at || screenToWorld(r.width / 2, r.height / 2, b.layout.camera);
+    const r = PHONE.matches ? PHONE_VIEW : ui.stage.getBoundingClientRect();
+    // At a spot they chose (a double-click), or the free spot nearest the middle of the view. On a phone nobody sees that view, so there it's beside the card nearest to it.
+    const m = screenToWorld(r.width / 2, r.height / 2, b.layout.camera),
+      c = at || (PHONE.matches ? byNearest(roomsOf(b.layout), m.x, m.y) : m);
     // …and moved in from the window's edge, so the whole card shows where there's room for it.
     const a0 = screenToWorld(0, 0, b.layout.camera),
       a1 = screenToWorld(r.width, r.height, b.layout.camera);

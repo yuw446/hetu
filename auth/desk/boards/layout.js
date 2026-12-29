@@ -2,7 +2,7 @@
 //
 // Layout document, version 47:
 //   { v: 47, icon?, colour?, camera: { x, y, scale }, panes: [{ id, app, x, y, w, h, piece?, title?, filter?, collapsed?, value?, shape?,
-//     every?, daily?, tz?, watch?, look?, what?, limit?, of?, on?, busy?, folded?, pinned?, made?, ports?, ways?, by?, who?, model?, board?, blanks?, evolve?,
+//     every?, daily?, tz?, watch?, look?, what?, limit?, of?, on?, busy?, folded?, pinned?, made?, ports?, ways?, by?, who?, model?, board?, blanks?, blocks?, evolve?, column?, fields?, arrange?,
 //     frame?, fine?, folder?, open?, view?, faces?, front?, names?, icon?, colour?, edge?, edgeColour?, name?, repo?, part?, empty?, hint?, url?, key?, service?, api?, from?, item?, box?, tags?,
 //     picks?, follow?, skips?, wait?, knobs?, octave?, mode?, controls?, sockets?, flip?, low?, high?, span? }], deck: [paneId, …],
 //     cables: [{ from, out, to, in, wireless?, nth?, as?, style? }] }
@@ -127,8 +127,15 @@
 // Version 84 gave every File card a File socket, and a custom card one to take it (desk/cords/file-ports.js).
 // Version 85 added opened, on a Note, Sample, Pd or custom card: the kept file it's open with, { piece, file, title }; and asNote on a File card, the note its
 // text was open in before (desk/cards/open-rules.js).
+// Version 86 added blocks, on a Semantic card: the blocks of its answer that are plugged in, also those without a cord here (desk/cords/block-ports.js), and
+// version 87 outputs among them, the values it always gives (desk/agents/given-outputs.js).
+// Version 88 added app 'routine', a Routine card, and routine: which one it starts (desk/agents/routine-rules.js).
+// Version 89 added dial, on a Slider: its label, unit, step, upright and look (desk/cards/dial-rules.js).
+// Version 90 added column, on a Semantic card: how much of it the prompt has beside the answer, in percent (desk/boards/column-rules.js).
+// Version 91 added fields and arrange, on Semantic and Picture cards, and blanks on Picture cards (desk/agents/field-rules.js).
 // Every change of shape bumps LAYOUT_VERSION and adds a step to migrate(), in the same change.
 
+import { columnField, keepColumns } from './column-rules.js';
 import { MIN_SCALE, MAX_SCALE } from './camera.js';
 import { keptFraming } from '../video/framing.js';
 import { BRIEF_H } from './space.js';
@@ -149,7 +156,7 @@ import {
   sameCord,
   cordNotes,
 } from '../cords/patch.js';
-import { safeBlanks } from '../agents/blanks.js';
+import { cardFields, keepFields } from '../agents/field-rules.js';
 import { tidy } from './folder.js';
 import { TOP, USUAL, cordsOf, keepGrown, mostOf } from './grow-rules.js';
 import { PICTURES } from '../cards/shown.js';
@@ -157,6 +164,7 @@ import { keepSheets, safeFront, safeNames } from './front-rules.js';
 import { dressOf, TITLED, cleanName } from '../cards/dress.js';
 import { FILE_ICONS } from '../cards/file-icons.js';
 import { ICONS } from '../shared/icons.js';
+import { dialKept, keepDials } from '../cards/dial-rules.js';
 import { keepOpened, openedOf } from '../cards/open-rules.js';
 import { isEdge, isEdgeColour } from '../cards/edge.js';
 import { isPart, keepInventory } from '../cards/inventory-rules.js';
@@ -173,15 +181,17 @@ import { keepDoor } from '../agents/door-rules.js';
 import { keepSteps, keepTold, stepOf, toldOf } from '../agents/step-rules.js';
 import { keepPlaces, placesOf } from '../cards/places-rules.js';
 import { keepPassed } from '../cords/passed.js';
+import { givesIt, keepBlocks, safeBlocks } from '../cords/block-ports.js';
 import { keepLeaving, leavingField } from '../cards/leaving-rules.js';
 import { keepShapes, safeShapes } from '../cards/shape-rules.js';
 import { zone } from './zone.js';
-import { keepHappens, keepJoined, keepOffers, keepStyles } from './keep-old.js';
+import { keepHappens, keepJoined, keepLists, keepOffers, keepStyles } from './keep-old.js';
 import { keepSwitches, switchOf } from '../cords/switch-rules.js';
 import { keepJobs } from '../agents/job-rules.js';
+import { keepRoutines, routineOf } from '../agents/routine-rules.js';
 import { happenOf, isDeskCard, joins as mayJoin } from '../cards/happen-rules.js';
 
-export const LAYOUT_VERSION = 85;
+export const LAYOUT_VERSION = 91;
 export const MAX_BOARDS = 300,
   MAX_DESK_BYTES = 3e6; // the layouts of all of a person's boards together, which the server reads into its memory at once
 export const MAX_HINT = 120;
@@ -284,6 +294,7 @@ function keepFiles(sent, stored) {
 function rangeOf(p) {
   const { low, high } = limitsOf(p);
   return {
+    ...dialKept(p),
     ...(['wave', 'range'].includes(p.app) && p.flip === true ? { flip: true } : {}),
     ...(['range', 'slider'].includes(p.app) ? { ...(low !== 0 ? { low } : {}), ...(high !== 1 ? { high } : {}) } : {}),
     ...(p.app === 'scope' && SPANS.includes(p.span) && p.span !== SPAN ? { span: p.span } : {}),
@@ -332,43 +343,18 @@ function keepUses(sent, stored) {
  *  before v13 the board's look, or who answers a card: they stay as they are. */
 /** The icons a page from before v56 knew are among these: all of Hetu's own. */
 const OLD_ICONS = new Set(Object.keys(ICONS));
-/** A page from before v59 doesn't know the lists that steps go into, nor their cords. */
-function keepLists(sent, stored) {
-  const had = new Map(
-    (stored.panes || [])
-      .map((p) => [p.id, { made: p.made, lists: (p.controls || []).filter((c) => c.type === 'list') }])
-      .filter(([, x]) => x.lists.length),
-  );
-  if (!had.size || !Array.isArray(sent.panes)) return sent;
-  const there = new Set(sent.panes.map((p) => p?.id)),
-    same = (p) => p?.app === 'made' && had.get(p.id)?.made === p.made,
-    cables = Array.isArray(sent.cables) ? sent.cables : [],
-    back = new Set();
-  const panes = sent.panes.map((p) => {
-    if (!same(p)) return p;
-    const now = Array.isArray(p.controls) ? p.controls : [],
-      lists = had.get(p.id).lists.filter((c) => !now.some((x) => x?.name === c.name));
-    for (const c of lists) back.add(`${p.id} ${c.name}`);
-    return lists.length ? { ...p, controls: [...now, ...lists] } : p;
-  });
-  return {
-    ...sent,
-    panes,
-    cables: [
-      ...cables,
-      ...(stored.cables || []).filter(
-        (c) => back.has(`${c.to} ${c.in}`) && there.has(c.from) && !cables.some((x) => x && sameCord(x, c)),
-      ),
-    ],
-  };
-}
 export function keepLook(sent, stored) {
+  sent = keepRoutines(sent, stored);
   sent = keepLeaving(sent, stored);
   sent = keepPages(keepShapes(keepPlaces(keepUses(sent, stored), stored, sameCord), stored), stored);
   if (!stored || !sent) return sent;
+  if (!(sent.v >= 91)) sent = keepFields(sent, stored);
+  if (!(sent.v >= 90)) sent = keepColumns(sent, stored);
+  if (!(sent.v >= 89)) sent = keepDials(sent, stored);
   if (!(sent.v >= 85)) sent = keepOpened(sent, stored, sameCord);
   if (!(sent.v >= 84)) sent = keepFiles(keepPorts(sent, stored, ['file']), stored);
   if (!(sent.v >= 83)) sent = keepCalls(sent, stored);
+  sent = keepBlocks(sent, stored);
   if ((sent = keepPassed(sent, stored, sameCord)).v >= 71) return sent;
   sent = keepDoor(sent, stored, sameCord);
   if (sent.v >= 70) return sent;
@@ -789,10 +775,8 @@ export function migrate(doc) {
   // v3 → v4 added collapsed: an older board's panes are all open.
   // v4 → v5 added value, on kinds of card older boards don't have.
   // v5 → v6 added a timer's every, daily, tz and on, and watch on arrivals, which older boards don't have.
-  // v6 → v7 added made and ports, on a kind of card older boards don't have.
-  // v7 → v8 added knob, on a kind of card older boards don't have.
-  // v8 → v9 added folders, which older boards don't have.
-  // v9 → v10 added what, limit and of, on a kind of card older boards don't have.
+  // v6 → v7 added made and ports, and v7 → v8 knob, on kinds of card older boards don't have.
+  // v8 → v9 added folders, and v9 → v10 what, limit and of, on a kind of card older boards don't have.
   // v10 → v11 added icon and colour: without them a card has its type's.
   // v11 → v12 added pd, a kind of card older boards don't have: its ports, as its patch gave them.
   // v12 → v13 added who and model (an older board's cards are all answered by Claude, which is what none means), and the board's own
@@ -815,33 +799,22 @@ export function migrate(doc) {
   // v30 → v31 added edge: an older board's cards have no border of their own.
   // v31 → v32 added controls and sockets: no cord on an older board goes into a control.
   // v32 → v33 added front and names: an older board's folders show one card, and their ports have their cards' names.
-  // v33 → v34 added the Lights card, which older boards don't have.
-  // v34 → v35 added the Source card, which older boards don't have.
-  // v35 → v36 added the Tasks card, which older boards don't have.
-  // v36 → v37 added touch and light, which no port on an older board has.
-  // v37 → v38 added power, which no port on an older board has.
-  // v38 → v39 added the Invite tree card, which older boards don't have.
+  // v33 → v34 added the Lights card, v34 → v35 the Source card, v35 → v36 the Tasks card, v38 → v39 the Invite tree card, v40 → v41 the Invite page
+  // and the Gmail card, and v41 → v42 the Style card, which older boards don't have.
+  // v36 → v37 added touch and light, and v37 → v38 power, which no port on an older board has.
   // v39 → v40 added collapsed: 'brief', which no card on an older board has.
-  // v40 → v41 added the Invite page card and the Gmail card, which older boards don't have.
-  // v41 → v42 added the Style card, which older boards don't have.
   // v42 → v43 added nth, as and style on cords into a Picture card, which older boards don't have.
   // v43 → v44 added the Range card, which older boards don't have, flip (an older board's waves are the right way up) and span.
   // v44 → v45 gave Video cards inlets, which no cord on an older board goes into.
-  // v45 → v46 added the System card, which older boards don't have.
-  // v46 → v47 added off: on an older board no card is passed by.
-  // v47 → v48 added the Real light card, which older boards don't have.
-  // v48 → v49 added around, which no stack on an older board has.
+  // v45 → v46 added the System card, and v47 → v48 the Real light card, which older boards don't have.
+  // v46 → v47 added off, and v48 → v49 around: on an older board no card is passed by, and no stack has a frame.
   // v49 → v50 added name, which no card on an older board has.
-  // v50 → v51 added the Desk event and Desk action cards, which older boards don't have.
-  // v51 → v52 added the Entry card, which older boards don't have.
-  // v52 → v53 added the Garden card and thoughts as cards, which older boards don't have.
+  // v50 → v51 added the Desk event and action cards, v51 → v52 the Entry card, and v52 → v53 the garden's, which older boards don't have.
   // v53 → v54 added collapsed: 'aside', which no card on an older board has.
   // v54 → v55 added sound ports on custom cards, which none on an older board has.
   // v55 → v56 added icons, which no card or board on an older one has.
-  // v56 → v57 added framing on Webcam cards, which none on an older board has.
-  // v57 → v58 added the Trusted agents card, which no older board has.
-  // v58 → v59 added lists that steps go into, which no custom card on an older board has.
-  // v59 → v60 added frozen, which no card on an older board has.
+  // v56 → v57 added framing on Webcam cards, and v57 → v58 the Trusted agents card, which no older board has.
+  // v58 → v59 added lists that steps go into, and v59 → v60 frozen, which no card on an older board has.
   // v60 → v61 added fits on custom cards. One on an older board may have been sized by hand, so it has none.
   // v61 → v62 added keeps, which no custom card on an older board has.
   // v62 → v63 added the Step card, v63 → v64 the inventory cards, and v64 → v65 the Job card, which older boards don't have.
@@ -853,16 +826,16 @@ export function migrate(doc) {
   // v72 → v73 added the reader of every connected AI, which no older board has.
   // v73 → v74 added sockets to File cards, so no cord of an older board goes into one.
   // v74 → v75 added the Picture boxes card, which no older board has.
-  // v75 → v76 added an outlet for a Style card's pictures, so no cord of an older board starts there.
-  // v76 → v77 added shapes on Website cards, which no older board has.
-  // v77 → v78 added outlets to Browser cards, so no cord of an older board starts there.
-  // v78 → v79 added the card for a page of a connected app, which no older board has.
+  // v75 → v76 added an outlet to Style cards, and v77 → v78 two to Browser cards, so no cord of an older board starts there.
+  // v76 → v77 added shapes on Website cards, and v78 → v79 the card for a page of a connected app, which no older board has.
   // v79 → v80 let a Source card read a web page, and v80 → v81 let one search the web, which none on an older board does.
   // v81 → v82 added leaving on Website cards, which no older board has.
   // v82 → v83 added the API call card, which no older board has.
   // v83 → v84 added the File socket and more sockets on File cards, so no cord of an older board uses one.
   // v84 → v85 added the file a card is open with, which no older board has.
-  // (A v86 would start here: if (d.v === 85) { …; d.v = 86; })
+  // v85 → v86 added blocks on Semantic cards, v86 → v87 outputs, v87 → v88 the Routine card, v88 → v89 how a Slider reads and looks, v89 → v90 column
+  // on Semantic cards, and v90 → v91 fields, arrange, and a Picture card's blanks. No older board has any of them.
+  // (A v92 would start here: if (d.v === 91) { …; d.v = 92; })
   const cam = d.camera || {},
     most = mostOf(d);
   let panes = (Array.isArray(d.panes) ? d.panes : [])
@@ -926,6 +899,7 @@ export function migrate(doc) {
       ...(p.app === 'system' && isShow(p.shows) ? { shows: p.shows } : {}),
       ...(p.app === 'site' && safeShapes(p.shapes).length ? { shapes: safeShapes(p.shapes) } : {}),
       ...leavingField(p),
+      ...routineOf(p),
       ...(p.app === 'part' && /^m[a-f0-9]{10}-\d{1,2}$/.test(String(p.part)) ? { part: String(p.part) } : {}),
       ...(p.app === 'repo' && /^[\w-]{1,39}\/[\w.-]{1,100}$/.test(String(p.repo)) ? { repo: String(p.repo) } : {}),
       ...(p.app === 'source' ? sourceFields(p) : p.app === 'api' ? apiFields(p) : {}),
@@ -953,18 +927,22 @@ export function migrate(doc) {
           }
         : {}),
       ...(['ai', 'paint'].includes(p.app) && p.pinned === true ? { pinned: true } : {}),
+      ...columnField(p),
       ...(p.app === 'ai' && p.evolve === true ? { evolve: true } : {}),
       ...(p.app === 'ai' && p.alone === true ? { alone: true } : {}),
       ...(p.app === 'ai' && Number.isFinite(p.rounds) && Math.round(p.rounds) !== 30
         ? { rounds: Math.round(num(p.rounds, 30, 5, 100)) }
         : {}),
-      ...(p.app === 'ai' && safeBlanks(p.blanks).length ? { blanks: safeBlanks(p.blanks) } : {}),
+      ...cardFields(p),
+      ...(p.app === 'ai' && safeBlocks(p.blocks).length ? { blocks: safeBlocks(p.blocks) } : {}),
       ...(['ai', 'paint'].includes(p.app) && p.who === 'client' && p.hurry === true ? { hurry: true } : {}), // says so at once when its computer is off, and doesn't wait
       ...(p.app === 'ai' && p.who === 'client' && p.auto === true ? { auto: true } : {}), // timers and loops may use the person's Claude plan, too
       ...(p.app === 'loop' ? { rounds: Math.round(num(p.rounds, 10, 1, MAX_ROUNDS)) } : {}),
       ...(p.wait === true && (STEPS.has(p.app) || STARTERS.includes(p.app) || isDeskCard(p)) ? { wait: true } : {}),
       ...(safeControls(p.controls, p.app).length ? { controls: safeControls(p.controls, p.app) } : {}),
-      ...(p.sockets === true && (p.app === 'made' || Object.hasOwn(CONTROLS, p.app)) ? { sockets: true } : {}),
+      ...(p.sockets === true && (['made', 'ai'].includes(p.app) || Object.hasOwn(CONTROLS, p.app))
+        ? { sockets: true }
+        : {}),
       ...dressOf(p),
       ...(isEdge(p.edge) ? { edge: p.edge, ...(isEdgeColour(p.edgeColour) ? { edgeColour: p.edgeColour } : {}) } : {}),
       ...(!TITLED.has(p.app) && cleanName(p.name) ? { name: cleanName(p.name) } : {}),
@@ -1073,7 +1051,7 @@ export function migrate(doc) {
     }
   }
   const has = (c) => panes.find((p) => p.id === c.to)?.controls?.some((x) => x.name === c.in),
-    sound = cables.filter((c) => !CONTROL.test(c.in) || has(c));
+    sound = cables.filter((c) => (!CONTROL.test(c.in) || has(c)) && givesIt(panes, c));
   dropControls({ panes, cables: sound });
   return {
     v: LAYOUT_VERSION,

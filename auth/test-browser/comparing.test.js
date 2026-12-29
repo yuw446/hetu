@@ -18,7 +18,7 @@ const swap = (code, from, to) => {
 /** The desk with such a Slider on it. Hetu's was another when it was made: fewer lines, no Escape in its fields, and an outlet more. They changed the lines too, and a word. */
 async function open(t, more = {}) {
   const o = await openDesk(t, [['own', 'Own', {}]], { ai: true, ...more }),
-    db = new DatabaseSync(path.join(o.dir, 'auth.db')),
+    db = new DatabaseSync(path.join(o.dir, 'auth.db'), { timeout: 5000 }),
     desk = makeDesk({ db }),
     made = makeMade({ db, desk }),
     { made: m } = await made.own.mine(ME, 's', { kind: 'slider', keeps: { value: 0.6 } }),
@@ -56,7 +56,7 @@ async function compare(page) {
 test('yours beside Hetu’s, joined by a press', async (t) => {
   const { page, errors, window, dir } = await open(t),
     code = () => {
-      const db = new DatabaseSync(path.join(dir, 'auth.db'), { readOnly: true }),
+      const db = new DatabaseSync(path.join(dir, 'auth.db'), { readOnly: true, timeout: 5000 }),
         r = db.prepare('SELECT code FROM desk_made_versions ORDER BY n DESC').get();
       db.close();
       return r.code;
@@ -122,7 +122,7 @@ test('an agent asked to join them: its version waits in the window, with what’
     snap = (name) => pics && page.screenshot({ path: `${pics}/${name}.png` }),
     /** The agent's answer, as its Work chat gives it to the server. */
     answers = async (lines = '[0.1, 0.25, 0.5, 0.75, 0.9]') => {
-      const db = new DatabaseSync(path.join(dir, 'auth.db')),
+      const db = new DatabaseSync(path.join(dir, 'auth.db'), { timeout: 5000 }),
         made = makeMade({ db, desk: makeDesk({ db }) }),
         [{ id }] = db.prepare('SELECT id FROM desk_made').all(),
         x = made.own.joinFor(ME, 's'),

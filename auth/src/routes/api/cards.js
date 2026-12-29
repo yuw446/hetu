@@ -177,10 +177,13 @@ export function makeCards(hetu) {
           : await thoughts.save((await readBody(req))?.docs);
       return json(res, status, rest);
     }
-    // Who invited whom, for the Invite tree card (invites.js). Other people's addresses, so for an owner alone.
+    // Who invited whom, and who vouches for whom, for the Invite tree card (invites.js). Other people's addresses, so for an owner alone.
     if (p === '/desk/api/invites' && req.method === 'GET') {
       if (!auth.isOwner(email) || home) throw new Http(404, 'Not found');
-      return json(res, 200, { people: treeOf(auth.sharing.tree(), { isOwner: auth.isOwner, label: auth.appLabel }) });
+      return json(res, 200, {
+        people: treeOf(auth.sharing.tree(), { isOwner: auth.isOwner, label: auth.appLabel }),
+        vouches: auth.sharing.vouches.standing(auth.maySignIn),
+      });
     }
     // The patches of Pd cards (patches.js). One comes compressed: nginx lets 64 KB through here.
     const patch = /^\/desk\/api\/patches\/([a-z0-9-]{1,40})$/.exec(p);

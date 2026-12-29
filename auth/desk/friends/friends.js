@@ -6,8 +6,9 @@ import { OPEN, api } from '../shared/api.js';
 import { get } from '../shared/parts.js';
 import { cardsOf, isFolder } from '../boards/folder.js';
 
-const KINDS = new Set(['made', 'slider', 'button']),
-  CAN = new Set([...KINDS, 'note']); // a note only by its own tick, so never with a whole stack
+const SIGNALS = ['range', 'wave', 'scope', 'spectrum', 'filter', 'osc', 'env', 'tone', 'piano', 'pads', 'volume'], // only where friends work together (src/friends/kinds.js)
+  KINDS = new Set(['made', 'slider', 'button', ...SIGNALS]),
+  CAN = new Set([...KINDS, 'note', 'ai', 'api', 'paint', 'shot', 'file']); // these only by their own tick, so never with a whole stack
 /** This page, among those they have open. */
 const PAGE = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
 let h = null,
@@ -195,6 +196,8 @@ export const friends = {
   begin(desk) {
     h = desk;
   },
+  /** Whether somebody has a board of theirs open now. */
+  watched: () => now?.watching > 0 || stays.some((x) => x.watching > 0),
   /** The menu's item for a card, a stack or, without one, the board. */
   item: (p = null) =>
     can() && (!p || isFolder(p) || CAN.has(p.app))

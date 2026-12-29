@@ -51,6 +51,7 @@ import { makeXrayHand } from './agents/xray-hand.js';
 import { makePinned } from './boards/pinned.js';
 import { makeBar } from './boards/bar.js';
 import { makeKeptTests } from './custom/kept-tests.js';
+import { promptsOf } from './agents/prompt-chat.js';
 import { makeTryouts } from './custom/tryout.js';
 import { makeUses } from './agents/uses.js';
 import { harmlessFrom } from './agents/harmless.js';
@@ -333,7 +334,7 @@ export function createApp(
           base: auth.baseOrigin,
           apps: makeOwnApps({ passFor: auth.passFor }),
           trail,
-          ...{ rules, wishes },
+          ...{ rules, wishes, terms },
           gate: boardGate,
           together: auth.profiles.together,
           ...(live ? { live } : {}),
@@ -1252,16 +1253,13 @@ export function setup(cfg) {
     ...{ db, desk, made, pastes, talks, trail, clients, halted, ownCards, outside: uses.outsideOf },
     ...{ may: boardGate.users.ofChats, mayNote: boardGate.users.noteOfChats, setAt: boardGate.users.setAt },
     editNote: noteEditor(pieces),
+    prompts: promptsOf({ db, desk, made, ai, talkFiles, shrinks: tryouts.shrinks }),
     wrote: live.wrote,
   });
   visitorWishes = makeVisitorWishes({ db, desk, talks, trail, told: live.poke, agent: () => agent });
   const agent = makeAgent({
     ...{ db, clients, talks, offers, around, webs, feedback, histories, code: codeReading.forChats(codeReader(cfg)) },
-    wishes,
-    made,
-    story,
-    jobs,
-    news,
+    ...{ wishes, made, story, jobs, news },
     atOnce: (...a) => keptTests.atOnce(...a),
     orders: agentSteps.told,
     slow: boardStorage.slow.tool,
@@ -1271,7 +1269,7 @@ export function setup(cfg) {
     values: cordValues,
     ...{ trail, told: live.poke, halted: halted.at },
     textOf: async (...a) => xray?.textOf(...a) ?? '',
-    may: (email) => auth.maySignIn(email) && auth.isOwner(email),
+    may: (email) => (auth.maySignIn(email) && auth.isOwner(email)) || (isSpace(email) && auth.profiles.makes(email)),
   });
   ai?.withJobs({ made, talks, agent, told: live.poke });
   const kit = { db, desk, made, clients, trail, live, halted, agent, auth, boardGate },
@@ -1367,8 +1365,8 @@ export function setup(cfg) {
   linksOf = flyers.textOf;
   const { site, host: sitesHost } = siteAt(cfg, { db, desk, made, auth, readNote }),
     friends = friendsAt(cfg.FRIENDS_HOST, {
-      ...{ site, host: sitesHost, prod: PROD, pieces, live, log: trail },
-      ...{ desk, made, looks, wishes: visitorWishes, visitors },
+      ...{ site, host: sitesHost, prod: PROD, pieces, live, log: trail, dir: path.join(DATA_DIR, 'friends') },
+      ...{ desk, made, looks, wishes: visitorWishes, visitors, ai: () => ai, shots: () => shots, calls: () => calls },
       ...{ db, levels: boardPeople, sharing: auth.sharing, home: auth.baseOrigin, mail: () => auth.mail },
       ...{ works: (email) => working.marks(email).map((m) => m.card), shown: histories.opened.note },
       may: (email) => auth.maySignIn(email) && auth.isOwner(email),
@@ -1406,7 +1404,7 @@ export function setup(cfg) {
     },
   });
   const kept = makeKept({ db, desk, clients, ai, patches, made, records, copies }),
-    terms = makeTerms({ db, trail, isOwner: auth.isOwner, page: auth.page, details: detailsFrom(cfg) }),
+    terms = makeTerms({ db, trail, auth, details: detailsFrom(cfg) }),
     welcome = makeWelcome({ db, desk, records, ai: keys && ai, terms: terms.ready }),
     hetuBoards = makeOurs({ db, desk, made, files }),
     packs = cfg.SHELF === '1' ? makePacks({ files }) : null;

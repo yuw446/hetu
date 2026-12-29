@@ -199,14 +199,22 @@ func (a *App) claude(do, with string) {
 				}
 				return
 			}
-			line := toType(err.Error())
-			if to, ok := a.UI.(interface{ Copy(string) }); !ok || line == "" {
-				a.UI.Tell("That didn’t work", err.Error())
-			} else if a.UI.Sure("That didn’t work", err.Error(), "Close", "Copy for Terminal") {
-				to.Copy(line)
-			}
+			a.stuck(err)
 		})
 	}()
+}
+
+// stuck says what went wrong with Claude Code, with a button that copies the line to type, if there's one.
+func (a *App) stuck(err error) {
+	line, into := toType(err.Error()), "Copy for Terminal"
+	if forPowerShell(line) {
+		into = "Copy for PowerShell"
+	}
+	if to, ok := a.UI.(interface{ Copy(string) }); !ok || line == "" {
+		a.UI.Tell("That didn’t work", err.Error())
+	} else if a.UI.Sure("That didn’t work", err.Error(), "Close", into) {
+		to.Copy(line)
+	}
 }
 
 func (a *App) say(do string, words ...string) {
@@ -319,7 +327,12 @@ func (a *App) began(do string, value int) bool {
 		a.say(do, "agent", with, number)
 	case "googleday":
 		a.say(do, "google", with, number)
+	case "account":
+		return a.account(do, nil)
 	case "agent":
+		if list.Work && list.Agent != nil {
+			return a.workAgent(do, with, list)
+		}
 		if on, _ := split(with); on == "on" && list.Agent != nil && !slices.ContainsFunc(list.Agent.Models, func(m Program) bool { return m.On }) &&
 			!a.UI.Sure("Let Claude Code answer in your cards’ chats?", "What you write in a card’s chat then starts Claude Code here. It gets that one card’s tools in Hetu, and none of your files. A routine that you turn on in Hetu starts it by itself, at the times you set there. All of it counts against your Claude plan.\n\nThe conversations stay on "+a.System.Here+" as plain text, so any program that runs as you can read them. They’re deleted 30 days after the last message, when you delete the chat, and when you switch this off.", "Cancel", "Allow") {
 			return false

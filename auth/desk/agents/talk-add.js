@@ -3,7 +3,7 @@ import { MAC } from './talk-links.js';
 
 /**
  * area: the field. menu(at, items, more): opens a menu at a button. file(), link(), picture(): what each does; the button
- * waits while one that takes a moment is at work. No picture: the chat isn't a card's. Answers the button.
+ * waits while one that takes a moment is at work. No picture: the chat isn't a card's. No file: it's in Work, which takes none and has only this board's cards. Answers the button.
  */
 export function makeTalkAdd({ iconButton }, { area, menu, file, link, picture }) {
   let shut = 0, // when the menu last closed
@@ -14,11 +14,11 @@ export function makeTalkAdd({ iconButton }, { area, menu, file, link, picture })
     button.disabled = false;
   };
   const items = [
-    { label: 'Picture or file', icon: 'clip', onSelect: file },
+    ...(file ? [{ label: 'Picture or file', icon: 'clip', onSelect: file }] : []),
     { label: 'Link', icon: 'link', key: MAC ? '⌘K' : 'Ctrl+K', onSelect: link },
     ...(picture ? [{ label: 'Picture of this card, to mark up', icon: 'photo', onSelect: wait }] : []),
     'sep',
-    { label: 'Type @ for a card or board', hint: true },
+    { label: file ? 'Type @ for a card or board' : 'Type @ for a card', hint: true },
   ];
   const button = iconButton(
     'plus',

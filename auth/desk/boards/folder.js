@@ -158,7 +158,7 @@ export function facesOf(layout, id) {
             face = { card: p.id, port, crossing },
             key = faceKey(s, face);
           if (named.has(key)) face.name = named.get(key);
-          if (!crossing && port.type === 'tool') return null; // cards are given as tools with the folder open
+          if (!crossing && (port.type === 'tool' || port.side)) return null; // cards are given as tools, and blocks of an answer plugged in, with the folder open
           // An inlet that a card inside feeds is taken. An outlet used inside can still go out too, but only when they say so.
           if (!crossing && s === 'in' && inner.some((c) => c[name] === port.name)) return null;
           return { ...face, shown: crossing || (chosen ? chosen.has(faceKey(s, face)) : !inner.length) };

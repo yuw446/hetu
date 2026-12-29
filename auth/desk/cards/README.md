@@ -102,6 +102,28 @@ More pages in this folder:
   taken to show the picture. It runs on while it's folded. On the bar of a Webcam or Screen card, however it was collapsed, a button shows whether
   it's on, with the red dot, and stops or starts it (`turnButton`).
 
+## Compare versions
+
+"Compare versions…" in a card's menu, and a button over its list of versions, open a window with two versions of what the card holds and what's different
+(`compare.js`). It starts with what the card has now against the version before, and any two can be chosen. It only reads.
+
+It goes by the type of the content and not by the kind of card. A reader for each kind (`compare-sources.js`) gives the parts of a version, each with a name and
+a type, and a view for each type (`compare-views.js`) shows two of them:
+
+| Type | What's shown |
+| --- | --- |
+| `text` | one text, with the words that went crossed out and the new ones marked. Long unchanged stretches are folded |
+| `value` | the old word or number and the new one |
+| `picture` | side by side, or one over the other with a slider |
+| `clip` | side by side |
+| `file` | as text or as pictures when both files are, or else a link to each |
+| `data` | what a custom card saved, setting by setting, with the names its own page has for them. Its code is read for those names and never run |
+
+- Kinds that keep versions are in `compare-kinds.js`: notes, files, Semantic, Picture, Video and custom cards. All others keep only what they have now, and their
+  settings are in the board's version history. For a new kind, add a line there and a reader.
+- A note is saved every few seconds, so saves by one writer less than 10 minutes apart count as one version (`stretches` in `compare-rules.js`). The rest are in the menus under "Other saves".
+- A Semantic or Picture card whose prompt was edited since its last run has that prompt as its current version.
+
 ## Frozen cards
 
 A card they don't use any more but keeps can be frozen, from its menu, for all the chosen cards, or for the cards in a stack. It stays on the board as a blurred, faded picture of how it

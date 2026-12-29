@@ -13,7 +13,7 @@ const LAYOUT = {
   cables: [{ from: 'speed', out: 'level', to: 'wave', in: 'speed' }],
 };
 const INVITED = { OWNER_EMAILS: 'owner@example.com', SIGNIN_EMAILS: `owner@example.com,${ME}` };
-const LINE = 'Wish for a card here';
+const LINE = 'Add a work order here';
 
 async function menu(page) {
   await card(page, 'wave').waitFor();
@@ -43,17 +43,16 @@ test('an invited person leaves a wish for their own AI, and takes it off', async
   await line.click();
   const panel = page.locator('.wish-panel');
   await panel.getByText('It waits until you ask an agent to look.').waitFor();
-  assert.equal(await panel.getByRole('button', { name: 'Make it now' }).count(), 0);
   await panel.locator('textarea').fill('A lamp that follows the slider');
   await shot('own-2-panel');
-  await panel.getByRole('button', { name: 'Leave it here' }).click();
+  await panel.getByRole('button', { name: 'Add', exact: true }).click();
   const tag = page.locator('.wish');
   await tag.getByText('A lamp that follows the slider').waitFor();
   await shot('own-3-tag');
   await page.reload();
   await tag.waitFor();
   await tag.click();
-  const off = panel.getByRole('button', { name: 'Take this wish off' });
+  const off = panel.getByRole('button', { name: 'Remove work order' });
   await off.click();
   await off.click();
   await tag.waitFor({ state: 'detached' });

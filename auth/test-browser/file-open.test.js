@@ -283,7 +283,7 @@ test('a private file isn’t opened as a note, by itself or from the menu', asyn
     async () => (await layout()).panes.find((p) => p.id === note.id).app,
     (x) => x === 'file',
   );
-  const db = new DatabaseSync(path.join(dir, 'auth.db'));
+  const db = new DatabaseSync(path.join(dir, 'auth.db'), { timeout: 5000 });
   makeDesk({ db }).locks.set(ME, [note.id], 'private');
   db.close();
   await page.reload();

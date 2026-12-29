@@ -1,4 +1,4 @@
-/* global ABOUT, CARDS, by, post, give, gave, stage, into, say, notes, moves, meet, led:writable */
+/* global ABOUT, CARDS, by, came, post, give, gave, stage, into, say, notes, moves, meet, led:writable */
 /* A friend's page, on top of the player of a website (../site/board.js): it follows what its owner's cards hear and save, or plays with a copy of its own.
    Nothing a friend does here is sent anywhere, but for where they point while they follow and a name they type (meet.js), a card they ask their owner to look at or leave a request on (point.js) and what they write in a note (write.js). */
 (() => {
@@ -110,7 +110,8 @@
   /** The board can be moved while following. What's on it is only to look at, but for the notes, to read on or to write in. */
   function still() {
     if (document.querySelector('.cover')) return; // a card is being chosen (point.js)
-    for (const c of CARDS) for (const n of c.pane.children) n.inert = led && ![c.page, c.own, c.foot].includes(n);
+    for (const c of CARDS)
+      for (const n of c.pane.children) n.inert = led && ![c.page, c.own, c.foot, c.view].includes(n);
   }
   addEventListener('hetu:chosen', still);
   function mode(following) {
@@ -140,6 +141,7 @@
         c.words.value = notes.plain(c);
         if (!led) say(c);
       }
+      if (c.result) came.says(c);
       if (c.kind === 'slider') {
         slide(c, known(c).value ?? c.start);
         if (!led) give(c.id, 'level', c.value);
@@ -153,7 +155,7 @@
     }
   }
   function news(m) {
-    for (const what of ['asked', 'wished', 'wishes'])
+    for (const what of ['talks', 'asked', 'wished', 'wishes'])
       if (what in m) dispatchEvent(new CustomEvent(`hetu:${what}`, { detail: m[what] }));
     if (m.end) {
       ended = true;
@@ -164,6 +166,7 @@
       return words();
     }
     if (m.again || (m.turn && m.turn !== ABOUT.turn)) return location.reload();
+    if (m.shown) came.news(m.shown);
     if (m.notes) notes.news(m.notes);
     if ('pointers' in m) meet.allow(m.pointers);
     if (m.all) {

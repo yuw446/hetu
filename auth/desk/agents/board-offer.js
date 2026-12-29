@@ -3,9 +3,12 @@
 import { late } from '../shared/late.js';
 import { cardChip } from './card-chip.js';
 import { farLine } from './read-for.js';
+import { changedText } from './words-changed.js';
 import { boardAsks } from './why-asks.js';
 import { onHold } from '../cards/hold.js';
 import { IN_CHAT, WHERE } from './user-levels.js';
+import { isSpot } from './planted.js';
+import { SAYS } from './order-words.js';
 
 /** What each kind of line is called: its icon, and its words. */
 const DOES = {
@@ -108,7 +111,12 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
       el('pre', {}, text),
     );
   /** What the agent wrote for a step, whole and as it is: a prompt, a setting. */
-  const said = (x) => (x.said || []).map((s) => given(s.name, s.text));
+  const said = (x) =>
+    (x.said || []).map((s) =>
+      s.name === 'prompt' && x.before
+        ? el('div', { class: 'talk-given' }, el('span', {}, 'prompt'), changedText(el, x.before, s.text))
+        : given(s.name, s.text),
+    );
   /** A card's new code, which goes in with the rest: what Hetu says of it, what its agent wrote, and the code itself. waits: it can still be looked at beside the code in use. */
   const codeOf = (x, waits) =>
     el(
@@ -152,7 +160,6 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
         x.note ? [': ', noteOf(x.note)] : null,
         x.cards?.length ? [' with ', ...between(x.cards)] : null,
         said(x),
-        x.before ? given('before', x.before) : null,
       ),
     );
     return lights(row, x);
@@ -403,11 +410,17 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
       x.why ? el('p', { class: 'talk-why' }, `Its reason: “${x.why}”`) : null,
     ].flat();
   };
-  /** what: 'apply' or 'cancel'. Answers what went wrong, or ''. What was moved and isn't saved yet goes first, since the steps are done on the saved board. */
-  async function answer(x, what, told) {
-    const no =
-      (what === 'apply' && (await desk.saved())) || (await told('agent', { do: what, id: x.id, stamp: x.stamp }));
+  /** The card that one gives a new prompt, when it's applied. */
+  const promptOf = (x, what) => what === 'apply' && x.lines.find((l) => l.before)?.card;
+  /** what: 'apply' or 'cancel'. go: with a new prompt, let its card run too. Answers what went wrong, or ''. What was moved and isn't saved yet goes first, since the steps are done on the saved board. */
+  async function answer(x, what, told, go = false) {
+    const card = promptOf(x, what),
+      no =
+        (card && (await desk.press?.settled(card))) ||
+        (what === 'apply' && (await desk.saved())) ||
+        (await told('agent', { do: what, id: x.id, stamp: x.stamp, ...(go ? { go } : {}) }));
     if (what === 'apply') desk.news();
+    if (card && !no) await desk.press?.taken(card);
     return no;
   }
   function view(card, told, tell) {
@@ -421,16 +434,22 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
       had = seen.get(card),
       now = had?.key === key && had.node.isConnected ? had : { key, at: performance.now() };
     seen.set(card, now);
-    const press = (what) => async (e) => {
+    // The card whose prompt this changes and nothing else, and what making it with that costs.
+    const its = x.go && x.lines.find((l) => l.do === 'set').card,
+      cost = its ? (desk.press?.cost(its) ?? null) : null,
+      makes = cost !== null,
+      lines = makes ? x.lines.filter((l) => l.do !== 'wait') : x.lines;
+    const press = (what, go) => async (e) => {
       const both = [...e.currentTarget.parentNode.children];
       for (const b of both) b.disabled = true;
-      const no = await answer(x, what, told);
+      const no = await answer(x, what, told, go);
       tell(no, true);
+      if (go && !no) tell(await desk.press.go(its), true);
       if (no) for (const b of both) b.disabled = false;
     };
-    const button = (name, what, kind) =>
-      el('button', { type: 'button', class: kind, onclick: (e) => late(press(what), now.at)(e) }, name);
-    const n = x.lines.length;
+    const button = (name, what, kind, go) =>
+      el('button', { type: 'button', class: kind, onclick: (e) => late(press(what, go), now.at)(e) }, name);
+    const n = lines.length;
     now.node = el(
       'section',
       { class: 'card-root talk-next talk-board', 'data-asks': '', 'aria-label': 'Suggested changes to the board' },
@@ -439,12 +458,13 @@ export function makeBoardOffer({ el, icon, iconButton }, desk) {
         {},
         x.stamp || x.after ? `Claude Code suggested ${n} ${n === 1 ? 'change' : 'changes'}` : 'Suggested changes',
       ),
-      saysOf(x, told, tell),
+      saysOf({ ...x, lines }, told, tell),
       el(
         'div',
         { class: 'talk-yes' },
-        button('Cancel', 'cancel', 'plain'),
-        x.stamp ? button('Apply', 'apply', 'card-go') : null,
+        button(isSpot(card) ? SAYS.decline : 'Cancel', 'cancel', 'plain'),
+        x.stamp ? button('Apply', 'apply', makes ? 'plain' : 'card-go') : null,
+        makes ? button(`Apply and ${x.go}${cost ? ` · ${cost}` : ''}`, 'apply', 'card-go', true) : null,
       ),
     );
     // Drawn again in another place, the buttons take no press for a moment either.

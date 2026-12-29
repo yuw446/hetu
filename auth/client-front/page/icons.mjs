@@ -22,6 +22,7 @@ const all = [
   'check',
   'stop',
   'copy',
+  'key',
 ];
 const own = { window: 'M4 5h16v14H4zM4 9h16M7 7h.01' };
 fs.writeFileSync(

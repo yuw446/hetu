@@ -61,6 +61,7 @@ export function makeBoardOffers({
   may = () => 'as', // (email, board, steps): what agents may do to it, and with these steps (board-users.js)
   mayNote, // (email, note): whether they may suggest changes to that note
   setAt,
+  prompts = null, // prompt-chat.js
 }) {
   // state: waits, applied, cancelled. One row for a chat, so that its agent hears what came of the last one.
   db.exec(`CREATE TABLE IF NOT EXISTS desk_board_offers (email TEXT NOT NULL, card TEXT NOT NULL, id TEXT NOT NULL, board TEXT NOT NULL, computer TEXT NOT NULL,
@@ -164,7 +165,7 @@ export function makeBoardOffers({
         ...(left.length ? { left } : {}),
         ...(its.length
           ? { after: true, ...(others.length ? { its: others } : {}), ...(goesOn(e, r) ? { then: true } : {}) }
-          : { stamp: code.stampWith(stamp, free) }),
+          : { stamp: code.stampWith(stamp, free), ...prompts?.go.can(e, r) }),
       };
     } catch (err) {
       if (!(err instanceof No)) throw err;
@@ -345,17 +346,17 @@ export function makeBoardOffers({
   };
   /** Do one, when it still does what this stamp stands for. by: whether the owner lets it through without a press. ready: what the code that it uses loads is here.
    *  Without that, and with such code, the answer comes after a while. */
-  function apply(e, r, stamp, by = false, ready = false) {
+  function apply(e, r, stamp, by = false, ready = false, go = false) {
     const about = { who: e, conn: CONN, card: r.card, board: r.board },
       is = view(e, r, true),
       { codes, free } = withCode(e, r);
     if (is.slow) return { status: 503, error: BUSY };
-    if (!is.stamp || is.stamp !== stamp || (by && free.length)) return no(e, r, CHANGED);
+    if (!is.stamp || is.stamp !== stamp || (by && free.length) || (go && !is.go)) return no(e, r, CHANGED);
     if (free.length && !ready)
       return code.ready(e, free).then((why) => {
         if (why) return no(e, r, why);
         const same = q.byId.get(e, r.id);
-        return same?.state === 'waits' && stands(e, same) ? apply(e, same, stamp, by, true) : no(e, r, CHANGED);
+        return same?.state === 'waits' && stands(e, same) ? apply(e, same, stamp, by, true, go) : no(e, r, CHANGED);
       });
     let entry;
     try {
@@ -375,7 +376,8 @@ export function makeBoardOffers({
       took = [];
     try {
       desk.asOne(e, () => {
-        const was = versionOf(e, r.board);
+        const was = versionOf(e, r.board),
+          then = prompts?.go.before(e, r);
         took = code.take(e, free);
         // With the code as it was read of, waiting, so that it comes out as it was shown.
         const does = play(
@@ -385,9 +387,12 @@ export function makeBoardOffers({
         );
         if (code.stampWith(does.stamp, free) !== is.stamp) throw new No(CHANGED);
         const gave = moves.put(e, does.give);
+        const no = then?.(go);
+        if (no) throw new No(no);
+        prompts?.seen.applied(e, r.card, JSON.parse(r.steps));
         q.end.run('applied', now(), e, r.id);
         done.put(e, r, {
-          lines: is.lines,
+          lines: go ? is.lines.filter((l) => l.do !== 'wait') : is.lines,
           left: is.left,
           was,
           is: versionOf(e, r.board),
@@ -425,7 +430,7 @@ export function makeBoardOffers({
     }
     told(e);
   }
-  /** The owner's press: { do: 'apply', id, stamp }, { do: 'cancel', id } or { do: 'undo', id }. The first answer counts. A promise when there's code to get. */
+  /** The owner's press: { do: 'apply', id, stamp, go: true to let the card run too }, { do: 'cancel', id } or { do: 'undo', id }. The first answer counts. A promise when there's code to get. */
   function answer(email, a) {
     const e = lower(email),
       r = q.byId.get(e, String(a?.id ?? ''));
@@ -434,7 +439,7 @@ export function makeBoardOffers({
     if (a.do === 'undo') return done.undo(e, String(a.id));
     if (a.do === 'away') return done.away(e, String(a.id));
     if (r?.state !== 'waits' || !stands(e, r)) return no(e, r, 'That doesn’t wait any more.');
-    if (a.do === 'apply') return apply(e, r, a.stamp);
+    if (a.do === 'apply') return apply(e, r, a.stamp, false, false, a.go === true);
     if (onlyCode(r)) code.leave(e, codesOf(e, r)); // else the cards would go on asking
     q.end.run('cancelled', now(), e, r.id);
     trail.tell({ do: 'board-cancelled', who: e, conn: CONN, card: r.card, board: r.board, id: r.id });
@@ -453,6 +458,7 @@ export function makeBoardOffers({
   function tidy() {
     plans.tidy();
     done.tidy();
+    prompts?.tidy();
     notes.tidy();
     together.tidy();
     q.old.run(now() - 2 * WAITS);
@@ -476,7 +482,8 @@ export function makeBoardOffers({
     together,
     openNow,
     asks,
-    cleared: done.cleared,
+    prompts,
+    cleared: (e, card) => (prompts?.seen.cleared(e, card), done.cleared(e, card)),
     drop,
     tidy,
     /** fn(email): something changed for an open page. */

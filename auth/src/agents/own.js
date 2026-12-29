@@ -21,8 +21,11 @@ import { NO_LIVE } from './live.js';
 import { CHAINS } from './own-chains.js';
 import { KINDS, closedKind, throughGate } from './own-gate.js';
 import { makeSeen } from './place.js';
+import { makeOrderTalk } from './order-talk.js';
+import { closedTo } from './xray.js';
 import { OWN_WISHES, isWish, useWish } from './own-wishes.js';
 import { forAnyone, reworded } from './own-words.js';
+import { OWN_TERMS, TERMS_TOOL, makeOwnTerms } from './own-terms.js';
 
 export const PROTOCOL = '2025-06-18';
 /** calls, changes: in an hour, by one person's AIs. together: at the same moment. all: calls in an hour, by everyone's. bytes: what a person's
@@ -243,6 +246,7 @@ export const TOOLS = [
     }),
   ),
   ...OWN_WISHES,
+  ...OWN_TERMS,
 ];
 const NAMED = new Map(TOOLS.map((t) => [t.name, t]));
 const DESK =
@@ -283,7 +287,7 @@ const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, mes
 const refusal = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
 
 /**
- * desk, made: the boards, and the tools that work on them. apps: the apps' tools (own-apps.js). rules, gate: what the person set for each connection (ai-rules.js), and for changes to boards (board-gate.js). wishes: what people wish for on their boards (wishes.js). Everything
+ * desk, made: the boards, and the tools that work on them. apps: the apps' tools (own-apps.js). rules, gate: what the person set for each connection (ai-rules.js), and for changes to boards (board-gate.js). wishes: what people wish for on their boards (wishes.js). terms: the privacy notice (own-terms.js). Everything
  * takes the caller, whose email is the space it reaches (../people/profiles.js; together(space): all of that person's): { email, conn, program, apps, others }, from callerOf in core.js and nowhere else.
  */
 export function makeOwn({
@@ -296,13 +300,16 @@ export function makeOwn({
   rules = null,
   gate = null,
   wishes = null,
+  terms = null,
   together = (email) => [email],
   limits = {},
   now = Date.now,
 }) {
   const L = { ...LIMITS, ...limits },
     people = new Map(); // person → { calls: [when], changes: [when], busy }
-  const seen = makeSeen({ desk, live, wishAt: wishes?.placeOf });
+  const seen = makeSeen({ desk, live, wishAt: wishes?.placeOf }),
+    orderTalk = wishes && makeOrderTalk({ desk, wishes, shut: (email) => closedTo(desk, made, email) });
+  const notice = makeOwnTerms({ terms, together });
   let everyone = [];
   const lately = (all) => all.filter((t) => t > now() - HOUR);
   const of = (space) => {
@@ -339,10 +346,11 @@ export function makeOwn({
       if (e instanceof Wrong) return no(e.message);
       throw e;
     }
+    if (name === TERMS_TOOL) return notice.use(email, a);
     const boards = desk.list(email);
     if (isWish(name)) {
       if (!wishes) return no('There are no wishes here.');
-      const go = () => useWish(wishes, email, conn, name, a),
+      const go = () => useWish(wishes, email, conn, name, a, orderTalk.tool),
         r = gate ? await gate.users.around(email, conn, name, a, made.boardOf, go) : go();
       return r.status === 200 ? r : { ...r, message: forAnyone(r.message) };
     }
@@ -376,8 +384,9 @@ export function makeOwn({
     const effect = its?.effect ?? (t.annotations.readOnlyHint ? 'looks' : 'changes'),
       looking = effect === 'looks',
       p = of(who.email),
-      full = counted(p, looking || !!its);
-    if (full) return refusal(full);
+      held = t.name === TERMS_TOOL ? '' : notice.held(who.email),
+      full = counted(p, looking || !!its || !!held);
+    if (full || held) return refusal(full || held);
     p.busy++;
     const id = {
         trace: crypto.randomBytes(16).toString('hex'),
@@ -455,12 +464,17 @@ export function makeOwn({
               protocolVersion: PROTOCOL,
               capabilities: { tools: { listChanged: false } },
               serverInfo: { name: 'hetu-boards', title: 'Hetu boards (河图)', version: '0.1.0' },
-              instructions: instructions(who),
+              instructions: [instructions(who), notice.held(who.email)].filter(Boolean).join('\n\n'),
             };
           case 'ping':
             return {};
           case 'tools/list':
-            return { tools: [...TOOLS, ...(await apps.list(who)).filter((t) => !NAMED.has(t.name))] };
+            return {
+              tools: [
+                ...TOOLS.filter((t) => notice.ready || t.name !== TERMS_TOOL),
+                ...(await apps.list(who)).filter((t) => !NAMED.has(t.name)),
+              ],
+            };
           case 'tools/call': {
             const name = msg.params?.name,
               args = msg.params?.arguments ?? {},

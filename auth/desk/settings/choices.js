@@ -12,6 +12,7 @@ import { chartLook, lookCss } from '../custom/looks.js';
 import { get } from '../shared/parts.js';
 import { icon } from '../shared/icons.js';
 import { wearProfile } from './profile-pick.js';
+import { wearVouch } from './vouch-dot.js';
 
 export function makeChoices(desk) {
   const {
@@ -69,8 +70,7 @@ export function makeChoices(desk) {
     fill(ui.menuButton.querySelector('.mark-more'), icon(m ? m.icon : 'more'));
     ui.menuButton.classList.toggle('in-mode', !!m);
     wearProfile({ fill }, { S, mark: ui.menuButton });
-    ui.menuButton.title = says;
-    ui.menuButton.setAttribute('aria-label', says);
+    wearVouch({ S, mark: ui.menuButton }, says);
   }
   let changing = false, // from this tab
     dev = null;

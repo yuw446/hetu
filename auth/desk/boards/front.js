@@ -3,11 +3,13 @@
 //
 // A control here isn't a copy with a life of its own: it shows what its card has and changes that. So a cord into the card's control
 // takes it from the hand here too, a sensitive card asks first (guardLocked in desk.js, by data-piece-of), and a button presses the card's own.
-import { limitsOf, sliderAt, wordsOver } from '../cards/number-rules.js';
+import { limitsOf, sliderAt } from '../cards/number-rules.js';
+import { isPlain, wordsOf as dialWords } from '../cards/dial-rules.js';
 import { makeLies } from './front-over.js';
 import { MAX_NAME, MAX_ROWS, movedPiece, pieceKey, pieceWith, withPiece, withoutPiece } from './front-rules.js';
 import { cornersOf } from './folder.js';
 import { blanksIn } from '../agents/blanks.js';
+import { fieldOf, onFront, readBlank, writtenField } from '../agents/field-rules.js';
 import { KNOBS, knobsOf, says } from '../sound/synth-rules.js';
 import { goWith } from '../cards/dress.js';
 import { fadeAway } from '../shared/fading.js';
@@ -63,7 +65,9 @@ export function makeFront({ el, fill, icon, iconButton, driven }, desk) {
         .map((k) => ({ control: inPort(k), type: 'number', label: k === 'level' ? 'Volume' : up(k) }));
     if (['ai', 'paint'].includes(p.app))
       return [
-        ...(p.blanks || []).map((b) => ({ control: `at-${b.port}`, type: 'text', label: up(b.name) })),
+        ...(p.blanks || [])
+          .filter((b) => onFront(fieldOf(p, b.name)))
+          .map((b) => ({ control: `at-${b.port}`, type: onFront(fieldOf(p, b.name)), label: up(b.name) })),
         { control: 'at-ask', type: 'text', label: 'Prompt' },
         { control: 'at-go', type: 'trigger', label: p.app === 'ai' ? 'Run' : 'Make' },
       ];
@@ -91,20 +95,14 @@ export function makeFront({ el, fill, icon, iconButton, driven }, desk) {
       if (name === 'ask') return { value: box.value, fed: box.readOnly, long: 4000 };
       const blank = p.blanks?.find((b) => b.port === name),
         plugged = !!blank && desk.fed(card, blank.port);
-      return blank
-        ? {
-            value: blanksIn(box.value).find((b) => b.name === blank.name)?.otherwise ?? '',
-            fed: plugged || box.readOnly,
-            long: 200,
-          }
-        : null;
+      return blank ? { ...readBlank(p, blank.name, box.value), fed: plugged || box.readOnly } : null;
     }
     if (p.app === 'slider') {
       const ends = limitsOf(p),
         n = sliderAt(p);
       return {
         value: (n - ends.low) / (ends.high - ends.low),
-        says: ends.low === 0 && ends.high === 1 ? percent(n) : wordsOver(ends)(n),
+        says: isPlain(p) ? percent(n) : dialWords(p)(n),
         fed: false,
       };
     }
@@ -138,6 +136,8 @@ export function makeFront({ el, fill, icon, iconButton, driven }, desk) {
       const box = desk.node(card)?.querySelector('textarea.ai-ask'),
         blank = p.blanks?.find((b) => b.port === name);
       if (!box || box.readOnly) return;
+      const field = blank && fieldOf(p, blank.name);
+      if (field) return desk.change(card, { fields: writtenField(p.fields, field, value) });
       box.value = name === 'ask' ? value : blank ? refilled(box.value, blank.name, value) : box.value;
       return void box.dispatchEvent(new Event('input', { bubbles: true }));
     }

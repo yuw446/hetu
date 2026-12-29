@@ -2,6 +2,7 @@
 //
 // The desk hands over what it needs, by the names it has there. What's made later there is read as desk.name.
 import { friends } from '../friends/friends.js';
+import { lookMenu } from '../friends/look-menu.js';
 import { menuScale } from './camera.js';
 import { group } from './fixed.js';
 import { alongWith } from './order.js';
@@ -14,8 +15,11 @@ import { linking } from './linking.js';
 import { toolOf } from '../agents/uses.js';
 import { isBoardCard } from './nest.js';
 import { penItem } from '../notes/note-pen.js';
-import { makeStackItems } from './stack-items.js';
+import { comparing } from '../cards/compare-item.js';
+import { makeMoveGroup } from './move-group.js';
+import { makeSiteStoryItem } from './site-story-item.js';
 import { makeOwning } from '../basics/owning.js';
+import { makeLookGroup } from './look-group.js';
 
 export function makeMenus(desk) {
   const {
@@ -37,7 +41,6 @@ export function makeMenus(desk) {
     copyItem,
     settingsItems,
     cardSteps,
-    boardItems,
     flash,
     fitItem,
     closeCards,
@@ -51,7 +54,6 @@ export function makeMenus(desk) {
     howtoItem,
     stackAsCode,
     storyItem,
-    titleOf,
     dressItem,
     edgeItem,
     isFolded,
@@ -92,7 +94,6 @@ export function makeMenus(desk) {
     openCardTests,
     openCardStory,
     openSite,
-    openSiteStory,
     savedItem,
     showTools,
     focusPane,
@@ -101,7 +102,8 @@ export function makeMenus(desk) {
     closeDeckView,
   } = desk;
   const owning = makeOwning(desk),
-    stackItems = makeStackItems(desk);
+    moveGroup = makeMoveGroup(desk),
+    siteStoryItem = makeSiteStoryItem(desk);
   // ---------- right-click menus (menu.js) ----------
   // On a pane's bar, a board's tab and the empty board. A right-click inside an app's pane goes to the app (it's
   // another page), so each app draws its own menu there. A text field has a menu of its own, with the card's in it.
@@ -169,7 +171,7 @@ export function makeMenus(desk) {
                 ),
             }
           : null,
-        group(`Move these ${n}`, 'open', [...boardItems(ids), 'sep', ...stackItems(p, ids)]),
+        moveGroup(p, ids, `Move these ${n}`),
         group('View', 'eye', [
           folds.some((x) => isFolded(x) || isBrief(x))
             ? { label: 'Open these cards', icon: 'unfold', onSelect: () => collapse(ids, false) }
@@ -233,9 +235,7 @@ export function makeMenus(desk) {
       shutBy(p.id),
     );
   }
-  /** The looks of a card, and what's in More for a card and a stack alike. */
-  const lookGroup = (p) =>
-    group('Look', 'palette', [...(isFolder(p) ? [] : renameItems(p)), dressItem(p), edgeItem([p.id])]);
+  const lookGroup = makeLookGroup(desk);
   const wideItem = (p, focused) => ({
     label: focused ? 'Back to the board' : 'Fill the window',
     icon: focused ? 'shrink' : 'expand',
@@ -272,7 +272,7 @@ export function makeMenus(desk) {
         focused ? null : linking.item(p),
         desk.pins?.item(p),
         ...renameItems(p),
-        focused ? null : group('Move', 'open', [...boardItems([p.id]), 'sep', ...stackItems(p, [p.id])]),
+        focused ? null : moveGroup(p),
         group('Connect', 'cord', [...(open ? [] : cordItems(p)), focused ? null : traceItem(p)]),
         group('View', 'eye', [
           open || !view || (PHONE.matches && boxes.length > 1) ? null : wideItem(p, focused),
@@ -337,13 +337,15 @@ export function makeMenus(desk) {
     const frame = paneEls.get(p.id)?.querySelector('iframe');
     const before = focused ? [] : upstream(board().layout, p.id).filter((x) => !coverOf(board().layout, x)),
       open = before.some((x) => !isFolded(x));
+    const look = lookMenu(p, { folded, collapse, wide: wideItem(p, focused), cords: cordItems(p) });
+    if (look) return look;
     if (p.frozen)
       return asFixed(
         [
           ...freezeItems([p.id]),
           ...talkItems(p),
           focused ? null : copyItem(p, [p.id]),
-          focused ? null : group('Move', 'open', [...boardItems([p.id]), 'sep', ...stackItems(p, [p.id])]),
+          focused ? null : moveGroup(p),
           group('Connect', 'cord', [...cordItems(p), focused ? null : traceItem(p)]),
           focused
             ? null
@@ -373,15 +375,8 @@ export function makeMenus(desk) {
         focused ? null : group('Settings', 'tune', settingsItems(p, [p.id])),
         desk.pins?.item(p),
         friends.item(p),
-        p.app === 'site' && S.site && !OPEN && !S.home
-          ? {
-              fix: true,
-              label: 'Website version history…',
-              icon: 'book',
-              disabled: S.offline,
-              onSelect: () => openSiteStory({ card: p.id, called: titleOf(p) }),
-            }
-          : null,
+        comparing.item(p),
+        siteStoryItem(p),
         // What only this kind of card has, when it's for every day.
         ...(p.app !== 'made'
           ? []
@@ -437,7 +432,7 @@ export function makeMenus(desk) {
               onSelect: () => void (frame.src = a.url),
             }
           : null,
-        focused ? null : group('Move', 'open', [...boardItems([p.id]), 'sep', ...stackItems(p, [p.id])]),
+        focused ? null : moveGroup(p),
         group('Connect', 'cord', [
           ...cordItems(p),
           focused ? null : traceItem(p),
@@ -553,5 +548,5 @@ export function makeMenus(desk) {
     icon: 'close',
     onSelect: () => removePane(p.id),
   });
-  return { menuIcon, menuSize, KEY, paneMenu };
+  return { menuIcon, menuSize, KEY, paneMenu, owning };
 }

@@ -9,6 +9,7 @@ import { makeDesk } from '../../src/boards/desk.js';
 import { calledOf, makeMade } from '../../src/custom/made.js';
 import { KINDS, NOT_FOR_AGENTS, SETS, setsOf } from '../../src/custom/kinds.js';
 import { KINDS as IN_FILES } from '../../src/boards/boardfile.js';
+import { DIAL_SETS } from '../../src/custom/slider-set.js';
 import { makeStyles } from '../../src/cards/styles.js';
 import { TYPE_ICONS } from '../../desk/cards/dress.js';
 import { hasHowto, kindNamed } from '../../desk/cards/howto.js';
@@ -57,7 +58,8 @@ test('every kind of card is either for agents or has a reason why not', () => {
 
 test('settings are those a board file may hold, and the board keeps them', () => {
   for (const [app, may] of Object.entries(SETS))
-    for (const k of Object.keys(may)) assert.ok(IN_FILES[app].includes(k), `${app}.${k}`);
+    for (const k of Object.keys(may))
+      assert.ok(IN_FILES[app].includes(app === 'slider' && Object.hasOwn(DIAL_SETS, k) ? 'dial' : k), `${app}.${k}`);
   for (const { id, x, y, w, h, app, title, ...set } of [...STARTER.panes, ...SAMPLER.panes]) {
     if (set.knobs?.level > 0.6) set.knobs = { level: 0.6 };
     assert.ok(id && Number.isFinite(x + y + w + h));

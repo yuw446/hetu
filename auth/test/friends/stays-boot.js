@@ -1,6 +1,7 @@
 // A desk with a board that can stay shared, two people with an account here, and one without: for the tests of src/friends/stays.js.
 import assert from 'node:assert/strict';
 import { makeSite } from '../../src/cards/site.js';
+import { makeLastTime } from '../../src/friends/last-time.js';
 import { makeShows } from '../../src/friends/shows.js';
 import { makeStays } from '../../src/friends/stays.js';
 import { makeVisitors } from '../../src/friends/visitors.js';
@@ -15,7 +16,7 @@ export const E = 'fran@example.com',
   HIDDEN = 'Bluebeard-hidden';
 const T = { name: 'words', type: 'text', label: 'Words' };
 
-export async function boot(t) {
+export async function boot(t, { results } = {}) {
   let at, w;
   const owners = new Set([E]),
     mails = [],
@@ -49,6 +50,7 @@ export async function boot(t) {
                 now,
                 levels,
                 stays,
+                last: makeLastTime({ db, desk, now }),
                 shown: stays ? undefined : histories.opened.note,
                 boards: site.boards,
                 origin: `${base}/friends`,
@@ -61,6 +63,7 @@ export async function boot(t) {
               newNote: async (e) => pieces.store.createNote(e, { text: '# Untitled note\n', by: 'Fran' }).id,
               binNote: async (e, id) => void pieces.store.toBin(e, id),
               may: (e) => owners.has(e),
+              ...(results ? { results } : {}),
             });
         at = makeStays({
           ...{ db, desk, engine, live: engine(), sharing: auth.sharing, visitors, levels, mail, now },

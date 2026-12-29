@@ -13,6 +13,7 @@ import { makeRecords } from '../../src/cards/records.js';
 import { makeKeys } from '../../src/people/keys.js';
 import { makeAi } from '../../src/agents/ai.js';
 import { KINDS, VERSION, makeBoardFiles } from '../../src/boards/boardfile.js';
+import { portFor } from '../../desk/cords/block-ports.js';
 import { TYPE_ICONS } from '../../desk/cards/dress.js';
 import { migrate } from '../../desk/boards/layout.js';
 import { graphView } from '../../src/boards/graph.js';
@@ -207,6 +208,7 @@ test('every kind of card has been decided on: it goes in a file, or stays for it
     'flyer',
     'gmail',
     'entry',
+    'routine', // which one it starts is its owner's
   ];
   for (const k of Object.keys(TYPE_ICONS))
     assert.ok(
@@ -215,6 +217,16 @@ test('every kind of card has been decided on: it goes in a file, or stays for it
         ['invento', 'garden', 'erb', 'todo', 'pieces', 'hetu'].includes(k),
       `${k}: add it to KINDS in src/boardfile.js, with only the settings that may leave`,
     );
+});
+
+test('a visitor’s words on a slider don’t go into a file as Fran’s', async () => {
+  const a = await full();
+  a.put((l) => {
+    const p = l.panes.find((x) => x.app === 'slider');
+    Object.assign(p, { guest: true, dial: { label: 'Zebra', unit: 'm', step: 0.1, own: ['unit'] } });
+  });
+  const { file } = fileOf(a);
+  assert.deepEqual(JSON.parse(file).boards[0].cards.find((c) => c.kind === 'slider').dial, { unit: 'm', step: 0.1 });
 });
 
 test('cards can be left out, hints and a name given, and a changed board is looked at again', async () => {
@@ -1027,6 +1039,24 @@ test('a prompt’s placeholders go along with their cords, and must fit the prom
   const l = done.boards[0].layout;
   assert.deepEqual([l.panes.find((p) => p.blanks).blanks, l.cables[0].in], [blanks, 'b2']);
   assert.match((await b.files.open(b.E, b.upload(file.replace('"name": "诗"', '"name": "else"')))).error, /blanks/);
+});
+
+test('a name or an address in the name of a part of an answer is pointed out', () => {
+  const a = boot(),
+    name = 'Marigold at someone@else.example',
+    part = { port: portFor(name), kind: 'table', name };
+  a.put((l) => l.panes.push(pane('a', 'ai', { blocks: [part] })));
+  a.ai.save(a.E, 'a', { ask: 'One' });
+  const { doc, notes } = a.files.look(a.E, 'desk'),
+    card = doc.boards[0].cards.find((c) => c.kind === 'ai').id;
+  assert.deepEqual(notes[card].looks.map((x) => x.what).sort(), ['an email address', 'your name']);
+  // What an output may be is written by hand too.
+  const who = { port: portFor('Who'), kind: 'output', name: 'Who', is: 'choice', of: ['Marigold', 'Nobody'] };
+  a.put((l) => (l.panes.find((p) => p.id === 'a').blocks = [who]));
+  assert.deepEqual(
+    a.files.look(a.E, 'desk').notes[card].looks.map((x) => x.what),
+    ['your name'],
+  );
 });
 
 test('a custom card’s how-to goes along in a file', async () => {

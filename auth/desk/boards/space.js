@@ -55,6 +55,14 @@ export function freeSpot(panes, cx, cy, W, H) {
   }
   return { x: x0, y: y0 };
 }
+/** The view a phone counts by: its column hides the board, which has no size there, so it's as if a usual window showed it. */
+export const PHONE_VIEW = { width: 1200, height: 800 };
+/** The middle of the card that's nearest a point, or the point itself on an empty board: where a new card goes when nobody sees where that point is. */
+export function byNearest(panes, x, y) {
+  const middles = panes.map(roomOf).map((p) => ({ x: p.x + p.w / 2, y: p.y + p.h / 2 })),
+    off = (m) => Math.hypot(m.x - x, m.y - y);
+  return middles.length ? middles.reduce((a, m) => (off(m) < off(a) ? m : a)) : { x, y };
+}
 /** The free grid spot that's nearest a point of all, for a card that belongs right there, with room for cords round it. freeSpot keeps to rows instead. */
 export function nearSpot(panes, cx, cy, W, H) {
   const gap = 2 * GRID,

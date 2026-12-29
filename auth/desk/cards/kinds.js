@@ -204,6 +204,9 @@ BUILTIN.add('gmail'); // drafts in the owner's Gmail (gmail.js)
 ACCENTS.apppage = '#4f6d8f';
 LABELS.apppage = 'App page';
 BUILTIN.add('apppage'); // a page of a connected app (app-page.js)
+ACCENTS.routine = '#7659c9';
+LABELS.routine = 'Routine';
+BUILTIN.add('routine'); // starts a routine (agents/routine-card.js)
 ACCENTS.feedback = '#a65a8a';
 LABELS.feedback = 'Feedback';
 BUILTIN.add('feedback');

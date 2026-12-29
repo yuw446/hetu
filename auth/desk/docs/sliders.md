@@ -54,6 +54,9 @@ on a narrow card.
 A port states how far its number goes (`from` and `to`), the same for every card of that code. When people type the ends on the card, say so at the start and
 at each change, before `hetu.send`: `hetu.ends('level', { from: -12, to: 12 })`. It holds for that one card. Without it the number stops at what the port states.
 
+On its `card-row`, the class `filled` makes the slider a bar that fills up, `large` puts its value large over it, and `upright` stands it up in the height that's left.
+They go together. An upright one needs a card about 336 high.
+
 Such fields go in a `card-ends` under the slider, each a `label` with a `span` and an `input`. A row of `card-rows` can end in one too: an `<input type="text" class="card-number">`. With
 `short` on the `card-rows`, names of a few letters leave the room to the sliders.
 

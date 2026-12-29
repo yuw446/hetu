@@ -52,6 +52,7 @@ import { MINDS, deciderOf } from '../../desk/agents/minds.js';
 import { PAINTERS } from '../cards/painters.js';
 import { MAX_ASK } from '../agents/ai.js';
 import { blanksFor, filledIn, safeBlanks } from '../../desk/agents/blanks.js';
+import { wordsOf } from '../../desk/agents/field-rules.js';
 import { GUEST_CODE, GUESTS_CODE, MAX_CODE, MAX_KEPT } from '../custom/made.js';
 import { askAgain } from '../../desk/cards/happen-rules.js';
 import { MAX_HOWTO } from '../../desk/cards/howto.js';
@@ -61,12 +62,13 @@ import { Trouble, waysIn } from '../custom/bring.js';
 import { TAG, makeOrigins } from './origin.js';
 import { makeFileMarks } from './boardfile-marks.js';
 import { around, looksIn, whoseWords } from './whose-words.js';
+import { withoutTheirs } from '../../desk/cards/dial-rules.js';
 import { saidIn } from '../../desk/cards/places-rules.js';
 import { isPlace } from '../../desk/cards/source-rules.js';
 import { namesOf } from '../../desk/cords/joined.js';
 
 export const FORMAT = 'hetu-board',
-  VERSION = 24; // 2 added howto to a custom card, 3 what a card saved, 4 the tags and versions of origin.js, 5 the Loop card, 6 a card's border, 7 the controls that cords go into, 8 a folder's front, 9 what a socket is for, 10 the name somebody gave a card, 11 the lists that steps go into, 12 what the text in a socket is, 13 the forms a socket knows, 14 that a card is private, 15 a Switch’s question and up to 24 options, and a card that lies over another on a front, 16 how many cords a socket takes, 17 the Website card, 18 how far a Slider and a socket's numbers go, 19 the shapes of screen a Website card is tuned for, and the Picture boxes card, 20 what a Source card reads, 21 one that searches the web, 22 when a website asks before a link opens, and the API call card, 23 a custom card’s File socket, with the endings it opens, 24 which sites a board lets its cards ask. Older files still install.
+  VERSION = 28; // 2 added howto to a custom card, 3 what a card saved, 4 the tags and versions of origin.js, 5 the Loop card, 6 a card's border, 7 the controls that cords go into, 8 a folder's front, 9 what a socket is for, 10 the name somebody gave a card, 11 the lists that steps go into, 12 what the text in a socket is, 13 the forms a socket knows, 14 that a card is private, 15 a Switch’s question and up to 24 options, and a card that lies over another on a front, 16 how many cords a socket takes, 17 the Website card, 18 how far a Slider and a socket's numbers go, 19 the shapes of screen a Website card is tuned for, and the Picture boxes card, 20 what a Source card reads, 21 one that searches the web, 22 when a website asks before a link opens, and the API call card, 23 a custom card’s File socket, with the endings it opens, 24 which sites a board lets its cards ask, 25 the blocks of an answer that cords leave from, 26 the outputs a Semantic card always gives, 27 how a Slider reads and looks, 28 the fields of a prompt, how its card is arranged and how wide its column is. Older files still install.
 export const MAX_FILE = 4_000_000; // characters
 const MAX_BOARDS = 8,
   MAX_NAME = 60,
@@ -114,7 +116,7 @@ export const KINDS = {
   act: ['does'],
   mic: ['value'],
   mouse: [],
-  slider: ['value', 'low', 'high'],
+  slider: ['value', 'low', 'high', 'dial'],
   wave: ['value', 'shape', 'flip'],
   range: ['flip', 'low', 'high'],
   midi: ['knob'],
@@ -128,8 +130,8 @@ export const KINDS = {
   volume: ['knobs'],
   pads: [],
   sample: ['knobs', 'pad', 'mode', 'shape'],
-  ai: ['folded', 'blanks', 'evolve'],
-  paint: ['folded', 'frame', 'fine'],
+  ai: ['folded', 'column', 'blanks', 'blocks', 'fields', 'arrange', 'evolve'],
+  paint: ['folded', 'blanks', 'fields', 'arrange', 'frame', 'fine'],
   ask: [],
   send: [],
   api: ['does', 'at', 'sends', 'blanks', 'fills', 'heads', 'picks', 'keyed', 'most'],
@@ -329,6 +331,10 @@ export function makeBoardFiles({
         if (leave.has(p.id) || (ticked && shut.has(p) && !ticked.has(p.id))) continue;
         if (sits.name && !p.empty && Object.hasOwn(KINDS, app)) noted(card, [['The name you gave it', p.name]]);
         if (p.controls) noted(card, [['The names of its controls', p.controls.map((c) => c.label).join('\n')]]);
+        if (p.blocks)
+          noted(card, [
+            ['The names of the parts of its answer', p.blocks.flatMap((x) => [x.name, ...(x.of || [])]).join('\n')],
+          ]);
         let more = null;
         if (p.empty || OWN.includes(app) || apps.has(app)) {
           const hint = String(hints[p.id] ?? p.hint ?? '')
@@ -346,13 +352,18 @@ export function makeBoardFiles({
             ...Object.fromEntries(
               KINDS[app]
                 .filter((k) => p[k] !== undefined && !POINTS.includes(k))
-                .map((k) => [k, structuredClone(p[k])]),
+                .map((k) => [k, structuredClone(k === 'dial' ? withoutTheirs(p).dial : p[k])])
+                .filter(([, v]) => v !== undefined),
             ),
           };
           if (['ai', 'paint'].includes(app)) {
             const ask = b.asks[p.id] || '';
             if (ask) more.prompt = lines(ask);
-            noted(card, [['Its prompt', ask], ...(app === 'paint' ? namesOf(b.layout, p.id) : [])]);
+            noted(card, [
+              ['Its prompt', ask],
+              ['Its fields', wordsOf(p.fields)],
+              ...(app === 'paint' ? namesOf(b.layout, p.id) : []),
+            ]);
           }
           if (app === 'places') noted(card, [['What its boxes say', saidIn(p)], ...namesOf(b.layout, p.id)]);
           if (app === 'route') noted(card, [['What it looks for', [p.question, ...p.ways].filter(Boolean).join('\n')]]);
@@ -866,7 +877,7 @@ export function makeBoardFiles({
           const title = titled(t);
           if (title) pane.title = title;
         }
-        if (kind === 'ai') {
+        if (['ai', 'paint'].includes(kind)) {
           const own = blanksFor(asks[c.id] || '', safeBlanks(c.blanks));
           if (c.blanks === undefined) {
             if (own.length) pane.blanks = own;

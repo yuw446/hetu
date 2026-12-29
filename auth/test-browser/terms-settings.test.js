@@ -11,6 +11,8 @@ const TERMS = {
   TERMS_PLACE: 'Testland',
   TERMS_AGE: '18',
   TERMS_SERVER: 'Testland',
+  TERMS_HOST: 'Testhost',
+  TERMS_BACKUPS: 'Copies are kept at home.',
   TERMS_LAW: 'Testland',
 };
 

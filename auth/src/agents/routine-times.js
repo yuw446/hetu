@@ -2,6 +2,9 @@
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 /** How often, by the names the desk has words for (desk/agents/routines.js). */
 export const OFTEN = ['day', 'weekdays', ...DAYS.slice(1), 'sun', 'month'];
+/** One that has no time and runs only when it's pressed, and when that's due by the clock: never. */
+export const PRESS = 'press',
+  NEVER = 8.64e15;
 const LONGEST = 40; // days: a month, and a few
 
 export const isTime = (x) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
@@ -42,6 +45,7 @@ function moment(said, tz) {
 
 /** The next time after a moment. Always a later one, so one that's due begins once, whatever the clock does. */
 export function nextAt({ often, time, tz }, after) {
+  if (often === PRESS) return NEVER;
   const [h, m] = time.split(':').map(Number),
     today = new Date(wall(after, tz));
   for (let d = 0; d <= LONGEST; d++) {

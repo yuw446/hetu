@@ -64,6 +64,12 @@ Menus, windows, links, sliders, what loads first, and how cards look. File names
 - The caret in a text field (`desk/shared/typing.js`): what opens with a mouse or keys starts in its field, but after a finger or a pencil it doesn't, since that brings up a
   tablet's keyboard. `showWindow(dialog, first)` opens every window, in place of `showModal()`, and `startIn(field, instead)` is for a popup, a panel or a card's page, and for
   going back to a field after something else was pressed. Plain `focus()` stays for a press that means writing there: a new note, a rename, a pencil, a field that has to be put right.
+- The keys, a screen reader, and more contrast. Everything that's done with the mouse has a way by the keys.
+  - Where the keys are always shows: a ring in the accent colour from `desk/guide/card.css`. Never `outline: none` on `:focus-visible` without something as strong. What's for these
+    users alone is in `desk/shared/access.css`, the last of the desk's styles, and in `desk/guide/contrast.css`, which custom cards have too: more contrast and contrast themes, as set on the device.
+  - What someone can't see come is said with `say(text)` (`desk/shared/speak.js`): notices and `flash` do already. Text that comes with its own new `role="status"` is often not read, so don't count on that.
+  - A menu that isn't one of `menu.js` takes `menuKeys` (`desk/shared/by-keys.js`) for its arrows. The page's first stop, "Skip to cards", is there too. `test-browser/access-keys.test.js` tries all this.
+  - What shows on a button is in its `aria-label` too, or who presses by voice can't say its name.
 - Links into Hetu (`desk/shared/links.js`): `/?board=<id>` opens a board and `/?card=<id>` a card on it, with `&code` also a custom card's code in
   the editor. `/?settings=<page>` opens a page of Settings (`PAGES`), `/?fill#find=<words>` the quick search with those words,
   `/?fill#title=<title>&note=<text>` a window with a new note, and `/?fill#name=<name>&code=<code>` one with a custom card's code. Copy its link is
@@ -80,6 +86,9 @@ Menus, windows, links, sliders, what loads first, and how cards look. File names
 - Sliders (`makeSlider` in `desk/shared/kit.js`, `hetu.slider` in a custom card): marks, points that hold them, fine steps, a double press back to the start and a value to type.
   The page moves the thumb itself, since a browser's own range knows neither points nor fine steps, but it stays an `<input type="range">` that sends `input` and `change`, so cords,
   screen readers and a card's own code work as before. A slider nobody calls it on is unchanged. The synth cards' marks are in `desk/sound/synth-sliders.js`.
+- Colours for code in a field (`desk/shared/tint.js`, `hetu.code` in a custom card): a textarea can't colour parts of its text, so its own letters are clear and a copy lies over it.
+  The copy is one piece of text, coloured with the CSS Custom Highlight API. With an element for each colour, letters stood a hair elsewhere and lines broke at other words than
+  in the field. A browser without that API shows the text plain. `src/custom/extras.js` puts the file only into the cards that name it.
 - How cards look (`desk/guide/`), the design part of 洛书: `guide.md` is the rules, `parts.md` the parts, `card.css` and `../kit.js` what they're made of, `examples/` whole cards to start
   from. One set for everything: the desk loads `card.css` before `desk.css` (all the `.css` files in the desk's folders, joined in the order of `src/system/styles.js`), every custom card's page has it built in, and an agent
   gets them from Hetu's MCP. `src/custom/look.js` tells an agent where its card strays from the guide; it never refuses one.

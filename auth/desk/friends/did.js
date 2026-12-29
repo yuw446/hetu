@@ -10,6 +10,10 @@ export function sayDid(d, panes) {
   if (d.kind !== 'set') return `${SAYS[d.kind]} ${name}`;
   const is = (k) => d.what.includes(k);
   if (is('value')) return `Set ${name}`;
+  if (is('label')) return `Labeled ${name}`;
+  if (is('unit')) return `Set the unit of ${name}`;
+  if (is('step')) return `Set the step of ${name}`;
+  if (is('upright') || is('look')) return `Changed how ${name} looks`; // its size may go with it
   if (is('w') || is('h')) return `Resized ${name}`;
   if (is('x') || is('y')) return `Moved ${name}`;
   if (is('collapsed')) return `Folded or opened ${name}`;

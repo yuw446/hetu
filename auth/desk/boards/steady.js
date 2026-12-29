@@ -27,8 +27,8 @@ const leaves = ([p, q]) => q && Math.abs(q.y - p.y) < 0.01 && q.x > p.x; // to t
 const flat = (way) => way && way.map(({ x, y }) => ({ x: y, y: x }));
 /**
  * A way with its ends moved, by da at the outlet and db at the inlet: still straight along the grid, still leaving
- * downwards and arriving from above, or from the left at a socket on a card's side: a way with an odd number of points. Null
- * when it can't be.
+ * downwards and arriving from above, or from the left at a socket on a card's side: a way with an odd number of points. One out of a
+ * socket on a card's right side leaves to the right. Null when it can't be.
  */
 export function stretch(points, da, db) {
   if (leaves(points)) return flat(stretch(flat(points), turned(da), turned(db)));

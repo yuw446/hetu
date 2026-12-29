@@ -10,7 +10,21 @@ import crypto from 'node:crypto';
 
 const KEEPS = 7 * 86_400_000,
   /** What isn't a change: where it is and how it's folded. The controls follow the cords, which count by themselves. */
-  PLACE = new Set(['x', 'y', 'w', 'h', 'fits', 'collapsed', 'sockets', 'folded', 'open', 'view', 'controls']),
+  PLACE = new Set([
+    'x',
+    'y',
+    'w',
+    'h',
+    'fits',
+    'collapsed',
+    'sockets',
+    'folded',
+    'column',
+    'arrange',
+    'open',
+    'view',
+    'controls',
+  ]),
   /** Kinds all of whose contents are in their settings, prompt and cords. A new kind isn't one until it's put here. */
   PLAIN = new Set(
     'filter slider wave range midi piano osc env tone scope spectrum volume ai loop ask route button timer chain enter leave usage paint records'.split(

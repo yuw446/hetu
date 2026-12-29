@@ -72,6 +72,7 @@ const SHUT = new Set([
   'flyer',
   'gmail',
   'apppage',
+  'routine',
   'ais',
   'arrival',
   'system',

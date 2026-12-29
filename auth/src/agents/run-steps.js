@@ -4,7 +4,7 @@
 // It's for the owner's eyes only. No AI reads any of it, and none of it goes in the trail. Once the run is over a shorter copy stays with the answer.
 //
 // A step: { do, at, ms, live, bad, note, more }, with at and ms in milliseconds.
-//   do: 'say' (more holds the words), 'think', or for a tool 'read', 'near' (another card: card), 'docs', 'code' (Hetu's own), 'all' (the board), 'far' (another board: card, the id of its chat), 'slow' (when it ran slow), 'web' (a website), 'board' (changes to it), 'values', 'files', 'test', 'suggest', 'plan', 'note' (for the next agent), 'offer' (of the next step), 'words' (a note's), 'lacks' (passed on to Hetu's feedback), 'move' (card)
+//   do: 'say' (more holds the words), 'think', or for a tool 'read', 'near' (another card: card), 'docs', 'code' (Hetu's own), 'all' (the board), 'far' (another board: card, the id of its chat), 'slow' (when it ran slow), 'web' (a website), 'goes' (Hetu sent it on, since it wasn't done), 'sum' (Claude Code sums the earlier messages up: from and to, in tokens, once it did), 'board' (changes to it), 'values', 'files', 'test', 'suggest', 'plan', 'note' (for the next agent), 'offer' (of the next step), 'words' (a note's), 'prompt', 'picture' (the last one a card made: card), 'lacks' (passed on to Hetu's feedback), 'move' (card)
 //   live: it's under way. bad: it didn't work, and why: the reason, if there is one. note: a few words beside it. more: behind a press, what it sent and what came of it.
 import { chatOf } from '../../desk/agents/board-talk.js';
 
@@ -49,6 +49,7 @@ export function stepOf(name, a, own) {
         note: Number.isInteger(a.version) ? `version ${a.version}` : a.ask === true ? 'asks first' : 'the list',
       };
     if (a.slow === true) return { do: 'slow' };
+    if (a.picture === true) return { do: 'picture', ...near };
     if (typeof a.website === 'string') return { do: 'web', note: cut(a.website, 40) };
     if (typeof a.elsewhere === 'string') return { do: 'far', card: chatOf(a.elsewhere.slice(0, 64)) };
     if (a.board === true) return { do: 'all' };
@@ -64,6 +65,11 @@ export function stepOf(name, a, own) {
   if (name === 'card_suggest' && a.lacks !== undefined) return { do: 'lacks', more: cut(a.lacks?.missing, MORE) };
   if (name === 'card_suggest' && a.edit_note !== undefined)
     return { do: 'words', more: cut([a.why, JSON.stringify(a.edit_note, null, 1)].filter(Boolean).join('\n\n'), MORE) };
+  if (name === 'card_suggest' && a.edit_prompt !== undefined)
+    return {
+      do: 'prompt',
+      more: cut([a.why, JSON.stringify(a.edit_prompt, null, 1)].filter(Boolean).join('\n\n'), MORE),
+    };
   if (name === 'card_suggest' && (a.board !== undefined || a.settings !== undefined))
     return {
       do: 'board',
@@ -144,9 +150,9 @@ export function makeRunSteps({ now = Date.now, soon = SOON, moved = () => {} } =
     changed(r, from);
     return kept;
   }
-  /** Claude Code is up and thinking, or a new run begins on this card. */
+  /** Claude Code is up and thinking, or a new run begins on this card. One that goes on from another (agent-done.js) has the steps of that one before its own. */
   function begin(r) {
-    r.steps = [];
+    r.steps = r.before?.card === r.card ? [...r.before.steps] : [];
     r.last = now();
     changed(r, 0);
   }
@@ -176,7 +182,7 @@ export function makeRunSteps({ now = Date.now, soon = SOON, moved = () => {} } =
   /** Where a message goes that comes now: before the tools that are under way or only just ended, since no answer to those can be here yet. */
   function overtook(r) {
     let i = r.steps.length;
-    while (i && r.steps[i - 1].do !== 'say' && r.steps[i - 1].do !== 'think') {
+    while (i && !['say', 'think', 'sum'].includes(r.steps[i - 1].do)) {
       const s = r.steps[i - 1];
       if (!s.live && now() - s.at - (s.ms ?? 0) > LATE) break;
       i--;
@@ -203,9 +209,27 @@ export function makeRunSteps({ now = Date.now, soon = SOON, moved = () => {} } =
       moved(r);
     };
   }
+  /** Claude Code sums the conversation up (agent-sums.js), or did. how: 'begins', 'done' or 'failed'. It has a place in a full list too, since the chat goes by it. */
+  function sum(r, { how, from, to }) {
+    const t = now(),
+      at = r.steps.findLastIndex((s) => s.do === 'sum' && s.live),
+      s = at < 0 ? { do: 'sum', at: t, live: true } : r.steps[at];
+    if (at < 0) r.steps.push(s);
+    if (how !== 'begins') {
+      delete s.live;
+      Object.assign(s, { ms: t - s.at }, how === 'done' ? { from, to } : { bad: true });
+    }
+    r.last = t;
+    changed(r, at < 0 ? r.steps.length - 1 : at);
+    moved(r);
+  }
   /** What stays of a run, as text: without its answer, and with the longest parts of the earliest steps left out when it's much. '' when there's nothing to tell. */
   function kept(r, answer = '') {
-    const all = r.steps.map(({ live, ...s }) => (live && s.ms === undefined ? { ...s, ms: now() - s.at } : { ...s })),
+    const all = r.steps.map(({ live, ...s }) => ({
+        ...s,
+        ...(live && s.ms === undefined ? { ms: now() - s.at } : {}),
+        ...(live && s.do === 'sum' ? { bad: true } : {}), // the run ended before it was done
+      })),
       last = all.findLastIndex((s) => s.do === 'say');
     if (answer && last >= 0 && all[last].more.trim().slice(0, 1000) === answer.slice(0, 1000)) all.splice(last, 1);
     if (!all.some((s) => s.do !== 'think')) return '';
@@ -241,5 +265,5 @@ export function makeRunSteps({ now = Date.now, soon = SOON, moved = () => {} } =
     const r = runs.find((x) => x.card === card && !x.over);
     return r ? watch(r, tell) : null;
   }
-  return { begin, say, use, kept, over, watch, follow };
+  return { begin, say, use, sum, kept, over, watch, follow };
 }

@@ -11,13 +11,16 @@ export function heardOf({ talks, canHear }) {
  *  desk: { there(card): whether it's on a board, stands(message, state): how the work on it stands, in words, again(words): put them in this chat's field }. */
 export function makeHandedView({ el, icon, link, words, long }, desk) {
   const brief = makeBrief({ el, icon });
-  /** A visitor's request that was accepted: whose, and their words. */
+  /** A visitor's request that was accepted: whose, their words, and what was said about it before. */
   const visitors = (m) =>
     el(
       'div',
       { class: 'talk-came' },
       el('p', { class: 'talk-handed' }, icon('person'), el('span', {}, 'A visitor’s request'), el('b', {}, m.came.who)),
       el('p', { class: 'talk-asked' }, m.came.found),
+      ...(m.came.talk || []).map((n) =>
+        el('p', { class: 'talk-asked' }, el('span', {}, n.mine ? 'You, to the visitor' : 'The visitor'), n.words),
+      ),
     );
   /** At the end of a chat, once a visitor's request was worked on: a press tells the visitor. Only the owner can say whether it came out as they asked. told, tell: of the chat, to ask the server and to say how it went. */
   const grants = (said, told, tell) =>

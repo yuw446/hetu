@@ -172,6 +172,7 @@ type Brush struct{ Name, File string }
 
 // Agent is which Claude models may answer in cards' chats here, and how often.
 type Agent struct {
+	Account              string // the one for Work, as it's shown. Empty: none was chosen
 	Models               []Program
 	Chats, Looks         int // the most a day
 	UsedChats, UsedLooks int
@@ -179,6 +180,7 @@ type Agent struct {
 
 type List struct {
 	Paired      bool
+	Work        bool // paired with Work: work.go
 	Name, Hetu  string
 	Others      []Hetu
 	Keep, Quick bool

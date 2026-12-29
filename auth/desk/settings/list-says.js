@@ -10,7 +10,7 @@ const ask = (path) =>
     .catch(() => null);
 const count = (all) => (all?.length ? String(all.length) : '');
 
-/** rows: the names. heard(what, answer): what the server said of the apps and keys, for the search. has: which pages there are, by what they say; dev: { on }, or null. */
+/** Answers { say(name, text) }, for a page that changes what's said. rows: the names. heard(what, answer): what the server said of the apps and keys, for the search. has: which pages there are, by what they say; dev: { on }, or null. */
 export function listSays({ el, rows, heard }, has) {
   const say = (name, text) => {
     const row = rows.find((b) => b.querySelector('span')?.textContent === name);
@@ -36,4 +36,5 @@ export function listSays({ el, rows, heard }, has) {
       say('API keys', count(r?.keys));
       heard('keys', r);
     });
+  return { say };
 }

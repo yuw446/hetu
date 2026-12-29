@@ -41,12 +41,27 @@ case "$s" in none) ;; *) p="$HOME/.claude/projects/-x"; mkdir -p "$p"; echo "$li
 turn() { echo '{"type":"stream_event","event":{"type":"message_start"}}'; }
 text() { echo "{\"type\":\"stream_event\",\"event\":{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"$1\"}}}"; }
 uses() { echo "{\"type\":\"stream_event\",\"event\":{\"type\":\"content_block_start\",\"content_block\":{\"type\":\"tool_use\",\"name\":\"$1\"}}}"; }
+says() { echo '{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"text"}}}'; text "$1"; }
+ends() { echo "{\"type\":\"stream_event\",\"event\":{\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"$1\"}}}"; }
+stops() { echo '{"type":"stream_event","event":{"type":"content_block_stop"}}'; }
+synthetic() { echo '{"type":"user","isSynthetic":true}'; }
 limit() { echo "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"$1\",\"isUsingOverage\":$2}}"; }
 result='{"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","usage":{"input_tokens":3,"output_tokens":2}}'
 sleep 0.3; [ -e "$pass" ] && echo still > "$d/pass$n"
 case "$how" in
 ok) limit allowed false; turn; text "Let me look."; uses mcp__hetu__card_read; echo '{"type":"user"}'; turn; text "It is "; text "blue."; echo "$result";;
 untold) turn; text One; turn; text Two; echo "$result"; touch "$d/went-on";;
+cut) limit allowed false; turn; says "It is "; synthetic; turn; says "blue."; echo "$result";;
+room) limit allowed false; turn; says "It is "; stops; ends max_tokens; synthetic; turn; says "blue."; echo "$result";;
+broke) limit allowed false; turn; says "I'll fix it."; uses mcp__hetu__card_test; synthetic; turn; says "It is blue."; echo "$result";;
+mute) limit allowed false; turn; says "I'll fix it."; uses mcp__hetu__card_test; ends tool_use; echo '{"type":"user"}'; turn; ends end_turn; synthetic; turn; says "It is blue."; echo "$result";;
+whole) limit allowed false; turn; says "I'll fix it."; stops; synthetic; turn; says "It is blue."; echo "$result";;
+full) limit allowed false; turn; says "I'll fix it."; stops; uses mcp__hetu__card_test; stops; ends tool_use; echo '{"type":"user"}'; echo '{"type":"system","subtype":"compact_boundary"}'; synthetic; turn; says "It is blue."; echo "$result";;
+summed) echo '{"type":"system","subtype":"status","status":"compacting"}'; echo '{"type":"system","subtype":"status","status":"compacting"}'; echo '{"type":"system","subtype":"status","status":null,"compact_result":"success"}'; echo '{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto","pre_tokens":150000,"post_tokens":9000}}'; synthetic; limit allowed false; echo '{"type":"stream_event","event":{"type":"message_start","message":{"usage":{"input_tokens":3,"cache_creation_input_tokens":2000,"cache_read_input_tokens":8000}}}}'; says "It is blue."; echo "$result";;
+unsummed) echo '{"type":"system","subtype":"status","status":"compacting"}'; echo '{"type":"system","subtype":"status","status":null,"compact_result":"failed","compact_error":"too_few_groups"}'; limit allowed false; turn; says "It is blue."; echo "$result";;
+filled) echo '{"type":"system","subtype":"compact_boundary"}'; synthetic; limit allowed false; turn; says "It is blue."; echo "$result";;
+retry) limit allowed false; turn; says "I'll fix it."; stops; ends tool_use; synthetic; turn; says "It is blue."; echo "$result";;
+again) limit allowed false; i=0; while [ $i -lt 40 ]; do turn; synthetic; i=$((i+1)); done; sleep 30;;
 extra) limit allowed true; turn; text Hi; sleep 30;;
 wrong) turn; uses mcp__hetu__other; sleep 30;;
 round) limit allowed false; i=0; while [ $i -lt 40 ]; do turn; i=$((i+1)); done; sleep 30;;
@@ -265,6 +280,22 @@ func TestAgentAnswers(t *testing.T) {
 	a.until("the offer", func() bool {
 		return strings.Contains(a.offer, `"engine":"agent"`) && strings.Contains(a.offer, `"can":[`)
 	})
+}
+
+// The program goes on by itself after a break, and when it summed up a conversation that got too long (full, and filled when it's gone on with). That isn't the end, and what it said before isn't the answer, unless the answer itself was cut in two.
+func TestAgentGoesOnAfterABreak(t *testing.T) {
+	for _, how := range []string{"cut", "room", "broke", "mute", "retry", "whole", "full", "filled"} {
+		t.Run(how, func(t *testing.T) {
+			a := tryAgent(t, how)
+			if text, end := a.ended(a.job(1, nil)); text != "It is blue." || !end.Done || end.Cut {
+				t.Fatalf("%q %+v", text, end)
+			}
+		})
+	}
+	a := tryAgent(t, "again")
+	if _, end := a.ended(a.job(1, nil)); !strings.Contains(end.Error, "30 times") {
+		t.Fatalf("without an end: %+v", end)
+	}
 }
 
 func TestAgentRefuses(t *testing.T) {

@@ -11,8 +11,15 @@ Each is one file in `desk/basics/`, written like any custom card, against `windo
   module (`src/basics/basics.js`): `/desk/basics/card-slider.js`. Only Hetu’s own files run that way. No board, file or agent has a say in it.
 - **Changed**, that one card is a custom card like any other, sealed in its own page.
 
-The code gets the same from both, but a few things differ. `hetu.ends` does nothing on the desk, which reads the ends from the board. And the desk has only the calls that these five use, so not
-all the steady ones (`desk/custom/sdk.js`) and no `hetu.sdk`. Open cards use steady calls only: `test/custom/sdk.test.js` checks it.
+The code gets the same from both: `hetu.sdk` and every stable call (`desk/custom/sdk.js`), and none that other cards don't have. Open cards use stable calls only. `host.js` has those of cords and
+saving, `host-calls.js` the rest, and `test/basics/calls.test.js` and `test/custom/sdk.test.js` hold them against the list. A few things differ in the desk:
+
+- `hetu.ends` and `hetu.size` do nothing: the desk reads the ends from the board, and the size from the file's first line.
+- `hetu.control` takes numbers only so far, no triggers, lists or text. A control gets its socket once `CONTROLS` in `desk/cords/patch.js` names it for that kind.
+- `hetu.display` is only checked: X-ray doesn't point at parts of an open card yet.
+- The name from `hetu.name` isn't kept on the board, so agents don't see it. The code gives it again each time it starts.
+- An open card can't state sites, an item or a data part yet, and `src/basics/basics.js` refuses a file that does. `hetu.fetch`, `item`, `photo`, `draw` and `tell` answer as for any card
+  without them.
 
 A picture that comes into a **Filter** is a real one when it’s sealed. In the desk it only has a width and a height, since all filters there share one
 graphics context and the picture stays on it from card to card (`desk/video/filter-card.js`). So its code may only give it to `hetu.effects`. The desk also writes
@@ -37,6 +44,7 @@ page then changes the card on the board: same place, size, name, settings and co
 - One that was never changed, and that no card shows any more, is used again for the next card of its kind. Two cards never share one.
 - **Go back to Hetu’s**, under More, puts Hetu’s card in its place, with the settings it has now. Cords to sockets that only the changed one had are unplugged, and the menu says how
   many. The changed one stays in the list of cards.
+- An agent that’s asked for more than the card’s settings can do is told to offer it (`src/basics/yours.js`). In a Work chat a button under its answer does it (`src/agents/next-step.js`).
 - No agent’s tool reaches either, and a sensitive card asks for its check first.
 
 ## Yours beside Hetu’s

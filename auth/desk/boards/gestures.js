@@ -15,6 +15,7 @@ import { adds } from './tabs.js';
 import { isRingOpen, quickOn } from './ring.js';
 import { isBoardCard, wayOf } from './nest.js';
 import { onFoot } from '../cards/foot.js';
+import { makeNudging } from './nudging.js';
 import { slideTo, endSlides, SETTLE } from './slides.js';
 
 export function makeGestures(desk) {
@@ -115,6 +116,7 @@ export function makeGestures(desk) {
   } = desk;
   // ---------- gestures on the board ----------
   const holds = new Set(); // the drags under way
+  const nudging = makeNudging(desk, holds);
   /** Among all the boards: a drag moves the view, and a press goes into a board. */
   function pressBoards(e) {
     const id = desk.beside.at(e.target),
@@ -839,6 +841,7 @@ export function makeGestures(desk) {
         ids = toClose(),
         spot = mouseSpot();
       if (cardKeys(e, ids.length ? ids : pointed ? [pointed] : [], spot && toBoard(spot))) return;
+      if (nudging.key(e)) return;
     }
     if (
       !PHONE.matches &&

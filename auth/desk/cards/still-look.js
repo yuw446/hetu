@@ -5,12 +5,25 @@
  * root: what to draw, w × h pixels of it. scale: how many dots a pixel gets. frame: the page's own requestAnimationFrame. most: characters the answer may have.
  * bare: classes left out on what's round it. tell: answer { picture, lost } instead, lost being what isn't in it as it should be: 'frame', another page
  * in it, 'canvas', one that can't be read or has nothing on it, as 3D has that isn't drawn anew just then (all black counts too), and 'typed', what left(element) says to leave empty.
- * deep(canvas): whether it's 3D (custom/seen.js). draw(): run the page's waiting frames, where the browser doesn't. Answers a data: address of a JPEG, PNG or WebP. A browser that lets no page be drawn that way (Safari) gives
+ * deep(canvas): whether it's 3D (custom/seen.js). draw(): run the page's waiting frames, where the browser doesn't. again(): ask the card to draw
+ * once more, for 3D that stands still. Answers a data: address of a JPEG, PNG or WebP. A browser that lets no page be drawn that way (Safari) gives
  * the drawing itself, as an SVG's text.
  */
 export async function stillLook(
   root,
-  { w, h, scale = 1, frame = null, most = 1_500_000, bare = [], tell = false, left = null, deep = null, draw = null },
+  {
+    w,
+    h,
+    scale = 1,
+    frame = null,
+    most = 1_500_000,
+    bare = [],
+    tell = false,
+    left = null,
+    deep = null,
+    draw = null,
+    again = null,
+  },
 ) {
   // Right after all that the page drew in this frame: a 3D picture is gone from its canvas a moment later. What's watched for its size is told then, whichever
   // drawing was asked for first.
@@ -39,6 +52,7 @@ export async function stillLook(
   // 3D that's paused may be drawn only once a second, so a card gets a little longer than that to do it.
   const blank = () =>
     [...root.querySelectorAll('canvas')].some((c) => c.width && c.height && c.offsetWidth && deep(c) && empty(c));
+  if (deep && blank()) again?.();
   if (deep)
     for (const from = performance.now(); blank() && performance.now() - from < 1200;) {
       draw?.();

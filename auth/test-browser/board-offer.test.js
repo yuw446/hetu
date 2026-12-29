@@ -200,7 +200,7 @@ test('suggested changes to the board show in the chat, and Apply does all of the
   await toView(asks);
   await shot('1-the-boards-level', asks);
   await shot('1-the-boards-level-chat');
-  const db = new DatabaseSync(path.join(d.dir, 'auth.db'));
+  const db = new DatabaseSync(path.join(d.dir, 'auth.db'), { timeout: 5000 });
   db.exec('DELETE FROM desk_board_users'); // the window asks for the passkey to do that, which board-users.test.js tries
   db.close();
   await asks.getByText('This came before you turned Auto allow on').waitFor();

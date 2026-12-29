@@ -6,6 +6,7 @@
 // - One of these that was never changed, and that no card shows any more, is used again for the next card of that kind, so trying it leaves no pile of equal ones.
 //   Two cards never get the same one, or a change to one would change the other.
 // - Which card shows it is on the board, and the desk's page changes that, so undo takes it back like any other change.
+import { withoutTheirs } from '../../desk/cards/dial-rules.js';
 import { basic, printOf } from '../basics/basics.js';
 import { isOpenKind, savedOf, boardOf } from '../../desk/basics/open-kinds.js';
 
@@ -113,7 +114,13 @@ export function makeOwn({
       came(e, art, 'hetu', name);
     }
     given.set(`${e} ${art}`, { id, at: clock() });
-    begin(e, id, savedOf({ ...boardOf(kind, keeps && typeof keeps === 'object' ? keeps : null), app: kind }));
+    // The page sends the card as it's on its board. Only what this kind keeps there goes along, without a visitor's words: what a custom card keeps, agents read.
+    const { guest } =
+      desk
+        .list(e)
+        .flatMap((b) => b.layout.panes)
+        .find((p) => p.id === id) || {};
+    begin(e, id, savedOf(withoutTheirs({ ...(keeps && typeof keeps === 'object' ? keeps : {}), app: kind, guest })));
     return { status: 200, made: about(row(e, art)) };
   }
   /** What Hetu's card is to keep in place of theirs: { kind, keeps }, by the names it has on the board. */

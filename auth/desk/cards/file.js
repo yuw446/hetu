@@ -2,6 +2,7 @@
 // card stands for a note that holds only that file, so its versions, the bin, search and the backup are the notes' own.
 // A PDF or a 3D model is read by a library in a sealed page (src/cards/viewers.js), which gets the bytes and reaches nothing. What it
 // answers is checked here, and one that hangs is taken away.
+import { comparing } from './compare-item.js';
 import { api as ask } from '../shared/api.js';
 import { FILE_ICONS } from './file-icons.js';
 import { endOf, FETCHED, fitted, kindOf, MOST, MOST_FETCHED, onlyFile, typeOf } from './file-kinds.js';
@@ -723,6 +724,7 @@ export function makeFiles(h, { set, there, told, heal, beside, gives }) {
           'div',
           { class: 'file-versions', onkeydown: keys },
           el('button', { type: 'button', onclick: () => input.click() }, icon('upload'), 'Replace with a new version'),
+          comparing.button(p.id),
           input,
           list,
         ));

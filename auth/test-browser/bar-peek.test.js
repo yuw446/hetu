@@ -50,7 +50,7 @@ const set = (page, base, folded) =>
 test('resting the mouse on it opens it over the board, and it folds after', async (t) => {
   let file;
   const { page, errors, base } = await openDesk(t, BOARDS, { seed: (db) => (file = db.location()) });
-  const db = new DatabaseSync(file),
+  const db = new DatabaseSync(file, { timeout: 5000 }),
     now = Date.now();
   db.prepare(
     "INSERT INTO oauth_grants (email, client, app, resource, refresh_hash, expires_at, conn, program) VALUES (?, 'x', 'hetu', 'y', 'h', ?, 'c-0123456789abcdef', 'Claude')",

@@ -107,7 +107,7 @@ export async function openDesk(
     }
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
-  const db = new DatabaseSync(path.join(dir, 'auth.db')),
+  const db = new DatabaseSync(path.join(dir, 'auth.db'), { timeout: 5000 }),
     desk = makeDesk({ db });
   desk.list(ME);
   for (const [i, [id, name, layout]] of boards.entries()) {
@@ -170,7 +170,7 @@ export async function openDesk(
 
   const conns = [1, 2].slice(0, Number(ai)).map((n) => `c-${String(n).repeat(16)}`);
   if (ai) {
-    const db = new DatabaseSync(path.join(dir, 'auth.db'));
+    const db = new DatabaseSync(path.join(dir, 'auth.db'), { timeout: 5000 });
     for (const [i, conn] of conns.entries())
       db.prepare(
         "INSERT INTO oauth_grants (email, client, app, resource, refresh_hash, expires_at, conn, program) VALUES (?, 'x', 'hetu', 'y', ?, ?, ?, ?)",

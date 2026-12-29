@@ -24,7 +24,7 @@ function pictureOf(text) {
 }
 
 /** call(path, body): ask Hetu. wrong(text): say what went wrong. */
-export function linkPanel({ el, fill, iconButton }, { call, wrong }) {
+export function linkPanel({ el, info, fill, iconButton }, { call, wrong }) {
   const root = el('section', { class: 'show-link', 'aria-label': 'Their link' });
   let who = '', // whose link it is
     drawn = null,
@@ -33,17 +33,21 @@ export function linkPanel({ el, fill, iconButton }, { call, wrong }) {
   const words = (url) =>
     who === ANYONE
       ? el(
-          'p',
-          { class: 'show-words' },
-          el('b', { class: 'show-key' }, url.split('#key=')[1]),
-          ` is its key, to type at ${new URL(url).host}. Whoever has the link or the key can watch, also a friend you took off, until this ends or you untick it.`,
+          'div',
+          { class: 'show-words show-more' },
+          el(
+            'p',
+            {},
+            el('b', { class: 'show-key' }, url.split('#key=')[1]),
+            `Whoever has the link or types this key at ${new URL(url).host} can watch.`,
+          ),
+          info(
+            'show-key',
+            'About the key',
+            'That goes for a friend you took off too, until this ends or you untick it.',
+          ),
         )
-      : el(
-          'p',
-          { class: 'show-words' },
-          el('b', {}, `Only for ${who}`),
-          ' Hetu emails them a code when they open it, so it lets nobody else in.',
-        );
+      : el('p', { class: 'show-words' }, el('b', {}, `Only for ${who}`), ' Hetu emails them a code to open it.');
   const waiting = (text) =>
     fill(
       root,

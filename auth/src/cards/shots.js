@@ -1227,6 +1227,8 @@ export function makeShots({
     again,
     remove,
     file,
+    /** The clip on a card, by its id, for whoever it's shown to (friends/results.js). Asking isn't a look at the card. */
+    shownOn: (email, card) => q.card.get(who(email), card)?.shown || '',
     start,
     quiet,
   };

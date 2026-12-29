@@ -2,6 +2,7 @@
 // server.js starts it once, before it takes the first request. The tests never do.
 import { EVERY } from './performance.js';
 import { LOOK } from '../agents/pings.js';
+import { makeSpotEnds } from '../agents/spot-ends.js';
 export function startRounds({
   agent,
   ai,
@@ -34,6 +35,7 @@ export function startRounds({
   trail,
   visitorWishes,
   webbed,
+  wishes,
 }) {
   if (shots)
     try {
@@ -90,6 +92,7 @@ export function startRounds({
   };
   measure();
   setInterval(measure, EVERY).unref();
+  if (wishes) every('planted wishes', makeSpotEnds({ talks, wishes, offers: agent.offers }), 0.25);
   if (caller) setInterval(() => void caller.tick(), 10_000).unref();
   setInterval(() => agent.tick(), 10_000).unref();
   setInterval(routines.tick, 30_000).unref();

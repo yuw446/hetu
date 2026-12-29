@@ -44,6 +44,7 @@ export const AWAY = new Set([
   'flyer',
   'gmail',
   'apppage',
+  'routine',
 ]);
 
 export const isBoardCard = (p) => isFolder(p) && !!p.board;

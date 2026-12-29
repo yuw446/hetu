@@ -1,5 +1,6 @@
 /* global ABOUT, CARDS, POINT_ICONS */
-/* On a friend's page, after follow.js: they press one of the cards, and its owner is asked to come and look at it, or gets a request for it (pointing.js). */
+/* On a friend's page, after follow.js: they press one of the cards, and its owner is asked to come and look at it, or gets a request for it (pointing.js). Once
+   the owner comments on a request, they can answer here. */
 (() => {
   if (!ABOUT.points && !ABOUT.wishes) return;
   const bar = document.getElementById('point'),
@@ -11,14 +12,19 @@
       gone: 'That card isn’t there any more',
       taken: `${Name} accepted your request`,
       granted: 'Your request is done',
+      declined: `${Name} declined your request`,
     },
-    LONGEST = 300, // of a request, as in visitor-wishes.js
+    LONGEST = 300, // of a request and of a reply, as in visitor-wishes.js and request-talk.js
+    read = new Map(), // a request → how many comments they saw
+    replies = new Map(), // a request → a reply not sent yet
     STAYS = 6000;
   let timer = 0,
     over = false,
     wishes = ABOUT.wishes,
     news = '', // heard while something was being written
     draft = '',
+    talks = [], // their requests that the owner commented on: [{ id, card, words, notes }]
+    talking = null, // the one that's open: { id, redraw }
     covers = [];
   const el = (tag, more = {}, ...inside) => {
     const n = Object.assign(document.createElement(tag), more);
@@ -63,6 +69,7 @@
   function show(...inside) {
     if (over) return;
     clearTimeout(timer);
+    talking = null;
     bar.className = '';
     bar.replaceChildren(...inside);
     bar.hidden = false;
@@ -90,7 +97,10 @@
       wishes && start('wish', 'Request', 'Leave a request', () => choose('Press the card your request is for', wish)),
       ABOUT.points &&
         start('look', 'Look here', `Ask ${name} to look`, () => choose(`Press the card ${name} should look at`, ask)),
+      talks.length &&
+        start('talk', 'Comments', `Comments on your requests${talks.some(fresh) ? ', with a new one' : ''}`, comments),
     ].filter(Boolean);
+    if (talks.some(fresh)) all.at(-1).classList.add('fresh');
     show(...all);
     bar.className = 'rests';
     bar.hidden = !all.length;
@@ -142,6 +152,75 @@
     bar.className = 'writes';
     words.focus();
   }
+  const theirs = (t) => t.notes.filter((n) => n.mine).length,
+    fresh = (t) => theirs(t) > (read.get(t.id) || 0),
+    named = (t) => CARDS.find((c) => c.id === t.card)?.name || 'a card';
+  function comments() {
+    if (!talks.length) return rest();
+    if (talks.length === 1) return talk(talks[0]);
+    show(
+      says('Your requests'),
+      ...talks.map((t) => {
+        const b = button('', () => talk(t), 'one');
+        b.append(el('b', { textContent: named(t) }), el('span', { textContent: t.words }));
+        if (fresh(t)) b.classList.add('fresh');
+        return b;
+      }),
+      el('span', { className: 'foot' }, button('Close', rest)),
+    );
+    bar.className = 'writes';
+  }
+  /** What the two say about one request, before the owner accepts or declines it. mine in a note is the owner's. */
+  function talk(t) {
+    const head = says(`Your request for “${named(t)}”`),
+      list = el('ul'),
+      words = el('textarea', { maxLength: LONGEST, rows: 1, placeholder: `Reply to ${name}` }),
+      note = el('small'),
+      go = el('button', { textContent: 'Send', className: 'press' });
+    head.prepend(drawn('talk'));
+    note.setAttribute('role', 'status');
+    words.setAttribute('aria-label', `Reply to ${name}`);
+    words.value = replies.get(t.id) || '';
+    words.oninput = () => replies.set(t.id, words.value);
+    const redraw = (now) => {
+      read.set(now.id, theirs(now));
+      list.replaceChildren(
+        ...[{ words: now.words }, ...now.notes].map((n) =>
+          el(
+            'li',
+            {},
+            el(
+              'span',
+              {},
+              el('b', { textContent: n.mine ? Name : 'You' }),
+              n.at
+                ? el('time', { textContent: new Date(n.at).toLocaleTimeString([], { timeStyle: 'short' }) })
+                : 'Request',
+            ),
+            el('div', { textContent: n.words }),
+          ),
+        ),
+      );
+      list.scrollTop = list.scrollHeight;
+    };
+    bar.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!words.value.trim()) return words.focus();
+      go.disabled = true;
+      const no = await send('wish', { request: t.id, words: words.value });
+      go.disabled = false;
+      note.textContent = no;
+      note.className = 'bad';
+      if (no) return;
+      words.value = '';
+      replies.delete(t.id);
+    };
+    show(head, list, words, note, el('span', { className: 'foot' }, button('Close', rest), go));
+    bar.className = 'writes talks';
+    talking = { id: t.id, redraw };
+    redraw(t);
+    words.focus();
+  }
   function ask(c) {
     choosing(null);
     const words = el('input', {
@@ -165,16 +244,30 @@
     show(says(text));
     timer = setTimeout(rest, STAYS);
   }
-  const busy = () => covers.length > 0 || !!bar.querySelector('input, textarea');
+  const busy = () => covers.length > 0 || !!bar.querySelector('input, textarea, .one');
   for (const type of ['hetu:asked', 'hetu:wished'])
     addEventListener(type, (e) => {
       if (!SAID[e.detail]) return;
       if (busy()) news = SAID[e.detail];
       else done(SAID[e.detail]);
     });
+  addEventListener('hetu:talks', (e) => {
+    talks = Array.isArray(e.detail) ? e.detail : [];
+    if (talking) {
+      const now = talks.find((t) => t.id === talking.id);
+      if (now) talking.redraw(now);
+      else rest(); // it was answered, which comes right after this
+      return;
+    }
+    if (busy()) return;
+    if (!talks.some(fresh)) return rest();
+    bar.onsubmit = null;
+    show(says(`${Name} commented on your request`), button('Read', comments, 'press'));
+    timer = setTimeout(rest, 2 * STAYS);
+  });
   addEventListener('hetu:wishes', (e) => {
     wishes = e.detail === true;
-    if (!busy() || bar.className === 'writes') rest();
+    if (!busy() || (bar.className === 'writes' && !talking)) rest();
   });
   addEventListener('hetu:over', () => {
     over = true;

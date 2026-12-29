@@ -1,12 +1,12 @@
-import { render } from '../notes/markdown.js';
+import { renderWithCopy } from '../notes/code-copy.js';
 // How an AI's answer is drawn on a card: whole, while it's being written, and with only the new words fading in.
 
 export function makeAnswers(ai) {
-  const { el, fill } = ai;
+  const { el, fill, iconButton } = ai;
   const answerEl = (text, extra = '') => {
     let body;
     try {
-      body = render(text, { onWiki: (t) => el('span', { class: 'wiki' }, t) });
+      body = renderWithCopy(iconButton, text, { onWiki: (t) => el('span', { class: 'wiki' }, t) });
     } catch {
       body = el('pre', {}, text);
     }

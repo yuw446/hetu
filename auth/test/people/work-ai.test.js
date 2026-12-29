@@ -34,6 +34,10 @@ function using(s, token) {
   };
   return { post, use };
 }
+/** With them there's a privacy notice, so an AI has its tool. */
+const TERMS = Object.fromEntries(
+  'WHO CONTACT PLACE AGE SERVER HOST BACKUPS LAW'.split(' ').map((k) => [`TERMS_${k}`, 'Test']),
+);
 const again = (s, { reg, tok }) =>
   fetch(`${s.base}/oauth/token`, {
     method: 'POST',
@@ -87,6 +91,7 @@ test('it finds nothing of Personal, by any tool or id, and isn’t told of an ap
         APP_HETU_RESOURCES: GRAPH,
         APP_INVENTO_RESOURCES: 'https://invento.example.com/mcp',
         APP_INVENTO_MCP: 'http://127.0.0.1:9/mcp',
+        ...TERMS,
       },
     }),
     { call, desk } = s,
@@ -127,8 +132,10 @@ test('it finds nothing of Personal, by any tool or id, and isn’t told of an ap
     ['card_howto', { card }],
     ['pending_messages', { board }],
     ['pending_messages', {}],
+    ['wish_comment', { wish, words: 'A slider does it' }],
     ['wish_take', { wish }],
     ['wish_done', { wish }],
+    ['privacy_notice', {}],
   ];
   assert.deepEqual([...new Set(calls('', '').map(([n]) => n))].sort(), TOOLS.map((x) => x.name).sort());
   const theirs = calls('secret', `${WORD}card`, wish),
@@ -290,4 +297,14 @@ test('what a person’s AIs may do in an hour and the room for it are counted fo
     .run(JSON.stringify({ ...full, odd: 'x'.repeat(17 * 1024 * 1024) }), FRAN, 'big');
   assert.match((await a.use('board_make', { name: 'Two' })).content[0].text, /all the room/);
   assert.ok(!(await a.use('board_get')).isError);
+});
+
+test('Work’s AI never waits for an agreement, since its owner is never asked', async (t) => {
+  const s = await whole(t, { more: TERMS });
+  await open(s.call, 'work');
+  const a = await ai(s);
+  assert.ok((await a.use('board_make', { name: 'Plans' })).structuredContent.board.id);
+  const told = (await a.use('privacy_notice')).structuredContent;
+  assert.deepEqual(told.person, { runs_this_hetu: true, asked_to_agree: false });
+  assert.equal(told.texts[0].link, `${s.auth.baseOrigin}/privacy`);
 });

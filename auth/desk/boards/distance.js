@@ -4,7 +4,7 @@
 import { cameraTransform, dotsAt, lineAt, hairAt, zoomAt, fit, READS, MIN_SCALE } from './camera.js';
 import { instead } from '../cards/happen-rules.js';
 import { makeHairs } from './hairs.js';
-import { GRID, roomOf } from './space.js';
+import { GRID, PHONE_VIEW, roomOf } from './space.js';
 import { isFolder, insideOf, frontOf, frameOf, roomsOf } from './folder.js';
 import { isBoardCard } from './nest.js';
 
@@ -54,6 +54,7 @@ export function makeDistance(desk) {
       if (desk.heldAt === placeNow()) desk.beside.fresh();
       else desk.beside.leave();
     }
+    desk.wishesZoomed();
     showScale();
     desk.far.see(cam, !ui.stage.classList.contains('gliding'));
     if (desk.xrays()) desk.xrayNumbers();
@@ -235,7 +236,7 @@ export function makeDistance(desk) {
   }
   /** least: how small the whole board may get. */
   const wholeView = (least = READS) => {
-    const r = ui.stage.getBoundingClientRect();
+    const r = PHONE.matches ? PHONE_VIEW : ui.stage.getBoundingClientRect();
     return fit(
       [...heroRoom(), ...roomsOf(board().layout), desk.codeCard?.box()].filter(Boolean),
       r.width,

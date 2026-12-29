@@ -40,15 +40,18 @@ export function byMouse(e, density = 1) {
   return off < 1e-3 && says % 12 === 0;
 }
 
+/** Whether what overflows so can be scrolled. A long text field always can, but Firefox calls its overflow visible, where Chrome and Safari say auto. */
+const slides = (n, overflow) =>
+  overflow === 'auto' || overflow === 'scroll' || (overflow === 'visible' && n.localName === 'textarea');
+
 /** Whether something between here and the edge scrolls by this turn, so that it's the card's and not the board's. */
 export function scrollsIn(node, edge, { x, y }) {
   for (let n = node; n instanceof Element && n !== edge; n = n.parentElement) {
     if (!(y && n.scrollHeight > n.clientHeight + 1) && !(x && n.scrollWidth > n.clientWidth + 1)) continue;
-    const s = getComputedStyle(n),
-      can = (v) => v === 'auto' || v === 'scroll';
+    const s = getComputedStyle(n);
     if (
-      (y && n.scrollHeight > n.clientHeight + 1 && can(s.overflowY)) ||
-      (x && n.scrollWidth > n.clientWidth + 1 && can(s.overflowX))
+      (y && n.scrollHeight > n.clientHeight + 1 && slides(n, s.overflowY)) ||
+      (x && n.scrollWidth > n.clientWidth + 1 && slides(n, s.overflowX))
     )
       return true;
   }

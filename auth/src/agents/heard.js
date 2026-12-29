@@ -22,7 +22,12 @@ export function makeHeard({ db, talks, outside, waits = () => false, now = Date.
     put: db.prepare('INSERT OR REPLACE INTO desk_board_heard (email, card, at, far) VALUES (?, ?, ?, ?)'),
     drop: db.prepare('DELETE FROM desk_board_heard WHERE email = ? AND card = ?'),
   };
-  const has = (email, card) => !!q.get.get(String(email).toLowerCase(), card);
+  // At a work order that another AI added, or commented on, its words are part of every run, so that chat always counts, also once it's emptied (spots.js).
+  const planted = (email, card) => {
+    const s = talks.spots?.get(email, card);
+    return !!s && (!!s.by || talks.spots.notes.byAgents(email, card));
+  };
+  const has = (email, card) => !!q.get.get(String(email).toLowerCase(), card) || planted(email, card);
   /** The boards that a chat, or a message, brings words from: their IDs. */
   const far = (email, card) => JSON.parse(q.get.get(String(email).toLowerCase(), card)?.far ?? '[]');
   /** A run (agent.js) read what's on these cards. any: what it read is from outside whatever card it's on, like a file. */

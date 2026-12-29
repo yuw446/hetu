@@ -4,16 +4,17 @@
 import { makeLeaf } from '../shared/leaf.js';
 import { late } from '../shared/late.js';
 import { makeBeginnings } from './beginning.js';
-import { render } from '../notes/markdown.js';
+import { renderWithCopy } from '../notes/code-copy.js';
 import { chatField } from './chat-field.js';
 import { makeTalkAdd } from './talk-add.js';
 import { THINGS } from '../shared/icons.js';
 import { linkedWords, makeTalkLinks, withWords, yourWords } from './talk-links.js';
 import { makeLong } from './talk-long.js';
+import { makeEarlier } from './talk-earlier.js';
 import { makeTalkFold } from './talk-fold.js';
 import { makeTalkPlace } from './talk-place.js';
 import { makeTalkReaders, makeTalkReads } from './talk-reads.js';
-import { NEEDS, makeNeeds } from './talk-needs.js';
+import { NEEDS, makeNeeds, nobody } from './talk-needs.js';
 import { makeBoardOffer } from './board-offer.js';
 import { goesSay, pressAt, pressOf, seeAll, useKind, useSays } from '../custom/goes-with.js';
 import { cardChip } from './card-chip.js';
@@ -64,7 +65,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
     calls = null,
     agent = null,
     notes = {},
-    passed = {}, // what went to Hetu's feedback, by message
+    marks = {}, // what went to Hetu's feedback, and what changed in the prompt, both by message
     story = {},
     tries = {}, // the versions that aren't saved yet, by the card's code (tries.js)
     oldest = {},
@@ -78,12 +79,13 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
     plans = makePlansView({ el, icon }),
     nexts = makeNextStep(
       { el, icon },
-      { free: (card) => !!agent && agent.there !== 'off' && !desk.offer(card) && !out.of(card).length },
+      { free: (card) => !!agent && agent.there !== 'off' && !desk.offer(card) && !out.of(card).length, own: desk.own },
     ),
     shares = makeSharesView({ el, icon }, { ...desk, numberOf: (id) => open?.numberOf?.(id) }),
     boards = makeBoardOffer({ el, icon, iconButton }, { ...desk, numberOf: (id) => open?.numberOf?.(id) }),
     edits = makeNoteOffer({ el, icon, iconButton }, { ...desk, numberOf: (id) => open?.numberOf?.(id) }),
     long = makeLong({ el }),
+    earlier = makeEarlier({ el }),
     watching = new Set(), // who hears that the chats have changed: watch()
     shown = new WeakMap(),
     drafts = new Map(),
@@ -110,7 +112,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
   async function call(method, body, { signal, told } = {}) {
     const r = await desk
         .api(
-          '/desk/api/talks',
+          `/desk/api/talks${earlier.ask()}`,
           method === 'GET'
             ? { signal }
             : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal },
@@ -127,16 +129,13 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
     connected = j.connected !== false;
     calls = j.calls || null;
     agent = j.agent || null;
-    notes = j.notes || {};
-    passed = j.passed || {};
+    ({ notes = {}, story = {}, oldest = {}, tries = {} } = j);
+    marks = { passed: j.passed || {}, prompts: j.prompts || {} };
     boards.got(j.boards, j.auto, agent?.at, j.levels);
     shares.got(j.shares);
     plans.got(j.plans);
     nexts.got(j.nexts, j.saves);
     edits.got(j.edits);
-    story = j.story || {};
-    oldest = j.oldest || {};
-    tries = j.tries || {};
     alongs = j.along || {};
     rev = j.rev;
     desk.broken(broken());
@@ -391,7 +390,8 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
           takes: desk.takes,
           mark: (...x) => marker.mark(...x),
           pics,
-          tell,
+          ...{ tell, tray, area },
+          root: () => pop.root,
           changed: () => open?.card === card && open.lay(),
         },
       ),
@@ -417,17 +417,13 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
       {
         area,
         menu: desk.menu,
-        file: () => (desk.takes() ? chooser.click() : tell('Files can’t be added just now.', true)),
+        file: desk.work ? null : () => (desk.takes() ? chooser.click() : tell('Files can’t be added just now.', true)),
         link: links.ask,
-        picture: whole ? null : marker.take,
+        picture: whole || desk.work ? null : marker.take,
       },
     );
     function lay() {
-      fill(
-        tray,
-        mineNow().map((f) => f.node),
-      );
-      tray.hidden = !mineNow().length;
+      brings.lay();
       lit();
     }
     /** A message that wasn't sent goes back in the field, over what's being written there. */
@@ -476,7 +472,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
         return no;
       },
     );
-    // Its two sides: what the owner and the AI say while they work on it, which goes after a while, and what stays of that.
+    // Its two sides: what the owner and the AI say while they work on it, and what changed.
     let side = 'work';
     const past = el('div', { class: 'talk-log talk-story', tabindex: '0', hidden: true, 'aria-label': HISTORY }),
       sides = [
@@ -584,7 +580,8 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
         bring([...e.dataTransfer.files]);
       }
     });
-    const steps = makeTalkSteps({ el, icon, words: (text) => render(text, { onWiki: chip }), name: nameWith }, desk, {
+    const laidOut = (text, onWiki) => renderWithCopy(iconButton, text, { onWiki });
+    const steps = makeTalkSteps({ el, icon, words: (text) => laidOut(text, chip), name: nameWith }, desk, {
       card,
       head: () => [mark({ conn: 'agent' }), el('b', {}, 'Claude Code'), el('span', {}, 'AI')],
       // Who reads the end goes on seeing it as it grows. Who scrolled up stays there.
@@ -593,7 +590,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
       },
       ended: () => call('GET'),
     });
-    const its = () => ({ note: notes[card], passed }),
+    const its = () => ({ note: notes[card], ...marks }),
       noted = makeUnder({ el, icon, iconButton }, { card, chip, when, told, tell, its });
     const saveBox = makeSaveBox(
         { el, fill, icon, iconButton },
@@ -904,9 +901,8 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
     }
     /** An AI's words with their marks, and cards by their names. m: the answer they are, if they're one. */
     function prose(text, m = null) {
-      const words = el('div', { class: 'notes-view' });
-      words.append(render(text, { onWiki: (k) => chip(k, false, m) }));
-      return words;
+      const onWiki = (k) => chip(k, false, m);
+      return el('div', { class: 'notes-view' }, laidOut(text, onWiki));
     }
     /** What an AI wrote, at the left under its name. What it says Fran asked is shown as its account, never as Fran's own message. */
     function theirs(m, t, before) {
@@ -1026,7 +1022,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
           {},
           whole
             ? 'Ask about this board, or wish for a change. Claude Code suggests it, and you apply it.'
-            : `Ask about this card, or wish for a change. ${agent && agent.there !== 'off' ? 'The talk goes after a while. What changed, and why, stays in the card version history.' : 'What you and your AI say about it can stay here.'}`,
+            : 'Ask about this card, or wish for a change. What you and your AI say about it stays here.',
         ),
         el(
           'button',
@@ -1105,6 +1101,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
           };
         fill(
           log,
+          earlier.line(card, t, log, () => call('GET')),
           t.said.length ? (fold ? fold.lay(all, one) : all.flatMap(one)) : going.length ? null : empty(),
           going.map((m) => comesIn(outView(m, m.key === cued), m.at)),
           live && comesIn(live, cameAt),
@@ -1119,7 +1116,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
           handed.grants(t.said, told, tell),
           offer || work ? null : toSave(), // while it's at work, or has a change that waits, there's more to come
           ...[boards, edits].map((x) => x.view(card, told, tell)),
-          mine_ && NEEDS[mine_.there] ? needs(wrong, mine_.there, mine_.on, waits_) : null,
+          mine_ && NEEDS[mine_.there] ? needs(wrong, mine_, waits_) : null,
         );
         const hows = t.said.filter((m) => m.state === 'waiting').map((m) => callFor(m)?.how),
           comes = calls?.on && !closed.has(card),
@@ -1129,7 +1126,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
         const answered = t.said.some((m) => m.id && m.conn === 'agent'),
           goesOn = answered && !!mine_?.saved.includes(card);
         who.show(mine_, {
-          ...{ whole, answered, goesOn },
+          ...{ whole, answered, goesOn, long: mine_?.held?.[card] },
           alone: boards.of(card).auto && !boards.of(card).x?.held,
           fresh: mine_?.there === 'on' && goesOn && !works.some((x) => x.how === 'on'),
         });
@@ -1138,8 +1135,8 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
           hint,
           mine_
             ? trouble && el('span', {}, trouble)
-            : whole
-              ? el('span', {}, 'Only Claude Code on a computer of yours answers here, and none is connected.')
+            : whole || desk.work
+              ? nobody({ el }, desk)
               : (waits_ || !t.said.length) && !connected
                 ? [
                     el('span', {}, 'No AI is connected yet.'),
@@ -1233,7 +1230,6 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
         : calls?.on
           ? 'A Claude on claude.ai is called to read it, on your plan.'
           : 'The next AI of yours that looks at your messages reads it.';
-  /** f runs whenever the chats have changed. Answers what ends that. */
   const watch = (f) => {
     watching.add(f);
     return () => watching.delete(f);
@@ -1249,6 +1245,7 @@ export function makeTalks({ el, fill, iconButton, icon }, desk) {
     reader,
     watch,
     refresh: () => call('GET'),
+    parts: (id) => ({ said: of(id)?.said, work: workFor, offers: [boards.of(id).x, plans.of(id), ...edits.of(id)] }),
     known: () => (rev === null ? call('GET') : ''),
     offers: { boards, edits, plans, shares, told, startSoon }, // for chat-waits.js
   };

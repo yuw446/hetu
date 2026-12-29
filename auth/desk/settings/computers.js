@@ -120,11 +120,11 @@ export const systemOf = (text) =>
             : 'linux'),
   );
 
-/** The part of Settings about computers: { about, add, view, close() }. The rest is Settings' own (settings.js). */
-export function computersPart({ el, fill, iconButton, info, words, line, hear }) {
+/** The part of Settings about computers: { about, add, view, close() }. The rest is Settings' own (settings.js). work: its words with Work open (work-computers.js), or null. */
+export function computersPart({ el, fill, iconButton, info, words, line, hear }, work = null) {
   const list = el('div', { class: 'keys' }, el('p', { class: 'quiet' }, 'Loading…')),
     adding = el('div');
-  const add = iconButton('plus', 'Add a computer', steps);
+  const add = iconButton('plus', 'Add a computer', () => (work ? before() : steps()));
   let rows = null,
     open = true,
     files = null;
@@ -162,8 +162,10 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
   }
 
   function row(c) {
+    const its = work?.stands(c);
     const facts = [
       c.on ? 'Connected' : c.seenAt ? `Last seen ${ago(c.seenAt)}` : 'Paired, not started yet',
+      its?.facts,
       c.system,
       `added ${new Date(c.addedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`,
     ]
@@ -177,7 +179,8 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
     };
     const ask = () => {
       say(
-        `Remove this computer? Cards can’t use its models then.${c.keeps ? ' Boards kept there are deleted once it’s online, with changes made there offline that you haven’t brought in.' : ''}`,
+        work?.gone ??
+          `Remove this computer? Cards can’t use its models then.${c.keeps ? ' Boards kept there are deleted once it’s online, with changes made there offline that you haven’t brought in.' : ''}`,
         { stay: true },
       );
       actions.classList.add('asking');
@@ -238,15 +241,17 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
             { class: 'key-cards' },
             c.models.map((m) => model(c, m)),
           )
-        : c.on
-          ? el(
-              'small',
-              {},
-              dots(c)
-                ? `Shares nothing yet. ${dots(c)}, open Settings and choose a model under AI.`
-                : 'Shares nothing yet. On that computer, run hetu-client share.',
-            )
-          : null,
+        : its
+          ? its.todo && el('small', {}, its.todo)
+          : c.on
+            ? el(
+                'small',
+                {},
+                dots(c)
+                  ? `Shares nothing yet. ${dots(c)}, open Settings and choose a model under AI.`
+                  : 'Shares nothing yet. On that computer, run hetu-client share.',
+              )
+            : null,
     );
     const can = (c.more ?? []).map((a) => MORE[a]).filter(Boolean);
     if (can.length) {
@@ -300,7 +305,11 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
     if (!nodes.length)
       fill(
         list,
-        el('p', { class: 'quiet card-fade' }, 'No computers yet. Add one to use an AI model that runs on it.'),
+        el(
+          'p',
+          { class: 'quiet card-fade' },
+          work?.none ?? 'No computers yet. Add one to use an AI model that runs on it.',
+        ),
       );
     else if (nodes.length !== list.children.length || nodes.some((n, i) => n !== list.children[i])) fill(list, nodes);
   };
@@ -329,25 +338,50 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
     // One that wasn't there before has just used the code. The steps stay, because the last ones are still to do.
     for (const c of fresh)
       if (c.on) rows.get(c.id).say('Paired and connected.');
-      else rows.get(c.id).say('Paired. Share a model there, then start it.', { stay: true });
+      else rows.get(c.id).say(work?.paired ?? 'Paired. Share a model there, then start it.', { stay: true });
   }
 
-  async function steps() {
-    add.disabled = true;
+  /** In Work: what it means, and then the code. */
+  function before() {
+    add.hidden = true;
+    const back = words('Not now', () => {
+        fill(adding);
+        add.hidden = false;
+        add.focus();
+      }),
+      go = words('Go on', () => steps(go), { class: 'card-go' });
+    fill(
+      adding,
+      el(
+        'div',
+        { class: 'set-form card-fade', role: 'group', 'aria-label': 'Before you add a computer' },
+        el('b', { class: 'set-what' }, 'Before you add a computer'),
+        work.before.map((x) => el('p', {}, x)),
+        el('div', { class: 'set-actions' }, back, go),
+      ),
+    );
+    go.focus();
+  }
+
+  async function steps(by = add) {
+    by.disabled = true;
     const r = await call('/code', 'POST');
-    add.disabled = false;
+    by.disabled = false;
     if (!open) return;
     if (!r.ok) {
       const text = r.error || 'That didn’t work. Try again.';
       fill(adding, el('p', { class: 'bad card-fade' }, text));
       hear(text);
+      add.hidden = false;
       add.focus();
       return;
     }
+    const all = work ? SYSTEMS.filter((x) => files?.includes(x.file)) : SYSTEMS;
+    if (!all.length) all.push(...SYSTEMS.slice(0, 2));
     const which = el(
         'select',
         { 'aria-label': 'Which computer' },
-        SYSTEMS.map((x) => el('option', { value: x.id }, x.name)),
+        all.map((x) => el('option', { value: x.id }, x.name)),
       ),
       todo = el('ol');
     const show = () => {
@@ -362,19 +396,18 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
       fill(
         todo,
         el('li', {}, 'On that computer, ', el('a', link(x), 'download the client'), '.'),
-        x
-          .steps(r.code, location.origin)
-          .map(([say, text]) =>
-            el(
-              'li',
-              {},
-              say,
-              text ? el('div', { class: 'copy-row' }, el('code', { tabindex: '0' }, text), copy(text)) : null,
-            ),
+        (work?.steps ?? ((s) => s))(x.steps(r.code, location.origin)).map(([say, text]) =>
+          el(
+            'li',
+            {},
+            say,
+            text ? el('div', { class: 'copy-row' }, el('code', { tabindex: '0' }, text), copy(text)) : null,
           ),
+        ),
       );
     };
-    which.value = systemOf(navigator.userAgent).id;
+    const here = systemOf(navigator.userAgent).id;
+    which.value = all.some((x) => x.id === here) ? here : all[0].id;
     which.addEventListener('change', show);
     show();
     const close = iconButton('close', 'Put the steps away', () => {
@@ -438,7 +471,8 @@ export function computersPart({ el, fill, iconButton, info, words, line, hear })
     about: info(
       'set-computers-tip',
       'About your computers',
-      'For cards that use an AI model on your own computer. A small program there calls Hetu, and shares only what you switch on at that computer.',
+      work?.about ??
+        'For cards that use an AI model on your own computer. A small program there calls Hetu, and shares only what you switch on at that computer.',
     ),
   };
 }

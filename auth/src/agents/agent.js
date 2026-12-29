@@ -18,10 +18,13 @@ import { howtoFor } from '../../desk/cards/howto.js';
 import { NO_TRAIL } from '../system/trail.js';
 import { cameThrough, edited, named, result } from './agent-edits.js';
 import { fitTold } from './fit-told.js';
-import { SYSTEM, systemFor } from './agent-words.js';
+import { systemOf } from './work-agent.js';
+import { hash, makeBase } from './agent-base.js';
+import { makeDone } from './agent-done.js';
 import { asked } from './agent-mcp.js';
 import { makeDuty } from './agent-duty.js';
 import { makeStands, thereOf } from './agent-stands.js';
+import { makeSums } from './agent-sums.js';
 import { makePresses } from './agent-presses.js';
 import { makeNeighbours } from './neighbours.js';
 import { makePicks } from './agent-pick.js';
@@ -38,13 +41,13 @@ import { makeChatSaves } from './chat-saves.js';
 import { makePassOn } from './pass-on.js';
 import { line } from './xray.js';
 
-export { SYSTEM };
+export { SYSTEM } from './agent-words.js';
 
 export const CONN = 'agent';
 const SEC = 1000,
   DAY = 86_400_000,
   ANSWER = 4000;
-export const LIMITS = { atOnce: 2, tries: 3, rest: 20 * SEC, saved: 29 * DAY, talk: 30 * DAY, calls: 120, moves: 3 }; // tries: when the computer goes away; saved: the client deletes a conversation after 30 days; calls: of tools in one run; moves: to another card in one run
+export const LIMITS = { atOnce: 2, tries: 3, rest: 20 * SEC, saved: 29 * DAY, calls: 120, moves: 3 }; // tries: when the computer goes away; saved: the client deletes a conversation after 30 days; calls: of tools in one run; moves: to another card in one run
 class No extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -54,8 +57,7 @@ class No extends Error {
 /** For what nobody foresaw. It may have come after the change was made, so it doesn't say that nothing was. */
 const WRONG =
   'Something went wrong in Hetu, and it may have been done all the same. Look with card_read before you try again, so that nothing is done twice.';
-const hash = (v) => crypto.createHash('sha256').update(v).digest('hex'),
-  same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** clients, talks, wishes, made, story, tryouts: as in server.js. files: talk-files.js, or null. values: cord-values.js, or null. offers: board-offers.js, or null. orders: instructions.js, or null. slow: slow-log.js's tool, or null. textOf(email, board, p): what a card without code of its own says. may(email): whether they may have this. */
 export function makeAgent({
@@ -95,8 +97,8 @@ export function makeAgent({
     board = makeAgentBoard({ offers, slow, webs, trail, made, talks, near, elsewhere, No, told: (e) => moved(e) }),
     hetuCode = makeHetuCode({ code, board, No }),
     older = makeOlder({ made, No }),
-    notes = makeNotes({ db, talks, made, No, outside: (r, any) => board.saw(r, [], any), keep: L.talk, now }),
-    nexts = makeNextSteps({ db, talks, No }),
+    notes = makeNotes({ db, talks, made, No, outside: (r, any) => board.saw(r, [], any), now }),
+    nexts = makeNextSteps({ db, talks, made, No, outside: (r) => board.saw(r) }),
     saves = makeChatSaves({ db, histories, talks, saw: (r) => board.saw(r, [], true), No, now }),
     passOn = makePassOn({ db, talks, made, feedback, No, outside: (r) => board.saw(r), now }),
     { card, wordsFor } = makeTold({ talks, made, near, news, board, story, files, along, notes }),
@@ -275,13 +277,15 @@ export function makeAgent({
     had.computer === computer &&
     had.stamp === stampOf(e, at) &&
     now() - had.at <= L.saved;
-  /** duty: for a Job card's run (job-cards.js), { only: the cards it may be on, at(wish), over({ how, words, why, suggested }) }. */
-  function start(e, m, to, { fresh = false, duty = null } = {}) {
+  const sums = makeSums({ db, live, moved, now });
+  const done = makeDone({ takes, halted, agentFor, talks, q, goesWith });
+  /** after: the run on the same message that this one goes on from (agent-done.js). duty: for a Job card's run (job-cards.js), { only: the cards it may be on, at(wish), over({ how, words, why, suggested }) }. */
+  function start(e, m, to, { fresh = false, duty = null, after = null } = {}) {
     const at = talks.at(e, m.card);
     if (!at || at.closed) return;
     const had = q.chat.get(e, m.card),
       stamp = stampOf(e, at),
-      begins = fresh || !goesWith(e, at, had, to.computer),
+      begins = !!fresh || !goesWith(e, at, had, to.computer),
       before = q.row.get(e, m.id),
       tries = before?.state === 'again' ? before.tries : 0;
     const said = talks.said(e, m.card).find((x) => x.id === m.id);
@@ -295,7 +299,9 @@ export function makeAgent({
     const chat = begins ? crypto.randomBytes(16).toString('hex') : had.chat;
     q.putChat.run(e, m.card, chat, to.computer, stamp, now(), begins ? '[]' : had.looked);
     const order = at.board ? orders?.now(e, at.b.id) : null,
-      knows = begins ? '' : had.told;
+      long = sums.begin(chat, !begins && !after),
+      anewAll = begins || long.renew, // it gets all that was said and settled, word for word
+      knows = anewAll ? '' : had.told;
     q.heard.run(knows, e, m.card);
     q.off.run(e, m.id);
     const r = {
@@ -307,12 +313,9 @@ export function makeAgent({
       on: to.name,
       ctl: new AbortController(),
       at: now(),
-      doing: 'start',
-      calls: 0,
-      read: null,
+      ...{ doing: 'start', calls: 0, read: null, moved: false, over: false, ended: '', job: '', pass: '' },
       room: near.ROOM,
       been: duty ? [] : talks.handed.been(e, m.id), // a Job card isn't one it was on
-      moved: false,
       told: new Set(begins ? [] : JSON.parse(had.looked)),
       saw(ids, words = true) {
         board.saw(r, words ? ids : []);
@@ -321,13 +324,9 @@ export function makeAgent({
       },
       off: new Set(),
       strange: made.foreign(e, at), // on a stranger's board too
-      duty,
       heard: () => others(r),
-      over: false,
-      ended: '',
-      begins,
-      job: '',
-      pass: '',
+      ...{ ...long, begins, duty },
+      ...done.along(after, now(), fresh),
     };
     live.begin(r);
     const make = (job) => {
@@ -338,13 +337,16 @@ export function makeAgent({
       r.saw([...near.toldOf(e, at, m), ...(news?.of(e, at.p.id).map((x) => x.card) ?? []), ...sent.cards]);
       shares.began(e);
       if (sent.linked || duty?.share?.wary || talks.handed.visitor(e, m.id)) board.saw(r, [], true); // words of others: what it suggests waits
-      if (begins) notes.given(r);
+      if (anewAll) notes.given(r);
       return {
         for: 'card',
         chat,
         fresh: begins,
-        system: systemFor(at.board, duty ? (duty.share ? 'part' : 'job') : ''),
-        words: wordsFor(e, at, said, begins, order && order.hash !== knows ? order : null, duty?.share),
+        ...(r.sum ? { sum: true } : {}),
+        system: systemOf(e, at.spot ? 'wish' : at.board, duty ? (duty.share ? 'part' : 'job') : ''),
+        words: after
+          ? done.words(r, said)
+          : wordsFor(e, at, said, anewAll, order && order.hash !== knows ? order : null, duty?.share),
         pass,
       };
     };
@@ -356,7 +358,21 @@ export function makeAgent({
     duty?.at(m.id);
     let ended = 'done',
       anew = false,
+      goes = false, // Hetu sends it on, since it isn't done
       came = '';
+    /** Its conversation can't be gone on with: another begins, on the same message. */
+    const lose = (spent) => {
+      r.over = true;
+      ended = 'lost';
+      anew = spent || r.after ? 'spent' : true;
+      wishes.letGo(e, r.wish, false, CONN);
+      drop(e, r.card);
+    };
+    const fails = (why, text) => {
+      ended = 'failed';
+      put('failed', why);
+      if (done.stuck(r, text)) drop(e, r.card);
+    };
     clients
       .run(e, to.id, make, {
         signal: r.ctl.signal,
@@ -367,22 +383,27 @@ export function makeAgent({
           up(r);
           live.say(r, text, anew);
         },
+        onSums: (s) => (up(r), sums.heard(r, s)),
       })
       .then(
-        ({ text }) => {
+        ({ text, cut, held }) => {
           if (!mine(r)) {
             ended = 'stopped';
             return put('stopped');
           }
+          if (done.stuck(r, text) && !r.after && !r.duty) return void lose(true);
+          r.left = done.left(r, cut);
+          goes = !!r.left && done.again(r);
           r.over = true;
+          if (goes) {
+            ended = 'goes-on';
+            return void wishes.letGo(e, r.wish, false, CONN);
+          }
           let words = String(text)
             .replace(/\u0000/g, '')
             .trim();
           if (!words && r.suggested) words = 'I’ve suggested a change. Look at it here before you use it.';
-          if (!words) {
-            ended = 'failed';
-            return put('failed', 'It ended without an answer.');
-          }
+          if (!words || (cut && !r.suggested)) return fails(done.why(r, cut, text), text);
           words = nexts.ends(r, words, ANSWER);
           const w = wishes.onCards(e).find((x) => x.id === r.wish),
             no = talks.answer(e, w, CONN, words, { looked: others(r), steps: live.kept(r, words) });
@@ -391,6 +412,7 @@ export function makeAgent({
             return put('failed', no);
           }
           nexts.keep(r);
+          sums.ended(r, held);
           wishes.letGo(e, r.wish, true, CONN);
           if (order && !r.moved) q.heard.run(order.hash, e, r.card);
           came = words;
@@ -402,13 +424,7 @@ export function makeAgent({
             ended = 'stopped';
             return put('stopped');
           }
-          if (err.lost && !begins && !r.moved) {
-            ended = 'lost';
-            anew = true;
-            wishes.letGo(e, r.wish, false, CONN);
-            q.dropChat.run(e, r.card);
-            return;
-          }
+          if (err.lost && !begins && !r.moved) return (q.dropChat.run(e, r.card), lose());
           ended = err.offline || err.gone ? 'away' : 'failed';
           // At the day's limit another try changes nothing.
           if (ended === 'away' && !err.limit && tries + 1 < L.tries)
@@ -427,19 +443,29 @@ export function makeAgent({
       .finally(() => {
         r.over = true;
         runs.delete(r.job);
+        trail.tell({ id: entry, do: 'agent-run', phase: 'end', ended });
+        if (goes) {
+          const x = waiting(e).find((w) => w.id === r.wish);
+          try {
+            if (x) start(e, x, to, { after: r });
+          } catch (err) {
+            console.error('agent:', err.unwritten ? err.message : err);
+          }
+          if (of(e).some((n) => n.after === r)) return;
+          anew = true; // it couldn't: the message waits, and begins as any other
+        }
         if (!anew) notes.leave(r, ended);
         if (!anew) passOn.leave(r, ended);
         q.steps.run(live.kept(r), e, r.wish);
         live.over(r);
         if (r.strange) drop(e, r.card); // it read what someone else wrote, so nothing goes on from there
         marks(r, { done: true });
-        trail.tell({ id: entry, do: 'agent-run', phase: 'end', ended });
         if (!anew) offers?.together.ended(r, ended);
         moved(e);
         if (duty) over(r, ended, came);
-        else if (anew) {
+        else if (anew && !goes) {
           const x = waiting(e).find((w) => w.id === r.wish);
-          if (x) return start(e, x, to, { fresh: true });
+          if (x) return start(e, x, to, { fresh: anew });
         }
         look(e);
       });
@@ -522,11 +548,11 @@ export function makeAgent({
 
   // ---------- for the desk ----------
   const act = makePresses({
-    ...{ q, may, offers, shares, notes, saves, passOn, picks, talks, trail, halted, now, No },
+    ...{ q, may, offers, shares, notes, saves, sums, passOn, picks, talks, trail, halted, now, No },
     ...{ lower, of, cleared, moved, stop, waiting, agentFor, takes, look, showDay },
   });
   const standing = makeStands({
-    ...{ L, q, lower, may, agentFor, picks, offers, of },
+    ...{ L, q, lower, may, agentFor, picks, offers, of, sums },
     ...{ waiting, talks, halted, held, inLine, goesWith },
   });
   /** Everything was stopped (halt.js): its runs end, and their messages stay until a press. Answers how many. */
@@ -549,49 +575,22 @@ export function makeAgent({
     offers?.cleared(e, String(id));
     if (notes.drop(e, id) | drop(e, String(id))) moved(e);
   }
-  /** Once a day: a Work chat goes a while after its last message, but for what stood there before any of this. What's in the Story stays. */
+  /** Once a day. What was said in a chat stays; only the conversation saved on the computer goes, as it does there. */
   function tidy() {
-    q.oldForgets.run(now() - 2 * L.talk);
+    q.oldForgets.run(now() - 2 * L.saved);
     offers?.tidy();
     along.settle();
+    sums.tidy();
     shares.tidy();
     for (const { email } of q.all.all()) {
-      if (talks.expire(email, q.get.get(email).first, now() - L.talk)) moved(email);
+      if (notes.settle(email)) moved(email);
       picks.tidy(email, (card) => !!talks.at(email, card));
       for (const c of q.chats.all(email)) if (now() - c.at > L.saved) drop(email, c.card);
     }
   }
 
   // ---------- its tools ----------
-  /** The code it works on: its own change that waits, or the card's. */
-  function codeNow(e, a) {
-    const w = made.waitsOn(e, a.id),
-      got = made.tool(e, 'artifact_get', { artifact: a.id });
-    if (got.status !== 200) throw new No(got.message);
-    const own = w?.conn === CONN && !got.editing;
-    return {
-      got,
-      own,
-      code: own ? w.code : (got.editing?.unsaved_code ?? got.code),
-      ports: own ? w.ports : { in: got.inlets, out: got.outlets },
-      hosts: own ? w.hosts : got.hosts,
-    };
-  }
-  /** The change it asks for, on the code that it has read. */
-  function change(r, a) {
-    if (!a)
-      throw new No(
-        'This card has no code of its own, so it can’t be changed from here. Say in your answer what Fran can set on it.',
-      );
-    const c = codeNow(r.email, a),
-      seen = hash(`${a.version} ${c.code}`);
-    if (!r.read) throw new No('Read the card with card_read first.');
-    if (r.read !== seen) {
-      r.read = null;
-      throw new No('The code changed since you read it. Read it again with card_read, and make your change to that.');
-    }
-    return c;
-  }
+  const { codeNow, change } = makeBase({ made, conn: CONN, No });
   /** The work goes on in the card the fault is in: what the owner wrote goes along, this chat says where it went, and the run is that card's from here on. */
   function move(r, at, a) {
     const e = r.email,
@@ -674,16 +673,15 @@ export function makeAgent({
     async card_read(r, at, a, res) {
       const e = r.email;
       if (a.saved === true) return saves.read(r, at, a);
-      if (a.slow === true || a.website !== undefined) return board.aside(r, at, a);
+      if (a.slow === true || a.picture === true || a.website !== undefined) return board.aside(r, at, a, res);
       if (a.board === true || a.elsewhere !== undefined) return board.read(r, at, a.elsewhere);
       if (a.docs !== undefined) return near.docs(a.docs);
       if (a.hetu_code !== undefined) return hetuCode(r, a.hetu_code);
       if (a.version !== undefined) return older(r, at, a);
       if (a.values === true) return near.carries(r, at, a.card);
       if (a.card !== undefined && a.card !== r.card) return near.read(r, at, a);
-      if (a.files === true) {
+      if (a.files === true)
         return files ? board.brought(r, await files.forAgent(e, r.wish, res)) : { note: 'There are none.' };
-      }
       r.saw([...near.toldOf(e, at), ...(news?.of(e, at.p.id).map((x) => x.card) ?? [])]);
       const own = at.p.made ? made.get(e, at.p.made) : null,
         about = {
@@ -765,13 +763,13 @@ export function makeAgent({
     },
     async card_suggest(r, at, a) {
       if (a.note !== undefined) return notes.take(r, a);
-      if (a.offer !== undefined) return nexts.take(r, a);
+      if (a.offer !== undefined) return nexts.take(r, a, at);
       if (a.lacks !== undefined) return passOn.take(r, a);
       if (a.move_to !== undefined) return move(r, at, a);
-      if (a.edit_note !== undefined) return board.note(r, at, a);
+      if ((a.edit_note ?? a.edit_prompt) !== undefined) return board.words(r, at, a);
       if (a.board !== undefined || a.settings !== undefined) return board.suggest(r, at, a);
       if (a.give !== undefined) return board.give(r, at, a, shares, others(r));
-      if (a.plan !== undefined) return board.plan(r, at, a, others(r));
+      if (a.plan !== undefined || a.new_card !== undefined) return board.plan(r, at, a, others(r));
       board.noCode(at);
       if (typeof a.changes !== 'string' || !a.changes.trim())
         throw new No('changes is needed: what’s different, in a sentence.');
@@ -865,7 +863,7 @@ export function makeAgent({
   }
   /** One request of a run (MCP, a single message in JSON). Answers what goes back, or null for one that wants no answer. */
   async function handle(r, msg, res) {
-    const call = asked(msg, () => up(r));
+    const call = asked(msg, () => up(r), r.email);
     if ('answer' in call) return call.answer;
     const { ok, name } = call;
     let { a } = call;
@@ -881,6 +879,8 @@ export function makeAgent({
     try {
       const out = await DOES[name](r, talks.at(r.email, r.card), a, res);
       went(out);
+      done.did(r, name, a);
+      if (name === 'card_read') board.gave(r, out);
       // A card can have been closed while an answer was being made.
       return ok(mine(r) ? result(out) : result({ problem: 'This run is over.' }, true));
     } catch (err) {

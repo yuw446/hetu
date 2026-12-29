@@ -10,7 +10,7 @@ export const TAKES = {
   camera: ['framing'],
   filter: ['filter'],
   mic: ['value'],
-  slider: ['value', 'low', 'high'],
+  slider: ['value', 'low', 'high', 'dial'],
   wave: ['value', 'shape', 'flip'],
   range: ['flip', 'low', 'high'],
   scope: ['span'],

@@ -1,5 +1,4 @@
 // The frame round a card: its bar, title and edge, where it's placed, folding it, and what lies beside it.
-//
 // The desk hands over what it needs, by the names it has there. What's made later there, or changes, is read and set as desk.name.
 import { linking } from '../boards/linking.js';
 import { eventFor, EVENTS, METERS, waysOf } from '../cords/patch.js';
@@ -27,12 +26,15 @@ import { FILTERS, filterOf } from '../video/filters.js';
 import { quickOn } from '../boards/ring.js';
 import { icon, setIcon } from '../shared/icons.js';
 import { OPEN } from '../shared/api.js';
+import { spoken } from '../shared/speak.js';
 import { PARTS as INVENTORY_PARTS } from './inventory-rules.js';
 import { SHOWS } from './system-rules.js';
 import { STEPS as STEP_NAMES, titleOfTold } from '../agents/step-rules.js';
 import { openDress, TITLED, calledWith } from './dress.js';
 import { edged, putEdge, fitEdge, openEdge } from './edge.js';
+import { NAMED } from './named.js';
 import { apiTitle } from './api-rules.js';
+import { calledHere, onCalled } from '../basics/called.js';
 import { SOURCES, isSearch, isWebPage, siteOf } from './source-rules.js';
 import { isBoardCard, ownId } from '../boards/nest.js';
 import { openMenu } from '../shared/menu.js';
@@ -231,7 +233,7 @@ export function makeFraming(desk) {
       {
         class: `pane${isFolder(p) ? ' folder' : ''}${p.frozen ? ' is-frozen' : ''}`,
         'data-id': p.id,
-        'aria-label': labelFor(p.app),
+        'aria-label': spoken(nameOn(p), labelFor(p.app)),
         'data-sets': isSetUp(p.app) ? '' : null,
         style: { '--accent': accentOf(p) },
       },
@@ -241,7 +243,7 @@ export function makeFraming(desk) {
         { class: 'pane-bar' },
         iconButton('back', 'Back to the board', closeDeckView, { 'data-act': 'back' }),
         badge(iconOf(p)),
-        el('span', { class: 'title' }, nameOn(p)),
+        el('span', { class: 'title', role: 'heading', 'aria-level': '2' }, nameOn(p)),
         el('span', { class: 'host' }, appOf(p)?.host || ''),
         el('button', { class: 'spent', type: 'button', hidden: true, onclick: () => desk.usage.turn() }),
         el('button', {
@@ -310,27 +312,8 @@ export function makeFraming(desk) {
     (p.app === 'inventory' && INVENTORY_PARTS[p.part]?.name) ||
     (p.app === 'key' && desk.key.name(p)) ||
     (p.app === 'apppage' && desk.appPage.here && desk.appPage.titleOf(p.id)) ||
-    ([
-      'note',
-      'ai',
-      'paint',
-      'made',
-      'loop',
-      'folder',
-      'pd',
-      'part',
-      'records',
-      'file',
-      'item',
-      'items',
-      'sample',
-      'shot',
-      'style',
-      'flyer',
-      'entry',
-      'thought',
-    ].includes(p.app) &&
-      p.title) ||
+    (p.app === 'routine' && desk.routineCard()?.here?.titleOf(p)) ||
+    (NAMED.has(p.app) && p.title) ||
     (p.app === 'filter' && FILTERS[filterOf(p).kind].label) ||
     (p.app === 'osc' && p.octave === 'slow' && 'Slow wave') ||
     (p.app === 'chain' && (S.boards.find((b) => b.id === p.board)?.name || p.title)) ||
@@ -347,13 +330,11 @@ export function makeFraming(desk) {
   /** What a card is called: the name they gave it, else its own title. A custom card says its artifact's name beside theirs (dress.js). Whatever asks them for a yes, and whatever goes to other cards or an AI, uses this, which a card's code can't choose. */
   const titleOf = (p) => calledWith(p, ownTitle(p));
   /** What it's called without their name: what its own code calls it, if anything (hetu.name), else its title. */
-  const plainName = (p) => (p.app === 'made' && desk.made.here?.called(p.id)) || ownTitle(p);
+  const plainName = (p) => (p.app === 'made' && desk.made.here?.called(p.id)) || calledHere(p.id) || ownTitle(p);
+  onCalled((id) => paneById(id) && showTitle(id, ''));
   /** A card's name where they look for a card. */
   const nameOn = (p) => (!TITLED.has(p.app) && p.name) || plainName(p);
-  const nameOnFor = (id) => {
-    const p = paneById(id);
-    return p ? nameOn(p) : 'a closed card';
-  };
+  const nameOnFor = (id) => (paneById(id) ? nameOn(paneById(id)) : 'a closed card');
   function setPaneTitle(id, text) {
     const b = board(),
       p = b?.layout.panes.find((x) => x.id === id);
@@ -372,6 +353,7 @@ export function makeFraming(desk) {
       bar.replaceChildren(own);
       if (p) tellKind(bar, p);
     }
+    if (p) paneEls.get(id)?.setAttribute('aria-label', spoken(own, labelFor(p.app)));
     if (PHONE.matches) arrange(); // the cards after it say its name
     freshTags(id);
   }

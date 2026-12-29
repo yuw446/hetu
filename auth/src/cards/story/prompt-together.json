@@ -1,0 +1,6 @@
+{
+  "cards": {
+    "paint": "new: Write the prompt together with Claude Code in the Work chat, which sees the last picture. Apply and make does both in one press.",
+    "ai": "new: Write the prompt together with Claude Code in the Work chat. Apply and run does both in one press."
+  }
+}

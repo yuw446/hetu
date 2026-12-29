@@ -29,6 +29,10 @@ More pages in this folder:
   the computer slept is given up as they come back. A page that opened from this device's copy, since the server was away, goes on asking.
   A save that didn't get through is sent again after the next look that does. While a card fills the window, changes made elsewhere wait, but changes made here are saved, with that card in its own place and size
   (`desk/boards/rest.js`). A run goes by the saved board, so it starts only once the board and its prompts are saved; if they can't be, the card says so and nothing runs.
+- **At once, and not only every 4 seconds** (`hearing.js`): on each save Hetu tells that person's open pages which version each board has now (`saved()` in `src/agents/live.js`, an event of its own on
+  the line that `desk/agents/ais.js` holds open, `/desk/api/ais`). A page that lacks one looks right away. It never asks for its own save, and waits while a card is dragged. A change is saved
+  0.6 s after the last one, or 0.15 s while somebody works on a board of theirs or they have Hetu open on another screen, and then at least every half second while a slider moves. Saves go one at a
+  time. Without that line, as for someone who can't connect an AI, the look every 4 seconds brings it.
 - What changed is shown (`desk/boards/changed.js`, and for cords on the cords themselves, `desk/cords/lately.js`): whoever changes a card for the person calls `aboutToChange(ids)` first (`showChanges` for what came from elsewhere and
   for undo, `ai.js` for prompts, `serving.js` for an agent using a card, `made.js` for new code). It keeps what the card's controls say and looks again a few times: the card
   gets a ring for 2.6 s with what changed, each control that moved a mark, and a slider glides (`glide` in `desk/shared/driven.js`). The new value counts at once: the glide

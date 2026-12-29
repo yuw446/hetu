@@ -4,6 +4,7 @@
 //
 // They tell nothing that's only for the inside of Hetu, or for one person: how the server is built is in the README.md of each folder.
 import fs from 'node:fs';
+import { OPEN_KINDS } from '../../desk/basics/open-kinds.js';
 import { HOWTOS } from '../../desk/cards/howto.js';
 import { portsOf } from '../../desk/cords/patch.js';
 
@@ -21,6 +22,7 @@ const WRITTEN = [
   'ports',
   'setting-off',
   'sliders',
+  'code-field',
   'saving',
   'risks',
   'video',
@@ -68,6 +70,7 @@ export const CALLED = {
   style: 'Style',
   flyer: 'Invite page',
   apppage: 'App page',
+  routine: 'Routine',
   arrival: 'Event trigger',
   spot: 'Look for',
   hook: 'Webhook',
@@ -112,6 +115,7 @@ ${rows.join('\n')}
 
 - A Semantic card has one more inlet for each \`{{placeholder}}\` in its prompt, and a Switch has an outlet for each of its lines.
 - The book on a card's bar says how to use it. An agent reads the same with \`card_howto\`.
+- ${new Intl.ListFormat('en-GB').format(Object.keys(OPEN_KINDS).map((k) => k[0].toUpperCase() + k.slice(1)))} cards can be made one's own: "Make it yours…" in the card's menu keeps its place, settings and cords, and its code can change then. When someone wants more than such a card's settings do, suggest that.
 - Only the owner can plug in an Item, Items, Source or Connected AIs card. An agent can’t.`;
 }
 

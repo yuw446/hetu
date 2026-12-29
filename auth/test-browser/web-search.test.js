@@ -20,7 +20,7 @@ const GUEST = 'guest@example.com';
 
 /** A key as Settings would keep it, without asking the service or the person for a check. */
 async function addKey(dir) {
-  const db = new DatabaseSync(path.join(dir, 'auth.db'));
+  const db = new DatabaseSync(path.join(dir, 'auth.db'), { timeout: 5000 });
   const keys = makeKeys({ db, secret: keysSecret(dir), send: async () => ({ status: 200, headers: {}, body: '{}' }) });
   const r = await keys.add(ME, { service: 'brave', key: 'brave-key-123456' });
   db.close();

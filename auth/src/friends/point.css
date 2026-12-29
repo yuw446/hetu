@@ -57,6 +57,71 @@
   color: var(--fg);
   font-weight: 600;
 }
+/* What the two said about a request, and the requests to choose from when there are more. */
+#point ul {
+  display: grid;
+  gap: var(--s-2);
+  max-height: min(16rem, 40dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+#point li > span {
+  display: flex;
+  gap: 0.375rem;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+#point li b {
+  color: var(--fg);
+}
+#point li > div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#point.talks textarea {
+  field-sizing: content;
+  height: auto;
+  min-height: 2.25rem;
+  max-height: 5.5rem;
+}
+#point.talks small:empty {
+  display: none;
+}
+#point .one {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+}
+#point .one > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dim);
+  text-overflow: ellipsis;
+}
+#point .fresh {
+  position: relative;
+}
+#point.rests .fresh {
+  padding-right: 1.125rem;
+}
+#point .fresh::after {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  right: 0.375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--theme);
+}
 #point .foot {
   display: flex;
   justify-content: flex-end;
@@ -172,10 +237,19 @@
     padding: 0 0.375rem;
     font-size: 0.6875rem;
   }
+  #point.rests .fresh {
+    padding-right: 0.375rem;
+  }
 }
 /* Start over and Back among the zoom buttons leave no room beside them there. */
 @media (max-width: 900px) {
   body:has(.zoom > :is(#back, #again):not([hidden])) #point.rests {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+/* Nor does Comments, the third one, on a phone. */
+@media (max-width: 720px) {
+  #point.rests:has(> :nth-child(3)) {
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }

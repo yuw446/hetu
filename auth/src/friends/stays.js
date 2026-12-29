@@ -16,7 +16,7 @@ const DAY = 24 * 60 * 60_000,
   MOST = 20, // boards of one owner
   STREAMS = 60; // pages that watch, in all of them together
 /** What the friend's page asks of whichever engine it belongs to. */
-const PAGE = ['board', 'cardPage', 'watch', 'hand', 'point', 'wish', 'room', 'together', 'act', 'fresh'];
+const PAGE = ['board', 'cardPage', 'cardFile', 'watch', 'hand', 'point', 'wish', 'room', 'together', 'act', 'fresh'];
 
 /** live: today's shows. engine(stays): a shows.js of its own. sharing: people/sharing.js. visitors: friends/visitors.js, which knows a friend by an id. levels: agents/board-people.js.
  *  mail(email, subject, text). may(email): whether they may show cards to friends. home: Hetu's own address. tell(entry): the log. told(email): their open pages look again. shown(email): a board of theirs began or ended to be shared. */
@@ -163,7 +163,7 @@ export function makeStays({
       for (const who of [...s.people.keys()]) if (!x.people.has(who)) s.people.delete(who);
       Object.assign(s, { did: did.map((d) => ({ ...d, who: name(d.who) })), didN: had.didN, day: had.day });
       s.adds = new Map(had.adds.map(([id, n]) => [name(id), n]));
-      const has = new Set(s.cards.map((c) => c.real));
+      const has = new Set([...s.cards, ...s.stacks].map((c) => c.real));
       // Cards that went, were shut or have new code. They come back only when their owner presses Update.
       x.left = [...new Set([...(x.kept.left || []), ...what.cards.filter((id) => !has.has(id))])];
       x.why = '';
@@ -433,6 +433,8 @@ export function makeStays({
     ...{ offer, start, of, knock, canWatch, write, pen, tick, seenBy, shownBoards, forget: cutOff },
     /** The page a friend gets, as a preview: the show's own, which ends by itself. */
     preview: (email, w, still) => live.preview(email, { ...w, stays: false }, still),
+    /** The names of the files that are shown on any board. */
+    files: () => engines().flatMap((e) => e.files()),
     noteSaved: (email, piece) => {
       for (const e of [live, ...ofOwner(email).map((x) => x.shows)]) e.noteSaved(email, piece);
     },

@@ -67,6 +67,7 @@ export function kindsIn(db, email = null) {
     both('chats', [
       ['desk_talks', 'octet_length(words) + octet_length(asked) + octet_length(fault) + octet_length(looked)'],
       ['desk_wishes', 'octet_length(text)'],
+      ['desk_order_notes', 'octet_length(words)'],
       ['desk_board_done', 'octet_length(did)'],
     ]),
     kind('stories', 'desk_story', 'octet_length(what) + octet_length(why) + octet_length(said) + octet_length(asked)'),

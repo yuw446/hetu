@@ -71,6 +71,15 @@ const paint = () => { g.clearColor(0, 1, 0, 1); g.clear(g.COLOR_BUFFER_BIT); }; 
 test('3D comes out as it looks while it’s paused, and is named when it stands still', async (t) => {
   const { page, errors, agent } = await openDesk(t, [['here', 'Here', { panes: [] }]], { ai: true });
   await tab(page, 'here').click();
+  const middleOf = (src) =>
+    page.evaluate(async (src) => {
+      const im = Object.assign(new Image(), { src });
+      await im.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }),
+        g = c.getContext('2d');
+      g.drawImage(im, 0, 0);
+      return [...g.getImageData(im.width / 2, 40, 1, 1).data].slice(0, 3).map((n) => Math.round(n / 85));
+    }, src);
   const seen = async (name, when) => {
     const made = await agent('artifact_make', { about: name, name, code: deep(when), board: 'here' });
     assert.ok(made.card, made.message);
@@ -83,21 +92,23 @@ test('3D comes out as it looks while it’s paused, and is named when it stands 
       (x) => x.pictures,
       25_000,
     );
-    const middle = await page.evaluate(async (src) => {
-      const im = Object.assign(new Image(), { src });
-      await im.decode();
-      const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }),
-        g = c.getContext('2d');
-      g.drawImage(im, 0, 0);
-      return [...g.getImageData(im.width / 2, 40, 1, 1).data].slice(0, 3).map((n) => Math.round(n / 85));
-    }, r.pictures[0]);
-    return { middle, lost: r.picture.not_in_it };
+    return { middle: await middleOf(r.pictures[0]), lost: r.picture.not_in_it };
   };
   // Drawn once a second, in a frame asked for just before, as a paused card does
   assert.deepEqual(await seen('Paused', 'paint(); setInterval(() => requestAnimationFrame(paint), 1000);'), {
     middle: [0, 3, 0],
     lost: undefined,
   });
+  // Drawn once, and again only when Hetu asks: in a frame or at once
+  for (const [name, how] of [
+    ['Asked, in a frame', 'hetu.whenSeen(() => requestAnimationFrame(paint))'],
+    ['Asked, at once', 'hetu.whenSeen(paint)'],
+  ])
+    assert.deepEqual(await seen(name, `paint(); ${how};`), { middle: [0, 3, 0], lost: undefined }, name);
+  const tried = await agent('artifact_test', {
+    code: deep('paint(); hetu.whenSeen(() => requestAnimationFrame(paint));'),
+  });
+  assert.deepEqual(await middleOf(tried.pictures[0]), [0, 3, 0], 'a test’s picture');
   const still = await seen('Standing', 'paint();');
   assert.deepEqual(still.middle, [0, 0, 0]);
   assert.match(String(still.lost), /black/);

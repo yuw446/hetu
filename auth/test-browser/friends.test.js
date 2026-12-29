@@ -262,6 +262,33 @@ test('anyone with the link gets in by its key, or by typing it, and is out when 
   const link = await win.getByRole('textbox', { name: 'Link for anyone' }).inputValue(),
     [, key] = /#key=([\w-]{14})$/.exec(link);
   await shot(page, 'key-on');
+  const about = win.getByRole('button', { name: 'About the key' });
+  await about.click();
+  await win.getByText('a friend you took off too').waitFor();
+  await shot(page, 'key-about');
+  await about.click();
+
+  // A friend who's taken off while the key is on isn't out, and the window says so in the open.
+  const still = win.getByText('mira@example.com can still come in with the key');
+  await win.getByLabel('Friends', { exact: true }).fill('mira@example.com');
+  await win.getByRole('button', { name: 'Add' }).click();
+  await until('it may be updated', () => win.getByRole('button', { name: 'Update' }).isEnabled(), Boolean);
+  await win.getByRole('button', { name: 'Update' }).click();
+  await passes(page);
+  await until(
+    'the email',
+    async () => got().length,
+    (n) => n === 1,
+  );
+  await until(
+    'mira is in',
+    () => win.getByText('gets in after Update').count(),
+    (n) => !n,
+  );
+  assert.equal(await still.count(), 0);
+  await win.getByRole('button', { name: 'Take mira@example.com off' }).click();
+  await still.waitFor();
+  await shot(page, 'key-still');
 
   // The desk hears that somebody came before the window's own look does: the window has to show it all the same.
   const asks = (url) => url.pathname === '/desk/api/friends';

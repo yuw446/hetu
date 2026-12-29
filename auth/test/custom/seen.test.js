@@ -61,6 +61,20 @@ test('for a picture taken out of sight it draws its face first, and then it’s 
   assert.equal(did.length, 4, 'back, drawn, back for the one that failed, and back in sight');
 });
 
+test('a picture can have a card in sight draw once more', async (t) => {
+  Object.assign(globalThis, { document: { documentElement: 'page' }, innerWidth: 300, innerHeight: 200 });
+  t.after(() => {
+    for (const k of ['document', 'innerWidth', 'innerHeight']) delete globalThis[k];
+  });
+  const s = makeSeen(assert.fail);
+  let drew = 0;
+  s.when(() => drew++);
+  await s.pictured({ look: '() => ""' }, null, () => {});
+  assert.equal(drew, 0, 'not unless it’s asked');
+  await s.pictured({ look: '(e, how) => how.again()' }, null, () => {});
+  assert.equal(drew, 1);
+});
+
 test('every card’s page has it, one brought from elsewhere too', () => {
   for (const code of ['<main class="card-root"></main>', '<!doctype html><html><body>hi</body></html>']) {
     const page = framePage(code);

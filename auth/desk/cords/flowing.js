@@ -10,6 +10,7 @@ import { eachAs, givesSeveral } from './passed.js';
 import { isItemCard } from '../cards/items-rules.js';
 import { inWords as placesInWords } from '../cards/places-rules.js';
 import { AI } from '../cards/kinds.js';
+import { came } from '../friends/came.js';
 
 export function makeFlowing(desk) {
   const {
@@ -50,7 +51,12 @@ export function makeFlowing(desk) {
     );
   };
   /** A card's own text, undefined while it isn't loaded. */
-  const ownText = (p, outlet) => (p.app === 'site' ? desk.later().website.here?.textOf(p.id) : othersText(p, outlet));
+  const ownText = (p, outlet) =>
+    came.has(p.id)
+      ? came.text(p.id)
+      : p.app === 'site'
+        ? desk.later().website.here?.textOf(p.id)
+        : othersText(p, outlet);
   const othersText = (p, outlet) =>
     p.app === 'flyer'
       ? flyer.here

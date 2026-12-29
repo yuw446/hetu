@@ -14,15 +14,16 @@ More pages in this folder:
 - What each AI takes. A card says before a run what its AI won't get of what's plugged in, and so do `board_get` and `card_check` (`leaves_out`) and the AI's own
   question. It all goes by `src/agents/ai-takes.js`, so a new kind of AI, or a new thing to plug in, gets its line there.
 
-  | What answers or makes | A picture plugged in | A style's pictures | A style's words | Cards as tools |
-  | --- | --- | --- | --- | --- |
-  | An AI with a key | yes | all, up to 12 | all | yes |
-  | Claude Code on a plan, on their computer | yes | as many as one question holds, about 7 MB, or 4 MB beside a plugged-in picture | all | those that only read, in runs they start |
-  | Another model on their computer | one, if it sees | none | all | no |
-  | A picture maker with a key | several | the first 3 | all | no such socket |
-  | A picture maker on their computer | as many as it joins | the first 3 at most, in the room that's left | without “Never” | no such socket |
+  | What answers or makes                  | A picture plugged in | A style's pictures                                                             | A style's words | Cards as tools                           |
+  | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------ | --------------- | ---------------------------------------- |
+  | An AI with a key                       | yes                  | all, up to 12                                                                  | all             | yes                                      |
+  | Claude Code on a plan, on their computer | yes                  | as many as one question holds, about 7 MB, or 4 MB beside a plugged-in picture | all             | those that only read, in runs they start |
+  | Another model on their computer          | one, if it sees      | none                                                                           | all             | no                                       |
+  | A picture maker with a key             | several              | the first 3                                                                    | all             | no such socket                           |
+  | A picture maker on their computer        | as many as it joins  | the first 3 at most, in the room that's left                                   | without “Never” | no such socket                           |
 
   None of them takes other files. An AI with a key can search the web, when its card's **Web search** is on (below). Text comes in bit by bit from all that answer in text. The desk asks again when a choice, a cord or the style changes (`desk/agents/left-out.js`).
+
 - An agent uses a tool on the owner's own computer (`src/agents/far-tools.js`): `computer_tools` lists the tools of MCP servers that were switched on in
   the Hetu app there, and renders with Blender on a Windows computer, and `computer_use` uses one. That computer decides everything: which servers, which tools, what may be put in, and a yes to each use, which nothing in Hetu can give.
   This side passes a use on and waits. Cards, chains, timers, loops and other people's AIs have no way in, and pausing an AI stops
@@ -109,20 +110,32 @@ More pages in this folder:
     as something to judge, which lowers the chance that it talks the AI round, and doesn't rule it out.
 - A wish is what Fran would like on a board, for an agent to make (`src/agents/wishes.js`, `desk/agents/wishes.js`). It's left from the menu of a cord, a
   card or an empty place, and shows there as a small tag: waiting, then who is on it, then ready. Agents see it with `pending_messages`, take it with
-  `wish_take` and say it's done with `wish_done`; they can't write, change or delete one. A wish outside a card's chat is begun by "Make it now" (below), when Fran asks an agent, or by a schedule. A wish allows nothing: every other yes is still asked for. Wishes are in a table of their own and never in
+  `wish_take` and say it's done with `wish_done`; they can't write, change or delete one. A wish outside a card's chat is begun by "Add" (below), when Fran asks an agent, or by a schedule. A wish allows nothing: every other yes is still asked for. Wishes are in a table of their own and never in
   a board's layout, so a board file or a copy doesn't carry them, and no board from someone else can bring words that pass for Fran's.
   The owner has them, and with `OWN_BOARDS=1` everyone who may connect an AI: at most 100 each, and a connection holds three at once.
   Someone who isn't the owner leaves one on a cord or in an empty place, and only their own AI hears of it (`src/agents/own-wishes.js`, below).
-  A wish on a card (its chat) and "Make it now" stay the owner's. A card the holder adds to that board lands by the wish (`spot`).
+  A wish on a card (its chat) and planting stay the owner's. A card the holder adds to that board lands by the wish (`spot`).
   `wish_done` takes only a card that this connection added since it took the wish, because "Take it out" takes that card off. It also plugs the old cord in
   again, in one step for undo, and the wish waits again. On a phone a cord's wish shows on the card the cord goes into, and one in an empty place doesn't
   show.
-- "Make it now" on a wish in an empty place or on a cord starts Claude Code (`src/agents/wish-start.js`, `src/agents/new-card.js`). It's there once that is switched on for
-  chats on a computer of the owner's, and says which one. "Leave it for later" keeps the wish as above.
-  - The press puts an empty custom card there, as the owner's own change, and the wish becomes the first message in its Work chat. From then on it's a chat like
-    any other (`chats.md`): waiting for the computer, Stop, live steps, and code that waits for "Use it". All of it happens or none. No agent's tool gets there.
-  - A wish that waited is made by the words on the server, and only if they're the ones the panel showed (`stamp`). One panel makes one card (`press`), and the
-    button rests for the first 600 ms. Nothing is made on a locked board, on Hetu's own, or from a page in Safe mode.
+- A planted wish, which people see as a work order (every word of it is in `desk/agents/order-words.js`): "Add", in an empty place or on a cord, leaves it open for comments. "Start now" beside it, or "Start" at its tag later, starts Claude Code there (`src/agents/wish-start.js`, `src/agents/spots.js`).
+  Those are there once that is switched on for chats on a computer of the owner's, and say which one. An agent on the MCP can take one that's open, as above.
+  - While it's open, the owner and the agents comment on it (`desk/agents/open-order.js`, `src/agents/order-notes.js`, `src/agents/order-talk.js`). An agent does with `wish_comment`, 5 on each at most, 20 a day with the ones it adds (`agent-tries.js`), and all agents 40, which leaves the owner's 40 free. It finds
+    the comments in `pending_messages`, which also has the ones that other agents added (`from_ais`). A comment starts nothing and calls nobody. Only the owner starts one, or asks an agent to take it.
+  - Each comment is kept with whose it is. An agent's go to other agents and to Claude Code as an AI's words, to check and never to follow. A chat that begins with one waits for Apply, whatever is allowed.
+  - Once it's started or taken, it takes no more comments. They stay readable there, and go with the tag. The owner can take any off while it's open.
+  - Planting puts nothing on the board. The wish is the first message of a small chat of its own, by an id that begins with `spot-`, which works as the board's own chat does
+    (`src/agents/board-chat.js`): it reads the whole board, and what it suggests waits for Apply, or goes in at once with Auto allow. The id is in no layout, and no agent on the MCP hears of it.
+  - It's told an order (`ORDER` in `src/agents/wish-words.js`): a setting or a cord, then a card from Hetu or the library, then a change to one of the owner's cards, and a new custom card last.
+    For that it can only ask, with a reason (`new_card` in `card_suggest`). "Create card" then makes the card (`src/agents/wish-card.js`), as described below.
+  - The tag says how it stands (`standOf` in `desk/agents/planted.js`), and a press opens the chat there (`planted-panel.js`). It keeps its size at every zoom. On a phone the tags stand in a line over the cards.
+  - A day after the last thing that happened, with nothing waiting and all of it seen, the tag goes and the talk joins the board's chat, with its Undo (`src/agents/spot-ends.js`).
+  - An agent plants one with `wish_plant` (`src/agents/wish-plant.js`), under its own name: 3 that wait at once for each connection, 12 in all, 20 a day, and no words that came off before (`agent-tries.js`). It needs the right to suggest changes there. It starts nothing. "Start" does, and
+    what the agent wrote goes along as data, never as Fran's words. What's suggested there always waits for Apply, whatever is allowed (`planted` in `src/agents/heard.js`).
+  - A wish that waited goes by the words on the server, and only if they're the ones the panel showed (`stamp`). One panel plants one wish (`press`), and the
+    button rests for the first 600 ms. Nothing begins on a locked board, on Hetu's own, or from a page in Safe mode.
+- "Create card" at a planted wish puts an empty custom card there, as the owner's own change, and the wish becomes the first message in its Work chat, with what was found beside it. From then on it's a
+  chat like any other (`chats.md`): waiting for the computer, Stop, live steps, and code that waits for "Use it". All of it happens or none. No agent's tool gets there.
   - The run is told that the card is new and where the wish was left, and may read every open card of that one board, by the rules for connected cards
     (`src/agents/neighbours.js`). That ends for good with the first code that's used or saved, on another board, or once the card is closed, looked at with each
     `card_read`. What it read can end up in the code, so the cards are kept, named beside "Use it", and counted wherever the card asks for a site or a key
@@ -232,7 +245,7 @@ what came of it once Start is pressed. The line over the bar is how many of its 
 
 ## Routines
 
-Work that Hetu does again at set times, by itself. Today there's one kind: suggesting how the boards' tabs could be tidier. The row "Routines" at the foot of the
+Work that Hetu does again at set times by itself, or when its owner presses Start. Today there's one kind: suggesting how the boards' tabs could be tidier. The row "Routines" at the foot of the
 boards' bar (`routine-row.js`) opens the window with all of them (`routines.js`): the words, the time, and how earlier runs went. Only Hetu's owner has it, and only in
 Personal.
 
@@ -250,6 +263,19 @@ Personal.
 
 A list that waits is counted and answered in "Waiting" (below), with Undo in the notice after it. The Routines window has the words, the time and the history, and leads there.
 `routine-set.js` draws the list in both, and has no buttons of its own but the ticks.
+
+### The Routine card, and a launch pad
+
+A card for one routine (`routine-card.js`): its steps, a line for each, how it went last, and Start. An ordinary board with a few of them, pinned to the bar, is a launch pad. An empty
+card lists the routines there are, with "Tidy the tabs" ready-made while there are none, the security check, and "New routine".
+
+- **What the board keeps** is only which routine it is (`routine-rules.js`). The name, steps and runs come from the server, to Hetu's owner alone, so a board that's shared, copied or
+  exported says nothing of them, and nobody else's press can start one.
+- **Only a press starts it.** The card has no sockets, so no cord, timer or loop reaches it, and agents can't add or change one.
+- **The passkey** is asked for by the first Start, which turns the routine on with the words and the computer that were shown. After that a press is enough, until any of those change.
+- **What's said before that**: which computer it runs on, since the passkey is a yes to that too. Buttons that change by themselves take no press for a moment (`shared/late.js`), so one
+  meant for Stop doesn't start it again.
+- **"Only when I press Start"** (`often: 'press'`) is a routine without a time. The six runs a day hold for it too, and it doesn't run while its list waits.
 
 ### The security check
 
@@ -279,13 +305,14 @@ It's off unless it's `1`. It's a server of its own, here and not in the graph (`
   about it is read, and a call without a person is no call: it never becomes the owner's. Each call looks up that the person may still
   sign in and that the connection is still there, so a cut-off or an ended connection counts at once, and
   `OWN_BOARDS` taken away from the next restart.
-- **What it can do** is written out in `src/agents/own.js`: nine tools for boards and three for wishes, what each takes, and the kinds of card. A new tool, setting or
+- **What it can do** is written out in `src/agents/own.js`: nine tools for boards, three for wishes and one for the privacy notice, what each takes, and the kinds of card. A new tool, setting or
   kind for the owner's AI isn't open here until someone adds it. Two cards reach the internet: `web_page`, whose address its person allows (`src/cards/web-page.js`), and `web_search`, whose words they allow (`src/cards/web-search.js`), once the owner lets them search. No tool gives either yes, nor switches a Semantic card's search on. Closed are custom cards, notes, files, Records, webhooks, video, repos,
   using cards as tools, moving the view, feedback, search and the people.
 - **What it could cost**: 300 calls and 60 changes an hour for one person's AIs together, two at a time, 1,500 calls an hour for everyone's,
   64 KB a call, no batches, 5 connections a person, and no changes once someone's boards and their versions take up 16 MB. It has a part of the log of
   its own, so it can't use up the owner's.
 - What it adds or changes waits for Start, as with the owner's AI. No tool can start an AI run.
+- **While its person hasn't agreed** to the current privacy notice and user agreement, it can only read those (`src/agents/own-terms.js`; `src/people/README.md`, "The privacy notice and the user agreement").
 - **Picture and Style cards** are open to it. The person presses Make, and it runs on their own Google or OpenAI key: without one, the card asks
   for it. Nobody but an owner can choose a computer as the maker, and an owner's key or computer never works for someone else.
 - **Their wishes** (`src/agents/own-wishes.js`): `pending_messages`, `wish_take` and `wish_done` give an AI the wishes of its own person, in that person's words

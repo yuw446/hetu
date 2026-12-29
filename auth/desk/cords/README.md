@@ -36,6 +36,14 @@ What goes from card to card, and how the cords and the sockets they’re plugged
     is why there's nothing on hover. Hetu's own cards call `h.driven().show(element, card, inlet)` whenever they look at their values. A custom card's page is told which of its
     controls and inlets get something, and the colour, but not the card's name: the desk opens the menu. The card's code can ask for that menu without a press, so there
     (`makeStood` in `desk/custom/asked.js`) nothing in it is lit, any key only closes it, a press counts once it has stood 600 ms, and after one closed without a choice the card waits 2 seconds. Its `data-inlet` marks a control that an inlet on top sets.
+- Blocks (`desk/cords/block-ports.js`, `desk/cords/side-ends.js`): a Semantic card has the same on its right side, where cords leave: a socket for each table, list, code block
+  and section of its last answer (`desk/agents/answer-blocks.js`; how they run is in `desk/agents/chains.md`, "The blocks of an answer").
+  - Such an outlet is called `block_` and eight characters made of the block's name, so the same block of the next answer has the same one. The pane keeps those that were
+    plugged in, up to 12, as `blocks` (layout v86). They stay when unplugged, so undo finds them, and make room only when there are 12.
+  - An output is one the card always gives (`desk/agents/chains.md`, "Outputs a card always gives"). It's in `blocks` too, with `kind: 'output'` and `is` (layout v87), up to 8. Outputs
+    come first, tinted like the tab, and are there before the first answer. One that is a number has a number socket, with its ends. The plus after the last socket makes one.
+  - One that's plugged in and that the last answer lacks has a dashed socket. The cord stays.
+  - Their cords leave sideways: `route.js` finds the way as for any other, turned a quarter (`steady.js`).
 - Parts of an answer (`desk/cords/out-sides.js`): what's taken out of an API call card's answer has its outlet on the card's right side, level with its row.
   - Such an outlet has `side: true` (`desk/cords/api-ports.js`). The card marks the box of its rows with `data-outlets`, right in the box that scrolls, and each row with `data-outlet`.
   - When its row is scrolled out of sight, the socket stands at that end of the list, with an arrow in place of its mark. While a question covers the list, sockets stay where they were.

@@ -1,4 +1,4 @@
-// The owner's presses in a chat: stop, again (for one that's left, stopped or failed), fresh (begin the conversation anew) or pick (which computer and model answers), and the answers to what waits there.
+// The owner's presses in a chat: stop, again (for one that's left, stopped or failed), fresh (begin the conversation anew), sum (sum it up with the next message) or pick (which computer and model answers), and the answers to what waits there.
 import { haltedFor } from './halt.js';
 import { WAY } from './agent-duty.js';
 
@@ -6,7 +6,7 @@ const OFFERED = ['apply', 'cancel', 'undo', 'away', 'go', 'leave'];
 
 /** All of it is agent.js's own. Answers act(email, { do, … }): { status }, or a promise of it when code has to be got first. */
 export function makePresses(kit) {
-  const { q, may, offers, shares, notes, saves, passOn, picks, talks, trail, halted, now, No } = kit,
+  const { q, may, offers, shares, notes, saves, sums, passOn, picks, talks, trail, halted, now, No } = kit,
     { lower, of, cleared, moved, stop, waiting, agentFor, takes, look, showDay } = kit;
   function press(e, a) {
     if (!may(e)) throw new No('Not here.', 403);
@@ -14,6 +14,12 @@ export function makePresses(kit) {
     if (a?.do === 'fresh') {
       if (of(e).some((r) => r.card === a.card)) throw new No('It’s at work just now. Stop it first.', 409);
       cleared(e, a.card);
+      return {};
+    }
+    if (a?.do === 'sum') {
+      if (of(e).some((r) => r.card === a.card)) throw new No('It’s at work just now. Stop it first.', 409);
+      const no = sums.press(e, a.card, a.on !== false);
+      if (no) throw new No(no, 409);
       return {};
     }
     if (a?.do === 'no-note') return (notes.drop(e, a.card) && moved(e), {});

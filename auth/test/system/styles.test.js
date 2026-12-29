@@ -63,6 +63,7 @@ const BY_WINDOW = [
   '.front-panel',
   '.port-note',
   '.wish-panel',
+  '.of-spot',
 ];
 test('what floats over the board goes by the board\u2019s room and not by the window (boards/room.css)', () => {
   for (const f of STYLES) {

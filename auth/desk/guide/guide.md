@@ -16,16 +16,15 @@ For every card, Hetu's own and agents'. The styles named here are in every card 
 4. **One main button at most**, `card-go`, the first button in the bar's code, which puts it at the right end: the thing
    the card is for.
 5. **Hide what rarely changes** behind the `tune` icon, or a long text behind a tab on the left.
-6. **Say little, and only words for people** ("1 game", "2 games"). No heading that repeats the card's name (its title bar shows it), no instructions (they go in
-   `howto`). When it shows one thing out of many, like a herb, it takes that name: `hetu.name(text)`. An explanation or small print goes behind the `info` icon, in the same row as the button it's about.
+6. **Say little, and only words for people** ("1 game", "2 games"). No heading that repeats the card's name, no instructions (they go in
+   `howto`). When it shows one of many, like a herb, it takes that name: `hetu.name(text)`. A caption is one concise sentence, and any more goes behind the `info` icon beside it. What has to be known before a yes stays in sight.
    Use the usual professional term ("Completed", "Blocked", "Reset to default"), one for each thing. A status says only what's known.
    Text that comes in may be Markdown: use its marks (`##` starts a part, whose name is a heading), and don't show them.
 7. **Draw every state:** empty, off, working, done and gone wrong. A card is never blank.
 8. **Every press answers at once, and every failure speaks.** Set `aria-busy="true"` on a button the moment it's pressed,
    until it's done: it stays held, with a line on it. When it fails, say what went wrong and what to do, in `card-said bad`.
-   A press that can't do anything yet says why: a card that's off, or waiting for something, never just stays as it was.
-   Catch the errors you can foresee.
-9. **Use the colours and sizes below**, never your own, except inside a drawing. `--accent` marks what's live or on, not
+   A press that can't do anything yet, like on a card that's off, says why.
+9. **Use Hetu's colours and sizes**, never your own, except inside a drawing. `--accent` marks what's live or on, not
    decoration. No gradients, shadows, emoji, or boxes inside the box: the card is the box.
 10. **What comes or goes fades**, in and out, and nothing jumps while it does. Toggle `hidden` on the parts below; no
    other movement for show. People who ask for less motion get none. In a `card-look`, text replaced all at once
@@ -33,20 +32,19 @@ For every card, Hetu's own and agents'. The styles named here are in every card 
 11. **Fit from 240px wide**, in light and dark. Ask the card's width with `@container card`, never `@media`.
 12. **Data flows in.** A card that shows how something is gets it from its source, down a cord or with `hetu.fetch`, and is never filled
    in by hand. What it works out goes on by an outlet, as data, not a picture of it. Out of view the card may stop drawing, but
-   its data keeps its full pace: what moves by itself is worked out and sent in a `<script type="hetu/data">`, and drawn with `hetu.draw`. The page `pace` in
-   `desk_docs` shows how.
+   its data keeps its full pace: what moves by itself is worked out and sent in a `<script type="hetu/data">`, and drawn with `hetu.draw`. See the page `pace`.
 13. **Everything keeps its place.** A new answer, longer text or one more row never moves what's around it. Charts, figures
    and buttons hold on to the bottom, and the text or list above them takes the room that's left and scrolls. Keep room for
    what comes later: disable a button instead of taking it away, and let a long line be cut. Figures that change have digits
    of one width: `card-big`, `card-figure` and `card-said` do, and elsewhere it's `font-variant-numeric: tabular-nums`.
-   Where Hetu would move something only to look tidier, it asks "Stable layout" in Settings first (`stable()` in
-   `desk.js`): on, things keep their places, even with gaps.
 14. **A card is quick.** It draws only on a change, and not its own face while nobody sees it (`hetu.seen`). See the page `quick`.
 15. **A risk shows before the press.** Sort all a card does (page `risks` in `desk_docs` has every kind):
    - **Comes back** (clear, reset, start over): do it at once, with `undo` beside it. Make what you can this kind.
    - **Lost for good** (delete, reset what can't be kept): `card-risk`, and it asks first, in a `card-ask`: "Delete all 12 entries?"
    - **Reaches out** (costs money, sends, shares, opens a lock, runs a program): words without `icon`, with how much or to whom. It asks too, unless that's all in sight.
    A trigger never gets past the question.
+16. **Comfortably dense.** Show much at once, in tight, even rows. Order, size, icons and small charts lead the eye. Empty space parts groups, and does nothing
+   else. Dense never means smaller words, cut ones, or less than a finger can hit.
 
 ## Putting it together
 
@@ -99,7 +97,7 @@ least**, before the owner sees it.
 
 1. **Clear:** cover the title. In a second, what is it for, and what's the biggest thing on it?
 2. **Light:** can a word, line, box or button go? Is anything heavier than its job?
-3. **Room:** is a half empty, a corner crowded, or something far from what it belongs with?
+3. **Room:** is a half empty, a corner crowded, or something far from what it belongs with? Could more show, and stay calm?
 4. **Lined up:** left and right edges, icons with their text, words mid-button, one bar.
 5. **Whole:** nothing cut off, overlapping or scrolling sideways; light and dark; empty, full of text, and failed. Can a
    finger hit it?

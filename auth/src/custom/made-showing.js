@@ -1,4 +1,6 @@
+import { blocksSaid, withoutBlocks } from './made-blocks.js';
 import { isSearch, isWebPage, webKind } from '../../desk/cards/source-rules.js';
+import { theirWords } from '../../desk/cards/dial-rules.js';
 import { setOf } from './kinds.js';
 import { decidedOf } from '../../desk/agents/decided.js';
 import { portsOf } from '../../desk/cords/patch.js';
@@ -83,7 +85,7 @@ export function makeShowing(kit) {
     const kind = p.app === 'folder' && p.board ? 'board' : webKind(p) || calledOf(p.app);
     if (hidden.get(p.id) === UNREAD)
       return { id: p.id, kind, ...(p.folder ? { in_stack: p.folder } : {}), private: UNREAD };
-    const { in: ins, out: outs } = portsOf(p),
+    const { in: ins, out: outs } = portsOf(hidden.has(p.id) ? withoutBlocks(p) : p),
       kept = p.app === 'made' ? cardFor(e, p.id, hidden) : null,
       stats = p.app === 'site' && !hidden.has(p.id) ? statsOf(e, p.id) : '',
       port = ({ name, type, label, about }) => ({ name, type, label, ...(about ? { about } : {}) });
@@ -116,16 +118,21 @@ export function makeShowing(kit) {
       ...Object.fromEntries(
         SETTINGS.filter((k) => p[k] !== undefined).map((k) => [k, k === 'by' && p[k] !== 'model' ? 'ai' : p[k]]),
       ),
+      ...(p.fields && !hidden.has(p.id) ? { fields: p.fields } : {}),
       ...(p.app === 'api' ? { call: callTold(p, hidden.has(p.id) ? null : card?.api) } : {}),
       ...(p.app === 'route' && card && !hidden.has(p.id) ? decision(p, card) : {}),
       // What boxes on a picture say are words like a prompt's, so they're as closed.
       ...(setOf(p) && !(p.app === 'places' && hidden.has(p.id)) ? { settings: setOf(p) } : {}),
+      ...(theirWords(p).length
+        ? { visitors_words: `A visitor wrote its ${theirWords(p).join(' and ')}, so what it says isn’t given here.` }
+        : {}),
       ...inChain(
         card,
         whole,
         hidden.has(p.id) || ['source', 'api', 'hook', 'browser'].includes(p.app),
         p.app === 'paint',
       ),
+      ...(whole && !hidden.has(p.id) ? blocksSaid(p, card) : {}),
       ...(p.app === 'chain' && p.board ? { board: p.board } : {}),
       ...(card && hidden.has(p.id) ? { private: hidden.get(p.id) === PRIVATE ? PRIVATE_CHAIN : hidden.get(p.id) } : {}),
       inlets: ins.map((x) => ({ ...port(x), ...takesFor(x, p) })),

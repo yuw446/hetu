@@ -5,9 +5,7 @@ import { screenToWorld } from '../boards/camera.js';
 import {
   CONTROLS,
   KEY_IN,
-  MAX_JOIN,
   controlAt,
-  withControl,
   portsOf,
   isLive,
   wideOf,
@@ -15,7 +13,6 @@ import {
   wordOf,
   refusal,
   plugged,
-  picturesInto,
   sameCord,
 } from './patch.js';
 import { schemaAt } from './text-kinds.js';
@@ -23,15 +20,18 @@ import { gathered } from './forms.js';
 import { between, picked } from './picking.js';
 import { makeGoesAs } from './goes-as.js';
 import { makeAnother } from './another.js';
+import { MAX_BLOCKS, blockAt } from './block-ports.js';
+import { makeWithSide } from './with-side.js';
+import { onSide } from './side-ends.js';
+import { makeViaCapture } from './via-capture.js';
 import { makeDrives } from './drives.js';
 import { get } from '../shared/parts.js';
 import { routes, roundPath } from './route.js';
 import { boxOf } from './boxes.js';
 import { alongWay, closestTo, tubeOf } from './strands.js';
 import { build, makeFollowing } from './keep.js';
-import { freeSpot } from '../boards/space.js';
 import { whyNotBy } from '../boards/layers.js';
-import { isFolder, coverOf, roomsOf } from '../boards/folder.js';
+import { isFolder, coverOf } from '../boards/folder.js';
 import { icon } from '../shared/icons.js';
 import { isSocket, isToolCord } from '../agents/uses.js';
 import { needsYes } from '../agents/ais-out.js';
@@ -40,8 +40,6 @@ import { openMenu } from '../shared/menu.js';
 
 export function makeWiring(desk) {
   const {
-    VIDEO_W,
-    VIDEO_H,
     iconOf,
     accentOf,
     labelFor,
@@ -49,9 +47,7 @@ export function makeWiring(desk) {
     el,
     S,
     board,
-    cardId,
     touch,
-    showNew,
     ui,
     kinds,
     toBoard,
@@ -68,14 +64,12 @@ export function makeWiring(desk) {
     titleOf,
     nameOn,
     nameOnFor,
-    showEmpty,
     svgEl,
     paneById,
     titleFor,
     endsOf,
     portsHere,
     cordInto,
-    video,
     ais,
     key,
     keyYes,
@@ -88,8 +82,9 @@ export function makeWiring(desk) {
     controlsOf,
     controlOf,
     controlsIn,
-    sides,
+    sideEnd,
     controlItems,
+    blockItems,
     standing,
     portPoint,
     cordEnds,
@@ -111,6 +106,8 @@ export function makeWiring(desk) {
     numberInto,
     toCard,
   } = desk;
+  const { VIA, viaCapture, isFile, throughCapture } = makeViaCapture(desk, plug);
+  const { withSide, takeSide, crowded, blocksFor } = makeWithSide(desk);
   // ---------- wireless cords: the line is hidden, and a tag at each end says where it goes, like Pd's send and receive ----------
   /** The wireless cords that aren't being shown just now. */
   const leaves = (c) => {
@@ -138,8 +135,8 @@ export function makeWiring(desk) {
       return;
     } // it fades, and waits there in case they come back
     const beside = port.matches('.side, .side-tab'),
-      side = port.dataset.side || 'in',
-      right = beside && side === 'out',
+      right = beside && (port.dataset.side === 'out' || !!port.closest('.side-sockets.right')),
+      side = right ? 'out' : port.dataset.side || 'in',
       others = cords.map((c) => paneById(side === 'out' ? c.to : c.from)),
       one = others.length === 1 ? others[0] : null;
     const text = one ? nameOn(one) : `${others.length} cards`,
@@ -227,7 +224,7 @@ export function makeWiring(desk) {
             },
         addItem(cord),
         formItem(cord),
-        wishItem('Make a wish here…', () => ({ cord: { from: cord.from, out: cord.out, to: cord.to, in: cord.in } })),
+        wishItem(() => ({ cord: { from: cord.from, out: cord.out, to: cord.to, in: cord.in } })),
         leaves(cord)
           ? null
           : cord.wireless
@@ -250,7 +247,7 @@ export function makeWiring(desk) {
       : { label: 'No card fits in between', icon: 'plus', disabled: true };
   }
   function tagMenu({ cords, port }) {
-    const out = port.dataset.side === 'out',
+    const out = port.dataset.side === 'out' || !!port.closest('.side-sockets.right'),
       other = (c) => paneById(out ? c.to : c.from);
     if (cords.length === 1) return { title: 'Wireless cord', items: cordItemsOf(cords[0]) };
     const items = [
@@ -366,11 +363,10 @@ export function makeWiring(desk) {
   const asksSite = (p) => !!made.here?.codeOf(p.id)?.hosts.length;
   function plug(cord) {
     if (held(cord.to)) return;
-    const b = board(),
-      control = controlOf(cord.to, cord.in),
-      to = control && paneById(cord.to);
+    const b = board();
     const no =
-      refusal(control ? withControl(b.layout, cord.to, control) : b.layout, cord, asksSite) ||
+      refusal(withSide(withSide(b.layout, cord.to, 'in', cord.in), cord.from, 'out', cord.out), cord, asksSite) ||
+      (crowded(cord) ? `${MAX_BLOCKS} blocks of one answer is the most that can be plugged in.` : '') ||
       (outOfReach(b.layout, cord)
         ? `${labelFor(paneById(cord.to).app)} cards can’t take anything from inside a board’s card yet.`
         : '');
@@ -393,8 +389,7 @@ export function makeWiring(desk) {
     }
     const was = cordsNow();
     sfx('plug', portsOf(paneById(cord.from)).out.find((x) => x.name === cord.out)?.type);
-    if (control && !to.controls?.some((c) => c.name === control.name))
-      to.controls = [...(to.controls || []), { name: control.name, type: control.type, label: control.label }];
+    takeSide(cord);
     b.layout.cables = plugged(b.layout, cord);
     if (cord.in === KEY_IN) keyYes(cord);
     const out = paneById(cord.from)?.app === 'ais';
@@ -476,49 +471,6 @@ export function makeWiring(desk) {
   }
 
   /** Drag from a port to a card to plug a cord in. A press without a drag opens the port's menu. */
-  // Live video can't go into a Semantic card, which looks at one picture at a time: a Capture card goes in between.
-  const VIA = '+capture';
-  const viaCapture = (id, side, name, p) =>
-    side === 'out' &&
-    ['ai', 'paint'].includes(p.app) &&
-    p.id !== id &&
-    portsOf(paneById(id)).out.some((o) => o.name === name && o.type === 'video') &&
-    (p.app === 'paint' ? picturesInto(board().layout, p.id).length < MAX_JOIN : !cordInto(p.id, 'image'));
-  const isFile = (id) => paneById(id)?.app === 'file'; // it has an outlet for a still picture too
-  function throughCapture(id, name, to) {
-    if (held(to)) return;
-    if (isFile(id)) return plug({ from: id, out: 'image', to, in: 'image' });
-    const b = board(),
-      from = paneById(id),
-      into = paneById(to),
-      a = coverOf(b.layout, from) || from,
-      z = coverOf(b.layout, into) || into,
-      w = VIDEO_W,
-      h = VIDEO_H;
-    const was = cordsNow(),
-      spot = freeSpot(roomsOf(b.layout), (a.x + a.w + z.x) / 2, (a.y + z.y) / 2 + h / 2, w, h),
-      c = { id: cardId(), app: 'capture', ...spot, w, h };
-    b.layout.panes.push(c);
-    b.layout.deck.push(c.id);
-    b.layout.cables = [
-      ...b.layout.cables,
-      { from: id, out: name, to: c.id, in: 'video' },
-      { from: c.id, out: 'image', to, in: 'image' },
-    ];
-    showOnce(was);
-    touch(b);
-    showNew(c);
-    showEmpty();
-    drawCords();
-    flowSoon();
-    video.refresh();
-    sfx('plug', 'video');
-    flash(
-      into.app === 'paint'
-        ? 'A Picture card works from still pictures, so a Capture card is in between now.'
-        : 'A Semantic card looks at one picture at a time, so a Capture card is in between now.',
-    );
-  }
   function pullCord(e, port) {
     if (fixed(ownerOf(port))) {
       // a press still says what it's joined to
@@ -540,9 +492,8 @@ export function makeWiring(desk) {
     }
     const id = ownerOf(port),
       { side, port: name } = port.dataset,
-      own = controlOf(id, name);
-    const layout = own ? withControl(board().layout, id, own) : board().layout,
-      cam = layout.camera,
+      layout = withSide(board().layout, id, side, name);
+    const cam = layout.camera,
       other = side === 'out' ? 'in' : 'out';
     const point = port.matches('.agent-point'),
       asTool = point || (side === 'in' && isSocket(layout, id, name)),
@@ -575,7 +526,8 @@ export function makeWiring(desk) {
         continue;
       }
       const to = gathered(endsOf(p, other, false)).filter((x) => takes(p, x));
-      if (side === 'out') for (const c of fitting(id, name, p)) if (!to.some((x) => x.name === c.name)) to.push(c);
+      for (const c of side === 'out' ? fitting(id, name, p) : blocksFor(p, (b) => cordFrom(id, side, name, p.id, b)))
+        if (!to.some((x) => x.name === c.name)) to.push(c);
       if (to.length)
         open.set(
           p.id,
@@ -648,7 +600,7 @@ export function makeWiring(desk) {
     const portOf = (pid, w) =>
       w.spot && spots.get(pid)?.has(w.port)
         ? spots.get(pid).get(w.port).node
-        : (paneEls.get(pid) && !isFolder(paneById(pid)) && sides.end(paneEls.get(pid), other, w.port)) ||
+        : (paneEls.get(pid) && !isFolder(paneById(pid)) && sideEnd(paneEls.get(pid), other, w.port)) ||
           (asTool && other === 'out'
             ? paneEls.get(pid)?.querySelector(':scope > .agent-point')
             : [...(paneEls.get(pid)?.querySelectorAll(`.port.${other}`) || [])].find(
@@ -676,9 +628,11 @@ export function makeWiring(desk) {
         return ways.reduce((a, b) => (Math.abs(pointAt(b).x - at.x) < Math.abs(pointAt(a).x - at.x) ? b : a));
       const spot = !port && spotAt(hit, at);
       if (spot) return { ...ways.find((w) => w.port === spot), spot: true };
-      return ways.find((w) => w.port === port) || (linked(hit) ? null : ways.find((w) => !controlAt(w.port)) || null);
+      return (
+        ways.find((w) => w.port === port) || (linked(hit) ? null : ways.find((w) => !onSide(other, w.port)) || null)
+      );
     };
-    const from = portsOf(paneById(id))[side].find((x) => x.name === name),
+    const from = portsOf(layout.panes.find((p) => p.id === id))[side].find((x) => x.name === name),
       live = isLive(from),
       wide = wideOf(from);
     const strand = () =>
@@ -828,7 +782,13 @@ export function makeWiring(desk) {
     p.id === id
       ? []
       : controlsOf(p).filter(
-          (c) => !refusal(withControl(board().layout, p.id, c), { from: id, out: name, to: p.id, in: c.name }),
+          (c) =>
+            !refusal(withSide(withSide(board().layout, id, 'out', name), p.id, 'in', c.name), {
+              from: id,
+              out: name,
+              to: p.id,
+              in: c.name,
+            }),
         );
   const intoControl = (id, name, p, c) => ({
     label: c.label,
@@ -837,10 +797,9 @@ export function makeWiring(desk) {
   });
   /** The cards one port is, or could be, connected to. Choosing one plugs or unplugs it. */
   function portItems(id, side, name) {
-    const mine = side === 'in' ? controlOf(id, name) : null,
-      layout = mine ? withControl(board().layout, id, mine) : board().layout,
+    const layout = withSide(board().layout, id, side, name),
       items = [];
-    const type = mine?.type || portsOf(paneById(id))[side].find((x) => x.name === name)?.type;
+    const type = portsOf(layout.panes.find((p) => p.id === id))[side].find((x) => x.name === name)?.type;
     for (const p of layout.panes)
       for (const to of gathered(
         endsOf(p, side === 'out' ? 'in' : 'out', side === 'in' && isSocket(layout, id, name)),
@@ -881,9 +840,14 @@ export function makeWiring(desk) {
   }
   function portMenu(port) {
     const { side, port: name } = port.dataset;
-    const its = controlOf(ownerOf(port), name);
+    const its = controlOf(ownerOf(port), name),
+      block = side === 'out' && blockAt(name) && desk.blocksOn(paneById(ownerOf(port))).find((b) => b.name === name);
     const p = paneById(ownerOf(port)),
-      more = side === 'out' && p?.app === 'made' && made.here ? desk.readouts?.items(p.id, name, iconOf(p)) || [] : [];
+      more = block
+        ? ['sep', ...asFixed(desk.takeOutItems(p.id, name), shutBy(p.id))]
+        : side === 'out' && p?.app === 'made' && made.here
+          ? desk.readouts?.items(p.id, name, iconOf(p)) || []
+          : [];
     const it = !its && aboutPort(port),
       add = its || side === 'out' ? [] : anotherItems(ownerOf(port), name),
       says = it
@@ -902,7 +866,13 @@ export function makeWiring(desk) {
           ]
         : [];
     return {
-      title: its ? `Move ${its.label} with` : side === 'out' ? `Send ${name} to` : `Take ${name} from`,
+      title: its
+        ? `Move ${its.label} with`
+        : block
+          ? `Send “${block.label}” to`
+          : side === 'out'
+            ? `Send ${name} to`
+            : `Take ${name} from`,
       items: [
         ...says,
         ...(add.length ? [...asFixed(add, shutBy(ownerOf(port))), 'sep'] : []),
@@ -945,6 +915,9 @@ export function makeWiring(desk) {
       ...(controlsOf(p).length
         ? [{ fix: true, label: 'Its controls', icon: 'tune', items: () => controlItems(p) }]
         : []),
+      ...(blockItems(p).length > 1
+        ? [{ fix: true, label: 'What its answer gives', icon: 'table', items: () => blockItems(p) }]
+        : blockItems(p)),
     ];
     return items;
   }

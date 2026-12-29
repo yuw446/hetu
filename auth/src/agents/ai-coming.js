@@ -4,6 +4,7 @@ import { readAt } from '../../desk/cards/api-rules.js';
 import { SOURCES, sourceSays } from '../../desk/cards/source-rules.js';
 import { STEPS, roundOf, sources, texts, upstream } from '../../desk/cords/patch.js';
 import { gaveBy } from '../../desk/cords/switch-rules.js';
+import { outOf } from '../../desk/agents/going-out.js';
 import { calledWith } from '../../desk/cards/dress.js';
 // What comes into a card along its cords.
 
@@ -48,7 +49,7 @@ export function makeAiComing(ai) {
     if (p.app === 'route') return gaveBy(p, r, outlet);
     if (p.app === 'loop') return (r.way || '') === outlet ? r.answer : '';
     if (outlet === 'failed' || mine?.way === 'failed') return mine && mine.way === outlet ? r.answer : '';
-    return r.answer;
+    return p.app === 'ai' ? outOf(r.answer, outlet, p) : r.answer;
   }
   /** The File cards whose words come into an inlet, straight or through notes. */
   const unread = (layout, id, inlet, seen = new Set()) =>

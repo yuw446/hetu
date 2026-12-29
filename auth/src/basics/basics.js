@@ -17,7 +17,11 @@ export function readCard(text) {
   const [, look, markup, script] = BODY.exec(code || '') || [];
   if (script === undefined)
     throw new Error('A card in desk/basics/ is its settings, one main with its markup, and one script.');
-  return { ...JSON.parse(head), code, look, markup: markup.trim(), script };
+  const settings = JSON.parse(head),
+    no = ['hosts', 'item'].find((k) => k in settings);
+  if (no)
+    throw new Error(`A card in desk/basics/ can’t state ${no} yet: the desk has nothing behind it (host-calls.js).`);
+  return { ...settings, code, look, markup: markup.trim(), script };
 }
 /** Names a card's code, so that a copy of it can tell when Hetu's is another by now. */
 export const printOf = (code) => crypto.createHash('sha256').update(code).digest('hex').slice(0, 16);

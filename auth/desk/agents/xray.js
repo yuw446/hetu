@@ -4,6 +4,7 @@
 // It only shows. While it's on, a press on a card points at it and never works it, and the board can't be changed. The talk is in this
 // page and nowhere else: it's gone when X-ray is turned off, and it never goes into a card's chat. What the AI is told is
 // up to the server (src/agents/xray.js). Its answer is words: a card or cord in it is known by a short name, and what shows is the desk's own name for it.
+import { renderWithCopy } from '../notes/code-copy.js';
 import { render } from '../notes/markdown.js';
 import { THINGS } from '../shared/icons.js';
 import { makeGive } from './xray-give.js';
@@ -914,7 +915,7 @@ export function makeXray(h, desk) {
     const told = new Map(toldOf(t).map((x) => [x.k, x])),
       body = el('div', { class: 'chat-text' });
     body.append(
-      render(whole(t.text), {
+      renderWithCopy(iconButton, whole(t.text), {
         onWiki: (k) => {
           const x = told.get(k);
           return x

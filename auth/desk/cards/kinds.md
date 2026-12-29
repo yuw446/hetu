@@ -155,6 +155,8 @@ Files, web pages, rows, items, tasks, the garden, lights, sources, and the cards
 - The invite tree (`desk/cards/invites.js`, where everyone goes in `desk/cards/invites-rules.js`, and `src/cards/invites.js`): who invited whom, back to the owner,
   who alone can add or see it. Press someone to see the way to them and which apps they're in. Invitations are kept per app, so a person
   stands where the first one that still counts puts them. It has no sockets, agents can't place it, and a board file leaves out what it shows.
+  Its handshake draws who vouches for whom (`desk/cards/invites-vouches.js`, the curves in `vouch-curves.js`): only what both agreed to
+  (`src/people/README.md`, "Vouching"). Those with someone nobody invited can't be drawn, and are counted in words.
 - Lights (`desk/cards/lights.js`): video in, and a room lit to match it. The room is a pretend one, drawn on the card. The card has no outlet
   and calls nothing, so no real light can change.
   - Lamps take the picture's main colours, a new one at most once a second. Light bars follow the picture's rows, each its own side.

@@ -14,6 +14,7 @@ export function makeStands({
   picks,
   offers,
   of,
+  sums,
   waiting,
   talks,
   halted,
@@ -21,14 +22,14 @@ export function makeStands({
   inLine,
   goesWith,
 }) {
-  /** How it stands: { on: the computer's name, there: on, away, off, or what it needs there: limit (with day: { used, most } or { full }), missing, signin or old (clients.js), all: { message: { how, why, goes, doing, at } }, saved: [cards whose conversation it goes on with], computer, called: its model's name, pick: what can be chosen and what was (agent-pick.js), at: { card: { on, computer, called, there, day, auto }, where another one answers } }, or null when it was never switched on.
+  /** How it stands: { on: the computer's name, there: on, away, off, or what it needs there: limit (with day: { used, most } or { full }), missing, signin or old (clients.js), all: { message: { how, why, goes, doing, at } }, saved: [cards whose conversation it goes on with], held: { card: { held, asked } }, of those the long ones (agent-sums.js), computer, called: its model's name, pick: what can be chosen and what was (agent-pick.js), at: { card: { on, computer, called, there, day, auto }, where another one answers } }, or null when it was never switched on.
    *  how: soon (with why, when it didn't start and is tried again, and goes, the computer that takes over), line (behind another), turn (another agent is changing that card's code), away, limit, missing, signin, old, on, stopped, failed or left (from before it was switched on). */
   return function standing(email) {
     const e = lower(email),
       s = q.get.get(e);
     if (!s || !may(e)) return null;
     const to = s.live ? agentFor(e) : null;
-    if (!to) return { there: 'off', all: {}, saved: [], at: {} };
+    if (!to) return { there: 'off', all: {}, saved: [], held: {}, at: {} };
     const there = thereOf(to),
       all = {},
       now_ = of(e);
@@ -69,20 +70,31 @@ export function makeStands({
       const x = agentFor(e, card);
       if (x.id !== to.id)
         at[card] = {
-          ...{ on: x.name, computer: x.computer, called: x.called, there: thereOf(x), day: dayOf(x) },
+          ...{
+            on: x.name,
+            computer: x.computer,
+            called: x.called,
+            there: thereOf(x),
+            windows: !!x.windows,
+            day: dayOf(x),
+          },
           auto: !!offers?.auto(e, x.computer),
         };
     }
+    const saved = chats.filter(({ c, by }) => goesWith(e, talks.at(e, c.card), c, by.computer)).map(({ c }) => c.card),
+      long = sums.list(e);
     return {
       on: to.name,
       computer: to.computer,
       called: to.called,
       there,
+      ...(to.windows ? { windows: true } : {}),
       day: dayOf(to),
       at,
       pick,
       all,
-      saved: chats.filter(({ c, by }) => goesWith(e, talks.at(e, c.card), c, by.computer)).map(({ c }) => c.card),
+      saved,
+      held: Object.fromEntries(saved.filter((c) => long[c]).map((c) => [c, long[c]])),
     };
   };
 }

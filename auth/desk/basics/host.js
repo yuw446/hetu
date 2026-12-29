@@ -10,6 +10,8 @@ import { drawChart, makeSlider } from '../shared/kit.js';
 import { setIcon } from '../shared/icons.js';
 import { UNIT } from '../cards/number-rules.js';
 import { boardOf, savedOf } from './open-kinds.js';
+import { makeCalls } from './host-calls.js';
+import { forgetCalled } from './called.js';
 
 const ONE_FRAME = 4; // ms: less than a screen of 240 pictures a second has between two
 
@@ -56,7 +58,8 @@ export function makeHost(
           broke(e);
         }
       };
-    const hetu = Object.freeze({
+    run.calls = makeCalls(id, { root, stops: run.timers, alive, broke });
+    const own = {
       ready: Promise.resolve(savedOf(now)),
       save(value) {
         if (run.over) return;
@@ -64,7 +67,9 @@ export function makeHost(
           p = pane(id);
         if (!p || kept === run.kept) return;
         const next = boardOf(p.app, value),
-          change = Object.fromEntries(Object.entries(next).filter(([k, v]) => p[k] !== v));
+          change = Object.fromEntries(
+            Object.entries(next).filter(([k, v]) => p[k] !== v && JSON.stringify(p[k]) !== JSON.stringify(v)),
+          );
         if (Object.keys(change).length) save(id, change);
         run.kept = JSON.stringify(savedOf(pane(id) || p)); // as the board took it: it may have refused
       },
@@ -84,7 +89,8 @@ export function makeHost(
       chart: drawChart,
       icon: setIcon,
       effects: () => ({ draw: (picture, glsl, amount = 0) => run.effect?.(glsl, amount) }), // on the canvas the card's picture is shown on (video/filter-card.js)
-    });
+    };
+    const hetu = Object.freeze(Object.assign(run.calls.api, own)); // into the other calls, whose hetu.seen is asked anew each time
     const page = Object.freeze({
       querySelector: (s) => root.querySelector(s),
       querySelectorAll: (s) => root.querySelectorAll(s),
@@ -139,6 +145,13 @@ export function makeHost(
       for (const t of all) if (n !== null || (t.none && !first)) t.fn(n, { from: low, to: high });
     }
   }
+  /** The number that comes into an inlet, as a place from 0 to 1 between its ends, or null. */
+  function placeInto(id, inlet) {
+    const n = numberInto(id, inlet) ?? null;
+    if (n === null) return null;
+    const { low, high } = endsInto(id, inlet);
+    return high > low ? Math.max(0, Math.min(1, (n - low) / (high - low))) : 0;
+  }
   /** The next frame its code asked for. One card is read by several cords, and that's still one frame. */
   function draw({ run }) {
     const { frame } = run,
@@ -155,6 +168,7 @@ export function makeHost(
     try {
       follow(card, p);
       hear(card);
+      card.run.calls.drive((inlet) => placeInto(card.id, inlet));
       draw(card);
     } finally {
       card.going = false;
@@ -180,7 +194,12 @@ export function makeHost(
         p = card && pane(id);
       if (!p) return;
       go(card, p);
+      // Whose words are on it is the board's to say and not the card's (cards/dial-rules.js).
+      const theirs = p.dial?.theirs?.join(' ') || '';
+      if (theirs !== (card.root.dataset.theirs || ''))
+        theirs ? (card.root.dataset.theirs = theirs) : delete card.root.dataset.theirs;
       for (const e of card.root.querySelectorAll('[data-inlet]')) driven().show(e, id, e.dataset.inlet);
+      card.run.calls.mark((e, inlet) => driven().show(e, id, inlet));
     },
     /** What the card gives out now, null for nothing, or undefined while its code has given nothing yet or isn't here. */
     read(id, outlet) {
@@ -207,6 +226,7 @@ export function makeHost(
         if (!ids.has(id)) {
           end(card.run);
           cards.delete(id);
+          forgetCalled(id);
         }
     },
   };

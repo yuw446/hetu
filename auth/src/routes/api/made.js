@@ -3,6 +3,7 @@ import { MADE_ID, MAX_CODE } from '../../custom/made.js';
 import { makeParts } from '../../custom/made-parts.js';
 import { waysIn } from '../../custom/bring.js';
 import { codeBack } from '../../custom/code-back.js';
+import { chatsFor } from '../../agents/work-agent.js';
 import { partsNamed } from '../../../desk/custom/looks.js';
 import { unzip, Http, MAX_BODY, readBody, readRaw, json, NEXT } from '../../system/web.js';
 
@@ -29,7 +30,8 @@ export function makeCustom(hetu) {
     mayTouch,
     wishes,
   } = hetu;
-  const parts = makeParts();
+  const parts = makeParts(),
+    chats = chatsFor(auth);
   /** What an open card's page brings of it. */
   const keep = (email, card, b) => {
     if (b?.piece) return made.room.set(email, card, b.piece);
@@ -295,7 +297,7 @@ export function makeCustom(hetu) {
               (card === 'save' ? made.save(email, id, body) : made.draft(email, id, body))
             );
           });
-          if (card === 'save' && r.status === 200 && r.was && auth.isOwner(email))
+          if (card === 'save' && r.status === 200 && r.was && chats(email))
             undoing?.used(email, id, r.was.mixed, r.version);
         } else throw new Http(404, 'Not found');
         return answer(r);
@@ -317,7 +319,7 @@ export function makeCustom(hetu) {
       }
       // The owner saves the tries since the last saved version as one, with a note (custom/made-tries.js). Only here: no tool reaches it.
       if (MADE_ID.test(id) && card === 'keep' && req.method === 'POST') {
-        if (!auth.isOwner(email)) throw new Http(403, 'Not for you.');
+        if (!chats(email)) throw new Http(403, 'Not for you.');
         const b = (await readBody(req)) || {},
           what = typeof b.what === 'string' ? b.what.trim() : '';
         if (!what) return json(res, 400, { error: 'Say in a few words what’s different.' });
@@ -328,7 +330,7 @@ export function makeCustom(hetu) {
       }
       // An agent's change that waits on the card, taken whole or turned down by a press there. Only here: no tool reaches it.
       if (MADE_ID.test(id) && card === 'offer' && ['POST', 'DELETE'].includes(req.method)) {
-        if (!auth.isOwner(email)) throw new Http(404, 'Custom cards’ code is changed by Hetu’s owner.');
+        if (!chats(email)) throw new Http(404, 'Custom cards’ code is changed by Hetu’s owner.');
         const b = await readBody(req);
         const { status, ...rest } =
           req.method === 'DELETE'
@@ -348,7 +350,7 @@ export function makeCustom(hetu) {
       }
       // The tests that stay with it (custom/kept-tests.js). Only here: an agent adds one with artifact_test, and changes none.
       if (keptTests && MADE_ID.test(id) && card === 'tests' && ['GET', 'POST'].includes(req.method)) {
-        if (!auth.isOwner(email)) throw new Http(404, 'Not found');
+        if (!chats(email)) throw new Http(404, 'Not found');
         if (req.method === 'POST') mayTouch(desk.locks.made(email, id));
         const { status, ...rest } =
           req.method === 'GET'
@@ -358,7 +360,7 @@ export function makeCustom(hetu) {
       }
       // Its versions, for its story (desk/agents/card-story.js). The notes come with the chats.
       if (MADE_ID.test(id) && card === 'story' && req.method === 'GET') {
-        if (!auth.isOwner(email)) throw new Http(404, 'Not found');
+        if (!chats(email)) throw new Http(404, 'Not found');
         const versions = made.versionsOf(email, id);
         if (!versions.length) throw new Http(404, 'This artifact was deleted.');
         const all = story?.list(email) ?? {},

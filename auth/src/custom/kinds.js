@@ -6,6 +6,8 @@ import { leavingOf } from '../../desk/cards/leaving-rules.js';
 import { shapesOf } from '../../desk/cards/shape-rules.js';
 import { FARTHEST } from '../../desk/cards/number-rules.js';
 import { SHAPES } from '../../desk/cards/numbers.js';
+import { withoutTheirs } from '../../desk/cards/dial-rules.js';
+import { DIAL_SETS, dialled, stepWrong } from './slider-set.js';
 import { isDeepStrictEqual } from 'node:util';
 import { LEAST, MOST_BOXES, placesOf } from '../../desk/cards/places-rules.js';
 import { SPANS } from '../../desk/cards/number-rules.js';
@@ -91,6 +93,7 @@ export const NOT_FOR_AGENTS = {
   step: 'it tells agents how to work, so only the person writes it',
   told: 'it tells agents how to work, so only the person writes it',
   job: 'it gives an agent work, so only the person adds one',
+  routine: 'it starts an agent, so only the person adds one',
   guide: 'Hetu puts it on a new person’s board',
   terms: 'Hetu puts it on a new person’s board',
   part: 'a Repo card makes it',
@@ -133,7 +136,7 @@ const BOXES = {
 export const SETS = {
   wave: { shape, flip: YES },
   places: { boxes: BOXES, frame: oneOf(['square', 'wide', 'tall']) },
-  slider: { low: ANY, high: ANY, value: ANY },
+  slider: { low: ANY, high: ANY, value: ANY, ...DIAL_SETS },
   range: { low: ANY, high: ANY, flip: YES },
   piano: { octave: oneOf(OCTAVES.filter((o) => o !== 'slow')) },
   osc: { shape, octave: oneOf(OCTAVES), knobs: knobs('osc') },
@@ -165,12 +168,16 @@ export function setsOf(app, settings) {
     const { low = 0, high = 1, value } = settings;
     if (low >= high) return { why: 'low has to be under high.' };
     if (value !== undefined && (value < low || value > high)) return { why: 'value lies between low and high.' };
+    const why = stepWrong(settings);
+    if (why) return { why };
+    return { set: dialled(structuredClone(settings)) };
   }
   return { set: structuredClone(settings) };
 }
 /** The settings a card has, for the agent to read, or null. */
 export function setOf(p) {
   if (p.app === 'site') return { shapes: shapesOf(p).map((id) => id || 'wide'), leaving: leavingOf(p) };
+  if (p.app === 'slider') p = { ...p, ...withoutTheirs(p).dial };
   const has = Object.keys(SETS[p.app] || {}).filter((k) => p[k] !== undefined);
   return has.length ? Object.fromEntries(has.map((k) => [k, p[k]])) : null;
 }

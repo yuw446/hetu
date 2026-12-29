@@ -6,14 +6,14 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  max-width: 12.5rem;
-  height: 1.625rem;
-  padding: 0 0.625rem 0 0.375rem;
-  border: 1.5px dashed var(--wish);
-  border-radius: 0.8125rem;
+  max-width: 15rem;
+  height: 1.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 1.5px solid var(--wish);
+  border-radius: 0.875rem;
   background: var(--surface);
   color: var(--fg);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   cursor: pointer;
   transition: opacity var(--fade);
   --wish: light-dark(#a8480a, #ffa35c);
@@ -23,11 +23,6 @@
     opacity: 0;
   }
 }
-.wish::after {
-  content: "";
-  position: absolute;
-  inset: -0.5rem;
-} /* room for a finger */
 .wish > span {
   min-width: 0;
   overflow: hidden;
@@ -37,28 +32,102 @@
 }
 .wish svg {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.9375rem;
+  height: 0.9375rem;
   color: var(--wish);
 }
-.wish.middle {
+/* In an empty place it's planted: a short stem, and a dot on the very spot. It keeps its size at every zoom, from that dot. */
+.wish.place {
+  --stem: 1rem;
+  translate: -1.0625rem calc(-100% - var(--stem) - 0.21875rem);
+  transform-origin: 1.0625rem calc(100% + var(--stem) + 0.21875rem);
+}
+.wish.place::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(1.0625rem - 2.25px);
+  width: 1.5px;
+  height: var(--stem);
+  background: var(--wish);
+}
+.wish.place::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--stem));
+  left: calc(1.0625rem - 0.21875rem - 1.5px);
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--wish);
+}
+/* Room for a finger. */
+.wish:not(.place)::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+}
+.wish.cord-middle {
   translate: -50% -50%;
 }
-.wish.beside {
-  translate: -0.8125rem -50%;
+.wish.cord-beside {
+  translate: -1.0625rem -50%;
+  transform-origin: 1.0625rem 50%;
 } /* its star lies on the cord */
-.wish.star {
+.wish.cord-star {
   translate: -50% -50%;
   padding: 0 0.3125rem;
 }
-.wish.star > span {
+.wish.cord-star > span {
   display: none;
+}
+/* How many comments it has. */
+.wish > small {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  flex: none;
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.wish > small svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+  color: inherit;
+}
+/* An agent's part in it, and what's over. */
+.wish:is(.looking, .asks, .theirs) {
+  --wish: var(--agent);
+}
+.wish.done {
+  --wish: var(--dim);
+}
+/* On a phone: a line over the cards. */
+.wish-line {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--s-2);
+  min-width: 0;
+  margin-bottom: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wish.lined {
+  position: relative;
+  flex: none;
+  height: 2.75rem;
+  max-width: 80%;
+  padding: 0 1rem 0 0.75rem;
+  border-radius: 1.375rem;
 }
 .wish.barred {
   position: relative;
   flex: 0 1 auto;
   min-width: 1.625rem;
   height: 1.375rem;
+  padding: 0 0.625rem 0 0.375rem;
+  font-size: 0.75rem;
   margin-left: auto;
 }
 .wish.barred + .tools {
@@ -96,10 +165,11 @@ body.phone .pane-bar .wish.from-visitor > span {
   z-index: 70;
   inset: auto;
   box-sizing: border-box;
-  width: min(21rem, calc(100vw - 1rem));
+  width: min(20rem, calc(100vw - 1rem));
   max-height: calc(100dvh - 1rem);
   overflow-y: auto;
   padding: var(--s-2) var(--s-3) var(--s-3);
+  font-size: var(--t-row);
   border: var(--hair) solid var(--rule);
   border-radius: var(--radius);
   box-shadow: var(--lift);
@@ -127,9 +197,17 @@ body.phone .pane-bar .wish.from-visitor > span {
 }
 .wish-panel textarea {
   flex: none;
-  height: 6.5rem;
+  height: 5.5rem;
   margin: var(--s-1) 0;
+  font-size: inherit;
   line-height: 1.4;
+}
+.wish-panel .wish-row > button {
+  padding: 0 0.625rem;
+  font-size: inherit;
+}
+.wish-panel > .said:empty {
+  display: none;
 }
 .wish-panel .said {
   min-height: 1.3em;
@@ -181,44 +259,174 @@ body.phone .pane-bar .wish.from-visitor > span {
 .wish-row > button:not(.icon) + button {
   margin-left: 0;
 }
-/* One that a friend left (../friends/visitor-wishes.js): their words, whose they are, and a small field for the owner's own, all as dense as a list. */
-.wish-panel.visitor {
-  width: min(20rem, calc(100vw - 1rem));
-  font-size: var(--t-row);
+
+/* ---------- one that waits: its words, the comments and Start (open-order.js) ---------- */
+.card-root.order-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.wish-panel.visitor .wish-text {
-  margin: 0 0 var(--s-1);
+.order-open:focus {
+  outline: none;
 }
-.wish-panel.visitor .wish-by svg {
-  color: inherit;
+.order-open > * {
+  flex: none;
 }
-.wish-panel.visitor textarea {
-  field-sizing: content;
-  min-height: var(--row-one);
-  height: auto;
-  max-height: 6rem;
-  margin: var(--s-1) 0 var(--s-2);
-  padding: 0.25rem var(--s-2);
-  font-size: inherit;
+.order-words .wish-text {
+  font-weight: 550;
+  max-height: 8rem;
+  margin-bottom: var(--s-1);
 }
-.wish-panel.visitor textarea ~ .said:empty {
+.order-words .wish-row {
+  justify-content: flex-end;
+}
+.order-who {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t--1);
+}
+.order-who > svg {
+  flex: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.order-who > :is(b, span) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.order-who > b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.order-who > time {
+  flex: none;
+}
+.order-who > .icon {
+  margin-left: auto;
+}
+.order-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  padding: var(--s-2) 0 0;
+  border-top: var(--hair) solid var(--rule);
+  list-style: none;
+}
+.order-open > .order-notes {
+  flex: 0 1 auto;
+  min-height: 3.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.order-notes[hidden] {
   display: none;
 }
-.wish-panel.visitor .wish-row {
-  gap: 0.375rem;
-}
-.wish-panel.visitor .wish-row > svg {
-  flex: none;
-  width: var(--row-icon);
-  height: var(--row-icon);
+:is(.order-notes .theirs, .order-words.theirs) .order-who > svg:first-child {
   color: var(--agent);
 }
-.wish-panel.visitor .wish-row > button {
-  padding: 0 0.625rem;
-  font-size: inherit;
+.order-notes li > p:not(.order-who) {
+  margin: 0;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .order-notes li:not(:hover) .order-who > .icon:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+.order-say {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-1);
+  margin: var(--s-2) 0;
+}
+.wish-panel .order-say > textarea {
+  flex: 1;
+  height: auto;
+  min-height: var(--row-one);
+  max-height: 7rem;
+  margin: 0;
+  padding: 0.25rem var(--s-2);
+  field-sizing: content;
+  resize: none;
+}
+.order-say > .icon {
+  margin-bottom: calc((var(--row-one) - var(--button, 2rem)) / 2);
 }
 @media (pointer: coarse) {
-  .wish-panel.visitor textarea {
+  .wish-panel textarea,
+  .wish-panel .order-say > textarea {
     font-size: 1rem; /* less, and an iPhone zooms in */
   }
+}
+.order-open > .wish-row > .wish-by {
+  flex: 1;
+  margin: 0;
+}
+/* The same in the chat of one that was started. */
+.order-before {
+  flex: none;
+  padding: var(--s-2) var(--s-3) 0;
+  font-size: var(--t--1);
+}
+.order-before > summary {
+  color: var(--dim);
+  cursor: pointer;
+}
+.order-before > .order-notes {
+  max-height: 9rem;
+  overflow-y: auto;
+}
+
+/* ---------- a planted wish's own chat, at its tag (planted-panel.js) ---------- */
+.leaf.talk.of-spot {
+  position: fixed;
+  z-index: 70;
+  inset: auto;
+  width: min(23rem, calc(100vw - 1rem));
+  height: auto;
+  max-height: min(32rem, calc(100dvh - 1rem));
+  border-color: var(--rule);
+  box-shadow: var(--lift);
+}
+.of-spot::before,
+.of-spot > .leaf-grip,
+.of-spot .talk-of,
+.of-spot > .leaf-bar > [aria-label="Clear this chat"],
+.of-spot > .leaf-bar > [aria-label="What it’s told"] {
+  display: none;
+}
+.leaf.of-spot > .leaf-bar h2 {
+  flex: 1;
+}
+.of-spot > .talk-log {
+  flex: 0 1 auto;
+}
+.planted-ask {
+  flex: none;
+  padding: 0 var(--s-3);
+}
+.planted-ask:empty {
+  display: none;
+}
+.planted-words {
+  flex: none;
+  padding: var(--s-2) var(--s-3) 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.planted-words > p {
+  margin: 0 0 var(--s-1);
+}
+body.phone .leaf.talk.of-spot {
+  inset: auto 0.5rem max(0.5rem, env(safe-area-inset-bottom)) 0.5rem;
+  width: auto;
 }

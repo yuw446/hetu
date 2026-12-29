@@ -1,10 +1,23 @@
 <!-- {"name":"Slider","about":"A number you set by hand, between two ends of your own","outlets":[{"name":"level","type":"number","label":"Level"}],"icon":"slider","colour":"pink","width":288,"height":168} -->
 <main class="card-root">
   <div class="card-look">
-    <div class="card-row" data-row></div>
+    <div class="card-swap">
+      <div class="card-field" data-face>
+        <span data-label hidden></span>
+        <div class="card-row" data-row></div>
+      </div>
+      <div class="card-sets" data-sets hidden>
+        <label class="long"><span>Label</span><input type="text" data-set="label" autocomplete="off" enterkeyhint="done" maxlength="40"></label>
+        <label><span>Unit</span><input type="text" data-set="unit" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
+        <label><span>Step</span><input type="text" data-set="step" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
+        <select data-set="look" aria-label="Look"><option value="line">Line</option><option value="filled">Bar</option><option value="large">Number</option></select>
+        <label><span>Upright</span><input type="checkbox" data-set="upright"></label>
+      </div>
+    </div>
     <div class="card-ends">
       <label><span>Min</span><input type="text" data-end="low" aria-label="Min" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
       <label><span>Max</span><input type="text" data-end="high" aria-label="Max" autocomplete="off" enterkeyhint="done" maxlength="12"></label>
+      <button class="icon" type="button" data-icon="tune" aria-label="Settings" aria-expanded="false" data-open></button>
     </div>
   </div>
 </main>
@@ -12,7 +25,7 @@
 <script>
   // Gives out a number that's set by hand, between two ends that are typed.
   // Out:   level  a number, from Min to Max
-  // Saved: value, low (Min) and high (Max)
+  // Saved: value, low (Min) and high (Max), and how it reads and looks: label, unit, step (0: by the ends), upright, look
 
   // Settings
   const LOW = 0;              // Min and Max, until they're typed
@@ -20,31 +33,44 @@
   const FARTHEST = 1e6;       // no end lies further out, either way
   const QUARTERS = [0.25, 0.5, 0.75]; // where a line stands under the slider, beside its ends
   const STEPS_BY_ARROW = 10;  // steps that an arrow key moves an end
+  const USUAL = { label: '', unit: '', step: 0, upright: false, look: 'line' }; // until it's set. Step 0: one that fits the ends
 
   // What it knows now
   let low = LOW;
   let high = HIGH;
   let value = null;           // null until it's known what was saved
   let slider = null;
+  const how = { ...USUAL };   // how it reads and looks
 
   const row = document.querySelector('[data-row]');
   const fields = [...document.querySelectorAll('[data-end]')];
+  const label = document.querySelector('[data-label]');
+  const sets = [...document.querySelectorAll('[data-set]')];
+  const face = document.querySelector('[data-face]');
+  const settings = document.querySelector('[data-sets]');
+  const opens = document.querySelector('[data-open]');
 
   const held = (n, from, to) => Math.max(from, Math.min(to, n));
   const tidy = (n) => +n.toFixed(6) || 0;                    // never -0
   const words = (n) => String(tidy(n)).replace('-', '−');
   /** The place a double press goes back to: 0 when it lies between the ends, or else the middle. */
   const middle = () => (low < 0 && high > 0 ? 0 : tidy((low + high) / 2));
-  /** One step: a hundredth of the next smaller power of ten. 0.01 from 0 to 1, 1 from 0 to 100. */
-  const step = () => +(10 ** (Math.floor(Math.log10(high - low) + 1e-9) - 2)).toPrecision(1);
+  /** One step, when none is set: a hundredth of the next smaller power of ten. 0.01 from 0 to 1, 1 from 0 to 100. */
+  const usualStep = () => +(10 ** (Math.floor(Math.log10(high - low) + 1e-9) - 2)).toPrecision(1);
+  const ownStep = () => how.step > 0 && how.step <= high - low;
+  const step = () => (ownStep() ? how.step : usualStep());
+  /** Whether a number is one that its own step comes to. */
+  const onStep = (n) => !ownStep() || Math.abs((n - low) / how.step - Math.round((n - low) / how.step)) < 1e-4;
+  const places = (n) => (String(tidy(n)).split('.')[1] || '').length;
 
-  /** A number with as many digits as a step has, and one more when it was set finer. */
+  /** A number with as many digits as a step has, and one more when it was set finer than Hetu's step. Its unit stands behind it. */
   function precise(n) {
     const by = step();
-    const digits = Math.max(0, -Math.floor(Math.log10(by) + 1e-9));
-    const finer = Math.abs(n / by - Math.round(n / by)) > 0.01;
+    const digits = ownStep() ? Math.max(places(by), places(low)) : Math.max(0, -Math.floor(Math.log10(by) + 1e-9));
+    const finer = !ownStep() && Math.abs(n / by - Math.round(n / by)) > 0.01;
     const text = n.toFixed(digits + (finer ? 1 : 0));
-    return (Number(text) === 0 ? text.replace('-', '') : text).replace('-', '−');
+    const gap = how.unit && !/^[%°]/.test(how.unit) ? ' ' : '';
+    return (Number(text) === 0 ? text.replace('-', '') : text).replace('-', '−') + gap + how.unit;
   }
 
   /** The number in what somebody typed, like "−6", "3,5 dB" or "1.2k", or null. */
@@ -61,25 +87,31 @@
   }
 
   function keep() {
-    hetu.save({ value, low, high });
+    hetu.save({ value, low, high, ...how });
   }
 
-  /** A slider over the ends there are now. Other ends need a new one. */
+  /** A slider over the ends there are now. Other ends, or another step or look, need a new one. */
   function drawSlider() {
     const start = middle();
     const lines = QUARTERS.map((q) => [low + (high - low) * q, '']);
     const marks = [[low, words(low)], ...lines, [high, words(high)]].filter(([n]) => n !== start);
+    const all = [...marks, [start, words(start)]].sort((a, b) => a[0] - b[0]);
     const input = document.createElement('input');
     input.type = 'range';
-    input.setAttribute('aria-label', 'Slider');
+    input.setAttribute('aria-label', how.label || 'Slider');
     const out = document.createElement('output');
+    row.className = `card-row ${how.look === 'line' ? '' : how.look}${how.upright ? ' upright' : ''}`;
+    label.textContent = how.label;
+    label.hidden = !how.label;
     row.replaceChildren(input, out);
     slider = hetu.slider(input, {
       from: low,
       to: high,
       step: step(),
+      ...(ownStep() ? { fine: how.step } : {}),
       start,
-      marks: [...marks, [start, words(start)]].sort((a, b) => a[0] - b[0]),
+      marks: all,
+      snap: all.map(([n]) => n).filter(onStep),
       words: precise,
       out,
       on: (n) => {
@@ -93,6 +125,45 @@
 
   function showEnds() {
     for (const field of fields) field.value = words(field.dataset.end === 'low' ? low : high);
+  }
+
+  /** The settings behind the button, as they are. The step says which one it goes by when none is set. */
+  function showSets() {
+    for (const field of sets) {
+      const now = how[field.dataset.set];
+      if (field.type === 'checkbox') field.checked = now;
+      else field.value = field.dataset.set === 'step' ? (now ? words(now) : '') : now;
+      if (field.dataset.set === 'step') field.placeholder = words(usualStep());
+    }
+  }
+
+  function setHow(name, to) {
+    if (how[name] === to) return;
+    how[name] = to;
+    drawSlider();
+    keep();
+  }
+
+  /** What a field has, or null when it's none for that setting. */
+  function given(field) {
+    const { set } = field.dataset;
+    if (set === 'upright') return field.checked;
+    if (set !== 'step') return field.value.trim();
+    if (!field.value.trim()) return 0;
+    const n = typed(field.value);
+    return n > 0 && n <= high - low ? tidy(n) : null;
+  }
+
+  function listenTo(field) {
+    field.addEventListener('change', () => {
+      const to = given(field);
+      if (to !== null) setHow(field.dataset.set, to);
+      showSets();
+    });
+    field.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && field.type === 'text') field.blur();
+    });
   }
 
   /** Move an end. Pushed past the other, it takes that one along, and the slider keeps its length. */
@@ -110,6 +181,7 @@
     value = held(value, low, high);
     drawSlider();
     showEnds();
+    showSets();
     give();
     keep();
   }
@@ -142,8 +214,10 @@
   function take(saved) {
     [low, high] = saved && saved.low < saved.high ? [saved.low, saved.high] : [LOW, HIGH];
     value = held(Number.isFinite(saved?.value) ? saved.value : middle(), low, high);
+    for (const [name, usual] of Object.entries(USUAL)) how[name] = saved?.[name] ?? usual;
     drawSlider();
     showEnds();
+    showSets();
     give();
   }
 
@@ -151,5 +225,11 @@
     take(saved);
     hetu.changed(take);       // Undo, or another page: go on with that
     fields.forEach(listen);
+    sets.forEach(listenTo);
+    opens.addEventListener('click', () => {
+      settings.hidden = !settings.hidden;
+      face.hidden = !settings.hidden;
+      opens.setAttribute('aria-expanded', String(!settings.hidden));
+    });
   });
 </script>

@@ -143,6 +143,36 @@ li.task > input:disabled {
   padding: 0;
   background: none;
 }
+/* With a button to copy it, the code scrolls beside the button and never under it, and the button stands on the first line. */
+:is(.notes-view, .chat-text) pre:has(> .code-copy) {
+  position: relative;
+  padding: 0;
+  overflow: visible;
+}
+:is(.notes-view, .chat-text) pre:has(> .code-copy) > code {
+  display: block;
+  margin: 0 calc(var(--button) + var(--s-2)) 0 var(--s-2);
+  padding: var(--s-2) 0;
+  overflow-x: auto;
+}
+:is(.notes-view, .chat-text) pre > .code-copy {
+  position: absolute;
+  top: calc(var(--s-2) + 0.5lh - var(--button) / 2);
+  right: var(--s-1);
+  width: var(--button);
+  height: var(--button);
+}
+:is(.notes-view, .chat-text) pre > .code-copy svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (pointer: coarse) {
+  :is(.notes-view, .chat-text) pre > .code-copy::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+  }
+}
 :is(.notes-view, .chat-text) .table {
   margin: 0 0 var(--s-2);
   overflow-x: auto;

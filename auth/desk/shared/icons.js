@@ -59,6 +59,7 @@ export const ICONS = {
   share: 'M12 15V4M8 7.5L12 4l4 3.5M8 11H5.5v9h13v-9H16',
   archive: 'M4 5h16v4H4zM5.5 9v10.5h13V9M10 13h4',
   history: 'M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5M12 8v4.5l3 1.8',
+  compare: 'M12 3v18M9 6H4v12h5M15 6h5v12h-5',
   pin: 'M9 4h6l-1 6 4 4H6l4-4zM12 14v6',
   mail: 'M4 6h16v12.5H4zM4 7l8 6.5L20 7',
   note: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
@@ -120,9 +121,11 @@ export const ICONS = {
   keys: 'M3 5h18v14H3zM9 13v6M15 13v6M7.5 5v8h3V5M13.5 5v8h3V5',
   piano: 'M4 20V6a2 2 0 0 1 2-2h3.5c4 0 3 5 6 6c3 1 4.5 1 4.5 4v6zM4 15h16M9.3 15v5M14.7 15v5',
   laptop: 'M5 5h14v10H5zM2.5 19h19',
-  // Two of the risks (agents/risks.js) that nothing else here says. From Lucide, whose licence is in more-icons.js.
+  // Two of the risks (agents/risks.js) that nothing else here says, and vouching (cards/invites-vouches.js). From Lucide, whose licence is in more-icons.js.
   wallet:
     'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  handshake:
+    'M11 17l2 2a1 1 0 1 0 3-3M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4M21 3l1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8',
   lamp: 'M12 12v6M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23ZM8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z',
   keyboard: 'M2.5 5.5h19v13h-19zM6.5 9.5h.01M10.2 9.5h.01M13.8 9.5h.01M17.5 9.5h.01M8 14.5h8',
   terminal: 'M5 7l5 5-5 5M12.5 17.5H19',

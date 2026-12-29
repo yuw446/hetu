@@ -73,7 +73,8 @@ export function makeBoardLines({ made, boardNamed = () => '' }) {
   };
   /** The lines of one step: what differs between two layouts. args: as the tool got them. got: what it answered. */
   const linesOf = function lines(e, tool, given, was, is, got) {
-    const args = holding(e, given);
+    const { prompt_edits: edits, ...others } = holding(e, given),
+      args = edits === undefined ? others : { ...others, prompt: got.prompt_now }; // passages are read as the prompt they give, beside the one before
     const key = (c) => JSON.stringify([c.from, c.out, c.to, c.in, c.as || '', c.style || '']),
       had = new Map(was.cables.map((c) => [key(c), c])),
       has = new Map(is.cables.map((c) => [key(c), c])),

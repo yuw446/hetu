@@ -64,6 +64,17 @@ most 10 wait, each for 3 days. Pausing or disconnecting the AI takes its own awa
 Their no lasts a day for that person and app, whichever AI asks. After three in a row that AI can't ask at all, until they press Let it ask again.
 `people_cut_off` still works at once.
 
+**Vouching.** People can say that they know someone and would let them in here (`src/people/vouches.js`, `src/routes/api/vouches.js`, and Settings,
+Vouching: `desk/settings/vouching.js`). It gives nobody access to anything, and there's no score. It's one way: two people can each vouch for the other.
+
+- It's asked by address, and the other person says yes or no in their Settings. A dot on the Hetu menu tells them. No email goes out.
+- Whoever asks gets the same answer whether or not the address is here. A no isn't told: the question looks unanswered until it ends, after 14 days.
+  For 90 days that person's questions don't arrive, and asking again looks as it did the first time.
+- At most five for each person, questions included, and ten questions a day.
+- Either of the two ends it at once, and the row is deleted. Being cut off ends all of someone's. The trail has nothing of any of this, since it can't forget.
+- An owner sees those that stand, on the Invite tree card, and nothing of questions and noes. An owner doesn't vouch, and isn't told apart from an
+  address that isn't here. No agent's tool, search or board file reaches any of it, and Work and the copy on a computer don't have it.
+
 **Codes.** On `/account` Fran can make a code instead of typing an address (`codes.js`, `by-code.js`): a QR code and the same 12 letters, for 1 to 20
 people and for an hour to 30 days, into Hetu itself and any shared app they tick. The friend scans it or types it at `/join`, and signs in with
 their own Google account.
@@ -146,7 +157,11 @@ change the notice in the same pull request.
   for their server before filling in the lines, or leaves the lines empty and shows no texts.
 - **Someone who signs in is asked once**, at `/agree`, on the way back from Google. It shows the points under "In short" of both
   texts. Someone who was signed in already is asked when they next open the desk or `/account`. The owner never is.
-- **It isn't a lock.** It asks on Hetu's own pages only. A desk that's open already, other apps and connected AIs go on as they were.
+- **It isn't a lock on the desk.** It asks on Hetu's own pages only. A desk that's open already and other apps go on as they were.
+- **AIs can read both texts** with the tool `privacy_notice`: the points in short or all of one, the version and date, what changed, and whether
+  their person agreed. The owner's AIs have it on the graph's MCP (`../src/terms.js`), everyone else's at `/boards/mcp` (`src/agents/own-terms.js`).
+- **An AI can't agree, and waits until its person has.** While someone still has to agree, their AI at `/boards/mcp` can only read the texts. Any other
+  tool answers with the link to `/agree`, and changes nothing. That goes for everyone's AIs at once when `VERSION` goes up. The owner's AIs never wait, in Work neither.
 - **What's kept:** the table `agreed` has the address, the version and when, and the trail gets an `agreed` entry.
 - **Raise `VERSION` only when something important changes**, and say what in `CHANGED`: everyone is asked again. For a small
   correction, change `DATE` alone.
@@ -219,7 +234,7 @@ everything from before, and Work, which begins empty (`src/people/profiles.js`).
   with its boards and sends it with everything it asks (`desk/shared/whose.js` does it for the whole page). When the mark isn't that of the space that's open, the server
   answers 409 and does nothing (`another`), and the page keeps what it hadn't sent on the device, under whose it is, and loads again. The mark is only
   compared. It also stops a tab from before someone else signed in. A page that sends none can't change anything in Work.
-- **Work answers only what's on a list** (`IN_WORK`): boards, copying and moving cards between them, settings with a Developer mode of its own (it lists no staging copies and has no YOLO mode, which go by `canDev` and connected apps), notes with their files, cards with code, AI cards, connected AIs, keys, and the sites cards may ask. Everything
+- **Work answers only what's on a list** (`IN_WORK`): boards, copying and moving cards between them, settings with a Developer mode of its own (it lists no staging copies and has no YOLO mode, which go by `canDev` and connected apps), notes with their files, cards with code and their chats, computers, AI cards, connected AIs, keys, and the sites cards may ask. Everything
   else isn't there, new addresses too. Before adding a line, look at what that address tells, and what it starts.
 - **Work isn't an owner**, so what's only for one stays shut. Notes, cards with code, keys and sites ask `auth.profiles.makes(space)` instead of `isOwner`: an owner's Personal and their Work.
   Change an `isOwner` to it one place at a time, once Work may have that. On the desk it's `S.makes` beside `S.owner`.
@@ -251,6 +266,12 @@ everything from before, and Work, which begins empty (`src/people/profiles.js`).
   - **What it doesn't stop:** whoever clears the cookies and can sign in to that Google account.
 - **"Copy to Work…"** (`src/boards/work-copy.js`, `desk/boards/work-copy.js`) is the only way from Personal to Work, and only by the person's own press there. It's a new board in Work,
   put together as a board file is (`desk/boards/keeping.md`), with less in it: `desk/boards/keeping.md`, "Copying a board to Work". There's no way back yet, and nothing in Work says it was a copy.
+- **The chats of Work's cards** are answered by Claude Code on a computer paired with Work, on the account chosen there (`client/CONTRACT.md`, "Paired with Work").
+  - Computers belong to a space as boards do, so neither profile finds the other's. `src/system/work-computers.js` lists what one of Work's may do and ask for: Claude Code, and nothing else.
+  - What Claude Code can do there is a list by tool and argument (`src/agents/work-agent.js`): read, test and suggest for the cards of that board. Something new for Personal isn't there until it's put on that list.
+    Boards have no chat in Work yet, and chats take no files.
+  - Pairing asks for a passkey, a check that counts for pairing alone. Personal's Settings says how many computers Work has, without names, and can remove them all. "Stop everything" ends runs in both.
+  - A card copied from Personal brings its newest code and none of its chat, so neither does a run.
 - **Room is counted together**, so Work can tell that Personal is full and nothing more.
 - `test/people/profiles.test.js` puts a word in every table of the one and looks for it in all that the other can ask, both ways. A new table that
   keeps things under no address stops it, until it's written there why that's fine.

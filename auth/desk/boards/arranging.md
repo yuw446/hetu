@@ -2,6 +2,9 @@
 
 Collapsing, stacking, tidying, copying and moving cards, boards inside boards, and undo. File names count from `auth/`.
 
+- Moving by the keys (`desk/boards/nudging.js`): with the keys on a card's bar, after a press on it, or with cards chosen, the arrows move them by one step of the dots,
+  and Shift with them changes one card's size. A stack takes along what's in it. One run of keys is one step to undo, and is said to a screen reader. In a card or a field the arrows keep
+  their own meaning. They never put a card in a stack or take it out: that's in its menu, under Move.
 - Collapsing: the arrow on a card's bar takes it one step smaller, first to its essentials, then to its bar. On the bar alone, the arrow opens it again.
   Pressed and held, by mouse or finger, it goes straight to the bar (`desk/cards/hold.js`). Behind a narrow bar's "…", that has a line of its own.
   Either way it stays plugged in and what flows through it keeps flowing. Its right-click menu goes to any of the three at once, and also

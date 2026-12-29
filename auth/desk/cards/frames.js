@@ -7,7 +7,9 @@ import { isFolder } from '../boards/folder.js';
 import { cantHere, needsHetu } from '../boards/home-words.js';
 import { filterOf } from '../video/filters.js';
 import { icon } from '../shared/icons.js';
-import { OPEN } from '../shared/api.js';
+import { OPEN, WITH } from '../shared/api.js';
+import { get } from '../shared/parts.js';
+import { came } from '../friends/came.js';
 import { typeIcon } from './dress.js';
 import { onHold } from './hold.js';
 import { seeks } from './source-rules.js';
@@ -65,6 +67,8 @@ export function makeFrames(desk) {
     drawnButton,
     cardSteps,
   } = desk;
+  /** Cards of somebody else's board that are only to look at (friends/shown.js). */
+  const shown = parts.part(async () => (await get('friends/shown.js')).makeShown(helpers, { changed: flowSoon }));
   function frameFor(p, title) {
     const app = p.app,
       later = (part, draw) => parts.card(part, p, iconOf(p), draw),
@@ -74,6 +78,7 @@ export function makeFrames(desk) {
     if (S.home && (needsHetu(S.home, app) || Object.hasOwn(EVENTS, app) || STAGING.test(app)))
       return gone(cantHere(S.home, app, labelFor(app)));
     if (p.empty) return later(desk.empty, (m, now) => emptyPlace(m, now || p));
+    if (WITH && came.has(p.id)) return later(shown, view);
     if (app === 'notes')
       return S.notes
         ? later(desk.notes, (n) =>
@@ -181,6 +186,10 @@ export function makeFrames(desk) {
       return S[app === 'gmail' ? 'gmail' : 'linked'] && !OPEN
         ? later(app === 'gmail' ? desk.gmail : desk.appPage, view)
         : gone('This card is only for whoever this Hetu belongs to. You can close it.');
+    if (app === 'routine')
+      return S.routines && !OPEN
+        ? later(desk.routineCard(), view)
+        : gone('Routines are for whoever this Hetu belongs to.');
     if (app === 'feedback')
       return S.settings.canDev
         ? later(desk.feedback, (m) =>

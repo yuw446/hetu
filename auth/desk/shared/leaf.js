@@ -289,6 +289,7 @@ export function sizeOf(kind) {
  * changing its height too. reach(): how much [wider, higher] it gets for each pixel to the right and down. loose: its height is its own until they pull it up or down.
  * edge: it's pulled one way only. A corner keeps the shape it had while Shift is down.
  * done(): it was let go, or a key gave it its size, and that's kept.
+ * kept: where its size is kept, { get(), put(size or undefined) }: on this device, unless it belongs to something that's saved.
  */
 export function sizeGrip({
   el,
@@ -301,10 +302,11 @@ export function sizeGrip({
   loose = false,
   edge = false,
   done = () => {},
+  kept = { get: () => sizeOf(kind), put: (size) => keepSize(kind, size) },
 }) {
   let from = null,
     tapped = -Infinity;
-  const start = () => ({ size: now(), high: sizeOf(kind)?.[1] ?? null, by: reach(), tall: !loose });
+  const start = () => ({ size: now(), high: kept.get()?.[1] ?? null, by: reach(), tall: !loose });
   const pull = (s, dx, dy) => {
     const to = [s.size[0] + dx * s.by[0], s.size[1] + dy * s.by[1]];
     if (!s.inShape) return show([to[0], s.tall ? to[1] : s.high], s.tall);
@@ -322,12 +324,12 @@ export function sizeGrip({
   };
   const keep = (s) => {
     const [w, h] = now();
-    keepSize(kind, [w, s.tall || s.inShape ? h : s.high]);
+    kept.put([w, s.tall || s.inShape ? h : s.high]);
     done();
   };
   const usual = () => {
     show(null, false);
-    keepSize(kind, undefined);
+    kept.put(undefined);
     done();
   };
   const end = (e) => {

@@ -1,0 +1,150 @@
+/* ---------- the fields of a prompt, how its card is arranged, and the popup for both (fields.js, field-setup.js) ---------- */
+/* They're over the prompt and what comes of it, since they're what's set before a run. */
+.ask-fields {
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border-bottom: var(--hair) solid var(--rule);
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  gap: var(--s-2) var(--s-3);
+  align-items: end;
+}
+.ask-fields > * {
+  max-width: 18rem;
+}
+.ask-fields[hidden] {
+  display: none;
+}
+.ask-fields .card-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-1);
+}
+.ask-fields output {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.ask-fields :is(input[type="text"], input[type="range"]) {
+  width: 100%;
+  min-width: 0;
+  height: var(--target);
+}
+.ask-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  color: var(--fg);
+}
+.ask-fields > .corded > :not(span) {
+  opacity: 0.5;
+}
+:is(.brief, .only-look) .ask-fields {
+  display: none;
+}
+
+.card-page > .ai-need {
+  padding: 0;
+}
+
+/* The prompt over what comes of it, at any width. The tab stays at the left of both. */
+.ask-top > .card-pages {
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+}
+.ask-top > .card-pages:has(> .card-page:not([hidden])) {
+  /* A low card scrolls both together, so that neither is squeezed. */
+  grid-template-rows: minmax(10rem, 2fr) minmax(6rem, 3fr);
+  overflow-y: auto;
+}
+.ask-top > .card-pages > .card-tab {
+  grid-row: 1 / -1;
+}
+.ask-top > .card-pages > :not(.card-tab) {
+  grid-column: 2;
+}
+.ask-top > .card-pages > .ask-edge {
+  display: none;
+}
+.ask-top > .card-pages > .card-page:not([hidden]) ~ :is(.ai-work, .card-look):not([hidden]) {
+  display: flex;
+  border-left: 0;
+  border-top: var(--hair) solid var(--rule);
+}
+
+.text-small :is(.ai-ask, .ask-ink, .ai-out) {
+  font-size: var(--t--1);
+}
+.text-large :is(.ai-ask, .ask-ink, .ai-out) {
+  font-size: 1.125rem;
+}
+
+.setup h3 {
+  margin: var(--s-3) 0 var(--s-1);
+  padding-top: var(--s-2);
+  border-top: var(--hair) solid var(--rule);
+  font-size: var(--t--1);
+  font-weight: 500;
+  color: var(--dim);
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.setup-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setup select {
+  width: 100%;
+  height: var(--target);
+  font-size: inherit;
+}
+.setup-own {
+  margin: var(--s-1) 0 var(--s-2) calc(6rem + var(--s-2));
+}
+.setup-own.slider {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+.setup-own.switch {
+  display: grid;
+  gap: var(--s-1);
+}
+.setup-own.switch label {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+}
+.setup-own label > span {
+  font-size: var(--t--1);
+  color: var(--dim);
+}
+.setup-own :is(input, textarea) {
+  width: 100%;
+  margin: 0;
+}
+.setup-own[hidden],
+.setup-no:empty {
+  display: none;
+}
+.setup-no {
+  margin: var(--s-1) 0;
+  font-size: var(--t--1);
+  color: var(--bad);
+}
+.setup-shows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-2);
+  margin-top: var(--s-2);
+}
+.setup-shows label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+}

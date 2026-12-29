@@ -1,9 +1,10 @@
-// "Make it now" on a wish (agents/wishes.js), on a desk in a real browser with a pretend Hetu client. With PICTURES=<folder> it leaves pictures there.
+// Planting a wish (agents/wishes.js, planted-panel.js), and what comes of it at its tag, on a desk in a real browser with a pretend Hetu client. With PICTURES=<folder> it leaves pictures there.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { openWithMac } from './mac.js';
-import { card, tab, until } from './use.js';
+import { ADMIN_TOKEN } from './open.js';
+import { atRest, card, tab, until } from './use.js';
 
 const LAYOUT = {
   panes: [
@@ -13,7 +14,126 @@ const LAYOUT = {
   cables: [{ from: 'speed', out: 'level', to: 'wave', in: 'speed' }],
 };
 
-test('Make it now puts a new card there, opens its chat, and shows Claude Code at work', async (t) => {
+/** Claude Code finds that a wish takes a new card, and the owner lets it: ends in the card's own chat. n: the run at the wish. */
+async function makeIt(page, { use, say, next }, n = 0) {
+  const job = await next(n),
+    panel = page.locator('.of-spot');
+  await use(job, 'card_read');
+  await use(job, 'card_suggest', { new_card: { name: 'Something', why: 'Nothing here does this.' } });
+  await say(job, { text: 'It takes a new card.', new: true }, { done: true, tokens: { in: 1, out: 1 } });
+  const make = panel.getByRole('button', { name: 'Create card' });
+  await make.waitFor();
+  await page.waitForTimeout(800);
+  await make.click();
+  await panel.waitFor({ state: 'detached' });
+  return next(n + 1);
+}
+const plantAt = async (page, words) => {
+  const spot = await atRest(card(page, 'speed'));
+  await page.mouse.click(spot.x + 60, spot.y + spot.height + 120, { button: 'right' });
+  await page.locator('.ctx .ctx-item', { hasText: 'Add a work order here' }).click();
+  const panel = page.locator('.wish-panel');
+  await panel.locator('textarea').fill(words);
+  await page.waitForTimeout(700);
+  await panel.getByRole('button', { name: 'Start now' }).click();
+  await page.locator('.of-spot').getByText(words).waitFor();
+};
+
+test('a planted wish is answered at its tag: Apply, Undo, and the bin takes it off', async (t) => {
+  const { page, say, use, next, errors } = await openWithMac(t, [['first', 'First', { ...LAYOUT, cables: [] }]]);
+  await page.reload();
+  await tab(page, 'first').click();
+  await card(page, 'wave').waitFor();
+  await plantAt(page, 'I want to set the speed by hand');
+  const tag = page.locator('.wish'),
+    panel = page.locator('.of-spot'),
+    cords = () => page.locator('.cord').count();
+  await tag.getByText('In progress').waitFor();
+  assert.equal(await page.locator('.pane').count(), 2, 'no card came');
+  const job = await next(0);
+  await use(job, 'card_read');
+  await use(job, 'card_suggest', {
+    board: [{ tool: 'board_cords', args: { plug: [{ from: 'speed', out: 'level', to: 'wave', in: 'speed' }] } }],
+  });
+  await say(job, { text: 'Your slider can do it.', new: true }, { done: true, tokens: { in: 1, out: 1 } });
+  await tag.getByText('Suggestion ready').waitFor();
+  await panel.getByRole('button', { name: 'Decline' }).waitFor();
+  assert.equal(await cords(), 0);
+  await panel.getByRole('button', { name: 'Close' }).click();
+  await panel.waitFor({ state: 'detached' });
+  await tag.click();
+  await page.waitForTimeout(900);
+  await panel.getByRole('button', { name: 'Apply' }).click();
+  await tag.getByText('Done').waitFor();
+  await until('the cord', cords, (n) => n === 1);
+  await panel.getByRole('button', { name: 'Undo' }).click();
+  await until('no cord', cords, (n) => n === 0);
+  const off = panel.getByRole('button', { name: 'Remove work order' });
+  await off.click();
+  await off.click();
+  await tag.waitFor({ state: 'detached' });
+  await panel.waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+});
+
+test('a tag keeps its size when the board is zoomed, and shows on an upright cord', async (t) => {
+  const tall = structuredClone(LAYOUT);
+  Object.assign(tall.panes[1], { x: 0, y: 560 });
+  const { page, next } = await openWithMac(t, [['first', 'First', tall]]);
+  await page.reload();
+  await tab(page, 'first').click();
+  const box = await atRest(page.locator('.cord').first());
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+  await page.locator('.ctx .ctx-item', { hasText: 'Add a work order here' }).click();
+  await page.locator('.wish-panel textarea').fill('Slower');
+  await page.waitForTimeout(700);
+  await page.locator('.wish-panel').getByRole('button', { name: 'Start now' }).click();
+  await next(0);
+  await page.locator('.of-spot').getByRole('button', { name: 'Close' }).click();
+  const tag = page.locator('.wish.cord-beside'),
+    high = async () => Math.round((await tag.boundingBox()).height);
+  await until(
+    'it can be seen',
+    () => tag.evaluate((x) => getComputedStyle(x).opacity),
+    (o) => o === '1',
+  );
+  assert.equal(await high(), 28);
+  await page.mouse.move(700, 600);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, 20);
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(500);
+  assert.equal(await high(), 28);
+});
+
+test('an agent’s wish waits for Go ahead, with its words over the talk after that', async (t) => {
+  const { page, base, next, jobs, errors } = await openWithMac(t, [['first', 'First', LAYOUT]]);
+  const r = await fetch(`${base}/admin/desk`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${ADMIN_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      tool: 'wish_plant',
+      args: { board: 'first', words: 'A Scope would show the wave', place: { x: 100, y: 400 } },
+      from: { trace: 'a'.repeat(32), id: 'b'.repeat(16), conn: `c-${'ab'.repeat(8)}` },
+    }),
+  });
+  assert.equal(r.status, 200);
+  await page.reload();
+  await tab(page, 'first').click();
+  await page.locator('.wish.theirs').click();
+  const panel = page.locator('.of-spot'),
+    go = page.locator('.order-open').getByRole('button', { name: 'Start', exact: true });
+  await go.waitFor();
+  assert.equal(jobs.length, 0);
+  await page.waitForTimeout(700);
+  await go.click();
+  await next(0);
+  await panel.getByText('A Scope would show the wave').waitFor();
+  await panel.locator('.chat-field').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('a wish that takes a new card puts a new card there, opens its chat, and shows Claude Code at work', async (t) => {
   const { page, say, use, next, errors } = await openWithMac(t, [['first', 'First', LAYOUT]], { scale: 2 }),
     shot = async (name) => {
       if (!process.env.PICTURES) return;
@@ -23,11 +143,11 @@ test('Make it now puts a new card there, opens its chat, and shows Claude Code a
   await page.reload();
   await tab(page, 'first').click();
   await card(page, 'wave').waitFor();
-  const spot = await card(page, 'speed').boundingBox();
+  const spot = await atRest(card(page, 'speed'));
   await page.mouse.click(spot.x + 60, spot.y + spot.height + 120, { button: 'right' });
-  await page.locator('.ctx .ctx-item', { hasText: 'Wish for a card here' }).click();
+  await page.locator('.ctx .ctx-item', { hasText: 'Add a work order here' }).click();
   const panel = page.locator('.wish-panel'),
-    make = panel.getByRole('button', { name: 'Make it now' });
+    make = panel.getByRole('button', { name: 'Start now' });
   await make.waitFor();
   assert.match(await panel.innerText(), /Claude Code on Fran’s Mac/);
   await make.click();
@@ -39,12 +159,12 @@ test('Make it now puts a new card there, opens its chat, and shows Claude Code a
   await panel.locator('textarea').fill('A frame rate limiter for a 24 fps old movie look');
   await shot('1-wish');
   await make.click();
-  const chat = page.locator('.leaf.talk:not(.leaving)');
+  const job = await makeIt(page, { use, say, next });
+  const chat = page.locator('.pane .leaf.talk:not(.leaving)');
   await chat.getByText('A frame rate limiter for a 24 fps old movie look').waitFor();
   await panel.waitFor({ state: 'detached' });
   assert.equal(await page.locator('.wish').count(), 0, 'no tag is left: it’s in the chat');
   assert.equal(await page.locator('.pane').count(), 3);
-  const job = await next(0);
   await say(
     job,
     { took: true },
@@ -102,7 +222,7 @@ test('Make it now puts a new card there, opens its chat, and shows Claude Code a
 async function onCord(t) {
   const LONG = structuredClone(LAYOUT);
   Object.assign(LONG.panes[1], { x: 0, y: 720 });
-  const { page, use, next, errors } = await openWithMac(t, [['first', 'First', LONG]], { scale: 2 }),
+  const { page, say, use, next, errors } = await openWithMac(t, [['first', 'First', LONG]], { scale: 2 }),
     shot = async (name) => {
       if (!process.env.PICTURES) return;
       await page.waitForTimeout(900);
@@ -113,27 +233,28 @@ async function onCord(t) {
   await tab(page, 'first').click();
   await card(page, 'wave').waitFor();
   const wish = async (words) => {
-    const box = await page.locator('.cord').first().boundingBox();
+    const box = await atRest(page.locator('.cord').first());
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
-    await page.locator('.ctx .ctx-item', { hasText: 'Make a wish here' }).click();
+    await page.locator('.ctx .ctx-item', { hasText: 'Add a work order here' }).click();
     const panel = page.locator('.wish-panel');
-    await panel.getByText(/in a new card in this cord/).waitFor();
+    await panel.getByText(/^Once started/).waitFor();
     await panel.locator('textarea').fill(words);
     await shot('1-wish');
     await page.waitForTimeout(700);
-    await panel.getByRole('button', { name: 'Make it now' }).click();
-    await page.locator('.leaf.talk:not(.leaving)').getByText(words).waitFor();
+    await panel.getByRole('button', { name: 'Start now' }).click();
+    const job = await makeIt(page, { use, say, next });
+    await page.locator('.pane .leaf.talk:not(.leaving)').getByText(words).waitFor();
+    return job;
   };
   return { page, use, next, wish, shot, cords, past: page.locator('.pane.past'), errors };
 }
 
 test('a card wished for on a cord starts plugged in there, and stays there with its first code', async (t) => {
-  const { page, use, next, wish, shot, cords, past, errors } = await onCord(t);
-  await wish('Slower and softer');
+  const { page, use, wish, shot, cords, past, errors } = await onCord(t);
+  const job = await wish('Slower and softer');
   await until('two cords', cords, (n) => n === 2);
   await past.waitFor();
   await shot('2-plugged-in');
-  const job = await next(0);
   await use(job, 'card_read');
   const got = await use(job, 'card_suggest', {
     code: '<main class="card-root"><p class="card-big">Softer</p></main>',
@@ -177,32 +298,34 @@ test('closing the new card leaves the cord as it was, and one undo brings both b
   assert.deepEqual(errors, []);
 });
 
-test('a wish can be left for later, and made from its tag', async (t) => {
-  const { page, next } = await openWithMac(t, [['first', 'First', LAYOUT]]);
+test('a wish that waits goes to Claude Code from its tag', async (t) => {
+  const { page, base, next } = await openWithMac(t, [['first', 'First', LAYOUT]]);
+  await page.request.post(`${base}/desk/api/wishes`, {
+    headers: { origin: base },
+    data: { board: 'first', place: { x: 100, y: 400 }, text: 'A moon clock' },
+  });
   await page.reload();
   await tab(page, 'first').click();
-  const spot = await card(page, 'speed').boundingBox();
-  await page.mouse.click(spot.x + 60, spot.y + spot.height + 120, { button: 'right' });
-  await page.locator('.ctx .ctx-item', { hasText: 'Wish for a card here' }).click();
-  const panel = page.locator('.wish-panel');
-  await panel.locator('textarea').fill('A moon clock');
-  await panel.getByRole('button', { name: 'Leave it for later' }).click();
   await page.locator('.wish', { hasText: 'A moon clock' }).click();
-  await panel.locator('textarea').fill('A moon clock, small');
+  const panel = page.locator('.order-open');
+  await panel.getByRole('button', { name: 'Edit the text' }).click();
+  await panel.getByLabel('What should be done').fill('A moon clock, small');
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await panel.locator('.wish-text', { hasText: 'A moon clock, small' }).waitFor();
   await page.waitForTimeout(700);
-  await panel.getByRole('button', { name: 'Make it now' }).click();
-  await page.locator('.leaf.talk').getByText('A moon clock, small').waitFor();
+  await panel.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.locator('.of-spot').getByText('A moon clock, small').waitFor();
   assert.match((await next(0)).request.words, /A moon clock, small/);
-  assert.equal(await page.locator('.wish').count(), 0);
+  assert.equal(await page.locator('.wish').count(), 1);
 });
 
 test('in Safe mode a wish waits, and says why', async (t) => {
   const { page } = await openWithMac(t, [['first', 'First', LAYOUT]]);
   await page.goto(new URL('/?safe', page.url()).href);
   await tab(page, 'first').click();
-  const spot = await card(page, 'speed').boundingBox();
+  const spot = await atRest(card(page, 'speed'));
   await page.mouse.click(spot.x + 60, spot.y + spot.height + 120, { button: 'right' });
-  await page.locator('.ctx .ctx-item', { hasText: 'Wish for a card here' }).click();
-  await page.getByText('Safe mode is on, so nothing new is made here now.').waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Make it now' }).count(), 0);
+  await page.locator('.ctx .ctx-item', { hasText: 'Add a work order here' }).click();
+  await page.getByText('Safe mode is on, so nothing new begins here now.').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Add', exact: true }).count(), 1, 'planted, it waits');
 });

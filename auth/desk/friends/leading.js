@@ -163,6 +163,11 @@ export function makeLeading(h, { page, now, lost, told }) {
   return {
     about(x) {
       if (x.cards.join() !== cards.join() || x.held.join() !== now.held.join()) sent.clear();
+      if (x.turn !== now.turn) {
+        // Update was pressed: the server began anew, so it needs to hear everything once more.
+        unsaid();
+        seen = was = null;
+      }
       now = x;
       cards = x.cards;
       pointing.about(x);

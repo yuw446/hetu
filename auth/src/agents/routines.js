@@ -13,7 +13,7 @@ import crypto from 'node:crypto';
 import { ownName } from '../../desk/cards/dress.js';
 import { NO_TRAIL } from '../system/trail.js';
 import { makeRoutineRuns } from './routine-run.js';
-import { OFTEN, isTime, isZone, nextAt } from './routine-times.js';
+import { NEVER, OFTEN, PRESS, isTime, isZone, nextAt } from './routine-times.js';
 import { No, applied, listed, shownSet, stampOf, tabsNow, told as toldTabs, undone } from './routine-tabs.js';
 
 export const MOST = 12, // routines
@@ -35,7 +35,7 @@ export const ALLOWED = {
       id: r.id,
       is: r.at,
       at: r.at,
-      what: `The routine “${r.name.replace(/["“”„‟«»]/g, ' ')}” runs by itself`,
+      what: `The routine “${r.name.replace(/["“”„‟«»]/g, ' ')}” runs ${r.often === PRESS ? 'when you press Start' : 'by itself'}`,
       says: `Claude Code${r.computer ? ` on ${r.computer}` : ''} does it, on your plan. What it suggests waits for you.`,
     })),
   end: ({ routines }, e, r) => routines.act(e, { do: 'off', id: r.id }),
@@ -245,7 +245,7 @@ export function makeRoutines({
         : '';
     if (!words) throw new Bad('Write what it should do.');
     if (words.length > MAX_WORDS) throw new Bad(`Keep it under ${MAX_WORDS.toLocaleString('en-US')} characters.`);
-    if (!OFTEN.includes(a.often)) throw new Bad('Choose how often it runs.');
+    if (a.often !== PRESS && !OFTEN.includes(a.often)) throw new Bad('Choose how often it runs.');
     if (!isTime(a.time)) throw new Bad('Choose a time.');
     if (!isZone(a.tz)) throw new Bad('Hetu doesn’t know that time zone.');
     const name = ownName(typeof a.name === 'string' ? a.name : ''),
@@ -316,7 +316,9 @@ export function makeRoutines({
       setImmediate(tick);
     },
     stop(e, a) {
-      stopRun(e, got(e, a.id).id);
+      const r = got(e, a.id);
+      stopRun(e, r.id);
+      if (r.due) q.next.run(r.next, 0, e, r.id); // nor does it go on waiting for its computer
     },
     apply: (e, a) => apply(e, a),
     leave(e, a) {
@@ -391,7 +393,7 @@ export function makeRoutines({
         return {
           ...{ id: r.id, name: r.name, words: r.words, often: r.often, time: r.time, tz: r.tz, computer: r.computer },
           live: !!r.live,
-          ...(r.live ? { next: r.next } : {}),
+          ...(r.live && r.next < NEVER ? { next: r.next } : {}),
           ...(on.get(e)?.routine === r.id ? { on: true } : {}),
           ...(no ? { held: no } : {}),
           ...(ENDS[r.ended] ? { ended: ENDS[r.ended] } : {}),
@@ -437,7 +439,13 @@ export function makeRoutines({
     q.all
       .all(lower(email))
       .filter((r) => r.live)
-      .map((r) => ({ id: r.id, name: r.name, at: r.since, computer: there(r.email, r.computer)?.name || '' }));
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        often: r.often,
+        at: r.since,
+        computer: there(r.email, r.computer)?.name || '',
+      }));
   /** They were cut off: nothing of it stays. */
   function forget(email) {
     const e = lower(email);

@@ -159,7 +159,7 @@ test('an agent sets one up with a key, which waits in Settings; only the name of
     added = [];
   // The key is kept before the server starts, as saving one asks for a check that it's Fran.
   const env = (base, dir) => {
-    const db = new DatabaseSync(`${dir}/auth.db`);
+    const db = new DatabaseSync(`${dir}/auth.db`, { timeout: 5000 });
     added.push(
       makeKeys({ db, secret: keysSecret(dir) })
         .add(ME, { service: 'other', name: 'Example', host: 'api.example.com', how: 'bearer', key: KEY })

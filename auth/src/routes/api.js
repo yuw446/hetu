@@ -22,6 +22,7 @@ import { makeBoardSitesApi } from './api/board-sites.js';
 import { makeComputers } from './api/computers.js';
 import { makeTravelApi } from './api/travel.js';
 import { makeLendingApi } from './api/lending.js';
+import { makeVouchesApi } from './api/vouches.js';
 import { makeSharing } from './api/sharing.js';
 import { makeReposAndMaps } from './api/repos.js';
 import { makeBoards } from './api/boards.js';
@@ -68,6 +69,7 @@ export function makeApi(hetu) {
     makeComputers,
     makeTravelApi,
     makeLendingApi,
+    makeVouchesApi,
     makeSharing,
     makeReposAndMaps,
     makeBoards,

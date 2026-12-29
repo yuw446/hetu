@@ -5,11 +5,9 @@
 //
 // What a step never holds:
 // - Whether something is on, and what lets it run by itself (STARTS). Undo starts nothing, and a card that comes back is off.
-// - What the desk writes into the board by itself (COPIED): a note's title, a custom card's ports. It's no change of theirs.
-// - Answers, runs, and what went out of Hetu.
+// - What the desk writes into the board by itself (COPIED): a note's title, a custom card's ports. Nor answers, runs, and what went out of Hetu.
 //
-// What's in a card and not in the board (a note's words, a prompt, rows, tasks) is a step too: the card tells of it (wrote), keeps what to
-// go back by, and puts it back itself (its rewrite()), since it's the one that knows whether somebody changed it since.
+// What's in a card and not in the board (a note's words, a prompt, rows, tasks) is a step too: the card tells of it (wrote), keeps what to go back by, and puts it back itself (rewrite()).
 import { NOTES, cordNotes, sameCord, sameNotes } from '../cords/patch.js';
 import { isFolder, tidy } from './folder.js';
 import { saidOf } from './front-rules.js';
@@ -24,8 +22,8 @@ const COPIED = {
   pd: ['title', 'ports'],
   chain: ['title'],
   part: ['title'],
-  ai: ['title', 'blanks'],
-  paint: ['title'],
+  ai: ['title', 'blanks', 'blocks'],
+  paint: ['title', 'blanks'],
   shot: ['title'],
   style: ['title'],
   flyer: ['title'],
@@ -41,6 +39,8 @@ const LOOKS = new Set([
   'fits',
   'collapsed',
   'folded',
+  'column',
+  'arrange',
   'folder',
   'icon',
   'colour',
@@ -335,7 +335,7 @@ export function inWords(d, nameOf) {
     if (only('front', 'names', 'faces', 'view', 'w', 'h') && setting('front', 'names', 'faces', 'view').length)
       return `changed what ${who(d.set)} shows`;
     if (only('x', 'y')) return `moved ${who(d.set)}`;
-    if (only('w', 'h')) return `resized ${who(d.set)}`;
+    if (only('w', 'h', 'column')) return `resized ${who(d.set)}`;
     if (only('icon', 'colour', 'edge', 'edgeColour')) return `changed how ${who(d.set)} looks`;
     if (only('title', 'name')) return `renamed ${who(d.set)}`;
     return `changed ${who(d.set)}`;

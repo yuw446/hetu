@@ -51,6 +51,7 @@ test('a risky step asks every time, until Settings says 10 minutes', async (t) =
   await shot(page, 'longer-asks');
   await ask.getByRole('button', { name: 'Close' }).click();
   await settings.getByText('Nothing was changed').first().waitFor();
+  await ask.waitFor({ state: 'detached' }); // it fades first
   assert.equal(await way('Every time').getAttribute('aria-checked'), 'true');
   await way('10 min').click();
   await yes();

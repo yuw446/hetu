@@ -1,36 +1,23 @@
+import { askedOf, takesBack } from './past-prompt.js';
 import { OPEN } from '../shared/api.js';
-import { blanksIn, blanksFor } from './blanks.js';
-import { promptBox } from './prompt.js';
+import { promptFields } from './fields.js';
 import { makeChat } from './chat.js';
 import { makeFlow } from './flow.js';
 import { icon } from '../shared/icons.js';
 import { lackOf } from '../boards/due.js';
 import { short } from './usage.js';
 import { address } from '../cards/paint.js';
+import { comparing } from '../cards/compare-item.js';
 import { passedThumbs, pluggedIn } from '../cards/passed-view.js';
 import { watch } from '../boards/written.js';
 import { calledIn } from '../cards/dress.js';
 import { sayOnce } from '../shared/same.js';
-import { needs, sends } from './card-says.js';
+import { needs, sends, WHY } from './card-says.js';
+import { askWidth } from './ask-width.js';
 import { startIn } from '../shared/typing.js';
 import { searchSwitch } from './ai-search.js';
-// The Semantic card: its prompt, its answer, and its buttons.
-const WHY = {
-  you: 'started by you',
-  said: 'you wrote to it',
-  timer: 'started by a timer',
-  arrival: 'started by an event',
-  spot: 'started by something seen',
-  heard: 'started by something said',
-  hook: 'started from outside',
-  card: 'started by a custom card',
-  chain: 'started by the card before it',
-  ais: 'started by what an AI did',
-  round: 'started by a loop',
-  usage: 'started by a Usage card',
-  away: 'run on your computer without internet',
-};
 
+// The Semantic card: its prompt, its answer, and its buttons.
 export function makeSemantic(ai) {
   const {
     call,
@@ -67,6 +54,7 @@ export function makeSemantic(ai) {
     mindRow,
     onPlan,
     tell,
+    blocks,
   } = ai;
   function semanticView(p) {
     const ask = el('textarea', {
@@ -89,7 +77,7 @@ export function makeSemantic(ai) {
       if (open) startIn(ask);
     };
     const wide = () => view.wide ?? view.root.clientWidth; // known already when all cards are brought up to date (show in ai.js)
-    const narrow = () => (wide() || pane(p.id)?.w || 0) < 460; // as in card.css
+    const narrow = () => pane(p.id)?.arrange?.ask !== 'top' && (wide() || pane(p.id)?.w || 0) < 460; // as in card.css
     const go = iconButton('play', 'Run', undefined, { class: 'icon card-go' }),
       said = el('span', { class: 'card-said', role: 'status' });
     const past = iconButton('history', 'Content version history', () => (view.past ? closePast() : openPast()));
@@ -122,16 +110,10 @@ export function makeSemantic(ai) {
         'Choose another AI',
       ),
       leaves = el('p', { class: 'ai-need', role: 'status', hidden: true }, left, ' ', other);
-    const by = el('p', { class: 'ai-looks', hidden: true }),
-      empty = el('p', { class: 'ai-looks', hidden: true });
-    // Each placeholder in the prompt is a block with an inlet of its own (blanks.js).
-    const blankOf = (name) => pane(p.id)?.blanks?.find((b) => b.name === name),
-      box = promptBox(h, ask, {
-        look: (name) => {
-          const b = blankOf(name);
-          return !!b && plugged(p.id, b.port);
-        },
-      });
+    const by = el('p', { class: 'ai-looks', hidden: true });
+    // Each placeholder in the prompt is a block with an inlet of its own, and may have a field on the card (fields.js).
+    const its = promptFields(h, { id: p.id, ask, pane, set, plugged, setup: () => ai.setup(p.id) }),
+      box = its.box;
     const more = el(
       'button',
       {
@@ -270,13 +252,18 @@ export function makeSemantic(ai) {
         { class: 'card-page' },
         by,
         box.root,
-        empty,
+        its.line,
         looks,
         kit,
         seek.line,
         el('div', { class: 'ask-under' }, mind.open, more, seek.button),
         mind.more,
       ),
+      edge = askWidth(h, {
+        page,
+        set: (column) => set(p.id, { column }),
+        fit: () => box.fit()?.(),
+      }),
       work = el('div', { class: 'ai-work' }, out, talk.root),
       bar = el('div', { class: 'card-bar' }, go, pass, grows, past, pin, note, said);
     const view = {
@@ -293,20 +280,13 @@ export function makeSemantic(ai) {
         need,
         barred,
         leaves,
-        el('div', { class: 'card-pages' }, tab, page, work),
+        its.row,
+        el('div', { class: 'card-pages' }, tab, page, edge.root, work),
         bar,
       ),
     };
 
-    /** Give the placeholders their inlets. A name half typed waits; one that's gone keeps its inlet until they leave the box, so
-     *  cutting it to paste it elsewhere doesn't unplug it. */
-    function sockets(left) {
-      if (view.fed || (!left && box.inside())) return;
-      const was = pane(p.id)?.blanks || [],
-        next = blanksFor(ask.value, was);
-      if (!left && document.activeElement === ask && was.some((b) => !next.some((n) => n.port === b.port))) return;
-      if (JSON.stringify(was) !== JSON.stringify(next)) set(p.id, { blanks: next.length ? next : undefined });
-    }
+    const sockets = (left) => !view.fed && its.sockets(left);
     async function save() {
       clearTimeout(view.saving);
       view.saving = 0;
@@ -463,6 +443,7 @@ export function makeSemantic(ai) {
       if (!view.past) return;
       fill(
         out,
+        r.runs?.length > 1 && comparing.button(p.id),
         !r.ok
           ? el('p', { class: 'card-empty' }, r.error || 'The content version history can’t be read just now.')
           : !r.runs.length
@@ -481,8 +462,7 @@ export function makeSemantic(ai) {
                       ` · ${WHY[x.why] || ''}${x.problem ? ` · ${x.problem}` : x.ended ? ` · ${Math.max(1, Math.round((x.ended - x.at) / 1000))} s` : ' · running'}${x.by ? ` · ${x.by}` : ''}${x.tokens ? ` · ${short(x.tokens)} tokens` : ''}`,
                     ),
                   ),
-                  el('h4', {}, 'Asked'),
-                  el('p', {}, x.ask),
+                  askedOf(el, x.ask, takesBack(x, view.fed, pane(p.id)) && ask, () => (closePast(), turn(true))),
                   x.cameIn
                     .map((c) => [
                       el('h4', {}, `Came in from ${c.title}${c.into ? ` for “${c.into}”` : ''}`),
@@ -552,11 +532,9 @@ export function makeSemantic(ai) {
       await refresh();
     }
     function closePast() {
-      if (view.past) {
-        view.past = false;
-        view.shown = null;
-        view.refresh();
-      }
+      if (!view.past) return;
+      Object.assign(view, { past: false, shown: null });
+      view.refresh();
     }
     const flow = makeFlow(() => view.root.isConnected && write());
     view.fit = box.fit;
@@ -577,25 +555,13 @@ export function makeSemantic(ai) {
         words.set(text);
       ask.readOnly = !!view.fed;
       by.hidden = !from;
-      // A prompt that got its placeholders elsewhere, or before there were any.
-      if (c && !view.met) {
-        view.met = true;
-        if (!pane(p.id)?.blanks && blanksIn(c.ask || '').length) sockets(true);
-      }
-      box.draw(view.wide !== undefined);
+      its.refresh({
+        known: !!c,
+        fed: !!view.fed,
+        quiet: !!view.trouble || (state === 'idle' && !pane(p.id)?.pinned && !!c?.problem),
+        later: view.wide !== undefined,
+      });
       more.hidden = !!view.fed;
-      const lone = view.fed
-        ? []
-        : [
-            ...new Set(
-              blanksIn(ask.value)
-                .filter((b) => b.otherwise === undefined && !(blankOf(b.name) && plugged(p.id, blankOf(b.name).port)))
-                .map((b) => b.name),
-            ),
-          ];
-      empty.hidden = !lone.length || document.activeElement === ask;
-      if (lone.length)
-        empty.textContent = `Plug something into “${lone[0]}”, or write what to use instead: {{${lone[0]}: something}}`;
       if (from)
         by.textContent = fed
           ? `From ${from.map((x) => x.title).join(' and ')}, in place of the one you typed.`
@@ -607,6 +573,7 @@ export function makeSemantic(ai) {
       const open = view.open ?? (!!c?.fresh || (!pane(p.id)?.folded && !(narrow() && c?.answer)));
       if (c && wide()) view.open = open; // once it's on the page, at the width it really has
       page.hidden = !open;
+      edge.refresh(pane(p.id));
       tab.setAttribute('aria-expanded', String(open));
       tab.title = open ? 'Close the prompt' : `Prompt: ${ask.value || 'nothing yet'}`;
       const who = mindOf(pane(p.id));
@@ -674,9 +641,10 @@ export function makeSemantic(ai) {
       note.hidden = !keep || !c?.answer || state !== 'idle' || view.past;
       past.hidden = evolve;
       setIcon(past, view.past ? 'back' : 'history', view.past ? 'Back to the answer' : 'Content version history');
+      its.arranged(view.root, { evolve: [grows, evolve], past: [past, view.past], pin: [pin, pinned], note: [note] });
       const bad = !!(view.trouble || (state === 'idle' && !pinned && c?.problem)),
         ahead = state === 'running' ? placeOf(p.id) : '';
-      if (bad) empty.hidden = true; // said once, in the bar
+      blocks.fresh(p.id);
       tell(
         view.root,
         view.trouble ||
@@ -692,6 +660,7 @@ export function makeSemantic(ai) {
                   ? `Pinned, from ${when(c.answeredAt)}`
                   : c?.problem ||
                     lacking() ||
+                    blocks.missing(p.id) ||
                     (c?.answeredAt ? `${when(c.answeredAt)}${c.by ? ` · ${c.by}` : ''}` : '')),
         bad,
       );
@@ -702,6 +671,7 @@ export function makeSemantic(ai) {
       if (evolve) showChat(c, state);
       write();
     };
+    const spots = blocks.watch(p.id, work, out, () => !view.writing && !view.past && !view.partly);
     /** Its answer, or as much of it as has flowed in. */
     const write = () => {
       if (view.past) return;
@@ -727,6 +697,7 @@ export function makeSemantic(ai) {
         return;
       }
       view.shown = answer;
+      spots.hide();
       view.partly = writing && evolve && !!c.answer; // with blocks of the last version still in it
       // It follows the writing for as long as its end is in sight. Someone who scrolled up to read stays there.
       const at = began && !evolve ? 0 : out.scrollTop,

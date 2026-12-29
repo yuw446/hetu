@@ -1,0 +1,9 @@
+{
+  "cards": {
+    "note": "new: Compare versions, in the card's menu, shows what changed in the note's text.",
+    "file": "new: Compare versions, in the card's menu, shows what changed in the file.",
+    "ai": "new: Compare versions, in the card's menu, shows what changed in the answer, the prompt and what came in.",
+    "paint": "new: Compare versions, in the card's menu, shows what changed in the picture and its prompt.",
+    "shot": "new: Compare versions, in the card's menu, shows what changed in the clip, its prompt and its settings."
+  }
+}

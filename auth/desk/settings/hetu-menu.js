@@ -6,6 +6,7 @@ import { sameCord, setOff, eventFor } from '../cords/patch.js';
 import { roomOf } from '../boards/space.js';
 import { isFolder, roomsOf } from '../boards/folder.js';
 import { icon } from '../shared/icons.js';
+import { rowsIn } from '../shared/by-keys.js';
 import { api, OPEN } from '../shared/api.js';
 import { accessTab } from '../custom/access-tab.js';
 import { makeLinks } from '../custom/access-links.js';
@@ -28,6 +29,7 @@ import { difference, takeBack, short } from '../boards/undo.js';
 import { differenceOf } from '../boards/closed-step.js';
 import { modes } from './modes.js';
 import { modePick } from './mode-pick.js';
+import { vouchAsks, wearVouch } from './vouch-dot.js';
 import { profilePick } from './profile-pick.js';
 import { safe } from './safe.js';
 import { makeMenuSays } from './menu-says.js';
@@ -121,12 +123,15 @@ export function makeHetuMenu(desk) {
   const inWork = () => S.profile === 'work'; // it has boards and settings so far (IN_WORK in src/people/profiles.js)
   const sharedWithMe = () =>
     openPart('friends/with-me.js', (m) => m.openWithMe({ el, fill, iconButton }, { list: () => S.shared || [] }));
-  function toggleMenu(open = ui.menu.hidden) {
+  /** byKeys: opened by Enter or Space, so its first row gets the keys. */
+  function toggleMenu(open = ui.menu.hidden, byKeys = false) {
+    if (!open && ui.menu.contains(document.activeElement)) ui.menuButton.focus(); // before it's hidden, or the keys would have no place
     ui.menu.hidden = !open;
     ui.menuButton.setAttribute('aria-expanded', String(open));
     if (open) {
       renderMenu();
       desk.togglePanel(false);
+      if (byKeys) rowsIn(ui.menu)[0]?.focus();
     }
   }
   /** The open board's older versions (history.js). */
@@ -397,6 +402,7 @@ export function makeHetuMenu(desk) {
             },
           )
         : null,
+      vouchAsks(S) ? item('Someone would vouch for you…', 'persons', () => settings({ at: 'Vouching' })) : null,
       online ? item('Settings…', 'gear', () => settings()) : null,
       online && S.keys ? item('API keys…', 'key', () => apiKeys()) : null,
       S.connectors.length ? item('Connect your AI…', 'spark', () => connectAi(ui.menuButton), { off: false }) : null,
@@ -832,10 +838,15 @@ export function makeHetuMenu(desk) {
               }
             : null,
         caller: S.owner && S.keys && !OPEN && !S.home,
+        work: inWork() && S.chats,
+        workComputers: S.workComputers,
         performance: S.owner && !OPEN && !S.home,
         ours: S.ours && !OPEN && !S.home && !inWork() ? { open: openOurs, go: switchBoard, colour: colourCss } : null,
         storage: !OPEN && !S.home && !inWork(),
         terms: S.terms,
+        vouch: S.vouch
+          ? { ...S.vouch, told: (asks) => ((S.vouch.asks = asks), wearVouch({ S, mark: ui.menuButton })) }
+          : null,
         files: desk.filesFor(),
         agents:
           hasDocs() && !inWork() ? { board: desk.agentSteps, flash, docs: openTheDocs, inWork: S.workAis || 0 } : null,

@@ -332,7 +332,8 @@
   }
   /** Its picture, and smaller ones of it where it takes more than LESS characters, for when the desk can't send the large one. */
   async function look() {
-    // Right after the card's own drawing: a 3D picture is gone from its canvas a moment later.
+    // Right after the card's own drawing: a 3D picture is gone from its canvas a moment later, so one that stands still is drawn once more (seen.js).
+    window.dispatchEvent(new Event('hetu:picture'));
     await new Promise((go) => {
       requestAnimationFrame(go);
       setTimeout(go, 400);

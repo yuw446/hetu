@@ -5,7 +5,11 @@ import { detailsFrom } from '../people/terms.js';
 
 /** cfg: the settings, which have the name of whoever runs this Hetu. */
 export function makeLendable({ db, auth, live, trail, cfg = {} }) {
-  const clients = makeClients({ db, allowed: auth.isOwner, changed: live.poke }),
+  const clients = makeClients({
+      db,
+      allowed: (space) => auth.isOwner(space) || auth.profiles.makes(space),
+      changed: live.poke,
+    }),
     loans = makeLoans({
       db,
       clients,

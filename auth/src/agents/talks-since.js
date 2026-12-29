@@ -26,7 +26,7 @@ function timeOf(since, No) {
 export function chatsSince(chats, shut, since, No, boards = new Map()) {
   const from = timeOf(since, No);
   const all = chats
-    .filter((t) => !t.closed && (t.board ? boards.has(t.b.id) : !shut(t.p)))
+    .filter((t) => !t.closed && (t.board ? !t.spot && boards.has(t.b.id) : !shut(t.p)))
     .map((t) => ({ t, fresh: t.said.filter((m) => m.at > from && (!t.board || boards.get(t.b.id)(m))) }))
     .filter(({ fresh }) => fresh.length)
     .map(({ t, fresh }) => ({
@@ -48,7 +48,7 @@ export function boardSince(chats, board, since, No, boards) {
   const from = timeOf(since, No),
     read = boards.get(board);
   if (!read) throw new No('There’s no chat of a board by that id that you may read.', 404);
-  const all = (chats.find((t) => t.board && t.b.id === board)?.said ?? [])
+  const all = (chats.find((t) => t.board && !t.spot && t.b.id === board)?.said ?? [])
     .filter((m) => m.at > from)
     .map(read)
     .filter(Boolean);

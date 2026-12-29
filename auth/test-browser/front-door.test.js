@@ -24,7 +24,7 @@ test('the front door: its empty cards, one of one’s own, and the very text bes
       { conn: `c-${'b'.repeat(16)}`, name: 'ChatGPT' },
     ];
   await page.route('**/desk/api/steps', async (route) => {
-    const r = await route.fetch(),
+    const r = await route.fetch({ maxRetries: 2 }),
       d = await r.json();
     await route.fulfill({ response: r, json: { ...d, ...(d.jobs ? { ais } : {}) } });
   });

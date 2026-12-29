@@ -37,6 +37,23 @@ export function cleanName(name) {
   return text.length > MAX_NAME || text.toLowerCase() === 'id' ? '' : text;
 }
 export const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+/** A table of text as a card's first columns and rows: { columns, vals: each row's values by column }. had: the columns it has, which get the first names. A name that can't be one, or is there twice, gets a number. */
+export function startOf({ head, rows }, had, newId) {
+  const names = [];
+  for (const [i, text] of head.entries()) {
+    const base = cleanName(text.slice(0, MAX_NAME - 3)) || `Column ${i + 1}`;
+    let name = base;
+    for (let n = 2; names.some((x) => sameName(x, name)); n++) name = `${base} ${n}`;
+    names.push(name);
+  }
+  const columns = names.map((name, i) => ({ id: had[i]?.id ?? newId(), name, kind: 'text' }));
+  return {
+    columns,
+    vals: rows.map((r) =>
+      Object.fromEntries(columns.map((c, i) => [c.id, clean((r[i] ?? '').slice(0, MAX_VALUE), 'text')])),
+    ),
+  };
+}
 export const valueOf = (row, column) =>
   Object.hasOwn(row.vals, column.id) ? row.vals[column.id] : clean(undefined, column.kind);
 

@@ -11,6 +11,7 @@ export function makeClientAgents({ on, askable }) {
       name: r.name,
       model: o.id,
       called: o.name.replace(/^Claude (?!Code\b)/, ''),
+      ...(/windows/i.test(r.system) ? { windows: true } : {}), // another terminal, for the lines to copy
       on: askable(r, o) && !spent(o, kind),
       needs: !o.on ? o.needs || 'off' : spent(o, kind) ? 'limit' : '',
       day: dayFor(o, kind),

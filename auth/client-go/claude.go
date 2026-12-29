@@ -47,7 +47,11 @@ func findClaude() string {
 	if runtime.GOOS == "windows" {
 		name = "claude.exe"
 	}
-	for _, at := range []string{filepath.Join(home, ".local", "bin", name), filepath.Join(home, ".claude", "local", name), "/opt/homebrew/bin/claude", "/usr/local/bin/claude"} {
+	places := []string{filepath.Join(home, ".local", "bin", name), filepath.Join(home, ".claude", "local", name), "/opt/homebrew/bin/claude", "/usr/local/bin/claude"}
+	if runtime.GOOS == "windows" { // its installer, and WinGet, whose folder an app that was open already doesn't know yet
+		places = []string{places[0], filepath.Join(os.Getenv("LOCALAPPDATA"), "Microsoft", "WinGet", "Links", name)}
+	}
+	for _, at := range places {
 		if info, err := os.Stat(at); err == nil && info.Mode().IsRegular() && filepath.IsAbs(at) {
 			return at
 		}
@@ -303,10 +307,11 @@ func askClaude(ctx context.Context, path, model, system string, parts []claudePa
 	if err != nil {
 		return done, err
 	}
-	if err := c.Start(); err != nil {
+	release, err := startAlone(c)
+	if err != nil {
 		return done, Trouble{"Claude Code didn’t start on that computer.", true}
 	}
-	defer func() { stop(); _, _ = io.Copy(io.Discard, out); _ = c.Wait() }()
+	defer func() { stop(); _, _ = io.Copy(io.Discard, out); _ = c.Wait(); release() }()
 
 	bare, over, begun := false, false, false
 	lines := bufio.NewScanner(out)

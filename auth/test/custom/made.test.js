@@ -698,8 +698,10 @@ test('a card in a chat: its inputs are checked, its page comes sealed and in par
   assert.equal(v.height, 248);
   const at = { view: v.view, artifact: v.artifact, version: v.version },
     p = await use('artifact_page', at);
-  assert.deepEqual([p.parts, p.state], [1, { n: 1 }], 'it starts with what the board’s card saved');
-  const html = gunzipSync(Buffer.from(p.data, 'base64')).toString();
+  assert.deepEqual(p.state, { n: 1 }, 'it starts with what the board’s card saved');
+  let data = p.data;
+  for (let part = 1; part < p.parts; part++) data += (await use('artifact_page', { ...at, part })).data;
+  const html = gunzipSync(Buffer.from(data, 'base64')).toString();
   assert.ok(
     html.indexOf("connect-src 'none'") > 0 && html.indexOf("connect-src 'none'") < html.indexOf('<script>'),
     'sealed ahead of any script',
@@ -709,7 +711,7 @@ test('a card in a chat: its inputs are checked, its page comes sealed and in par
   assert.deepEqual(made.card(E, a.card).state, { n: 1 }, 'the board’s card is left alone');
   for (const view of [a.card, 'v-0000000000000000'])
     assert.equal((await use('artifact_keep', { view, state: '1' })).status, 400, 'only a card in a chat');
-  assert.equal((await use('artifact_page', { ...at, part: 1 })).status, 400);
+  assert.equal((await use('artifact_page', { ...at, part: p.parts })).status, 400);
   assert.equal((await use('artifact_page', { ...at, version: 9 })).status, 400);
   assert.equal(desk.list(E)[0].layout.panes.length, 1, 'nothing was put on the board');
 });
@@ -1078,7 +1080,8 @@ test('a card closed to agents gives its artifact no size: its code could write w
   assert.equal(made.keep(E, a.card, { version: 1, size: [1056, 960] }).status, 200);
   assert.deepEqual(made.get(E, a.artifact).size, [360, 288]);
   assert.ok(
-    !/1056|960/.test(
+    !/(?<![\w-])(1056|960)(?![\w-])/.test(
+      // as numbers by themselves: ids are random
       JSON.stringify([
         made.tool(E, 'artifact_get', { artifact: a.artifact }),
         made.tool(E, 'artifact_list', {}),

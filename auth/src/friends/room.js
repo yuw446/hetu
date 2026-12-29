@@ -8,6 +8,7 @@ import { DESK_FILES, WRITER, deskFile, deskModules, deskVersion, packedFile } fr
 export const PARTS = [
     'agents/ai.js',
     'friends/no-keeping.js',
+    'friends/shown.js',
     'friends/visiting.js',
     'friends/with-them.js',
     'boards/front.js',
@@ -16,6 +17,8 @@ export const PARTS = [
     'cards/numbers.js',
     'custom/made.js',
     'sound/sounds.js',
+    'sound/synth.js',
+    'sound/synth-worklet.js',
     'notes/notes.js',
     'notes/writer.js',
     'video/video.js',
@@ -25,7 +28,7 @@ export const PARTS = [
 const may = (f) => SHEETS.includes(f) || deskModules(PARTS).includes(f);
 
 export const roomHeaders = (origin) => ({
-  'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; frame-src ${origin}/card/; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
+  'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src ${origin}/card/; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
 });
 /** notice: where Hetu's privacy notice is, if it has one. */
 export function roomPage(notice = '') {

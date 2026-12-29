@@ -321,7 +321,7 @@ const OWN = [
   '.editor-past button:hover',
   '.feedback-form textarea',
   '.xray-give textarea', // what goes to a card's chat, in X-ray's panel and not on a card
-  '.keep-form > label > input',
+  '.keep-form label > :is(input:not([type="checkbox"]), select)',
   '.linked :is(input, textarea), .t-form input:not([type="checkbox"])',
   '.key-form input, .key-form select',
   '.key-form input::file-selector-button',

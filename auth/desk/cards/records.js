@@ -19,6 +19,7 @@ import {
   wayBack,
   withChanges,
 } from './rows.js';
+import { makeStart } from './records-start.js';
 
 const AGAIN = 4000; // ms until a change that didn't arrive is sent again
 const MOST = 40; // changes in one request, which is at most MOST_BYTES long
@@ -152,10 +153,12 @@ export function makeRecords(h, { pane, name, changed, wrote, unwrote }) {
         if (x?.cell && 'now' in no) c.view?.clash(x, no.now);
         else c.bad = x ? no.error : `A change that came by a cord wasn’t kept. ${no.error}`;
       }
+      if (c.first) starting.begin(c);
     }
     fresh(c);
     if (c.todo.length || c.log.size || c.look) sync(c);
   }
+  const starting = makeStart({ cardOf, shown, sync, newId });
   /** Make a change here, and send it. */
   function make(c, ...changes) {
     c.todo.push(...changes);
@@ -742,5 +745,5 @@ export function makeRecords(h, { pane, name, changed, wrote, unwrote }) {
     return root;
   }
 
-  return { view, versions, textOf, bring, keep, rewrite };
+  return { view, versions, textOf, bring, keep, rewrite, start: starting.start };
 }

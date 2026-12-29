@@ -126,7 +126,7 @@ const IN_WORK = [
   ['POST', /^\/desk\/api\/boards\/[a-z0-9-]{1,40}\/(closed\/forget|versions\/\d{1,9}\/(blank|back))$/],
   // To show it's them, for what asks. Their passkeys themselves are looked at and changed in Personal.
   ['POST', /^\/desk\/api\/passkeys\/(ask|check)$/],
-  // Cards with code: pasted, written, allowed to run, and what each keeps. Not their chats, trust in an agent, or an agent's changes: those are Personal's.
+  // Cards with code: pasted, written, allowed to run, and what each keeps. Not trust in an agent, or its changes going in by themselves: those are Personal's.
   ['POST', /^\/desk\/api\/made\/paste$/],
   ['GET', /^\/desk\/api\/made\/backs$/],
   ['GET', new RegExp(`^${ART}(/(howto|edit|versions))?$`)],
@@ -153,6 +153,18 @@ const IN_WORK = [
   ['GET', /^\/desk\/api\/ais$/],
   ['PUT', /^\/desk\/api\/ais\/(boards|c-[0-9a-f]{16})$/],
   ['POST', /^\/desk\/api\/(halt|ais\/(boards|answer|more))$/],
+  // The chats of its cards, which Claude Code on a computer paired with Work answers (agents/work-agent.js), and that computer (system/work-computers.js).
+  ...['GET', 'POST', 'PUT', 'DELETE'].map((m) => [m, /^\/desk\/api\/talks$/]),
+  ...['GET', 'PUT', 'DELETE'].map((m) => [m, /^\/desk\/api\/wishes$/]), // its messages, and one taken back, or off
+  ['GET', /^\/desk\/api\/agent\/watch$/],
+  ['POST', /^\/desk\/api\/(agent|tryouts|cord-values|working|jobs)$/],
+  ...['POST', 'PUT', 'DELETE'].map((m) => [m, /^\/desk\/api\/story$/]),
+  ['GET', new RegExp(`^${ART}/(tests|story)$`)],
+  ['POST', new RegExp(`^${ART}/(offer|keep|tests)$`)],
+  ['DELETE', new RegExp(`^${ART}/offer$`)],
+  ['GET', /^\/desk\/api\/computers(\/files\/[\w.-]{1,60})?$/],
+  ['POST', /^\/desk\/api\/computers\/code$/],
+  ['DELETE', /^\/desk\/api\/computers\/pc-[a-f0-9]{8}$/],
   // Its own keys and sites, and which card may use which.
   ['GET', /^\/desk\/api\/(keys|sites)$/],
   ['POST', /^\/desk\/api\/(keys|keys\/key-[a-f0-9]{12}\/send|sites\/(send|open|blocked))$/],

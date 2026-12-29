@@ -3,66 +3,14 @@
 import { late } from '../shared/late.js';
 import { cardChip } from './card-chip.js';
 import { farLine } from './read-for.js';
+import { changedText } from './words-changed.js';
 
-const MOST = 600, // words of a passage that are compared one by one
-  BOX = /^(\s*)[-*+] \[([ xX])\] /gm;
+const BOX = /^(\s*)[-*+] \[([ xX])\] /gm;
 /** A passage as it reads: a box as a box. One that has such a sign itself stays as it's written. */
 const read = (text) =>
   /[☐☑]/.test(text) ? text : text.replace(BOX, (all, before, x) => `${before}${x === ' ' ? '☐' : '☑'} `);
 /** What its boxes begin with. */
 const signs = (text) => [...text.matchAll(BOX)].map((m) => m[0].trim()[0]).join('');
-
-/** What's different between two texts, word by word: [{ is: 'same' | 'was' | 'now', text }]. When little stays, all of the one and then all of the other. */
-export function changeIn(was, now) {
-  const [a, b] = [was, now].map((s) => s.match(/[\p{L}\p{M}\p{N}]+(?:[:.,'’-][\p{L}\p{M}\p{N}]+)*|\s+|[^]/gu) || []),
-    whole = [
-      { is: 'was', text: was },
-      { is: 'now', text: now },
-    ];
-  if (a.length > MOST || b.length > MOST) return whole;
-  // The longest run of words that both have in order, from the end, so that it can be read from the start.
-  const len = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--)
-      len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
-  const out = [];
-  let kept = 0;
-  const say = (is, text) => {
-    if (out.at(-1)?.is === is) out.at(-1).text += text;
-    else out.push({ is, text });
-  };
-  for (let i = 0, j = 0; i < a.length || j < b.length;) {
-    if (i < a.length && a[i] === b[j]) {
-      kept += a[i].length;
-      say('same', a[i++]);
-      j++;
-    } else if (j >= b.length || (i < a.length && len[i + 1][j] >= len[i][j + 1])) say('was', a[i++]);
-    else say('now', b[j++]);
-  }
-  if (kept * 3 < Math.max(was.length, now.length)) return whole;
-  // A word or two that stay between changes only break them up: they go with both.
-  const joined = [];
-  let gone = '',
-    come = '';
-  const flush = () => {
-    if (gone) joined.push({ is: 'was', text: gone });
-    if (come) joined.push({ is: 'now', text: come });
-    gone = come = '';
-  };
-  out.forEach((x, n) => {
-    if (x.is === 'was') gone += x.text;
-    else if (x.is === 'now') come += x.text;
-    else if ((gone || come) && n < out.length - 1 && x.text.trim().length < 6 && !x.text.includes('\n')) {
-      gone += x.text;
-      come += x.text;
-    } else {
-      flush();
-      joined.push(x);
-    }
-  });
-  flush();
-  return joined;
-}
 
 /** desk: as talks.js has it, with noteSaved(id): what was written in that note's card on this page is in. Answers { got(all), of(card), view(card, told, tell) }, as board-offer.js, and for chat-waits.js waits(), says(x), answer(x, what, told) and undo(x, told). */
 export function makeNoteOffer({ el, icon, iconButton }, desk) {
@@ -82,11 +30,7 @@ export function makeNoteOffer({ el, icon, iconButton }, desk) {
     const same = signs(p.was).startsWith(signs(p.now)) || signs(p.now).startsWith(signs(p.was)),
       [was, now] = same && read(p.was) !== read(p.now) ? [read(p.was), read(p.now)] : [p.was, p.now];
     if (!now) return text(el('del', {}, was));
-    const all = changeIn(was, now),
-      apart = all.every((x) => x.is !== 'same') && was.length + now.length > 60 ? 'apart' : '';
-    return text(
-      all.map((x) => (x.is === 'same' ? x.text : el(x.is === 'was' ? 'del' : 'ins', { class: apart }, x.text))),
-    );
+    return changedText(el, was, now);
   }
   /** What each kind of change is called, its icon, and its text. */
   function said(p) {

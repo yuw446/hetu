@@ -49,6 +49,20 @@ export function peopleOf(is) {
   return { groups: is.groups.map(user), persons: is.persons.map(user) };
 }
 
+/** One person's level on a board, from now on: { people } as the server gives it after, or { error }. */
+export async function setLevel({ board, address, level }) {
+  try {
+    const r = await api('/desk/api/ais/users', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ board, who: PERSON + address.trim().toLowerCase(), level }),
+      }),
+      got = await r.json();
+    return r.ok ? { people: got.people } : { error: got.error || 'That didn’t work. Try again.' };
+  } catch {
+    return { error: 'Hetu’s server can’t be reached. Try again.' };
+  }
+}
 /**
  * The choice of one person's level, for a row that names them. It counts at once, and more than now brings the check that it's you.
  * people: { groups, persons } as the server gave it, or null while it isn't known. told(people): what it gave after a change. wrong(text): what went wrong.
@@ -67,18 +81,9 @@ export function levelPicker({ el, board, address, people, told = () => {}, wrong
         async onchange() {
           const level = pick.value;
           pick.disabled = true;
-          try {
-            const r = await api('/desk/api/ais/users', {
-                method: 'PUT',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ board, who, level }),
-              }),
-              got = await r.json();
-            if (r.ok) return told(got.people);
-            wrong(got.error || 'That didn’t work. Try again.');
-          } catch {
-            wrong('Hetu’s server can’t be reached. Try again.');
-          }
+          const { people: is, error } = await setLevel({ board, address, level });
+          if (is) return told(is);
+          wrong(error);
           pick.value = now;
           pick.disabled = false;
         },

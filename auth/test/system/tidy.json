@@ -6,7 +6,7 @@
     "auth/desk/agents/answering.js": 760,
     "auth/desk/agents/local-ai.js": 800,
     "auth/desk/agents/minds.js": 750,
-    "auth/desk/agents/talks.js": 1255,
+    "auth/desk/agents/talks.js": 1252,
     "auth/desk/agents/tool.js": 650,
     "auth/desk/agents/usage.js": 700,
     "auth/desk/agents/xray.js": 1100,

@@ -85,7 +85,7 @@ export function makeHalt({
       each(() => boardGate?.drop(e));
       each(() => boardPeople?.endAll(e));
     }
-    const n = each(() => agent?.stopAll(all[0])) + all.reduce((n, x) => n + each(() => endBoards(x)), 0);
+    const n = all.reduce((n, x) => n + each(() => agent?.stopAll(x)) + each(() => endBoards(x)), 0);
     trail.tell({ do: 'all-stopped', who: all[0], count: n }, 'grant');
     all.forEach(live.poke);
     return { status: 200, stopped: n };
@@ -100,8 +100,7 @@ export function makeHalt({
       throw err;
     }
     halted.let(email);
-    agent?.look(email);
-    halted.together(email).forEach(live.poke);
+    halted.together(email).forEach((e) => (agent?.look(e), live.poke(e)));
     return { status: 200 };
   }
   return { stop, letGo };

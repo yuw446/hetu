@@ -143,7 +143,7 @@ function tidy(text) {
   return out;
 }
 /** A table row's cells: split at each |, but not at \|. */
-const cells = (line) => {
+export const cells = (line) => {
   const out = [''];
   for (const [x] of line
     .trim()
@@ -156,7 +156,7 @@ const cells = (line) => {
   return out.map((c) => c.trim());
 };
 /** Whether a table starts here: a row with a | in it, over a line of dashes with as many cells. */
-function tableAt(lines, i) {
+export function tableAt(lines, i) {
   if (
     !lines[i].includes('|') ||
     lines[i].length > LONG ||
@@ -170,9 +170,9 @@ function tableAt(lines, i) {
     : null;
 }
 
-const LI = /^(\s*)([-*+]|\d{1,9}[.)])(?:\s+(.*)|)$/;
-const BLOCK = /^(#{1,6}\s|\s*>|\s*([-*+]|\d+[.)])\s|\s{0,3}(`{3,}|~{3,}))/;
-const indent = (line) => line.match(/^\s*/)[0].replace(/\t/g, '    ').length;
+export const LI = /^(\s*)([-*+]|\d{1,9}[.)])(?:\s+(.*)|)$/;
+export const BLOCK = /^(#{1,6}\s|\s*>|\s*([-*+]|\d+[.)])\s|\s{0,3}(`{3,}|~{3,}))/;
+export const indent = (line) => line.match(/^\s*/)[0].replace(/\t/g, '    ').length;
 /** The list that starts at line i, with the lists inside it: { list, next }, next being the line after it. */
 function listAt(lines, i, opts, deep = 0) {
   const own = indent(lines[i]),
@@ -203,6 +203,7 @@ function listAt(lines, i, opts, deep = 0) {
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.disabled = true;
+        box.ariaLabel = task[2] || 'To do';
         box.checked = task[1] !== ' ';
         item.className = 'task';
         item.append(box);
@@ -233,7 +234,8 @@ function listAt(lines, i, opts, deep = 0) {
   return { list, next: i };
 }
 
-/** A note's Markdown to a fragment of block nodes. opts.onBlock(node, from, to): called with each outer block and its lines. */
+/** A note's Markdown to a fragment of block nodes. opts.onBlock(node, from, to): called with each outer block and its lines, which are drawn to be
+ *  written in. opts.onPlace(node, from, to): the same, for those that are only read. */
 export function render(md, opts = {}) {
   const frag = document.createDocumentFragment();
   const lines = String(md || '')
@@ -259,7 +261,10 @@ export function render(md, opts = {}) {
   const put = (node, next = i) => {
     i = next;
     frag.append(node);
-    if (!opts.depth) opts.onBlock?.(node, at, i);
+    if (!opts.depth) {
+      opts.onBlock?.(node, at, i);
+      opts.onPlace?.(node, at, i);
+    }
   };
   while (i < lines.length) {
     const line = lines[i];

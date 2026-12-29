@@ -66,7 +66,13 @@ export function openCompare({ el, fill, icon, iconButton, restore, card, look, m
     looks = el('div', { class: 'cmp-looks' }),
     lists = el('div', { class: 'cmp-lists' }),
     foot = el('footer', { class: 'v-foot', hidden: '' }),
-    body = el('div', { class: 'v-changes' }, sum, looks, lists);
+    body = el(
+      'div',
+      { class: 'v-changes', role: 'group', 'aria-label': 'What differs', tabindex: '0' },
+      sum,
+      looks,
+      lists,
+    );
   const dialog = el(
     'dialog',
     { class: 'connect versions comparing', 'aria-labelledby': 'comparing-title' },

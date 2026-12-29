@@ -16,7 +16,7 @@ const adds = { kinds: (a) => ['add', ...cords(a)], on: 'board' };
 
 /** Hetu's own tools that only look. */
 export const LOOKS =
-  'artifact_guide desk_docs artifact_get artifact_show artifact_page artifact_list board_get card_howto card_check board_selected board_view board_performance card_tools computer_performance plan_usage computer_tools video_get board_picture web_page_read file_get card_saves card_find card_chat pending_messages feedback_list feedback_get app_tools start_here search get_node find_path list_nodes graph_stats people_list card_problems chat_page pieces_search pieces_get pieces_history pieces_get_version hetu_code';
+  'artifact_guide desk_docs artifact_get artifact_show artifact_page artifact_list board_get card_howto card_check board_selected board_view board_performance card_tools computer_performance plan_usage computer_tools video_get board_picture web_page_read file_get card_saves card_find card_chat pending_messages feedback_list feedback_get app_tools start_here privacy_notice search get_node find_path list_nodes graph_stats people_list card_problems chat_page pieces_search pieces_get pieces_history pieces_get_version hetu_code';
 const APART_NAMES =
   'board_make artifact_keep access_ask board_send computer_use app_use note_add_files feedback_send sync_now people_invite people_cut_off people_let_back_in messages_take';
 export const TOOLS = {
@@ -47,6 +47,8 @@ export const TOOLS = {
   wish_take: { kinds: (a) => (a.back === true ? [] : ['chats']) },
   wish_done: chats,
   wish_plan: chats,
+  wish_plant: { kinds: ['change'], on: 'board', soft: true }, // what comes of it is a change that waits
+  wish_comment: chats,
   message_answer: chats,
   pieces_write_note: notes,
   pieces_edit_note: notes,

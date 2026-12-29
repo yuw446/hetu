@@ -191,10 +191,49 @@
 .card-page:not([hidden]) ~ .ai-work {
   display: none;
 }
+/* The line between the prompt and the answer, which can be pulled (ask-width.js). It has no width of its own, so nothing moves for it. It lies more over
+   the answer's edge than the prompt's, clear of the scrollbar there. */
+.ask-edge {
+  display: none;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0;
+}
+.ask-edge > .edge-grip {
+  left: -0.25rem;
+}
+.ask-edge > .edge-grip::before {
+  left: 0.25rem;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+.card-pages:hover > .ask-edge > .edge-grip::before {
+  opacity: 0.4;
+}
+.ask-edge > .edge-grip:is(:hover, :active, :focus-visible)::before {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .ask-edge > .edge-grip {
+    left: -1rem;
+  }
+  .ask-edge > .edge-grip::before {
+    left: 50%;
+    opacity: 0.4;
+  }
+}
 @container card (min-width: 460px) {
   .card-page:not([hidden]) ~ .ai-work {
     display: flex;
     border-left: var(--hair) solid var(--rule);
+  }
+  .card-page:not([hidden]) + .ask-edge {
+    display: block;
+  }
+  /* The tab has 2.5rem. Neither of the two gets narrower than 13.75rem, or half of a card without room for that. */
+  .card-page.sized {
+    flex: 0 0 clamp(min(13.75rem, (100% - 2.5rem) / 2), (100% - 2.5rem) * var(--column), 100% - 16.25rem);
   }
 }
 .chat-list .chat-note {
@@ -407,4 +446,11 @@
 }
 .ai-need:has(> button:not([hidden])) {
   padding-bottom: var(--s-2);
+}
+/* A past prompt keeps its lines (past-prompt.js). */
+.ai-asked {
+  white-space: pre-wrap;
+}
+.ai-asked + .ai-bar {
+  margin-top: var(--s-2);
 }

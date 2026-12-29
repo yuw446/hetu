@@ -23,6 +23,23 @@ on its text cord runs by itself, also through a note in between; a card with sev
     the choice asks too. The rows change in place (`choicesIn` in `desk/shared/choices-in.js`): never fill a `<select>` anew while it can be in use, or it falls
     back to its first row after a pick. A computer that's off can be chosen; its runs wait for it, or say so and stop.
   - An AI that can't take pictures makes the card fail and say so.
+- The blocks of an answer (`desk/agents/answer-blocks.js`): its tables, lists, code and sections can go out one by one. The answer stays Markdown, and the blocks are read out of
+  it each time, named by the heading over them and what they are: "What each one needs, table". A second one of the same name is "table 2".
+  - A cord from one follows each new answer. The AI is told which headings to keep (`askKeeping`). Those names came from an answer, so they're one line, short, without quotes or
+    brackets, given as names and not as instructions, and the run counts as holding outside text when the answer before it did.
+  - When an answer lacks a block that's plugged in, the card after it doesn't run and keeps what it had, and this card says which is missing (`goesBy`).
+  - On the page, the block under the pointer, or touched, has a handle (`block-spots.js`). Dragged onto the board it's a copy: a table becomes a Records card, the rest a note
+    (`take-out.js`). A press on the handle, and the menu of the block's socket, do it too.
+  - An agent sees them with `board_get` for that card (`blocks`) and plugs one in with `board_cords` (`src/custom/made-blocks.js`), except of a card whose words it may not read.
+- Outputs a card always gives (`desk/agents/given-outputs.js`): each has a name and a kind: text, number (from and to, if set), yes or no, one of a few, list or table. They're made from a
+  block's menu, the plus at the end of the sockets or the card's menu (`output-editor.js`, `output-change.js`), or by an agent with `outputs` in `board_set_card`.
+  - The answer stays one Markdown text: what the AI wrote, then each output under a level 2 heading of its name. `valueOf` reads it back, and `outOf` (`going-out.js`) gives it out without its heading.
+  - Claude, OpenAI, Gemini and routers are asked in their own strict format (`strict.js`). A model that turns that down with a 400, 404 or 422 is asked in words, from then on until the
+    server starts again. Asked in words from the start: models on someone's own computer, Claude Code, cards with tools or web search, and cards that evolve.
+  - Every answer is checked, also a strict one: the ends of a number can't be in the format, since some makers refuse those. If it doesn't fit, it's asked for once more with what was wrong
+    (`src/agents/ai-outputs.js`). That counts as a second run, for the day and for a loop's budget. If it still doesn't, the run fails with the reason, nothing goes on, the card keeps its last
+    good answer, and what the AI wrote is in its past runs. A card that evolves isn't asked again: an output that doesn't fit just isn't given out.
+  - This holds the shape only. A score is always a number, and can still be a bad one.
 - What starts a chain is anything with a trigger outlet, plugged into a Semantic card: a Button, a Timer (every so many
   minutes, or daily), or an Event trigger. Plug an app's pane (Invento, the garden, to-do or Notes) into an Event trigger and pick
   what to wait for, like a new item or a new box. It gives out what arrived as text, too; several things that arrive together
@@ -102,6 +119,8 @@ on its text cord runs by itself, also through a note in between; a card with sev
   in place of the typed prompt, which is kept for when it's unplugged or nothing has come in. A new prompt never starts a
   run. Whoever writes that text decides what the card does, so with a Webhook there, anyone with its address does. The AI has
   no tools, so that reaches only the card's answer, the cards after it, and the daily limit.
+- The line between a Semantic card's prompt and its answer can be pulled (`desk/agents/ask-width.js`). What the prompt has of the two is kept with the card, as `column` in
+  percent (`desk/boards/column-rules.js`). It's only how the card looks, so it ends no yes and a locked card allows it.
 - A typed prompt saves itself, and until the server has it, what it says of the card is older: `desk/agents/ask-saves.js` keeps the
   typed one on the card meanwhile, for Picture cards too, so that a slow save or answer never puts the old words back.
 - A prompt can also take text in one spot: `{{topic}}` in it is a placeholder, shown as a block to drag, with an inlet of its
@@ -110,6 +129,17 @@ on its text cord runs by itself, also through a note in between; a card with sev
   what's missing and doesn't ask. The prompt is kept as that text (`desk/agents/blanks.js`), and the card's pane keeps which inlet is
   whose (`blanks`), so a renamed placeholder keeps its cord. A plugged-in Prompt still replaces the whole prompt. Text from
   outside, a Webhook's say, becomes part of what the AI is told to do, as with the Prompt inlet.
+  Picture cards have placeholders too.
+- A placeholder on a Semantic or Picture card can have a field, a control on the card that fills it: choices, a slider, a switch or a line of text.
+  "Fields and layout…", under "Look" in the card's menu, sets them up (`desk/agents/field-setup.js`), and so does "Give it a field" where a placeholder has nothing.
+  - What fills a placeholder, in this order: the cord into it, its field, what's after the colon. `desk/agents/field-rules.js` has the rules for the desk and the server, and
+    `src/agents/fill-in.js` fills it in on the server, so a chain works with the board closed. Setting a field never starts a run.
+  - They're kept with the card on its board (`fields`, up to 12), by the placeholder's name. A renamed placeholder takes its field along.
+  - A field's value is part of the prompt, so changing it ends a yes to the card's tools, and to where its answer goes, as another prompt does. Agents set them with
+    board_set_card (`src/custom/field-set.js`).
+  - On the front of a stack only sliders and lines of text can be shown.
+- The same popup arranges the card (`arrange`): the prompt beside or over what comes of it, the size of the text, and which buttons show. It's only how the card looks, as `column` is, so
+  it ends no yes. Run, Stop, who answers, the cost and what a run would send can't be hidden, and a hidden button shows while it's in use, such as Pin on a pinned answer.
 - An answer shows on its card as it's written, whichever AI writes it. It comes in blocks, about every 400 ms from a model on someone's own
   computer, so `desk/agents/flow.js` lays each out over the time until the next, a few words at a time, and what's left at the end within 400 ms.
   That's only how it's drawn: the server isn't asked more often, and the next cards get the whole answer as soon as it's done. A model that thinks

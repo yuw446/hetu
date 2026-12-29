@@ -3,8 +3,8 @@
 // whether the other went there, accepted the request or said that it's done.
 const bad = (status, error) => ({ status, error });
 
-/** looks: from makeLooks, wishes: from makeVisitorWishes, or null when there's no such way. */
-export function makePointing({ looks = null, wishes = null }) {
+/** latest(s): what's shown now, since an Update makes it anew. looks: from makeLooks, wishes: from makeVisitorWishes, or null when there's no such way. */
+export function makePointing({ looks = null, wishes = null, latest = (s) => s }) {
   /** The card a friend means, by the id their page has for it: { at }, or { no }. me: { s, guest }, whose cookie it was. */
   function meant({ s, guest }, card) {
     if (guest.owner) return { no: bad(403, 'This is your own preview. Your friends can do this.') };
@@ -28,13 +28,28 @@ export function makePointing({ looks = null, wishes = null }) {
   const mayWish = (s) => !!wishes && s.what.wishes === true && !s.what.together;
   /** Which of the two this friend's page has. */
   const given = ({ s, guest }) => ({ points: !!looks && !guest.key, wishes: mayWish(s) && !guest.key });
-  /** b: { card, words } */
-  function wish(me, { card, words }) {
+  /** What's said about this friend's requests, with the cards by the ids their page has. */
+  const named = (s, talks) =>
+    talks.flatMap((x) => {
+      const c = latest(s).cards.find((c) => c.real === x.card);
+      return c ? [{ ...x, card: c.id }] : [];
+    });
+  const talks = (s, guest) =>
+    wishes && !guest.owner && !guest.key ? named(s, wishes.talksOf(s.email, s.id, guest.who)) : [];
+  /** b: { card, words }, or { request, words }: an answer to a comment on one of theirs. */
+  function wish(me, { card, words, request }) {
+    if (request !== undefined) {
+      if (!wishes || me.guest.owner || me.guest.key) return bad(403, 'You can’t answer here.');
+      return wishes.reply(me.s.email, { show: me.s.id, who: me.guest.who }, request, words);
+    }
     if (!mayWish(me.s)) return bad(404, 'You can’t leave requests here now.');
     const { at, no } = meant(me, card);
     if (no) return no;
-    return wishes.leave(me.s.email, at, words, (who, state) =>
-      me.s.streams.tell((g) => !g.owner && g.who === who, { wished: state }),
+    return wishes.leave(me.s.email, at, words, (who, state, said) =>
+      me.s.streams.tell(
+        (g) => !g.owner && !g.key && g.who === who,
+        said ? { talks: named(me.s, said) } : { wished: state },
+      ),
     );
   }
   /** What's shown is over, or one friend isn't named any more. */
@@ -47,5 +62,5 @@ export function makePointing({ looks = null, wishes = null }) {
     s.what.wishes = false;
     s.streams.send({ wishes: false });
   }
-  return { less, point, wish, given, gone };
+  return { less, point, wish, talks, given, gone };
 }

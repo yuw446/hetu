@@ -9,6 +9,7 @@ Notes as cards, the words in them that link, and the files they hold. File names
   `desk/writer/engine.js.gz`) and stays Markdown: `desk/notes/markdown.js` reads it, for looking and for writing, and
   `desk/notes/markdown-out.js` writes it, leaving every block nobody touched exactly as it was. JSON, very long notes, and a
   browser where the box doesn't arrive get the plain Markdown box.
+  A new note opens to write in, with the caret in its text. Its name, tags and other options stay closed behind the last button on its bar, except for a note in the bin.
   A tick in the card at rest is saved where it is, without the editor (`tickHere` in `desk/notes/notes.js`), so nothing scrolls. When only ticks
   changed, they change in place too. `stay` in `desk.js` holds the board where it is while a card is drawn again on a phone, for Safari.
   Ticks are saved one after another. Until one is in the note, `ticks` holds it, and whatever draws the card draws it too (`withTicks`). The editor
@@ -22,6 +23,9 @@ Notes as cards, the words in them that link, and the files they hold. File names
   date, like "December 24, evening: a printed shell"). The button over the first puts the newest on top. That's only how the card
   shows it: the pieces service keeps the choice beside the note (`entries`), and the text, its versions and what goes out by its
   cords stay as written. Headings without a date keep their place, and the editor has the note as it's written.
+- A code block has a button that copies it (`desk/notes/code-copy.js`), while a note is read, in play mode and while it's written. It sits in the `<pre>` beside the
+  `<code>`, so the block stays one node, and is no part of the text. JSON that was written on one line is copied as it's shown, laid out.
+  Code in the AIs' words in a chat and in an AI card's answer has it too (`renderWithCopy`).
 - Drafts (`desk/notes/drafts.js`): every pause in typing is saved as a version, so a list of versions alone is hundreds long. "Keep draft" marks the version a
   note is at, or an older one that's being read, with a number and a line on why. That's kept beside the version (`draft` and `why`, `POST …/draft`), adds none, and can be
   taken off. The list folds what was saved between two drafts into one row (`desk/notes/draft-rules.js`). A row opens the old text to read, with what changed

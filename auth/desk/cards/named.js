@@ -1,0 +1,21 @@
+/** The kinds of cards whose title is the name that's kept with them (framing.js). */
+export const NAMED = new Set([
+  'note',
+  'ai',
+  'paint',
+  'made',
+  'loop',
+  'folder',
+  'pd',
+  'part',
+  'records',
+  'file',
+  'item',
+  'items',
+  'sample',
+  'shot',
+  'style',
+  'flyer',
+  'entry',
+  'thought',
+]);

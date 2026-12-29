@@ -21,6 +21,9 @@ func alone(c *exec.Cmd) {
 	c.Cancel = func() error { return syscall.Kill(-c.Process.Pid, syscall.SIGKILL) }
 }
 
+// startAlone: here "alone" is all there is to it.
+func startAlone(c *exec.Cmd) (release func(), err error) { return func() {}, c.Start() }
+
 // oneName: whether a file has no other name anywhere, under which something else could change it.
 func oneName(info fs.FileInfo) bool {
 	s, ok := info.Sys().(*syscall.Stat_t)

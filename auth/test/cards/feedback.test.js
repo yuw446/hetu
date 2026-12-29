@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { makeFeedback, MAX_TEXT, FOR_AGENTS } from '../../src/cards/feedback.js';
+import { UNREAD_FIELDS } from '../../src/custom/field-set.js';
 import { makeMade } from '../../src/custom/made.js';
 import { reachedByFeedback } from '../../src/cards/private.js';
 import { makeAi } from '../../src/agents/ai.js';
@@ -471,6 +472,25 @@ test('an agent looking at the board never gets what people wrote, or what was ma
   for (const card of ['n', 's', 'q'])
     assert.ok(!JSON.stringify(made.tool(FRAN, 'board_get', { board: 'desk', card })).includes('your rules'));
   assert.equal(made.tool(FRAN, 'board_set_card', { board: 'desk', card: 's', prompt: 'New' }).prompt_before, undefined);
+  // A mistake in its fields is answered alike each time, so that no answer tells what the card has.
+  s.ai.save(FRAN, 's', { ask: 'To {{who}} in {{many}} words' });
+  s.desk.change(FRAN, 'desk', (l) => {
+    l.panes.find((p) => p.id === 's').fields = [
+      { name: 'who', kind: 'choice', options: ['MARA ILL', 'TOM'] },
+      { name: 'many', kind: 'slider', low: 317, high: 911, step: 1 },
+    ];
+  });
+  const set = (fields) => made.tool(FRAN, 'board_set_card', { board: 'desk', card: 's', fields }),
+    told = [
+      [{ name: 'who', value: 'x' }],
+      [{ name: 'many', value: 1 }],
+      [{ name: 'many', low: 2000 }],
+      [{ name: 'nobody', kind: 'line' }],
+      [{ name: 'who', kind: 'dial' }],
+      'x',
+    ].map((x) => set(x).message);
+  assert.deepEqual([...new Set(told)], [UNREAD_FIELDS]);
+  assert.doesNotMatch(JSON.stringify(set([{ name: 'who', value: 'TOM' }])), /MARA|317|911/);
   assert.match(
     made.tool(FRAN, 'board_add_card', { board: 'desk', kind: 'event', watch: 'ticket' }).message,
     /watch is one of/,

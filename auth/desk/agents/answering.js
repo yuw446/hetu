@@ -184,6 +184,8 @@ export function makeAnswering(desk) {
                 .map((c) => ({ card: p.id, from: c.from })),
             );
         },
+        // Copies of an answer's blocks go on the board as cards (take-out.js).
+        takeOut: desk.takeOut,
         still: (from) => (missed.has(from) ? null : stillOf(from)),
         // The pictures a Picture card joins, in their order: what each is called there, and which card it's from. refs: a Style card's, by one cord.
         joined: (id) =>

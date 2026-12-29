@@ -302,6 +302,8 @@ export function makeUses({
       icon,
       folder,
       folded,
+      column,
+      arrange,
       pinned,
       evolve,
       alone,

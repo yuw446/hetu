@@ -27,6 +27,7 @@ const FROM_HETU = [
   'flyer',
   'gmail',
   'apppage',
+  'routine',
   'shot',
   'style',
   'source',

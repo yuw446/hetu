@@ -5,7 +5,7 @@ import { ICONS, LOGO } from '../../desk/shared/icons.js';
 
 /** Goes up only when something important changes: everyone is then asked again. DATE is of the latest change, small ones too. */
 export const VERSION = 1,
-  DATE = '2026-12-28';
+  DATE = '2026-12-29';
 /** What changed, in a sentence or two, for those who agreed to the version before. */
 export const CHANGED = '';
 /** What the texts can't know, each from its line in .env, so that none of it is in the code: who runs this Hetu, how to reach them, the country or state they're in, the youngest age allowed, the country the server is in, the company that hosts it, a sentence or two on where backups are kept and whether they’re encrypted, and whose law applies. */
@@ -115,12 +115,11 @@ details{margin-top:auto;border-top:1px solid var(--rule)}summary{display:flex;al
 @media(min-height:40rem){.foot{position:sticky;bottom:1rem}}
 @media(max-width:40rem){.terms .top{margin-bottom:1.5rem}.pair{gap:1rem}.foot{bottom:0;margin:1.5rem -1.25rem -1.5rem;padding:.75rem 1.25rem max(.75rem,env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:0}.foot div,.foot form{flex:1 1 auto}.foot button{width:100%}}@media(prefers-reduced-motion:reduce){summary svg{transition:none}}</style>`;
 
-/** isOwner: whoever runs this Hetu isn't asked. page: how Hetu's plain pages look (core.js). */
+/** auth: from core.js. isOwner: whoever runs this Hetu isn't asked. page: how Hetu's plain pages look. baseOrigin: Hetu's address, for the links an AI passes on. */
 export function makeTerms({
   db,
   trail,
-  isOwner,
-  page,
+  auth: { isOwner, page, baseOrigin: base = '' },
   details = detailsFrom(),
   version = VERSION,
   changed = CHANGED,
@@ -152,6 +151,50 @@ export function makeTerms({
         ? { date: DATE, short, agreed: null, owner: true }
         : { date: DATE, short, agreed: last.get(who(email))?.at ?? null }
       : null;
+  /** Where a person agrees. */
+  const agreeAt = `${base}/agree`;
+  const full = (text) => text.replaceAll('](/', `](${base}/`);
+  /**
+   * For an AI: the points of both texts, or all of one, with their version and date, and how its person stands to them. It only tells, and agrees to nothing.
+   * The points leave out the first one on privacy, as the page that asks does: it's for people who haven't signed in.
+   */
+  function forAgent(email, args) {
+    const whole = args?.whole ?? '';
+    if (!ready) return { status: 404, message: 'This Hetu has no privacy notice.' };
+    if (whole && !Object.hasOwn(texts, whole))
+      return { status: 400, message: `whole is one of: ${Object.keys(texts).join(', ')}.` };
+    const before = last.get(who(email)),
+      waits = needs(email);
+    return {
+      status: 200,
+      version,
+      last_changed: DATE,
+      ...(changed ? { what_changed: changed } : {}),
+      person: isOwner(email)
+        ? { runs_this_hetu: true, asked_to_agree: false }
+        : {
+            agreed_to_this_version: !waits,
+            ...(before ? { last_agreed: { version: before.version, on: new Date(before.at).toISOString() } } : {}),
+            ...(waits
+              ? {
+                  next: `They haven’t agreed to this version. They do it themselves, at ${agreeAt}. You can’t do it for them.`,
+                }
+              : {}),
+          },
+      ...(whole
+        ? { title: texts[whole].title, link: base + texts[whole].path, text: full(texts[whole].text) }
+        : {
+            texts: Object.entries(texts).map(([k, t]) => ({
+              whole: k,
+              title: t.title,
+              link: base + t.path,
+              in_short: short[k].slice(k === 'privacy' ? 1 : 0).map((l) => l.replaceAll('**', '')),
+            })),
+            about:
+              'These are the main points only. Read all of a text, with whole, before you answer something they don’t settle.',
+          }),
+    };
+  }
   const nameOf = (t) => `<h2>${icon(t.icon)}${t.title}</h2>`;
   /** The page of one text, for anyone. */
   const textPage = (name) => {
@@ -187,5 +230,7 @@ export function makeTerms({
       { wide: true },
     );
   }
-  return { source: details.source || '', ready, needs, agree, forDesk, textPage, askPage };
+  /** Who runs this Hetu, in short, as the texts call them. */
+  const name = ready ? filled('{name}', details) : '';
+  return { source: details.source || '', ready, name, needs, agree, agreeAt, forDesk, forAgent, textPage, askPage };
 }

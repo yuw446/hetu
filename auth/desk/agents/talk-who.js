@@ -4,6 +4,7 @@
 import { NEEDS } from './talk-needs.js';
 import { usedUp } from './talk-out.js';
 import { makeSet } from './talk-set.js';
+import { short } from './usage.js';
 
 /** What a computer lacks, in the fewest words. */
 const LACKS = {
@@ -12,6 +13,7 @@ const LACKS = {
   missing: 'No Claude Code',
   old: 'Needs an update',
   signin: 'Not signed in',
+  account: 'Another account',
   off: 'Switched off',
 };
 const lacks = (all) => (all.some((x) => x.on) ? '' : LACKS[all[0].needs || 'away'] || LACKS.away);
@@ -42,17 +44,23 @@ export function troubleOf({ there, day, on, called }, { works, whole, lost }) {
   return lost ? `What you chose here is gone. ${called} on ${on} answers now.` : '';
 }
 /** What's only good to know, for the menu. goesOn: its conversation of this chat is there. alone: it changes the board by itself. */
-const goesBy = ({ whole, goesOn, answered, alone }) =>
+const goesBy = ({ whole, goesOn, answered, alone, long }) =>
   [
     'On your plan.',
-    goesOn ? 'Remembers this chat.' : answered ? `Begins anew${whole ? '' : ', with the card version history'}.` : '',
+    goesOn
+      ? long
+        ? 'Remembers this chat, which has got long.'
+        : 'Remembers this chat.'
+      : answered
+        ? `Begins anew${whole ? '' : ', with the card version history'}.`
+        : '',
     alone ? 'Changes the board by itself.' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
 /** desk: { menu, computers(): opens their page in Settings }. area: the field. told, tell: as in talks.js. whole: it's a board's, others(): the other AIs that can be chosen there, as lines for a menu.
- *  Answers { root, show(agent, how): how it stands with this chat, or null where no Claude Code answers, lost() }. how: as for troubleOf and goesBy, and fresh: it can begin anew. */
+ *  Answers { root, show(agent, how): how it stands with this chat, or null where no Claude Code answers, lost() }. how: as for troubleOf and goesBy, fresh: it can begin anew, and long: { held, asked } for a long chat, which can be summed up. */
 export function makeWho(h, desk, { card, area, told, tell, whole, others }) {
   let agent = null,
     how = {};
@@ -64,6 +72,14 @@ export function makeWho(h, desk, { card, area, told, tell, whole, others }) {
   const fresh = async () => {
     const no = await told('agent', { do: 'fresh', card });
     tell(no || 'It begins anew with your next message.', !!no);
+  };
+  const sum = async (on) => {
+    const no = await told('agent', { do: 'sum', card, on });
+    tell(
+      no ||
+        (on ? 'It summarizes the earlier messages first, with your next message.' : 'It goes on with the whole chat.'),
+      !!no,
+    );
   };
   const name = () => (agent ? `${agent.called} on ${agent.on}` : 'No Claude Code is connected');
   function chosen() {
@@ -93,6 +109,16 @@ export function makeWho(h, desk, { card, area, told, tell, whole, others }) {
       list('Computer', 'computer', 'laptop', computers, 'Whichever is on'),
       list('Model', 'model', 'spark', models, 'Any model'),
       own[card] ? { label: 'Use this in every chat', icon: 'check', onSelect: () => pick(now, true) } : null,
+      how.fresh && how.long
+        ? {
+            label: 'Summarize and go on',
+            icon: how.long.asked ? 'check' : 'shrink',
+            checked: how.long.asked || undefined,
+            says: `${short(how.long.held)} tokens`,
+            title: 'It works from a summary of the earlier messages, which uses less of your plan. They stay here',
+            onSelect: () => sum(!how.long.asked),
+          }
+        : null,
       how.fresh
         ? {
             label: 'Start fresh',

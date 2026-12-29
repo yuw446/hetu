@@ -1,0 +1,79 @@
+/* The blocks of an answer (block-spots.js, take-out.js): the handle on the one under the pointer, the line round the one that's pointed at, and the copy on its way to the board. */
+.ai-work {
+  position: relative;
+}
+.block-ring {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
+  pointer-events: none;
+}
+.card-root .block-grip {
+  position: absolute;
+  z-index: 2;
+  width: 1.75rem;
+  min-width: 0;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--dim);
+  cursor: grab;
+  touch-action: none;
+}
+.card-root .block-grip:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+}
+.block-grip svg {
+  width: 1rem;
+  height: 1rem;
+}
+.block-chip {
+  position: fixed;
+  z-index: 60;
+  left: 10px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 16rem;
+  height: 1.75rem;
+  padding: 0 10px 0 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.block-chip svg {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.block-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.block-chip.off {
+  border-color: var(--rule);
+  color: var(--dim);
+}
+/* A finger needs more room than it shows. */
+.block-grip::before {
+  position: absolute;
+  inset: -8px;
+  content: "";
+}

@@ -1,20 +1,24 @@
 // Requests that friends left while cards were shown to them (src/friends/visitor-wishes.js): a tag on the card's bar, and the panel where the owner accepts one for their agent, or
-// declines it. In the code and the saved data they're called wishes. No agent hears of one before that. Its words can't be changed here: the owner's own go beside them.
+// declines it. Before that they can comment on it, and the friend can answer while they watch. In the code and the saved data they're called wishes. No agent hears of one before that. Its words can't be changed here: the owner's own go beside them.
 import { ago } from '../agents/ais.js';
+import { saidList } from '../agents/order-said.js';
+import { SAYS } from '../agents/order-words.js';
 import { popUp } from '../agents/wish-panel.js';
 
-const MAX_OWN = 500; // as in src/friends/visitor-wishes.js
+const MAX_OWN = 500, // as in src/friends/visitor-wishes.js
+  MAX_NOTE = 300; // of a comment, as in src/friends/request-talk.js
 
 /** desk: as for the owner's own wishes (agents/wishing.js). */
 export function makeVisitors({ el, icon, iconButton }, desk) {
   let all = [],
-    panel = null, // { node, id }
+    panel = null, // { node, id, redraw(w): what was said since }
     shut = () => {};
   const tags = new Map(), // a card's pane → its tag
     drafts = new Map(), // what was added to one and not sent yet
     answered = new Set(); // pressed here, which the next look may not know yet
 
-  async function answer(id, body) {
+  /** Send one press. Answers { j } with what came back, or { no } with what's wrong. */
+  async function ask(id, body) {
     const r = await desk
         .api('/desk/api/visitor-wishes', {
           method: 'POST',
@@ -23,7 +27,11 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
         })
         .catch(() => null),
       j = await r?.json().catch(() => null);
-    if (!r?.ok) return j?.error || 'That didn’t work. Try again in a moment.';
+    return r?.ok ? { j } : { no: j?.error || 'That didn’t work. Try again in a moment.' };
+  }
+  async function answer(id, body) {
+    const { no } = await ask(id, body);
+    if (no) return no;
     answered.add(id);
     drafts.delete(id);
     all = all.filter((w) => w.id !== id);
@@ -35,6 +43,7 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
     all = list.filter((w) => !answered.has(w.id));
     for (const id of answered) if (!list.some((w) => w.id === id)) answered.delete(id);
     if (panel && !all.some((w) => w.id === panel.id)) close({ refocus: false }); // answered on another page
+    panel?.redraw(all.find((w) => w.id === panel.id));
     show();
   }
 
@@ -72,11 +81,16 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
         if (tools) tools.before(tag);
         else bar.append(tag);
       }
-      const says = list.length > 1 ? `${list.length} visitors’ requests` : 'A visitor’s request';
+      const replied = list.some((w) => w.notes.length && !w.notes.at(-1).mine),
+        says = `${list.length > 1 ? `${list.length} visitors’ requests` : 'A visitor’s request'}${replied ? ', with a reply' : ''}`;
       if (tag.drawn === says) continue;
       tag.drawn = tag.title = says;
+      tag.classList.toggle('replied', replied);
       tag.setAttribute('aria-label', says);
-      tag.replaceChildren(icon('person'), el('span', {}, list.length > 1 ? `${list.length} requests` : 'Request')); // on a phone and a narrow card only the icon, so that the card keeps its name (agents/wishes.css)
+      tag.replaceChildren(
+        icon('person'),
+        el('span', {}, list.length > 1 ? `${list.length} requests` : replied ? 'Reply' : 'Request'),
+      ); // on a phone and a narrow card only the icon, so that the card keeps its name (agents/wishes.css)
     }
   }
   const press = (tag) =>
@@ -97,17 +111,56 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
   }
   function open(w, at) {
     close({ refocus: false });
-    const drawn = performance.now(),
-      back = document.activeElement,
+    let drawn = performance.now(),
+      seen = '', // the last comment that's drawn
+      asIs = ''; // a comment that wasn't sent, which the next Accept gives to the agent instead
+    const back = document.activeElement,
       said = el('p', { class: 'said', role: 'status' }),
+      name = w.who.split('@')[0],
+      notes = el('ul', { class: 'order-notes' }),
       own = el('textarea', {
         rows: '1',
-        maxlength: String(MAX_OWN),
-        'aria-label': 'Instructions',
-        placeholder: 'Add instructions (optional)',
+        maxlength: String(w.hears ? MAX_NOTE : MAX_OWN),
+        'aria-label': w.hears ? SAYS.comment : 'Instructions',
+        placeholder: w.hears ? `Comment, ${name} sees it` : 'Add instructions (optional)',
         oninput: () => drafts.set(w.id, own.value),
-      });
+      }),
+      send = w.hears ? iconButton('send', SAYS.send, () => comment()) : null;
     own.value = drafts.get(w.id) || '';
+    const tell = (text, wrong = !!text) => {
+      said.textContent = text;
+      said.classList.toggle('bad', wrong);
+    };
+    const redraw = (now) => {
+      const last = now.notes.at(-1)?.id || '';
+      if (last === seen && last) return;
+      if (last) drawn = performance.now(); // the buttons rest again, so that no press is for what was here before
+      seen = last;
+      notes.hidden = !now.notes.length;
+      notes.replaceChildren(
+        ...saidList(
+          { el, icon, iconButton },
+          now.notes.map((n) => ({ ...n, by: n.mine ? '' : 'visitor' })),
+          () => ({ name, icon: 'person' }),
+        ),
+      );
+      notes.scrollTop = notes.scrollHeight;
+    };
+    /** Only the friend gets it. Nothing starts. */
+    async function comment() {
+      if (send.disabled) return;
+      if (!own.value.trim()) return own.focus();
+      send.disabled = true;
+      const { j, no } = await ask(w.id, { do: 'say', words: own.value });
+      send.disabled = false;
+      if (no) return tell(no);
+      tell('');
+      own.value = '';
+      drafts.delete(w.id);
+      const now = all.find((x) => x.id === w.id);
+      if (now && j.notes) redraw(Object.assign(now, { notes: j.notes }));
+      own.focus();
+    }
     const run = async (button, body, then = () => {}) => {
       if (button.disabled || performance.now() - drawn < 600) return; // a press right away is meant for what was here before
       for (const b of buttons) b.disabled = true;
@@ -117,8 +170,7 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
         return then();
       }
       for (const b of buttons) b.disabled = false;
-      said.textContent = no;
-      said.classList.add('bad');
+      tell(no);
     };
     const leave = el('button', { type: 'button', onclick: () => run(leave, () => ({ do: 'leave' })) }, 'Decline'),
       take = el(
@@ -126,12 +178,22 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
         {
           type: 'button',
           class: 'card-go',
-          onclick: () =>
+          onclick: () => {
+            const text = own.value.trim();
+            if (w.hears && text && text !== asIs) {
+              asIs = text;
+              drawn = performance.now();
+              return tell(
+                `Not sent to ${name}. Press Accept again to give it to Claude Code as your instructions.`,
+                false,
+              );
+            }
             run(
               take,
-              () => ({ do: 'take', words: own.value }),
+              () => ({ do: 'take', words: own.value, seen }),
               () => desk.chat(w.card),
-            ),
+            );
+          },
         },
         'Accept',
       ),
@@ -139,7 +201,7 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
     own.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey)) return;
       e.preventDefault();
-      take.click();
+      (send || take).click();
     });
     const node = el(
       'div',
@@ -153,7 +215,8 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
       ),
       el('p', { class: 'wish-text' }, w.words),
       el('p', { class: 'wish-by' }, icon('person'), el('span', {}, `${w.who}, ${ago(w.at, Date.now())}`)),
-      own,
+      notes,
+      send ? el('div', { class: 'order-say' }, own, send) : own,
       said,
       el(
         'div',
@@ -168,7 +231,8 @@ export function makeVisitors({ el, icon, iconButton }, desk) {
         take,
       ),
     );
-    panel = { node, id: w.id };
+    redraw(w);
+    panel = { node, id: w.id, redraw };
     shut = popUp(node, at, close, back);
   }
   return { heard, show };

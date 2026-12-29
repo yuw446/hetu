@@ -13,7 +13,7 @@ export const FEEDBACK_TOOLS = [
       openWorldHint: false,
     },
     description:
-      "Send feedback on Hetu itself (the desk, its boards and cards, these tools), as a ticket Fran finds on the Feedback card: something broken, or an idea. Use it when Fran asks you to, or says yes to your offer. Look in feedback_list first, so you don't send one that's there. Leave out API keys, private things and other people's names. The ticket says an agent sent it. 10 a day at most; past that, Hetu asks Fran on the desk to allow 5 more, the answer says waiting, and you send it again after Fran's yes.",
+      "Send feedback on Hetu itself (the desk, its boards and cards, these tools), as a ticket Fran finds on the Feedback card: something broken, or an idea. Use it when Fran asks you to, or says yes to your offer. Look in feedback_list first, so you don't send one that's there. If one of Hetu's own cards lacks something, read card_howto first: one with can_be_made_yours needs no ticket. Leave out API keys, private things and other people's names. The ticket says an agent sent it. 10 a day at most; past that, Hetu asks Fran on the desk to allow 5 more, the answer says waiting, and you send it again after Fran's yes.",
     inputSchema: {
       type: 'object',
       properties: {

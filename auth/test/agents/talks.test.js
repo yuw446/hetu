@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { makeDesk } from '../../src/boards/desk.js';
 import { makeMade } from '../../src/custom/made.js';
 import { makeWishes } from '../../src/agents/wishes.js';
-import { makeTalks, FOR_AGENTS, LONGEST, A_DAY } from '../../src/agents/talks.js';
+import { makeTalks, FOR_AGENTS, LAST, LONGEST, A_DAY } from '../../src/agents/talks.js';
 import { bootAuth } from '../helpers.js';
 import { TALK_TOOLS } from '../../../src/talks.js';
 
@@ -272,14 +272,32 @@ test('a deleted board’s chats go with its versions, open messages too', async 
 });
 
 test('a chat fills up, and so does a day of what agents add', () => {
-  const { say, write, one, two, later } = boot();
-  for (let i = 0; i < LONGEST; i++) assert.equal(say('card_chat_add', { card: one, answer: `n ${i}` }).status, 200);
+  const { db, say, write, one, two, later } = boot();
+  const put = db.prepare("INSERT INTO desk_talks (email, card, conn, words, seen, at) VALUES (?, ?, 'x', ?, 1, ?)");
+  for (let i = 0; i < LONGEST; i++) put.run(E, one, `n ${i}`, 1000 + i);
   assert.match(say('card_chat_add', { card: one, answer: 'x' }).message, /full/);
   assert.equal(write('x').status, 400);
   assert.equal(say('card_chat', { card: one }).earlier, LONGEST - 20);
-  for (let i = LONGEST; i < A_DAY; i++) assert.equal(say('card_chat_add', { card: two, answer: `n ${i}` }).status, 200);
+  for (let i = 0; i < A_DAY; i++) assert.equal(say('card_chat_add', { card: two, answer: `n ${i}` }).status, 200);
   assert.match(say('card_chat_add', { card: two, answer: 'x' }).message, /full|a day/);
   later(86_400_000);
+});
+
+test('a page gets the last messages of a chat, what still waits, and more of one chat when it asks', () => {
+  const { db, talks, write, one, two, chat } = boot();
+  write('Waits since long ago');
+  const put = db.prepare("INSERT INTO desk_talks (email, card, conn, words, seen, at) VALUES (?, ?, 'x', ?, 1, ?)");
+  for (let i = 0; i < 250; i++) for (const card of [one, two]) put.run(E, card, `n ${i}`, 1_900_000_000_000 + i);
+  assert.equal(chat().earlier, 250 - LAST);
+  assert.deepEqual(
+    [chat().said.length, chat().said[0].words, chat().said[1].words],
+    [LAST + 1, 'Waits since long ago', 'n 150'],
+  );
+  const more = talks.list(E, { card: one, last: 200 }).talks,
+    of = (card) => more.find((t) => t.card === card);
+  assert.deepEqual([of(one).said.length, of(one).earlier, of(two).said.length], [201, 50, LAST]);
+  assert.equal(talks.list(E, { card: one, last: 9000 }).talks.find((t) => t.card === one).earlier, undefined);
+  assert.equal(talks.act(E, 'PUT', { card: one, seen: 0 }, [], { card: one, last: 200 }).talks[0].earlier, 50);
 });
 
 test('a connection hears once that something waits, and again when there’s more', () => {

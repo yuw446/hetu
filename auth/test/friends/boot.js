@@ -15,7 +15,7 @@ export const MINUTE = 60_000,
   PAGE = 'a'.repeat(24);
 
 /** A board: Dial (a slider) → Lamp → Sign, and Diary (a note, plugged in later). */
-export async function boot(t, more = {}) {
+export async function boot(t, { results, ...more } = {}) {
   let friends, looks;
   const mails = [],
     clock = { at: Date.now(), may: true };
@@ -35,6 +35,7 @@ export async function boot(t, more = {}) {
         send: async (to, subject, text) => (mails.push({ to, subject, text }), ''),
         may: (e) => clock.may && auth.isOwner(e),
         now: () => clock.at,
+        ...(results ? { results } : {}),
       }));
     },
   });
@@ -116,6 +117,7 @@ export async function boot(t, more = {}) {
     };
     guest.point = (card, why) => sends('point', { card, why });
     guest.wish = (card, words) => sends('wish', { card, words });
+    guest.reply = (request, words) => sends('wish', { request, words });
     guest.live = async () => {
       const a = await fetch(`${w.base}/friends/live`, { headers: { cookie } });
       if (a.status !== 200) return a.status;

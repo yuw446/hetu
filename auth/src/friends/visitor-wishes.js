@@ -6,13 +6,14 @@
 //   unchanged. Only Claude Code on the owner's own computer gets them (place in agents/talks.js, wish_take in agents/wishes.js), since only its chat can be held to this:
 //   they count as text from outside, so what it then changes waits for a press (agents/heard.js), from the first run until the chat is emptied.
 // - Nobody can flood it: so many a minute, an hour and a show for one friend, also when they come back, and so many waiting for each and in all.
-// - The friend hears that it was accepted, and that it's done when the owner says so. That it was declined, they don't hear.
+// - The friend hears that it was accepted, and that it's done when the owner says so. That it was declined, they hear only when the owner had commented on it (request-talk.js).
 // - One that's declined is deleted at once, one that nobody answers after WAITS, and those of a friend who's taken off or cut off right then. One that was accepted goes with the
 //   chat's message, and what's here of it (who left it) when the show ends.
 import crypto from 'node:crypto';
 import { NO_TRAIL } from '../system/trail.js';
 import { quotable, words } from '../boards/pointed.js';
 import { VISITOR } from '../agents/handed.js';
+import { makeRequestTalk } from './request-talk.js';
 
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE;
@@ -39,6 +40,7 @@ export function makeVisitorWishes({
   // wish: the message in the card's chat, once it's accepted. The words are there from then on, and not here. told: whether the friend heard that it's done.
   db.exec(`CREATE TABLE IF NOT EXISTS desk_visitor_wishes (id TEXT PRIMARY KEY, email TEXT NOT NULL, show TEXT NOT NULL, who TEXT NOT NULL, board TEXT NOT NULL, card TEXT NOT NULL,
     words TEXT NOT NULL, wish TEXT NOT NULL DEFAULT '', told INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`);
+  const talk = makeRequestTalk({ db, now });
   const q = {
     add: db.prepare(
       'INSERT INTO desk_visitor_wishes (id, email, show, who, board, card, words, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -57,9 +59,10 @@ export function makeVisitorWishes({
     cut: db.prepare('DELETE FROM desk_visitor_wishes WHERE who = ?'),
     over: db.prepare("DELETE FROM desk_visitor_wishes WHERE wish <> '' AND wish NOT IN (SELECT id FROM desk_wishes)"),
   };
-  db.exec("DELETE FROM desk_visitor_wishes WHERE wish <> ''"); // nobody watches any more after a restart
+  db.exec("DELETE FROM desk_visitor_wishes WHERE wish <> ''");
+  talk.settle(); // nobody watches any more after a restart
   const asked = new Map(), // `${show} ${who}` → when they left one, as long as it's shown
-    pages = new Map(); // show → tell(who, what): a word for that friend's open pages. Answers how many got it
+    pages = new Map(); // show → tell(who, what, talks): a word for that friend's open pages, or what's said about their requests. Answers how many got it
 
   /** A friend leaves one. at: { show, who, board, card }. tell: see pages. */
   function leave(email, { show, who, board, card }, said, tell) {
@@ -80,10 +83,29 @@ export function makeVisitorWishes({
     told(e);
     return { status: 200 };
   }
+  /** What's said about the requests that a friend left on what's shown: [{ id, card, words, notes }]. Those without a comment aren't in it. */
+  const talksOf = (email, show, who) =>
+    q.waits
+      .all(low(email))
+      .filter((r) => r.show === show && r.who === who)
+      .map(({ id, card, words }) => ({ id, card, words, notes: talk.of(id).map(({ id: _, ...n }) => n) }))
+      .filter((r) => r.notes.length);
+  const tellTalk = (r) => pages.get(r.show)?.(r.who, 'talks', talksOf(r.email, r.show, r.who));
+  /** A friend answers a comment on a request of theirs. */
+  function reply(email, { show, who }, id, said) {
+    const r = q.one.get(low(email), String(id));
+    if (!r || r.show !== show || r.who !== who) return bad(404, 'That request isn’t open any more.');
+    const got = talk.add(r, false, said);
+    if (got.status !== 200) return got;
+    tellTalk(r);
+    told(low(email));
+    return got;
+  }
   /** What's shown is over: what waits stays, as the owner may look at it later. Or one friend was taken off, and what they left goes. */
   function gone(show, who = null, email = '') {
     if (who !== null) {
       if (q.off.run(show, who).changes) told(low(email));
+      talk.settle();
       return;
     }
     q.ended.run(show);
@@ -92,17 +114,23 @@ export function makeVisitorWishes({
   }
 
   /** Somebody was cut off from all of Hetu. */
-  const forget = (who) => q.cut.run(low(who));
+  function forget(who) {
+    q.cut.run(low(who));
+    talk.settle();
+  }
 
   // ---------- the desk ----------
-  /** Those that wait on a card that's there, oldest first. */
+  /** Those that wait on a card that's there, oldest first, with what was said about each. hears: whether its friend can get a comment. */
   function list(email) {
     const rows = q.waits.all(low(email));
     if (!rows.length) return [];
     const on = new Map(desk.look(low(email)).map((b) => [b.id, new Set(b.layout.panes.map((p) => p.id))]));
     return rows
       .filter((r) => on.get(r.board)?.has(r.card))
-      .map(({ id, board, card, who, words, at }) => ({ id, board, card, who, words, at }));
+      .map(({ id, board, card, who, words, at, show }) => ({
+        ...{ id, board, card, who, words, at },
+        ...{ notes: talk.of(id), hears: pages.has(show) },
+      }));
   }
   /** The messages whose visitor can still hear that it's done: their ids. */
   const canHear = (email) =>
@@ -110,13 +138,15 @@ export function makeVisitorWishes({
       .all(low(email))
       .filter((r) => pages.has(r.show))
       .map((r) => r.wish);
-  function take(e, r, own) {
-    const mine = typeof own === 'string' ? own.trim() : '',
+  function take(e, r, own, seen) {
+    const added = typeof own === 'string' ? own.trim() : '',
+      said = talk.of(r.id),
       code = agent(),
       there = code?.standing(e)?.there;
     if (!there || there === 'off')
       return bad(409, 'Only Claude Code on your own computer gets these. Turn it on for your chats first.');
-    if (mine.length > MAX_OWN) return bad(400, `At most ${MAX_OWN} characters of your own.`);
+    if ((said.at(-1)?.id || '') !== String(seen ?? '')) return bad(409, 'There’s a new comment. Read it first.');
+    if (added.length > MAX_OWN) return bad(400, `At most ${MAX_OWN} characters of your own.`);
     try {
       trail.act({ do: 'visitor-wish', said: 'yes', who: e, board: r.board, card: r.card, id: r.id });
     } catch (err) {
@@ -126,8 +156,9 @@ export function makeVisitorWishes({
     const got = talks.handOver(e, {
       to: r.card,
       from: VISITOR,
-      words: mine || TAKEN,
+      words: added || TAKEN,
       found: r.words,
+      talk: said.map(({ mine, words }) => ({ mine, words })),
       part: VISITOR,
       who: r.who,
     });
@@ -138,10 +169,22 @@ export function makeVisitorWishes({
     heard.mark(e, got.id, []);
     heard.mark(e, r.card, heard.far(e, r.card));
     q.take.run(got.id, r.id);
+    talk.settle();
+    if (said.length) tellTalk(r);
     pages.get(r.show)?.(r.who, 'taken');
     return { status: 200, card: r.card };
   }
-  /** The owner's press: { id, do: 'take', words: what they add } or { id, do: 'leave' }, and for a message whose work is done { wish, do: 'grant' }. The first one counts. */
+  /** The owner comments on one that waits, which its friend sees. */
+  function say(e, r, said) {
+    if (!pages.has(r.show)) return bad(409, 'What you showed is over, so they can’t see a comment any more.');
+    const got = talk.add(r, true, said);
+    if (got.status !== 200) return got;
+    trail.tell({ do: 'visitor-wish', said: 'comment', who: e, board: r.board, card: r.card, id: r.id });
+    tellTalk(r);
+    told(e);
+    return { ...got, notes: talk.of(r.id) };
+  }
+  /** The owner's press: { id, do: 'take', words: what they add for the agent, seen: the last comment on their screen, or '' }, { id, do: 'say', words: a comment } or { id, do: 'leave' }, and for a message whose work is done { wish, do: 'grant' }. The first one counts. */
   function press(email, b) {
     const e = low(email);
     if (b?.do === 'grant') {
@@ -151,15 +194,22 @@ export function makeVisitorWishes({
       told(e);
       return { status: 200 };
     }
-    if (b?.do !== 'take' && b?.do !== 'leave') return bad(400, 'That isn’t something to press.');
+    if (!['take', 'leave', 'say'].includes(b?.do)) return bad(400, 'That isn’t something to press.');
     const r = q.one.get(e, String(b.id ?? ''));
     if (!r) return bad(409, 'That request was answered already, or it’s no longer available.');
+    if (b.do === 'say') return say(e, r, b.words);
     if (b.do === 'take') {
-      const got = take(e, r, b.words);
+      const got = take(e, r, b.words, b.seen);
       if (got.status === 200) told(e);
       return got;
     }
+    const talked = talk.of(r.id).length > 0;
     q.drop.run(r.id);
+    talk.settle();
+    if (talked) {
+      tellTalk(r);
+      pages.get(r.show)?.(r.who, 'declined');
+    }
     trail.tell({ do: 'visitor-wish', said: 'no', who: e, board: r.board, card: r.card, id: r.id });
     told(e);
     return { status: 200 };
@@ -167,7 +217,8 @@ export function makeVisitorWishes({
   function tidy() {
     q.old.run(now() - L.waits);
     q.over.run();
+    talk.settle();
     talks.handed.unnamed();
   }
-  return { leave, gone, forget, list, canHear, press, tidy };
+  return { leave, reply, talksOf, gone, forget, list, canHear, press, tidy };
 }

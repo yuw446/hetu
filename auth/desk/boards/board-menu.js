@@ -133,7 +133,7 @@ export function makeBoardMenu(desk, items) {
         behind.has(b.id) ? { label: 'Stop it now', icon: 'stop', onSelect: () => endBehind([b.id]) } : null,
         at ? { fix: true, label: 'Open an app…', icon: 'plus', onSelect: () => togglePanel(true) } : null,
         at ? pasteItem() : null,
-        at && !PHONE.matches ? wishItem('Wish for a card here…', () => ({})) : null,
+        at && !PHONE.matches ? wishItem(() => ({})) : null,
         at && !PHONE.matches && laidOut().length > 1
           ? { fix: true, label: 'Tidy up…', icon: 'tidy', onSelect: () => askTidy() }
           : null,

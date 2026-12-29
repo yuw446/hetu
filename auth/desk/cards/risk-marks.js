@@ -1,6 +1,7 @@
 // How the risks of agents/risks.js are drawn: the symbols on a card's bar with their list, the rows in a question, and the line before Start.
 // A symbol alone is only on a card's bar, where its list is one press away. Wherever something is asked, each has its word and its reason, all are
 // shown, and with none it says so: an empty place would read as a promise.
+import { came } from '../friends/came.js';
 import { byKind, mixOf, NONE, RISKS, risksAhead, risksOfPane } from '../agents/risks.js';
 import { asRun } from '../agents/board-ai.js';
 import { everyName } from '../agents/uses.js';
@@ -112,7 +113,7 @@ export function makeRiskMarks(desk) {
       if (!p || !bar) continue;
       const coming = p.app === 'made' && !facts.hosts(p); // its code isn't here yet, so nothing's said of it
       waits ||= coming;
-      const kinds = coming ? [] : byKind(risksOfPane(S.boards, b, p, facts)).map((x) => x.kind),
+      const kinds = coming || came.has(id) ? [] : byKind(risksOfPane(S.boards, b, p, facts)).map((x) => x.kind),
         key = kinds.join(' ');
       if ((was?.dataset.kinds || '') === key) continue;
       was?.remove();

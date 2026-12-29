@@ -7,6 +7,7 @@ import { merge, joinSaved, startUndone } from './merge.js';
 import { coverOf, isFolder, OUT } from './folder.js';
 import { api, OPEN, stateWith } from '../shared/api.js';
 import { get } from '../shared/parts.js';
+import { tellOffline } from './offline.js';
 import { heard as hearNewer } from '../custom/newer.js';
 import { linking } from './linking.js';
 import { inPlace } from '../cards/system-rules.js';
@@ -15,6 +16,7 @@ import { compose, partsOf, isBoardCard, ownId } from './nest.js';
 import { safe } from '../settings/safe.js';
 import { asSaved } from './sensitive.js';
 import { atRest as restOf, onLeaving, savedFirst } from './rest.js';
+import { hearing, inTurn, makeSaves } from './hearing.js';
 import { aboutToChange, partsOf as changedIn, showChangesOn } from './changed.js';
 import { changedAway, changedBy, unshown } from '../cords/lately.js';
 
@@ -198,11 +200,8 @@ export function makeSyncing(desk) {
     if (news.gone.length || news.changed.length || news.added.length || news.cords) showChanges(news, whose);
     if (s.inside !== was) showInside(was); // the card they were in is gone
   }
-  function flushSoon() {
-    clearTimeout(desk.saveTimer);
-    desk.saveTimer = setTimeout(flush, 600);
-  }
-  async function flush() {
+  const { flush, flushSoon } = makeSaves(desk, send);
+  async function send() {
     desk.unsent = false;
     for (const id of [...dirty]) {
       const b = S.boards.find((x) => x.id === id);
@@ -402,8 +401,8 @@ export function makeSyncing(desk) {
       } // (a part of a repo, brought up to date; a card swapped for another)
       if (!was.open !== !p.open) desk.showOpen(p);
       if (
-        JSON.stringify([p.ports, p.ways, p.blanks, p.picks, p.api, p.by]) !==
-        JSON.stringify([was.ports, was.ways, was.blanks, was.picks, was.api, was.by])
+        JSON.stringify([p.ports, p.ways, p.blanks, p.blocks, p.picks, p.api, p.by]) !==
+        JSON.stringify([was.ports, was.ways, was.blanks, was.blocks, was.picks, was.api, was.by])
       )
         desk.newPorts(p);
       if (p.icon !== was.icon || p.colour !== was.colour) desk.showDress(p);
@@ -436,7 +435,7 @@ export function makeSyncing(desk) {
   let looking = null; // the look that's under way: { began, stop }
   /** Take in what changed. One look at a time, and none lasts: a request sent as the computer went to sleep, or into a connection that's
    *  gone, may never be answered. back: they're back, or the connection is, so one that has hung since before is given up. */
-  async function lookForChanges({ back = false } = {}) {
+  async function look({ back = false } = {}) {
     if (document.hidden && (behind.size || desk.made.here?.hears())) return void watchBehind(); // a microphone doesn't outlast the sign-in, also out of sight
     if (document.hidden || (navigator.onLine === false && !OPEN && !S.home)) return; // the last two need no connection
     if (looking && !(back && performance.now() - looking.began > 2000)) return;
@@ -447,7 +446,7 @@ export function makeSyncing(desk) {
       late = setTimeout(() => mine.stop.abort(), 15_000);
     try {
       const r = await api(
-        `/desk/api/changes${OPEN || !S.settings.canDev ? '' : `?tests=${safe.on() ? 'safe' : desk.made.sealed() ? 'sealed&joins' : 'open'}`}`,
+        `/desk/api/changes${OPEN || !(S.settings.canDev || S.chats) ? '' : `?tests=${safe.on() ? 'safe' : desk.made.sealed() ? 'sealed&joins' : 'open'}`}`,
         // The board in view, so that the app on their computer doesn't tell them what they see (src/agents/pings.js). Not in the address, which is logged.
         { signal: mine.stop.signal, headers: S.current && !OPEN ? { 'X-Hetu-Board': S.current } : {} },
       );
@@ -562,9 +561,11 @@ export function makeSyncing(desk) {
       if (looking === mine) looking = null;
     } // offline: the next look finds it
   }
-  setInterval(lookForChanges, 4000);
+  const lookForChanges = inTurn(look);
+  setInterval(() => lookForChanges({ idle: true }), 4000);
   document.addEventListener('visibilitychange', () => lookForChanges({ back: true }));
   const deleted = new Set(); // boards deleted on this page
+  hearing.begin({ S, deleted, dirty, look: lookForChanges });
   window.addEventListener('online', () => {
     flush();
     lookForChanges({ back: true });
@@ -573,9 +574,7 @@ export function makeSyncing(desk) {
   if (OPEN) onLeaving(flush);
   window.addEventListener('offline', () => setOffline(true));
   function setOffline(on) {
-    if (OPEN || S.home) on = false;
-    /* it needs no connection */ S.offline = on;
-    document.body.classList.toggle('offline', on || desk.flashing);
+    tellOffline(S, on, desk.flashing);
   }
 
   return {

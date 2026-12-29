@@ -74,7 +74,7 @@ const WORDS = {
   clips: 'This lets more be spent on clips with your Google key.',
   job: 'Claude Code will work on this by itself, up to the runs you set.',
   routine:
-    'Claude Code then does this by itself at the times you set, on that computer and on your Claude plan. What it suggests waits for you.',
+    'Claude Code then does this when you press Start, or by itself at the times you set, on that computer and on your Claude plan. What it suggests waits for you.',
   runs: 'This lets AIs run more than usual, which may cost money.',
   invite: 'You’re about to let someone in.',
   ask: 'You’re about to say yes to what an AI asked for.',

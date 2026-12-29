@@ -26,3 +26,46 @@
 .note-text .apart + .apart {
   margin-top: var(--s-1);
 }
+/* A prompt in a list of changes (board-offer.js) stands in that list's box, as high as a note's text. */
+.talk-given > .note-text {
+  max-height: 24rem;
+}
+/* Under a message: what had changed in the prompt (prompt-changed.js), a quiet line that opens. */
+.talk-heard {
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.talk-heard > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.talk-heard > summary::-webkit-details-marker {
+  display: none;
+}
+.talk-heard > summary:hover {
+  color: var(--fg);
+}
+.talk-heard > summary > svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.talk-heard[open] > summary > svg:last-child {
+  rotate: 180deg;
+}
+.talk-heard > pre {
+  padding: var(--s-1) var(--s-2);
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--fg) 5%, transparent);
+  color: var(--fg);
+}
+@media (pointer: coarse) {
+  .talk-heard > summary {
+    min-height: 2.75rem;
+  }
+}

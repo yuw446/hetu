@@ -1,6 +1,7 @@
 // A notice at the top of the screen that can't be missed: that something is under way, that it worked, or that it didn't and why. It's for a step whose
 // result can't be seen on the board, such as putting a page online. One at a time: the next takes the place of the last.
 import { icon } from './icons.js';
+import { say } from './speak.js';
 
 const LASTS = 10_000,
   GOES = 200, // ms, as --fade
@@ -33,7 +34,8 @@ function put(el, kind, inside, lasts, over = null) {
   if (!fits) {
     clearTimeout(timer);
     box?.remove();
-    box = el('div', { role: kind === 'bad' ? 'alert' : 'status' });
+    // An alert is read as it comes. A status that comes with its words in it often isn't, so those are said (speak.js), once.
+    box = el('div', kind === 'bad' ? { role: 'alert' } : { role: 'status', 'aria-live': 'off' });
   }
   box.className = `toast ${kind}`;
   box.replaceChildren(...inside.filter(Boolean));
@@ -59,6 +61,13 @@ export function toast({ el, iconButton }, { kind, text, more = '', link = '', la
     ],
     lasts,
   );
+  if (kind !== 'bad')
+    say(
+      [text, more]
+        .filter(Boolean)
+        .map((s) => s.replace(/\.$/, ''))
+        .join('. '),
+    );
   return box;
 }
 /** A row's icon in its card's colour. Set here, since the page takes no style written in its text. */
@@ -129,6 +138,12 @@ export function toastList({ el, iconButton }, { head, rows, lasts = LASTS, over 
         ],
     lasts,
     over,
+  );
+  const fresh = had ? lis.filter((li) => li.classList.contains('card-fade')) : lis;
+  say(
+    [had || one ? '' : head, ...fresh.map((li) => li.querySelector('.toast-text').innerText.replace(/\n+/g, ', '))]
+      .filter(Boolean)
+      .join('. '),
   );
   if (all) box.dataset.all = '';
   return box;

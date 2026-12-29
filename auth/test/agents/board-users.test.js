@@ -181,6 +181,7 @@ test('Look: every tool that changes the board is refused, and reading and other 
     ['view_ask', { board: 'room', why: 'x' }],
     ...(wish?.id
       ? [
+          ['wish_comment', { wish: wish.id, words: 'A slider does it' }],
           ['wish_take', { wish: wish.id }],
           ['wish_done', { wish: wish.id }],
           ['wish_plan', { wish: wish.id, cards: [] }],

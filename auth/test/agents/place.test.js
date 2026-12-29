@@ -69,6 +69,7 @@ const NOWHERE = [
   'feedback_list',
   'feedback_get',
   'start_here',
+  'privacy_notice',
 ];
 
 test('every tool of Hetu’s MCPs shows where the AI is, or is known to be about no board', () => {

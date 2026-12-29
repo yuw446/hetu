@@ -83,7 +83,7 @@ Some refusals end with an id. That means the owner can allow it once: call `acce
 
 ## Boards that run by themselves
 
-An agent can put in Semantic cards (an AI answers a prompt), Picture cards, triggers, switches, loops and Chain cards, which run another board. What each does is in `board_make`. Those you put in,
+An agent can put in Semantic cards (an AI answers a prompt; once it has, each table, list and section of the answer has an outlet too, in `blocks` of `board_get` for that card; with `outputs` it always gives values you name, such as a score from 0 to 10, checked, each from an outlet of its own), Picture cards, triggers, switches, loops and Chain cards, which run another board. What each does is in `board_make`. Those you put in,
 change or plug a cord into do nothing until the owner presses Start on the board. A Loop card also shows the most AI runs it could
 make, and waits until the owner allows that number. No tool can do either, so say that it's ready and how many runs it asks for.
 

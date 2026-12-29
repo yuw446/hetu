@@ -108,7 +108,11 @@ type said struct {
 	Error   string  `json:"error,omitempty"`
 	Offline bool    `json:"offline,omitempty"`
 	Needs   string  `json:"needs,omitempty"` // with an error: "limit", the day's answers are used up
-	Size    int64   `json:"size,omitempty"`  // of a clip that went to Hetu in parts, and its SHA-256
+	Sums    string  `json:"sums,omitempty"`  // Claude Code sums a long conversation up: "begins", "done" with the tokens before and after, or "failed"
+	From    int     `json:"from,omitempty"`
+	To      int     `json:"to,omitempty"`
+	Held    int     `json:"held,omitempty"` // with done: the tokens a saved conversation takes
+	Size    int64   `json:"size,omitempty"` // of a clip that went to Hetu in parts, and its SHA-256
 	SHA     string  `json:"sha,omitempty"`
 
 	heard chan<- itsYes // where Hetu's answer to this goes. It's sent alone

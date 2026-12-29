@@ -189,7 +189,7 @@ function worked(layout) {
   const made = [
     layout.cables,
     layout.cables.length,
-    ...layout.panes.flatMap((p) => [p.id, p.off, p.frozen, p.folder, p.board, p.ports, p.blanks, p.ways]),
+    ...layout.panes.flatMap((p) => [p.id, p.off, p.frozen, p.folder, p.board, p.ports, p.blanks, p.blocks, p.ways]),
   ];
   if (last && last.made.length === made.length && made.every((x, i) => x === last.made[i])) return last;
   const origins = originsIn(layout),

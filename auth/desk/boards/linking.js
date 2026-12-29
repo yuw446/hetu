@@ -27,6 +27,7 @@ const FAILED = 'That didn’t work. Try again in a moment.',
     controls: 'side controls',
     low: 'least',
     high: 'most',
+    dial: 'label and look',
   };
 let desk = null,
   all = [], // as list() of src/boards/linked.js gives it

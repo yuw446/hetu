@@ -42,8 +42,8 @@ Send text again when the card opens: the board doesn't keep it for the cards aft
 
 ## hetu.draw(fn), hetu.tell(value), hetu.seen and hetu.whenSeen(fn)
 
-`draw` takes what a data part hands over, `tell` tells it what a hand did. `seen` is `false` while nobody sees the card, `whenSeen` runs `fn` when
-it's back. See [[Keeping a card quick]].
+`draw` takes what a data part gives, `tell` tells it what a hand did. `seen` is `false` while nobody sees it, `whenSeen` runs `fn` when
+it's back or pictured. See [[Keeping a card quick]].
 
 ## hetu.sound
 
@@ -109,7 +109,7 @@ hetu.control('rain', { label: 'Rain', type: 'number', el: '#rain', set: (n) => d
 
 ## hetu.item(fn) and hetu.photo(element)
 
-For a type of card from a package that stands for one thing from Invento. `fn` gets the item each time something about it changes, or `null`
+For a card type from a package that stands for one thing in Invento. `fn` gets the item each time something about it changes, or `null`
 when the card has none. `hetu.photo` says where Hetu draws the item's photo: over that element, or nowhere with `null`. The code never gets
 the picture. See [[Packages of cards]].
 
@@ -118,19 +118,19 @@ the picture. See [[Packages of cards]].
 For a note plugged straight into a text inlet. `part` is its place in `parts`, 0 if left out, and `line` is a line of that part's `text`, counted
 from 0.
 
-- `hetu.tick` ticks the box on that line in the note itself, or unticks it with `on: false`. It only works just after someone presses something in your card.
+- `hetu.tick` ticks the box on that line in the note itself, or unticks it with `on: false`. It works only just after a press in your card.
   Tick only the box they pressed: each tick is a version of the note with your card's name. The
   owner is asked once for each card and note, and again when the code changes. `const no = await hetu.tick('steps', { line: 4, on: true })` gives the reason it
-  wasn't ticked as a sentence, or `''`. If anything but ticks changed in the note, nothing is ticked and `fn` gets the new text.
+  wasn't ticked, or `''`. If anything but ticks changed in the note, nothing is ticked and `fn` gets the new text.
   The answer waits while the owner is asked. Until a tick is in the note, say so on the card.
-- `hetu.show` has Hetu draw the picture on that line over an element, all of it, as large as fits. The code never gets the picture, or hears whether it came.
+- `hetu.show` has Hetu draw the picture on that line over an element, all of it, as large as fits. The code never gets it, or hears whether it came.
   Up to 12 at once; `hetu.show(element, null)` takes one away. Keep the element where it doesn't scroll, and call it again if something moved it.
 
-A card can't change anything else in a note. While it's tested, no note is plugged in, so `hetu.tick` gives a reason.
+A card can't change anything else in a note. In a test no note is plugged in, so `hetu.tick` gives a reason.
 
 ## hetu.mod(options), hetu.look(look), hetu.waiting(fn)
 
-See [[Mods]], [[Looks]] and [[Setting off an AI card]]. `hetu.sheet`: [[A card on top of another]]. `hetu.live`, `hetu.follow`: [[Played live]].
+See [[Mods]], [[Looks]] and [[Setting off an AI card]]. `hetu.sheet`: [[A card on top of another]]. `hetu.live`, `hetu.follow`: [[Played live]]. `hetu.code`: [[Code in a field]].
 
 ## A card that uses most of it
 

@@ -2,7 +2,11 @@
 import crypto from 'node:crypto';
 import { graphView } from '../boards/graph.js';
 import { FOR_AGENTS as WISH_TOOLS } from '../agents/wishes.js';
+import { NOTE_TOOL } from '../agents/order-notes.js';
+import { makeOrderTalk } from '../agents/order-talk.js';
+import { PLANT_TOOL, makeWishPlant } from '../agents/wish-plant.js';
 import { FOR_AGENTS as TALK_TOOLS } from '../agents/talks.js';
+import { TERMS_TOOL } from '../agents/own-terms.js';
 import { AT_DOOR, TOOL as START_TOOL } from '../agents/front-door.js';
 import { TOOL as PLAN_TOOL } from '../agents/process.js';
 import { FOR_CALLED } from '../agents/caller.js';
@@ -17,6 +21,7 @@ import { makePageReads } from '../agents/page-reads.js';
 import { safely } from '../agents/live.js';
 import { TOOL as DOING_TOOL } from '../agents/doing.js';
 import { makeSeen } from '../agents/place.js';
+import { closedTo } from '../agents/xray.js';
 import { Http, readBody, json, sameSecret, NEXT } from '../system/web.js';
 
 /** The tools an agent works on a card or a board with: what Fran left there comes with their answers. */
@@ -76,6 +81,7 @@ export function makeAdmin(hetu) {
     shots,
     talkFiles,
     talks,
+    terms,
     story,
     jobs,
     news,
@@ -121,6 +127,17 @@ export function makeAdmin(hetu) {
     ['computer_performance', performance && clients && makeComputersNow({ performance, clients })],
     ['plan_usage', planUse],
   ]);
+  const shut = (email) => closedTo(desk, made, email);
+  // What an agent may say about work orders: add one, or comment on one.
+  const orderTools = {
+    __proto__: null,
+    ...(wishes && desk
+      ? {
+          [PLANT_TOOL]: makeWishPlant({ desk, wishes, shut, trail }),
+          [NOTE_TOOL]: makeOrderTalk({ desk, wishes, shut, trail }).tool,
+        }
+      : {}),
+  };
   const seen = live && desk && makeSeen({ desk, live, openOn: picked?.openOn, wishAt: wishes?.placeOf });
   return async (req, res, url, p) => {
     // Hetu's tools for Fran: invite, list and cut off people. Only with ADMIN_TOKEN, and only on this server (nginx
@@ -211,87 +228,100 @@ export function makeAdmin(hetu) {
                   ? b.tool === 'view_ask'
                     ? looks.tool(auth.admin.owner, b.args, from?.conn)
                     : tour.tool(auth.admin.owner, b.args, from)
-                  : WISH_TOOLS.includes(b.tool) && wishes
-                    ? wishes.tool(auth.admin.owner, b.tool, b.args, from?.conn)
-                    : b.tool === START_TOOL && agentSteps
-                      ? agentSteps.door.tool(auth.admin.owner, from?.conn)
-                      : b.tool === PLAN_TOOL && agentSteps
-                        ? agentSteps.tool(auth.admin.owner, b.args, from?.conn)
-                        : FOR_CALLED.includes(b.tool) && caller
-                          ? caller.tool(auth.admin.owner, b.tool, b.args, from?.conn)
-                          : TALK_TOOLS.includes(b.tool) && talks
-                            ? talks.tool(auth.admin.owner, b.tool, b.args, from?.conn)
-                            : ['card_working', DOING_TOOL].includes(b.tool) && working
-                              ? (b.tool === DOING_TOOL ? doing : working).tool(auth.admin.owner, b.args, from?.conn)
-                              : b.tool === 'artifact_test' && tryouts
-                                ? keptTests?.mine(b.args)
-                                  ? keptTests.tool(auth.admin.owner, b.args)
-                                  : tryouts.tool(auth.admin.owner, b.args, from?.conn)
-                                : ['video_make', 'video_get'].includes(b.tool) && shots
-                                  ? shots.tool(auth.admin.owner, b.tool, b.args, from?.conn)
-                                  : b.tool === 'access_ask' && access
-                                    ? access.tool(auth.admin.owner, b.args, from?.conn)
-                                    : b.tool === 'board_send' && sent
-                                      ? sent.tool(auth.admin.owner, b.args, from?.conn)
-                                      : b.tool === 'note_add_files'
-                                        ? notesFor(auth.admin.owner)
-                                          ? doors.tool(auth.admin.owner, b.args, from?.conn)
-                                          : { status: 404, message: 'Notes aren’t set up here.' }
-                                        : b.tool === 'board_selected' && picked
-                                          ? picked.tool(auth.admin.owner, b.args)
-                                          : b.tool === 'board_picture' && boardPictures
-                                            ? boardPictures.tool(auth.admin.owner, b.args, res)
-                                            : reads.get(b.tool)
-                                              ? reads.get(b.tool).tool(auth.admin.owner, b.args, from)
-                                              : b.tool === 'file_get' && given
-                                                ? given.tool(auth.admin.owner, b.args, from?.conn, res)
-                                                : b.tool === 'board_view' && view
-                                                  ? view.tool(auth.admin.owner)
-                                                  : b.tool === 'board_performance' && boardStorage?.slow
-                                                    ? boardStorage.slow.tool(auth.admin.owner, b.args)
-                                                    : computersSaid.get(b.tool)
-                                                      ? computersSaid.get(b.tool).tool(auth.admin.owner)
-                                                      : ['computer_tools', 'computer_use'].includes(b.tool) && farTools
-                                                        ? farTools.tool(auth.admin.owner, b.tool, b.args, from)
-                                                        : ['app_tools', 'app_use'].includes(b.tool) && apps
-                                                          ? apps.tool(auth.admin.owner, b.tool, b.args, from)
-                                                          : ['card_tools', 'card_use'].includes(b.tool) && uses
-                                                            ? harmless.tool(
-                                                                auth.admin.owner,
-                                                                b.tool,
-                                                                b.args,
-                                                                from,
-                                                                uses,
-                                                              )
-                                                            : b.tool === 'card_problems'
-                                                              ? {
-                                                                  status: 200,
-                                                                  notes:
-                                                                    broken?.notes(auth.admin.owner, from?.conn) ?? [],
-                                                                  ...((n) => (n ? { waiting: n } : {}))(
-                                                                    wishes?.news(auth.admin.owner, from?.conn) ?? 0,
-                                                                  ),
-                                                                }
-                                                              : notNow
-                                                                ? { status: 400, message: notNow }
-                                                                : boardGate
-                                                                  ? boardGate.around(
-                                                                      auth.admin.owner,
-                                                                      String(b.tool),
-                                                                      b.args,
-                                                                      from,
-                                                                      from
-                                                                        ? auth.programOf(auth.admin.owner, from.conn)
-                                                                        : '',
-                                                                      (tool, args) =>
-                                                                        agentMakes(auth.admin.owner, tool, args, from),
-                                                                    )
-                                                                  : agentMakes(
-                                                                      auth.admin.owner,
-                                                                      String(b.tool),
-                                                                      b.args,
-                                                                      from,
+                  : orderTools[b.tool]
+                    ? orderTools[b.tool](auth.admin.owner, b.args, from?.conn)
+                    : WISH_TOOLS.includes(b.tool) && wishes
+                      ? wishes.tool(auth.admin.owner, b.tool, b.args, from?.conn)
+                      : b.tool === START_TOOL && agentSteps
+                        ? agentSteps.door.tool(auth.admin.owner, from?.conn)
+                        : b.tool === PLAN_TOOL && agentSteps
+                          ? agentSteps.tool(auth.admin.owner, b.args, from?.conn)
+                          : FOR_CALLED.includes(b.tool) && caller
+                            ? caller.tool(auth.admin.owner, b.tool, b.args, from?.conn)
+                            : TALK_TOOLS.includes(b.tool) && talks
+                              ? talks.tool(auth.admin.owner, b.tool, b.args, from?.conn)
+                              : ['card_working', DOING_TOOL].includes(b.tool) && working
+                                ? (b.tool === DOING_TOOL ? doing : working).tool(auth.admin.owner, b.args, from?.conn)
+                                : b.tool === 'artifact_test' && tryouts
+                                  ? keptTests?.mine(b.args)
+                                    ? keptTests.tool(auth.admin.owner, b.args)
+                                    : tryouts.tool(auth.admin.owner, b.args, from?.conn)
+                                  : ['video_make', 'video_get'].includes(b.tool) && shots
+                                    ? shots.tool(auth.admin.owner, b.tool, b.args, from?.conn)
+                                    : b.tool === 'access_ask' && access
+                                      ? access.tool(auth.admin.owner, b.args, from?.conn)
+                                      : b.tool === 'board_send' && sent
+                                        ? sent.tool(auth.admin.owner, b.args, from?.conn)
+                                        : b.tool === 'note_add_files'
+                                          ? notesFor(auth.admin.owner)
+                                            ? doors.tool(auth.admin.owner, b.args, from?.conn)
+                                            : { status: 404, message: 'Notes aren’t set up here.' }
+                                          : b.tool === 'board_selected' && picked
+                                            ? picked.tool(auth.admin.owner, b.args)
+                                            : b.tool === 'board_picture' && boardPictures
+                                              ? boardPictures.tool(auth.admin.owner, b.args, res)
+                                              : reads.get(b.tool)
+                                                ? reads.get(b.tool).tool(auth.admin.owner, b.args, from)
+                                                : b.tool === 'file_get' && given
+                                                  ? given.tool(auth.admin.owner, b.args, from?.conn, res)
+                                                  : b.tool === 'board_view' && view
+                                                    ? view.tool(auth.admin.owner)
+                                                    : b.tool === 'board_performance' && boardStorage?.slow
+                                                      ? boardStorage.slow.tool(auth.admin.owner, b.args)
+                                                      : computersSaid.get(b.tool)
+                                                        ? computersSaid.get(b.tool).tool(auth.admin.owner)
+                                                        : ['computer_tools', 'computer_use'].includes(b.tool) &&
+                                                            farTools
+                                                          ? farTools.tool(auth.admin.owner, b.tool, b.args, from)
+                                                          : ['app_tools', 'app_use'].includes(b.tool) && apps
+                                                            ? apps.tool(auth.admin.owner, b.tool, b.args, from)
+                                                            : ['card_tools', 'card_use'].includes(b.tool) && uses
+                                                              ? harmless.tool(
+                                                                  auth.admin.owner,
+                                                                  b.tool,
+                                                                  b.args,
+                                                                  from,
+                                                                  uses,
+                                                                )
+                                                              : b.tool === 'card_problems'
+                                                                ? {
+                                                                    status: 200,
+                                                                    notes:
+                                                                      broken?.notes(auth.admin.owner, from?.conn) ?? [],
+                                                                    ...((n) => (n ? { waiting: n } : {}))(
+                                                                      wishes?.news(auth.admin.owner, from?.conn) ?? 0,
                                                                     ),
+                                                                  }
+                                                                : b.tool === TERMS_TOOL && terms
+                                                                  ? terms.forAgent(auth.admin.owner, b.args)
+                                                                  : notNow
+                                                                    ? { status: 400, message: notNow }
+                                                                    : boardGate
+                                                                      ? boardGate.around(
+                                                                          auth.admin.owner,
+                                                                          String(b.tool),
+                                                                          b.args,
+                                                                          from,
+                                                                          from
+                                                                            ? auth.programOf(
+                                                                                auth.admin.owner,
+                                                                                from.conn,
+                                                                              )
+                                                                            : '',
+                                                                          (tool, args) =>
+                                                                            agentMakes(
+                                                                              auth.admin.owner,
+                                                                              tool,
+                                                                              args,
+                                                                              from,
+                                                                            ),
+                                                                        )
+                                                                      : agentMakes(
+                                                                          auth.admin.owner,
+                                                                          String(b.tool),
+                                                                          b.args,
+                                                                          from,
+                                                                        ),
             ),
             b.args,
             from,

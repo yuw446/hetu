@@ -3,7 +3,7 @@ import { markOf } from '../../people/profiles.js';
 import { Http, readBody, json, jsonSmall, NEXT } from '../../system/web.js';
 
 export function makeProfile(hetu) {
-  const { auth, sure, trail, desk, made, shutFor, keysFor, notesFor, aiFor, liveFor } = hetu;
+  const { auth, sure, trail, desk, made, talks, clients, shutFor, keysFor, notesFor, aiFor, liveFor, talksRev } = hetu;
   return async (req, res, url, p, space) => {
     const at = auth.profiles.inside(req);
     if (p === '/desk/api/profile') {
@@ -75,6 +75,7 @@ export function makeProfile(hetu) {
         library: null,
         packages: null,
         connectors: auth.connectorsFor(space),
+        ...(talks && clients ? { chats: true, talks: talksRev(space) } : {}), // of its cards, and a computer of Work's to answer there
         ...(liveFor(space) ? { ais: true } : {}),
         ...(auth.keep.kept(s) ? { kept: true } : {}),
       });

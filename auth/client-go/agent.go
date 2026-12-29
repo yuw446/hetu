@@ -70,18 +70,18 @@ type Agent struct {
 	Models []string `json:"models,omitempty"` // by their ids
 	Chats  *int     `json:"chats,omitempty"`  // answers a day in cards' chats; nil is the usual number
 	Looks  *int     `json:"looks,omitempty"`  // and about a board
+
+	Account *Account `json:"account,omitempty"` // the only one that answers for Work: work.go
 }
 
 type agentModel struct{ ID, Name, Model string }
 
 var agentModels = []agentModel{{"claude-sonnet", "Claude Sonnet", "sonnet"}, {"claude-opus", "Claude Opus", "opus"}, {"claude-haiku", "Claude Haiku", "haiku"}}
 
-func agentHere() bool { return runtime.GOOS != "windows" } // not tried there
-
 // agentOf is the model Hetu names, if it's switched on here.
 func (s Settings) agentOf(id string) (agentModel, bool) {
 	i := slices.IndexFunc(agentModels, func(m agentModel) bool { return m.ID == id })
-	if i < 0 || !agentHere() || s.Token == "" || s.Agent == nil || !slices.Contains(s.May, kindAgent) || !slices.Contains(s.Agent.Models, id) {
+	if i < 0 || s.Token == "" || s.Agent == nil || !slices.Contains(s.May, kindAgent) || !slices.Contains(s.Agent.Models, id) {
 		return agentModel{}, false
 	}
 	return agentModels[i], true
@@ -158,7 +158,12 @@ func agentNeeds(ctx context.Context, path string) string {
 }
 
 // agentHelp says it at this computer, with what to type.
-func agentHelp(needs, path string) string {
+func agentHelp(needs, path string) string { return agentHelpOn(runtime.GOOS, needs, path) }
+
+func agentHelpOn(system, needs, path string) string {
+	if system == "windows" {
+		return agentHelpWindows(needs, path)
+	}
 	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(path, home+string(filepath.Separator)) {
 		path = "~" + strings.TrimPrefix(path, home)
 	}
@@ -171,10 +176,27 @@ func agentHelp(needs, path string) string {
 	return "Claude Code is installed, but not signed in with a Claude plan. Open a terminal and run:\n\n" + path + " auth login"
 }
 
+// agentHelpWindows has lines for PowerShell. One with a path begins with “&”, or PowerShell only repeats it.
+func agentHelpWindows(needs, path string) string {
+	usual := `$env:USERPROFILE\.local\bin\claude.exe`
+	at := usual
+	if home, err := os.UserHomeDir(); err == nil && path != "" && !strings.EqualFold(path, filepath.Join(home, ".local", "bin", "claude.exe")) {
+		at = path
+	}
+	switch needs {
+	case needsProgram:
+		return "Claude Code isn’t installed here. The Claude app doesn’t count: this needs the program for the terminal. Open PowerShell and run:\n\nirm https://claude.ai/install.ps1 | iex\n\nThen sign in:\n\n& \"" + usual + "\" auth login"
+	case needsNewer:
+		return "Claude Code is too old for this: it has to be " + oldestClaude + " or newer. Open PowerShell and run:\n\n& \"" + at + "\" update"
+	}
+	return "Claude Code is installed, but not signed in with a Claude plan. Open PowerShell and run:\n\n& \"" + at + "\" auth login"
+}
+
 // agentTrouble says it in the chat, for a message that was on its way already.
 var agentTrouble = map[string]Trouble{
 	needsProgram: {"Claude Code isn’t installed on that computer any more.", true},
 	needsNewer:   {"Claude Code on that computer is too old for this. Update it there: open a terminal and run “claude update”.", true},
+	needsAccount: {"Claude Code on that computer isn’t signed in with the account you chose for Work. Sign in with that one, or choose the other in the Hetu app’s Settings there, under AI.", true},
 	needsSignIn:  {"Claude Code isn’t signed in with a Claude plan on that computer. Open it there and sign in.", true},
 }
 
@@ -182,7 +204,7 @@ func offersOfAgent(ctx context.Context, s Settings, opens bool) (offers []Offer)
 	if !s.agents() {
 		return nil
 	}
-	needs := agentNeeds(ctx, findClaude())
+	needs := s.needs(ctx, findClaude())
 	p, err := loadPlan()
 	if needs == "" && (err != nil || p.Full || p.Chats >= s.agentDaily("card") && p.Looks >= s.agentDaily("look")) {
 		needs = needsDay
@@ -205,6 +227,7 @@ type agentAsk struct {
 	For    string `json:"for"`
 	Chat   string `json:"chat"`
 	Fresh  bool   `json:"fresh"`
+	Sum    bool   `json:"sum"` // sum the conversation up first, if it's long enough
 	System string `json:"system"`
 	Words  string `json:"words"`
 	Pass   string `json:"pass"`
@@ -360,7 +383,7 @@ func (c *client) doAgent(ctx context.Context, enough context.CancelCauseFunc, j 
 		return none, errAgentOff
 	}
 	path := findClaude()
-	if needs := agentNeeds(ctx, path); needs != "" {
+	if needs := s.needs(ctx, path); needs != "" {
 		go c.offer(false) // so that Hetu says what to do about it, and waits
 		return none, agentTrouble[needs]
 	}
@@ -399,7 +422,7 @@ func (c *client) doAgent(ctx context.Context, enough context.CancelCauseFunc, j 
 
 	ctx, stop := context.WithTimeoutCause(ctx, rule.long, Trouble{"It took too long, so that computer stopped it.", false})
 	defer stop()
-	run := agentRun{c: c, path: path, model: model.Model, rule: rule, q: q, at: c.to.Hetu + "/desk/client/live/agent/" + j.id, say: func(text string, fresh bool) {
+	run := agentRun{c: c, s: s, path: path, model: model.Model, rule: rule, q: q, sums: &agentSums{say: func(s said) { c.say(j, s) }}, at: c.to.Hetu + "/desk/client/live/agent/" + j.id, say: func(text string, fresh bool) {
 		for r := []rune(text); len(r) > 0 && ctx.Err() == nil; r = r[min(len(r), maxPiece):] {
 			c.say(j, said{Text: string(r[:min(len(r), maxPiece)]), New: fresh})
 			fresh = false
@@ -422,7 +445,11 @@ func (c *client) doAgent(ctx context.Context, enough context.CancelCauseFunc, j 
 	if now, e := load(); rule.keeps && e == nil && !now.agents() { // switched off meanwhile, when what there was is deleted
 		err = errors.Join(err, dropChats(q.Chat))
 	}
-	return said{Done: true, Tokens: &done.Tokens, Cut: done.Cut}, err
+	last := said{Done: true, Tokens: &done.Tokens, Cut: done.Cut}
+	if rule.keeps {
+		last.Held = run.sums.held
+	}
+	return last, err
 }
 
 var errOver = errors.New("Hetu doesn't wait for this any more")
@@ -500,11 +527,13 @@ var errMoreTools = Trouble{"Claude Code on that computer didn’t start with onl
 
 type agentRun struct {
 	c           *client
+	s           Settings
 	path, model string
 	rule        agentRule
 	q           agentAsk
 	at          string
 	say         func(text string, fresh bool)
+	sums        *agentSums
 }
 
 // tried starts a version of the program that's new here once, with a fixed line and no pass: what it says about itself comes only after a question.
@@ -516,6 +545,7 @@ func (r agentRun) tried(ctx context.Context) error {
 	}
 	ctx, stop := context.WithTimeout(ctx, time.Minute)
 	defer stop()
+	r.sums = &agentSums{}
 	r.model, r.rule, r.q = "haiku", agentRule{turns: 1}, agentAsk{System: "Answer with OK.", Words: "Say OK."}
 	if _, err := r.start(ctx, true); err != nil {
 		return err
@@ -536,10 +566,15 @@ type agentLine struct {
 	KeySource      string `json:"apiKeySource"`
 	PermissionMode string
 	Synthetic      bool `json:"isSynthetic"`
-	Event          struct {
-		Type  string
-		Block struct{ Type, Name string } `json:"content_block"`
-		Delta struct{ Type, Text string }
+	agentSummed
+	Event struct {
+		Type    string
+		Message struct{ Usage agentTokens }
+		Block   struct{ Type, Name string } `json:"content_block"`
+		Delta   struct {
+			Type, Text string
+			Stop       string `json:"stop_reason"`
+		}
 	}
 	Limit struct {
 		Status string
@@ -548,12 +583,7 @@ type agentLine struct {
 	IsError bool `json:"is_error"`
 	Result  string
 	Stop    string `json:"stop_reason"`
-	Usage   struct {
-		In    int `json:"input_tokens"`
-		Made  int `json:"cache_creation_input_tokens"`
-		Read  int `json:"cache_read_input_tokens"`
-		Wrote int `json:"output_tokens"`
-	}
+	Usage   agentTokens
 }
 
 func (r agentRun) names() (all []string) {
@@ -642,6 +672,9 @@ func (r agentRun) start(ctx context.Context, only bool) (done Done, err error) {
 		args = append(args, "--session-id", sessionOf(r.q.Chat))
 	default:
 		args = append(args, "--resume", sessionOf(r.q.Chat))
+		if r.q.Sum {
+			args = append(args, "--autocompact", sumsFrom)
+		}
 	}
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
@@ -652,13 +685,21 @@ func (r agentRun) start(ctx context.Context, only bool) (done Done, err error) {
 	if err != nil {
 		return done, err
 	}
-	if err := c.Start(); err != nil {
+	if err := r.s.rightAccount(ctx, r.path); err != nil {
+		if r.c != nil {
+			go r.c.offer(false)
+		}
+		return done, err
+	}
+	release, err := startAlone(c)
+	if err != nil {
 		return done, Trouble{"Claude Code didn’t start on that computer.", true}
 	}
-	defer func() { stop(); _, _ = io.Copy(io.Discard, out); _ = c.Wait() }()
+	defer func() { stop(); _, _ = io.Copy(io.Discard, out); _ = c.Wait(); release() }()
 
 	ours, limits, over, fresh := false, false, false, false
 	turns, size, all := 0, 0, 0
+	inText, open, ending, joins := false, false, "", false // whether the last thing it wrote was text, and is still open, how that message ended, and whether the next goes on in the middle of it
 	lines := bufio.NewScanner(out)
 	lines.Buffer(nil, maxLine)
 	for lines.Scan() {
@@ -686,20 +727,32 @@ func (r agentRun) start(ctx context.Context, only bool) (done Done, err error) {
 			continue
 		}
 		switch d.Type {
+		case "system":
+			r.sums.hear(d)
 		case "stream_event":
 			switch d.Event.Type {
 			case "message_start":
+				r.sums.takes(d.Event.Message.Usage)
 				if turns++; turns > r.rule.turns {
 					return done, Trouble{fmt.Sprintf("It went back and forth %d times without an end, so that computer stopped it.", r.rule.turns), false}
 				}
 				if turns > 1 && !limits { // each turn uses the plan, and whether that costs extra has to be known by now
 					return done, Trouble{"Claude Code didn’t say how much of your plan is left, so that computer stopped before using more of it.", false}
 				}
-				fresh, size = true, 0
+				if ending = ""; !joins {
+					fresh, size = true, 0
+				}
+				inText, open, joins = false, false, false
+			case "message_delta":
+				ending = d.Event.Delta.Stop
 			case "content_block_start":
+				inText = d.Event.Block.Type == "text"
+				open = inText
 				if t := d.Event.Block.Type; t != "text" && t != "thinking" && t != "redacted_thinking" && !(t == "tool_use" && slices.Contains(r.names(), d.Event.Block.Name)) {
 					return done, errMoreTools
 				}
+			case "content_block_stop":
+				open = false
 			case "content_block_delta":
 				if d.Event.Delta.Type != "text_delta" || d.Event.Delta.Text == "" {
 					continue
@@ -721,9 +774,11 @@ func (r agentRun) start(ctx context.Context, only bool) (done Done, err error) {
 				return done, Trouble{"Your Claude plan reached its limit, so this computer leaves it alone until tomorrow.", false}
 			}
 		case "user":
-			if d.Synthetic { // it goes on by itself after an answer that was cut off
-				done.Cut = true
-				return done, nil
+			// The program goes on by itself when it summed up a conversation that got too long, when an answer broke off, when a call of a tool couldn't be
+			// read, or when a message had no words. That's a part of the same run, and its turns, its time and the plan are counted as before. Ended here,
+			// the last words on the way would stand as the answer, and a long conversation would end so each time it's gone on with.
+			if d.Synthetic {
+				joins = open || inText && ending == "max_tokens"
 			}
 		case "result":
 			over = true
@@ -943,14 +998,14 @@ func (c *client) endAgents() {
 
 // setAgent: agent on|off <model>, agent off, agent chats|looks <number>, or agent alone, which says how it is.
 func setAgent(ctx context.Context, s Settings, args []string) error {
-	if !agentHere() {
-		return errors.New("Claude Code for cards’ chats works on a Mac and on Linux, for now.")
-	}
 	if s.Token == "" {
 		return errors.New("Pair this computer first.")
 	}
 	if !slices.Contains(s.May, kindAgent) {
 		return fmt.Errorf("Hetu has to allow this computer that first. In its Settings, press Let it… beside this computer, and then run:\n  %s renew <code>", me())
+	}
+	if len(args) > 0 && args[0] == "account" {
+		return setAccount(ctx, s, args[1:])
 	}
 	a := Agent{}
 	if s.Agent != nil {
@@ -969,6 +1024,9 @@ func setAgent(ctx context.Context, s Settings, args []string) error {
 		path := findClaude()
 		if needs := agentNeeds(ctx, path); needs != "" {
 			return errors.New(agentHelp(needs, path))
+		}
+		if s.rightAccount(ctx, path) != nil {
+			return errors.New("Say first which Claude account is the one for Work: agent account")
 		}
 		if id := agentModels[which].ID; !slices.Contains(a.Models, id) {
 			a.Models = append(a.Models, id)
@@ -1019,11 +1077,8 @@ func sayAgent(s Settings) error {
 	return nil
 }
 
-// agentForFront is what a front shows of it, or nil where it can't be switched on.
+// agentForFront is what a front shows of it. Where the program is missing it's shown too, and a press says how to get it.
 func (s Settings) agentForFront(p Plan) any {
-	if !agentHere() { // where the program is missing it's shown too, and a press says how to get it
-		return nil
-	}
 	type row struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
@@ -1034,5 +1089,9 @@ func (s Settings) agentForFront(p Plan) any {
 		_, on := s.agentOf(m.ID)
 		rows = append(rows, row{m.ID, m.Name, on})
 	}
-	return map[string]any{"models": rows, "chats": s.agentDaily("card"), "looks": s.agentDaily("look"), "usedChats": p.Chats, "usedLooks": p.Looks}
+	who := ""
+	if s.Work && s.Agent != nil && s.Agent.Account != nil {
+		who = s.Agent.Account.said()
+	}
+	return map[string]any{"account": who, "models": rows, "chats": s.agentDaily("card"), "looks": s.agentDaily("look"), "usedChats": p.Chats, "usedLooks": p.Looks}
 }
